@@ -15,15 +15,7 @@ const LOGIN = `bell-${RUN}`;
 const PASSWORD = 'student-pass-1';
 const PHONE = { width: 390, height: 844 };
 const WIDE = { width: 1920, height: 1080 };
-const CATEGORIES = [
-  'Мой аккаунт',
-  'Портал',
-  'Занятия',
-  'Ученики',
-  'Мессенджеры',
-  'ИИ-помощник',
-  'Данные',
-];
+const CATEGORIES = ['Портал', 'Занятия', 'Ученики', 'Мессенджеры', 'ИИ-помощник', 'Данные'];
 
 async function signIn(page: Page, login: string, password: string): Promise<void> {
   await startSession(page, login, password);
@@ -72,7 +64,7 @@ for (const viewport of [WIDE, PHONE]) {
   });
 }
 
-test('the settings list the eight categories beside the chosen one at 1920, one at a time at 390', async ({
+test('the settings list the six categories beside the chosen one at 1920, one at a time at 390', async ({
   page,
 }) => {
   await page.setViewportSize(WIDE);
@@ -81,7 +73,7 @@ test('the settings list the eight categories beside the chosen one at 1920, one 
   const list = page.getByRole('navigation', { name: 'Категории настроек' });
   await expect(list.getByRole('link')).toHaveText(CATEGORIES.map((name) => new RegExp(name)));
   // the first category is open beside the list
-  await expect(page.getByRole('region', { name: 'Мой аккаунт' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Портал' })).toBeVisible();
 
   await list.getByRole('link', { name: /Занятия/ }).click();
   await expect(page).toHaveURL(/\/teacher\/settings\/lessons$/);
@@ -91,7 +83,7 @@ test('the settings list the eight categories beside the chosen one at 1920, one 
   await page.setViewportSize(PHONE);
   await page.goto('/teacher/settings');
   await expect(list).toBeVisible();
-  await expect(page.getByRole('region', { name: 'Мой аккаунт' })).toHaveCount(0);
+  await expect(page.getByRole('region', { name: 'Портал' })).toHaveCount(0);
   await list.getByRole('link', { name: /Данные/ }).click();
   await expect(page).toHaveURL(/\/teacher\/settings\/data$/);
   await expect(list).toHaveCount(0);
@@ -106,7 +98,7 @@ test('the old addresses lead to the settings categories and the bell', async ({ 
   const redirects: readonly (readonly [string, RegExp])[] = [
     ['/teacher/calls', /\/teacher\/settings\/lessons$/],
     ['/teacher/ai', /\/teacher\/settings\/ai$/],
-    ['/teacher/account', /\/teacher\/settings\/account$/],
+    ['/teacher/settings/account', /\/teacher\/account$/],
     ['/teacher/settings?open=data', /\/teacher\/settings\/data$/],
     ['/teacher/settings?open=meetings', /\/teacher\/settings\/lessons$/],
     ['/teacher/settings?open=portal', /\/teacher\/settings\/portal$/],

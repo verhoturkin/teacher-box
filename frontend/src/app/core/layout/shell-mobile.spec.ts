@@ -149,7 +149,7 @@ describe('Shell on a phone', () => {
     await fixture.whenStable();
     expect(host.querySelector('.tb-shell__title')?.textContent.trim()).toBe('Сегодня');
 
-    await TestBed.inject(Router).navigateByUrl('/teacher/settings/account');
+    await TestBed.inject(Router).navigateByUrl('/teacher/account');
     await fixture.whenStable();
     expect(host.querySelector('.tb-shell__title')?.textContent.trim()).toBe('Аккаунт');
   });

@@ -23,6 +23,17 @@ don't read them unless the task needs history.
   `archive/plans/vX.Y.Z.md`, add a row to `archive/plans/README.md`, move unfinished items to
   Backlog. This file keeps only unreleased work and the Backlog.
 
+## Next release
+
+### 481. Visual fixes
+
+- [x] 481.4 **F** *simple* The teacher's «Аккаунт» is a page of its own, `/teacher/account`
+  (`features/account/account-page.ts`, like the student's and the parent's), so it no longer
+  leads where «Настройки» does: the `account` category and its phone row leave
+  `settings-categories.ts` / `settings-page.ts` (the bare `/teacher/settings` opens «Портал»),
+  `shell.ts` links `<area>/account` for every role, `NavItem.except` is gone, and the old
+  `/teacher/settings/account` redirects (`app.routes.ts`). Help «Настройки», wiki, screens updated.
+
 ## Backlog
 
 Feature proposals with detailed plans (progress report, packages, invoices, parents, quizzes,

@@ -41,7 +41,7 @@ test.describe('on a computer', () => {
       .poll(async () => (await page.locator('.tb-shell__header').boundingBox())?.y)
       .toBe(0);
 
-    await page.goto('/teacher/settings/account');
+    await page.goto('/teacher/account');
     await page.getByRole('button', { name: 'Тёмная' }).click();
     await expect(page.locator('html')).toHaveClass(/tb-dark/);
     await page.reload();

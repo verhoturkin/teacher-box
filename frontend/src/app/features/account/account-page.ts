@@ -9,8 +9,7 @@ import { NotificationsSection } from '@features/notifications/parts';
 import { T } from './i18n/texts';
 
 /**
- * «Мой аккаунт» of a student and the administrator in one pane at full width (sketch StudentAccount);
- * the teacher's is a category of the settings.
+ * «Мой аккаунт» of every role in one pane at full width (sketch StudentAccount).
  */
 @Component({
   selector: 'tb-account-page',

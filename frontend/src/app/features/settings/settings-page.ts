@@ -10,7 +10,6 @@ import {
 import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { Tag } from 'primeng/tag';
-import { AuthService } from '@core/auth/auth.service';
 import { injectWindowSize } from '@core/layout/mobile';
 import { CanLeave } from '@core/routing/can-leave.guard';
 import { pageDetail } from '@core/routing/page-detail';
@@ -18,13 +17,12 @@ import { UnsavedChanges } from '@core/routing/unsaved-changes';
 import { HelpButton } from '@features/help/parts';
 import { AiApi, AiSettingsPanel } from '@features/ai/parts';
 import { Card } from 'primeng/card';
-import { AccountNotifications, AccountPanel, TagsPanel } from '@features/identity/parts';
+import { TagsPanel } from '@features/identity/parts';
 import { MeetingsSettingsPanel } from '@features/meetings/parts';
-import { MessengersSettingsPanel, NotificationsSection } from '@features/notifications/parts';
+import { MessengersSettingsPanel } from '@features/notifications/parts';
 import { CalendarFeedPanel, GoogleCalendarPanel } from '@features/schedule/parts';
 import { SHARED_T } from '@shared/i18n/texts';
 import { Confirm } from '@shared/ui/confirm';
-import { Avatar } from '@shared/ui/avatar';
 import { Pane, Panes } from '@shared/ui/panes';
 import { BackupsApi } from './backups/backups-api';
 import { BackupsCard } from './backups/backups-card';
@@ -49,9 +47,9 @@ import { PageHeader } from '@shared/ui/page-header';
 import { T } from './i18n/texts';
 
 /**
- * The teacher's settings in seven categories (sketches Main, TabletSettings, PhoneSettings): from medium the
+ * The teacher's settings in six categories (sketches Main, TabletSettings, PhoneSettings): from medium the
  * list of the categories with their states and the chosen one (`/teacher/settings/:category`) beside it in
- * one pane; on compact `/teacher/settings` is the list (the account leads) and a category has «back» to it.
+ * one pane; on compact `/teacher/settings` is the list and a category has «back» to it.
  */
 @Component({
   selector: 'tb-settings-page',
@@ -60,12 +58,8 @@ import { T } from './i18n/texts';
     NgTemplateOutlet,
     RouterLink,
     Tag,
-    Avatar,
     Panes,
     Pane,
-    AccountNotifications,
-    AccountPanel,
-    NotificationsSection,
     TagsPanel,
     Card,
     LessonSettings,
@@ -143,28 +137,10 @@ import { T } from './i18n/texts';
         } @else if (open()) {
           <ng-container *ngTemplateOutlet="detail" />
         } @else {
-          <!-- the phone (sketch PhoneSettings): the account leads, the portal's categories follow -->
+          <!-- the phone (sketch PhoneSettings): the categories; the account has its own page -->
           <nav [attr.aria-label]="t.categories">
-            @if (user(); as user) {
-              <ul class="tb-settings__list">
-                <li>
-                  <a
-                    class="tb-settings__item tb-settings__current"
-                    routerLink="/teacher/settings/account"
-                  >
-                    <tb-avatar [name]="user.displayName" [photo]="user.avatar" />
-                    <span class="tb-settings__text">
-                      <span class="tb-settings__title">{{ user.displayName }}</span>
-                      <span class="tb-settings__summary">{{ t.accountLead }}</span>
-                    </span>
-                    <i class="tb-i tb-i-chevron_right" aria-hidden="true"></i>
-                  </a>
-                </li>
-              </ul>
-            }
-            <h2 class="tb-section-label tb-settings__group">{{ t.portal }}</h2>
             <ul class="tb-settings__list">
-              @for (item of portalItems; track item.id) {
+              @for (item of items; track item.id) {
                 <li>
                   <a class="tb-settings__item" [routerLink]="['/teacher/settings', item.id]">
                     <i class="tb-i tb-settings__icon {{ item.icon }}" aria-hidden="true"></i>
@@ -193,15 +169,6 @@ import { T } from './i18n/texts';
 
     <ng-template #detail>
       @switch (current().id) {
-        @case ('account') {
-          <div class="tb-stack">
-            <tb-account-panel>
-              <ng-template tbAccountNotifications let-teacher>
-                <tb-notifications-section [teacher]="teacher" />
-              </ng-template>
-            </tb-account-panel>
-          </div>
-        }
         @case ('portal') {
           <tb-portal-settings-card />
         }
@@ -411,23 +378,16 @@ import { T } from './i18n/texts';
         letter-spacing: var(--tb-tracking-label-l-emphasized);
       }
     }
-
-    /* the label of the portal's group on a phone (sketch PhoneSettings: the account row leads, tonal) */
-    .tb-settings__group {
-      margin: var(--tb-space-4) 0 var(--tb-space-2);
-    }
   `,
 })
 export class SettingsPage implements OnInit, CanLeave {
   protected readonly t = T.page;
   protected readonly items = CATEGORY_ITEMS;
-  protected readonly portalItems = CATEGORY_ITEMS.filter((item) => item.id !== 'account');
   private readonly api = inject(SettingsApi);
   private readonly aiApi = inject(AiApi);
   private readonly backupsApi = inject(BackupsApi);
   private readonly confirm = inject(Confirm);
   private readonly unsaved = inject(UnsavedChanges);
-  protected readonly user = inject(AuthService).user;
 
   /** Route parameter: the chosen category; none — the list (beside it the first category). */
   readonly category = input<string>();

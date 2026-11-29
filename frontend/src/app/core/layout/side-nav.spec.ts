@@ -116,11 +116,11 @@ describe('SideNav', () => {
     expect(chosen).toHaveBeenCalledOnce();
   });
 
-  it('keeps the account under the settings out of the settings item (except)', async () => {
-    const host = await render(false, '/teacher/settings/account');
+  it('lights only the account on its page, not the settings beside it', async () => {
+    const host = await render(false, '/teacher/account');
     fixture.componentRef.setInput('footer', [
       ...TEACHER_FOOTER_LINKS,
-      { label: 'Аккаунт', account: true, routerLink: '/teacher/settings/account' },
+      { label: 'Аккаунт', account: true, routerLink: '/teacher/account' },
     ]);
     await fixture.whenStable();
 

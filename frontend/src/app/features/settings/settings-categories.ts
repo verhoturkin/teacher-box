@@ -6,18 +6,10 @@ import { BackupInfo, MessengerStatus, NotificationsStatus } from './data-access/
 import { T } from './i18n/texts';
 
 /**
- * The categories of the settings in the order of the list (sketch `Changes`: 8 → 6 → 7); the address is
+ * The categories of the settings in the order of the list (sketch `Changes`: 8 → 6 → 7; the account has its own page); the address is
  * `/teacher/settings/<category>`.
  */
-export const CATEGORIES = [
-  'account',
-  'portal',
-  'lessons',
-  'students',
-  'messengers',
-  'ai',
-  'data',
-] as const;
+export const CATEGORIES = ['portal', 'lessons', 'students', 'messengers', 'ai', 'data'] as const;
 export type SettingsCategory = (typeof CATEGORIES)[number];
 
 export function isCategory(value: unknown): value is SettingsCategory {
@@ -50,15 +42,14 @@ const DAY = new Intl.DateTimeFormat(locale(), { day: 'numeric', month: 'long' })
 
 /** The first category: the detail of `/teacher/settings` beside the list. */
 export const FIRST_CATEGORY: CategoryItem = {
-  id: 'account',
-  icon: 'tb-i-badge',
-  title: t.account,
-  summary: t.accountSummary,
+  id: 'portal',
+  icon: 'tb-i-palette',
+  title: t.portal,
+  summary: t.portalSummary,
 };
 
 export const CATEGORY_ITEMS: readonly CategoryItem[] = [
   FIRST_CATEGORY,
-  { id: 'portal', icon: 'tb-i-palette', title: t.portal, summary: t.portalSummary },
   { id: 'lessons', icon: 'tb-i-event', title: t.lessons, summary: t.lessonsSummary },
   { id: 'students', icon: 'tb-i-sell', title: t.students, summary: t.studentsSummary },
   { id: 'messengers', icon: 'tb-i-forum', title: t.messengers, summary: t.messengersSummary },

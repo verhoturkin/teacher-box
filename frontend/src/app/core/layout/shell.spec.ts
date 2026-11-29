@@ -95,7 +95,7 @@ describe('Shell', () => {
     expect(links.map((a) => a.getAttribute('href'))).toEqual([
       '/teacher/settings',
       '/teacher/help',
-      '/teacher/settings/account',
+      '/teacher/account',
     ]);
     expect(links[2]?.getAttribute('aria-label')).toBe('Аккаунт: Анна Сергеевна');
   });
