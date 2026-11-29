@@ -69,7 +69,7 @@ test('sections lie on the page and the phone navigation has five sections', asyn
 }) => {
   await signIn(page, 'teacher', TEACHER_PASSWORD);
   // 356.2: what to send is in «Мой аккаунт»
-  await page.goto('/teacher/settings/account');
+  await page.goto('/teacher/account');
   await expect(page.locator('tb-notifications-section')).toContainText('Что присылать');
 
   const phone = await (await browser.newContext({ baseURL: BASE_URL, viewport: PHONE })).newPage();

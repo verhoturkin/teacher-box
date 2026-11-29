@@ -283,7 +283,8 @@ test('a held lesson with a plan reads «Прошли по плану» to the st
 
   // The student's history: both lessons read «Прошли по плану», the second lists its deviation.
   await startSession(page, boris.login, STUDENT_PASSWORD);
-  await page.goto('/cabinet/schedule');
+  // the history is the «История» tab of the side pane
+  await page.goto('/cabinet/schedule?tab=history');
   const history = page.getByRole('list', { name: 'История занятий' });
   await expect(history.getByText('Прошли по плану')).toHaveCount(2);
   await expect(history.getByText('Не по плану')).toHaveCount(1);

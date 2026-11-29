@@ -190,7 +190,11 @@ elevation with their values; springs —
     duration of each part and the 30 dp. Reduced motion keeps only the fades (**M3**). The bars
     show only their live new state (the old snapshot is hidden): one indicator, and it grows from
     its middle during the transition. Nothing moves on the first load and when only the query
-    changes (a tab, a filter); browsers without view transitions swap the page.
+    changes (a tab, a filter) — except a page that keeps the choice of its detail in the query
+    and marks it `data-tb-detail-params` (Materials: `course`, `tab`): beside the list that
+    change fades the detail. The pointer does not hit the page during a transition, so the
+    hover layer of the rail and of `tb-nav-menu` waits it out (`transition-delay`) instead of
+    vanishing and coming back. Browsers without view transitions swap the page.
     The parts get their `view-transition-name` only while `<html data-tb-page>` is set: a named
     element is a stacking context, and a sheet drawn inside the content sank under its scrim.
   - No transition or animation is timed by hand (`200ms`, `ease`, `cubic-bezier`): only the spring
@@ -490,8 +494,8 @@ for the active navigation item and checked states.
   the ☰ drawer, for every role: a 24 px `tb-avatar` (photo or initials) in place of the icon, the
   user's name as the label (two lines at most in the 96 px rail, never hyphenated; «Аккаунт» while
   the name is unknown), accessible name «Аккаунт: <имя>». It leads to
-  `/teacher/settings/account`, `/cabinet/account` or `/admin/account`; active as any item
-  (`NavItem.account`; `except` keeps the teacher's «Настройки» from lighting up with it). Theme,
+  `<area>/account` (`/teacher/account`, `/cabinet/account`, `/admin/account`); active as any item
+  (`NavItem.account`). Theme,
   language and «Выйти» live in «Мой аккаунт» (section «Оформление», `tb-segment-group`).
 - **Global search** (`core/search/global-search-view.ts`, teacher): in the top strip the **M3**
   docked search bar (as `tb-search-field`, §9, with the hint chip «Ctrl K» / «⌘ K») and under it the
@@ -606,7 +610,9 @@ Gallery: [`/gallery/frame`](../frontend/src/app/features/gallery/frame/).
   it, the last header action, filled. FAB only for create / record.
 - **FAB menu** `tb-fab-menu` (**M3E**): the FAB «+» (56 px, primary-container) opens up to six pills
   (56 px, full corners, primary-container, Title Medium, 24 px icon, 24 px padding, 4 px apart,
-  end-aligned) and turns into the round «Закрыть» (primary). Motion: state layers; pressed, the
+  end-aligned) and turns into the round «Закрыть» (primary, at every width; the full corner is
+  28 px, not 999 px, so the overshooting spring never dips to sharp corners). Motion: state
+  layers; pressed, the
   corner morphs large → medium and the FAB shrinks to 96 % on `--tb-spring-fast-spatial` (hover:
   elevation 4); the icon turns 90°; items enter one after another and leave on an effects spring.
   Esc, a tap outside, focus leaving or an item close it; focus goes to the first item and back; ↓ ↑

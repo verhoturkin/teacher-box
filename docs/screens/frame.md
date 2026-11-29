@@ -16,7 +16,7 @@ The shell (`core/layout/`: `shell.ts`, `teacher-layout.ts`, `student-layout.ts`,
   after each navigation) with a screen-reader line for the count.
 - «Аккаунт» (avatar + name, last in the bottom group and in the ☰ drawer) replaces the avatar menu
   of the top bar; the top bar keeps only the bell (and the teacher's search). It leads to
-  `/teacher/settings/account`, `/cabinet/account`, `/family/<id>/account` or `/admin/account`.
+  `/teacher/account`, `/cabinet/account`, `/family/<id>/account` or `/admin/account`.
 - A student whose payments the teacher hid (452.3) has no Payments item ([family](family.md)).
 - There is no Notifications, Calls or AI section (ADR-0048): the inbox is the bell's sheet
   ([notifications](notifications.md)), integrations live in teacher [settings](settings.md).

@@ -13,15 +13,14 @@ lesson materials are not on the home page: they stay in the lesson and in «Ма
 ## Schedule
 
 `schedule/student/my-schedule-page.ts`: the teacher's grid ([schedule](schedule.md)) with a
-supporting pane — mini-month, upcoming lessons, requests, history and the calendar subscription;
-compact starts with the day agenda, and there the sections have no tonal block of their own: titles
-and list items stand on the page — the items are tonal (`surface-container`, not the white
-lowest container; the lowest one only on the wide tonal pane), the subscription is the plain
-outlined card. The history shows
-only the summary (no plan, no private note); `/cabinet/schedule?lesson=<id>` opens the lesson's
-card. A prepared lesson has the
-read-only row «План: <title>» ([schedule](schedule.md#lesson-plan)) that opens in place: text,
-textbook pages to open or download, videos with the player.
+supporting pane in the shared `tb-pane` surface, as the teacher's (471.1): the mini-month in its
+header, then fixed tabs (`tb-tabs--fixed`) «Предстоящие» — upcoming lessons and requests — and
+«История» — the held lessons with «Показать ещё» (`?tab=history`, the default left out; 471.2).
+Compact starts with the day agenda; the tabs and their lists follow it on the page, the items tonal
+(`surface-container`). The calendar subscription is in «Мой аккаунт» (below). The history shows only
+the summary (no plan, no private note); `/cabinet/schedule?lesson=<id>` opens the lesson's card. A
+prepared lesson has the read-only row «План: <title>» ([schedule](schedule.md#lesson-plan)) that
+opens in place: text, textbook pages to open or download, videos with the player.
 
 ## Homework
 
@@ -50,9 +49,12 @@ The same pages serve the parent's [family cabinet](family.md) read-only.
 
 ## Account
 
-`/cabinet/account` (`account/account-page.ts` → `AccountPanel` of `identity`): profile, sign-in,
-appearance and notifications (`notifications/account/notifications-section.ts`). The teacher's
-account category is the same panel.
+`/cabinet/account`, `/teacher/account`, `/family/<id>/account`, `/admin/account`
+(`account/account-page.ts` → `AccountPanel` of `identity`): profile, sign-in, appearance and
+notifications (`notifications/account/notifications-section.ts`); the teacher's adds the row for bot
+actions. The old `/teacher/settings/account` redirects to `/teacher/account`. A student and a parent
+(`/family/<id>/account`, the parent's feed of all children) have the card «Подписка на календарь»
+under the panel (`schedule/ui/calendar-feed-panel.ts`, moved from the schedule's side pane).
 
 - **Parents:** a student with parents sees a tile «Родитель: Анна» / «Родители: Анна и Олег» in the
   profile card (`GET /api/me/guardians`, names only; nothing when there are none or the read

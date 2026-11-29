@@ -7,7 +7,6 @@ import { MessageService } from 'primeng/api';
 import { BehaviorSubject } from 'rxjs';
 import { bodyText, buttonByText, hostElement, readableText, requireElement } from '@testing/dom';
 import {
-  calendarFeed,
   changeRequest,
   groupLesson,
   scheduleSettings,
@@ -91,7 +90,6 @@ describe('MySchedulePage', () => {
     backend.expectOne((r) => r.url === '/api/me/schedule/history').flush(history);
     backend.expectOne('/api/me/schedule/settings').flush(scheduleSettings());
     backend.expectOne('/api/me/schedule/requests').flush(requests);
-    backend.expectOne('/api/me/schedule/feed').flush(calendarFeed());
     await fixture.whenStable();
     for (const request of lessonRequests()) {
       request.flush(lessons);
@@ -238,7 +236,6 @@ describe('MySchedulePage', () => {
   it('shows a failed load with «Повторить», not «no lessons»', async () => {
     fixture.detectChanges();
     backend.expectOne('/api/me/schedule/requests').flush([]);
-    backend.expectOne('/api/me/schedule/feed').flush(calendarFeed());
     await fixture.whenStable();
     for (const request of lessonRequests()) {
       request.flush([]);
@@ -483,7 +480,6 @@ describe('MySchedulePage lesson summaries', () => {
     backend.expectOne((r) => r.url === '/api/me/schedule/history').flush(history);
     backend.expectOne('/api/me/schedule/settings').flush(scheduleSettings());
     backend.expectOne('/api/me/schedule/requests').flush([]);
-    backend.expectOne('/api/me/schedule/feed').flush(calendarFeed());
     await fixture.whenStable();
     for (const request of backend.match((r) => r.url === '/api/me/schedule/lessons')) {
       request.flush(lessons);
@@ -492,7 +488,41 @@ describe('MySchedulePage lesson summaries', () => {
       request.flush([]);
     }
     await fixture.whenStable();
+    openHistory();
+    await fixture.whenStable();
   }
+
+  function openHistory(): void {
+    const tab = historyTab();
+    expect(tab, 'the tab «История»').toBeDefined();
+    tab?.click();
+  }
+
+  function historyTab(): HTMLElement | undefined {
+    return [...hostElement(fixture).querySelectorAll<HTMLElement>('[role="tab"]')].find(
+      (tab) => tab.textContent.trim() === 'История',
+    );
+  }
+
+  it('keeps the history in its own tab, named in the address', async () => {
+    fixture.detectChanges();
+    backend.expectOne((r) => r.url === '/api/me/schedule/history').flush([held()]);
+    backend.expectOne('/api/me/schedule/settings').flush(scheduleSettings());
+    backend.expectOne('/api/me/schedule/requests').flush([]);
+    for (const request of backend.match(() => true)) {
+      request.flush([]);
+    }
+    await fixture.whenStable();
+    expect(historyRows()).toBe(0);
+    expect(bodyText()).toContain('Ближайшие занятия');
+
+    openHistory();
+    await fixture.whenStable();
+
+    expect(historyRows()).toBe(1);
+    expect(bodyText()).not.toContain('Ближайшие занятия');
+    expect(TestBed.inject(Router).url).toContain('tab=history');
+  });
 
   function historyRows(): number {
     return hostElement(fixture).querySelectorAll('ul[aria-label="История занятий"] > li').length;
@@ -597,7 +627,6 @@ describe('MySchedulePage lesson summaries', () => {
       .flush({ ...lesson, summary: 'Итоги по ссылке' });
     backend.expectOne('/api/me/schedule/settings').flush(scheduleSettings());
     backend.expectOne('/api/me/schedule/requests').flush([]);
-    backend.expectOne('/api/me/schedule/feed').flush(calendarFeed());
     await fixture.whenStable();
 
     expect(bodyText()).toContain('Итоги по ссылке');
@@ -612,7 +641,6 @@ describe('MySchedulePage lesson summaries', () => {
       .flush(null, { status: 404, statusText: 'Not Found' });
     backend.expectOne('/api/me/schedule/settings').flush(scheduleSettings());
     backend.expectOne('/api/me/schedule/requests').flush([]);
-    backend.expectOne('/api/me/schedule/feed').flush(calendarFeed());
     await fixture.whenStable();
 
     expect(bodyText()).not.toContain('Что прошли');
@@ -639,14 +667,11 @@ describe('nextMonday', () => {
     expect(toIsoDate(nextMonday(new Date(2026, 9, 4, 0, 5)))).toBe('2026-10-05');
   });
 
-  it('keeps the rows tonal on a phone: the lightest container only on the wide tonal pane', () => {
+  it('keeps the side pane in the shared pane surface, as the teacher schedule', () => {
     const cmp: unknown = Reflect.get(MySchedulePage, 'ɵcmp');
     const styles: unknown = typeof cmp === 'object' && cmp ? Reflect.get(cmp, 'styles') : [];
     const css = Array.isArray(styles) ? styles.map(String).join('') : '';
-    const lowest = css.indexOf('--tb-list-item: var(--p-md-surface-container-lowest)');
-    const wide = css.lastIndexOf('@media (width >= 37.5em)', lowest);
-    expect(lowest).toBeGreaterThan(-1);
-    expect(wide).toBeGreaterThan(-1);
-    expect(css.slice(wide, lowest)).not.toContain('}');
+    expect(css).not.toContain('tb-my-schedule-side');
+    expect(css).not.toContain('--tb-list-item');
   });
 });

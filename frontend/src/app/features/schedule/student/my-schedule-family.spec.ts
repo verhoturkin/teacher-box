@@ -2,12 +2,7 @@ import { HttpTestingController } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CHILD_ID, familyScopeOf } from '@testing/family-fixtures';
 import { buttonByText, hostElement, readableText } from '@testing/dom';
-import {
-  calendarFeed,
-  changeRequest,
-  scheduleSettings,
-  scheduledLesson,
-} from '@testing/schedule-fixtures';
+import { changeRequest, scheduleSettings, scheduledLesson } from '@testing/schedule-fixtures';
 import { testProviders } from '@testing/setup';
 import { ScheduledLesson } from '../data-access/schedule.models';
 import { MySchedulePage } from './my-schedule-page';
@@ -40,7 +35,6 @@ describe('MySchedulePage in the family cabinet', () => {
     fixture.detectChanges();
     backend.expectOne((r) => r.url === `${BASE}/history`).flush([]);
     backend.expectOne(`${BASE}/settings`).flush(scheduleSettings());
-    backend.expectOne('/api/guardian/schedule/feed').flush(calendarFeed({ enabled: false }));
     backend.expectOne(`${BASE}/requests`).flush(requests);
     await fixture.whenStable();
     for (const request of backend.match((r) => r.url === `${BASE}/lessons`)) {
@@ -73,7 +67,8 @@ describe('MySchedulePage in the family cabinet', () => {
     expect(text).toContain('Запрос родителя (Анна)');
     expect(text).toContain('Отозвать');
     expect(host.querySelector('a[href="https://zoom.us/j/1"]')).toBeNull();
-    expect(text).toContain('Занятия всех ваших детей могут появляться в одном календаре');
+    // the subscription is in «Мой аккаунт» (471.2)
+    expect(host.querySelector('tb-calendar-feed-panel')).toBeNull();
 
     // the sheet of the lesson: no link of the call, the request can be withdrawn
     fixture.componentInstance.openSheet(lesson);

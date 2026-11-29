@@ -5,6 +5,7 @@ import { Role } from '@core/auth/auth.models';
 import { authResponse } from '@testing/auth';
 import { hostElement } from '@testing/dom';
 import { preferences } from '@testing/notification-fixtures';
+import { calendarFeed } from '@testing/schedule-fixtures';
 import { testProviders } from '@testing/setup';
 import { AccountPage } from './account-page';
 
@@ -33,6 +34,7 @@ describe('AccountPage', () => {
     // the administrator has no messengers
     expect(host.querySelector('tb-notifications-section')).toBeNull();
     expect(host.querySelector('tb-help-button')).toBeNull();
+    expect(host.querySelector('tb-calendar-feed-panel')).toBeNull();
     backend.verify();
   });
 
@@ -54,6 +56,8 @@ describe('AccountPage', () => {
     backend.expectOne('/api/me/channels').flush([]);
     backend.expectOne('/api/me/push/subscriptions').flush([]);
     backend.expectOne('/api/me/notifications/preferences').flush(preferences());
+    // the test has no family scope: the feed panel asks the student's address
+    backend.expectOne('/api/me/schedule/feed').flush(calendarFeed({ enabled: false }));
     backend
       .expectOne('/api/guardian/notifications/preferences')
       .flush({ disabledCategories: ['PAYMENTS'] });
@@ -87,8 +91,12 @@ describe('AccountPage', () => {
     backend.expectOne('/api/me/channels').flush([]);
     backend.expectOne('/api/me/push/subscriptions').flush([]);
     backend.expectOne('/api/me/notifications/preferences').flush(preferences());
+    backend.expectOne('/api/me/schedule/feed').flush(calendarFeed({ enabled: false }));
+    await settle();
 
     expect(host.querySelector('tb-account-panel tb-notifications-section')).not.toBeNull();
+    // the subscription to the schedule moved here from the schedule's side pane (471.2)
+    expect(host.textContent).toContain('Подписка на календарь');
     expect(host.querySelector('tb-help-button[topic="cabinet/login"]')).not.toBeNull();
     expect(host.textContent).toContain('Изменения сохраняются сразу');
     backend.verify();

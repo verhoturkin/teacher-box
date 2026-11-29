@@ -31,7 +31,7 @@ test('the language chosen in the interface goes to the account', async ({ page, 
   await expect(page.getByRole('region', { name: 'Today', exact: true })).toBeVisible();
   await expect.poll(() => accountLanguage(request)).toBe('en');
 
-  await page.goto('/teacher/settings/account');
+  await page.goto('/teacher/account');
   await page.locator('#account-language').click();
   await page.getByRole('option', { name: 'Русский' }).click();
   await expect.poll(() => accountLanguage(request)).toBe('ru');
@@ -61,7 +61,7 @@ test('the account item opens «Мой аккаунт»: theme switch and sign ou
   await page.setViewportSize({ width: 1280, height: 900 });
   await startSession(page, 'teacher', TEACHER_PASSWORD);
   await page.locator('a[aria-label^="Аккаунт"]').click();
-  await expect(page).toHaveURL(/\/teacher\/settings\/account$/);
+  await expect(page).toHaveURL(/\/teacher\/account$/);
   await page.getByRole('button', { name: 'Тёмная' }).click();
   await expect(page.locator('html')).toHaveClass(/tb-dark/);
   await page.getByRole('button', { name: 'Светлая' }).click();

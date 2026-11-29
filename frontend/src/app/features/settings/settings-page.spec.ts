@@ -1,8 +1,7 @@
 import { HttpTestingController } from '@angular/common/http/testing';
-import { Provider, signal } from '@angular/core';
+import { Provider } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ConfirmationService, MessageService } from 'primeng/api';
-import { AuthService } from '@core/auth/auth.service';
 import { PageDetail } from '@core/routing/page-detail';
 import { UnsavedChanges } from '@core/routing/unsaved-changes';
 import { buttonByText, hostElement, readableText, requireElement, typeInto } from '@testing/dom';
@@ -58,9 +57,6 @@ describe('SettingsPage', () => {
   /** Answers what the panels of a category ask for. */
   function flushCategory(category: SettingsCategory): void {
     switch (category) {
-      case 'account':
-        backend.expectOne('/api/me');
-        break;
       case 'portal':
         backend.expectOne('/api/teacher/portal').flush(portalSettings());
         break;
@@ -163,11 +159,11 @@ describe('SettingsPage', () => {
     fixture.destroy();
   });
 
-  it('lists the seven categories with their states, the failed deliveries counted', async () => {
-    const host = await render(1200, undefined, 'account');
+  it('lists the six categories with their states, the failed deliveries counted', async () => {
+    const host = await render(1200, undefined, 'portal');
 
     const list = readableText(requireElement(host, 'nav', HTMLElement));
-    expect(list).toContain('Мой аккаунт Профиль, уведомления, вход');
+    expect(list).not.toContain('Мой аккаунт');
     expect(list).toContain('Портал Название, логотип, цвет');
     expect(list).toContain('Занятия Пояс, цена, правила, календарь');
     expect(list).toContain('Ученики Теги: уровень, класс, формат');
@@ -179,7 +175,6 @@ describe('SettingsPage', () => {
       link.getAttribute('href'),
     );
     expect(links).toEqual([
-      '/teacher/settings/account',
       '/teacher/settings/portal',
       '/teacher/settings/lessons',
       '/teacher/settings/students',
@@ -189,15 +184,14 @@ describe('SettingsPage', () => {
     ]);
   });
 
-  it('keeps the list and the account in one pane of /teacher/settings from expanded', async () => {
-    const host = await render(1200, undefined, 'account');
+  it('keeps the list and the portal in one pane of /teacher/settings from expanded', async () => {
+    const host = await render(1200, undefined, 'portal');
 
     expect(panes(host)).toHaveLength(1);
     expect(host.querySelector('h1')?.textContent).toContain('Настройки');
-    expect(readableText(host)).toContain('Изменения сохраняются сразу');
-    expect(host.querySelector('tb-account-panel')).not.toBeNull();
-    expect(current(host)).toBe('Мой аккаунт');
-    expect(TestBed.inject(PageDetail).value()).toBe('Мой аккаунт');
+    expect(host.querySelector('#portal')).not.toBeNull();
+    expect(current(host)).toBe('Портал');
+    expect(TestBed.inject(PageDetail).value()).toBe('Портал');
   });
 
   it('does not promise saving at once in the portal: it has its own «Сохранить»', async () => {
@@ -221,26 +215,18 @@ describe('SettingsPage', () => {
     expect(host.querySelector('.tb-page-header__back')).toBeNull();
   });
 
-  it('leads the list with the account at 599 px, the portal’s categories follow', async () => {
-    const user = signal({ displayName: 'Елена Викторовна', avatar: null });
-    const host = await render(599, undefined, null, STATUS, [
-      { provide: AuthService, useValue: { user } },
-    ]);
+  it('shows only the list of the categories at 599 px, without the account', async () => {
+    const host = await render(599, undefined, null);
 
     expect(panes(host)).toHaveLength(1);
     const lists = host.querySelectorAll<HTMLElement>('nav ul');
-    expect(lists).toHaveLength(2);
-    expect(readableText(lists[0] ?? host)).toBe(
-      'ЕВ Елена Викторовна Мой аккаунт · уведомления, вход, тема',
-    );
-    expect(host.querySelector('nav h2')?.textContent).toContain('Портал');
-    const portal = readableText(lists[1] ?? host);
-    expect(portal).toContain('Оформление портала Название, логотип, цвет');
-    expect(portal).toContain('Мессенджеры 2 не доставлено 2');
-    expect(portal).not.toContain('Мой аккаунт');
-    expect(host.querySelectorAll('nav .tb-i-chevron_right')).toHaveLength(7);
+    expect(lists).toHaveLength(1);
+    const list = readableText(lists[0] ?? host);
+    expect(list).toContain('Оформление портала Название, логотип, цвет');
+    expect(list).toContain('Мессенджеры 2 не доставлено 2');
+    expect(list).not.toContain('Мой аккаунт');
+    expect(host.querySelectorAll('nav .tb-i-chevron_right')).toHaveLength(6);
     expect(current(host)).toBeUndefined();
-    expect(host.querySelector('tb-account-panel')).toBeNull();
     expect(TestBed.inject(PageDetail).value()).toBeNull();
   });
 

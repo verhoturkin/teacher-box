@@ -339,16 +339,10 @@ export class Shell {
   protected isActive(item: NavItem): boolean {
     return isNavActive(item, this.url());
   }
-  /** The teacher's account is a category of the settings; the others have a page of their own. */
-  private readonly accountLink = computed(() => {
-    const home = this.homeLink();
-    return home === '/teacher' ? '/teacher/settings/account' : `${home}/account`;
-  });
-
   /** The bottom group of the rail: the settings of the area, the help, the account (spec §3.2). */
   protected readonly footer = computed<MenuItem[]>(() => [
     ...this.footerLinks(),
     { label: T.help, icon: 'tb-i tb-i-help', routerLink: `${this.homeLink()}/help` },
-    { label: T.account, account: true, routerLink: this.accountLink() },
+    { label: T.account, account: true, routerLink: `${this.homeLink()}/account` },
   ]);
 }
