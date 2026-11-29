@@ -23,41 +23,13 @@ don't read them unless the task needs history.
   `archive/plans/vX.Y.Z.md`, add a row to `archive/plans/README.md`, move unfinished items to
   Backlog. This file keeps only unreleased work and the Backlog.
 
-## Next release
-
-Goals: the teacher's check of 0.62.3 — panes of one colour, a calmer student schedule pane, the
-FAB and nav menu motion, the teacher's account apart from the settings.
-
-### 471. Teacher's check of 0.62.3 (F)
-
-- [x] 471.1 **F** The student's schedule side pane drops its own `surface-container-low` and
-  list-row tone and takes the shared `tb-pane` surface, as the teacher's schedule
-  (`schedule/student/my-schedule-page.ts`). *simple*
-- [x] 471.2 **F** The same side pane under the mini-month gets fixed tabs «Предстоящие» (upcoming
-  lessons, requests) and «История» (`?tab=history`); the calendar subscription moves to «Мой
-  аккаунт» of a student and a parent (`account/account-page.ts`); screens, wiki and help follow.
-  *simple*
-- [x] 471.3 **F** FAB: the open FAB of `tb-fab-menu` rounds with a real radius (half its height), so
-  the overshooting spring no longer flashes sharp corners on a press; open, it turns primary at
-  every width, the rail too (`shared/ui/fab-menu.ts`). *simple*
-- [x] 471.4 **F** The hovered state layer of the rail and of `tb-nav-menu` survives a page
-  transition (`styles/_motion.scss`: `transition-delay` while `data-tb-page` is set); a choice of
-  the Materials detail in the query (`course`, `tab`) fades the detail pane
-  (`data-tb-detail-params`, `core/routing/page-transitions.ts` `pageMotion`,
-  `features/materials/materials-page.ts`). *simple*
-- [x] 471.5 **F** The teacher's «Аккаунт» is a page of its own, `/teacher/account`
-  (`features/account/account-page.ts`, like the student's and the parent's), so it no longer
-  leads where «Настройки» does: the `account` category and its phone row leave
-  `settings-categories.ts` / `settings-page.ts` (the bare `/teacher/settings` opens «Портал»),
-  `shell.ts` links `<area>/account` for every role, `NavItem.except` is gone, and the old
-  `/teacher/settings/account` redirects (`app.routes.ts`). Help «Настройки», wiki, screens updated.
-  *simple*
-
 ## Backlog
 
 Feature proposals with detailed plans (progress report, packages, invoices, parents, quizzes,
 self-booking, calls, spaced repetition) — [`roadmap/`](roadmap/README.md); move one here as a
 release when the teacher picks it.
+
+Left from 0.62.4 (471): the e2e suite was only type-checked, not run.
 
 Left from 0.62.3 (470): the dialog and the courses menu were not checked live in the browser;
 `favicon.ico` and `apple-touch-icon.png` were drawn by a script from the glyph outline, the `.ico`

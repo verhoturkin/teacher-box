@@ -97,7 +97,10 @@ test('the teacher writes a summary: it saves itself, the student sees it in the 
   await student.setViewportSize({ width: 1440, height: 900 });
   await startSession(student, `sum-${RUN}`, STUDENT_PASSWORD);
   await student.goto('/cabinet/schedule');
-  await expect(student.getByRole('heading', { name: 'История занятий' })).toBeVisible();
+  // the history is a tab of the side pane, next to «Предстоящие»
+  await student.getByRole('tab', { name: 'История' }).click();
+  await expect(student).toHaveURL(/\/cabinet\/schedule\?tab=history$/);
+  await expect(student.getByRole('list', { name: 'История занятий' })).toBeVisible();
   await expect(student.getByText(COVERED)).toBeVisible();
 
   // another student sees no part of it
