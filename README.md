@@ -99,10 +99,11 @@ curl -fsSL https://raw.githubusercontent.com/verhoturkin/teacher-box/main/script
 
 ## Скриншоты
 
-Интерфейс версии 0.48.1. Все имена, контакты, занятия и оплаты на снимках вымышлены.
+Интерфейс версии 0.62.3. Все имена, контакты, занятия и оплаты на снимках вымышлены.
 
-На демонстрационном портале — восемь учеников, три группы, индивидуальные и групповые занятия,
-работы на проверке и доработке, мини-тест, оплаты и долги, совместные доски и учебники.
+На демонстрационном портале — двенадцать учеников, четыре группы, курсы, индивидуальные и групповые
+занятия, планы уроков, работы на проверке и доработке, мини-тест, оплаты и долги, совместные
+доски, учебники, кабинет родителя и страница администратора.
 
 <details>
 <summary><b>Кабинет учителя · занятия и ученики</b></summary>
@@ -144,10 +145,24 @@ alt="Группа: состав и общие занятия" loading="lazy">
 </a><br><sub>Группа: состав и общие занятия</sub>
 </td>
 <td width="50%" align="center">
+<a href="docs/assets/readme/student-summary.png">
+<img src="docs/assets/readme/student-summary.png"
+alt="Итоги за период по ученику: занятия и задания" loading="lazy">
+</a><br><sub>Итоги за период по ученику: занятия и задания</sub>
+</td>
+</tr>
+<tr>
+<td width="50%" align="center">
 <a href="docs/assets/readme/settings.png">
 <img src="docs/assets/readme/settings.png"
 alt="Настройки занятий, календаря и звонков" loading="lazy">
 </a><br><sub>Настройки занятий, календаря и звонков</sub>
+</td>
+<td width="50%" align="center">
+<a href="docs/assets/readme/admin-status.png">
+<img src="docs/assets/readme/admin-status.png"
+alt="Кабинет администратора: состояние портала и диагностика" loading="lazy">
+</a><br><sub>Кабинет администратора: состояние портала и диагностика</sub>
 </td>
 </tr>
 </table>
@@ -269,6 +284,20 @@ alt="Учебники и рабочие тетради" loading="lazy">
 </a><br><sub>Учебники и рабочие тетради</sub>
 </td>
 <td width="50%" align="center">
+<a href="docs/assets/readme/lesson-plans.png">
+<img src="docs/assets/readme/lesson-plans.png"
+alt="Курсы и планы уроков" loading="lazy">
+</a><br><sub>Курсы и планы уроков</sub>
+</td>
+</tr>
+<tr>
+<td width="50%" align="center">
+<a href="docs/assets/readme/lesson-plan-editor.png">
+<img src="docs/assets/readme/lesson-plan-editor.png"
+alt="Редактор плана урока с учебниками" loading="lazy">
+</a><br><sub>Редактор плана урока с учебниками</sub>
+</td>
+<td width="50%" align="center">
 <a href="docs/assets/readme/ai.png">
 <img src="docs/assets/readme/ai.png"
 alt="Настройки ИИ-помощника" loading="lazy">
@@ -294,7 +323,7 @@ alt="Мини-тест с выбором ответа и автоматичес�
 </details>
 
 <details>
-<summary><b>Кабинет ученика</b></summary>
+<summary><b>Кабинет ученика и родителя</b></summary>
 
 <table>
 <tr>
@@ -305,39 +334,48 @@ alt="Главная: ближайшее занятие, задания и бал
 </a><br><sub>Главная: ближайшее занятие, задания и баланс</sub>
 </td>
 <td width="50%" align="center">
+<a href="docs/assets/readme/family-home.png">
+<img src="docs/assets/readme/family-home.png"
+alt="Кабинет родителя: расписание, задания и оплаты ребёнка" loading="lazy">
+</a><br><sub>Кабинет родителя: расписание, задания и оплаты ребёнка</sub>
+</td>
+</tr>
+<tr>
+<td width="50%" align="center">
 <a href="docs/assets/readme/cabinet-schedule.png">
 <img src="docs/assets/readme/cabinet-schedule.png"
 alt="Личное расписание ученика" loading="lazy">
 </a><br><sub>Личное расписание ученика</sub>
 </td>
-</tr>
-<tr>
 <td width="50%" align="center">
 <a href="docs/assets/readme/cabinet-homework.png">
 <img src="docs/assets/readme/cabinet-homework.png"
 alt="Задания ученика и результаты проверки" loading="lazy">
 </a><br><sub>Задания ученика и результаты проверки</sub>
 </td>
+</tr>
+<tr>
 <td width="50%" align="center">
 <a href="docs/assets/readme/cabinet-billing.png">
 <img src="docs/assets/readme/cabinet-billing.png"
 alt="История занятий и оплат" loading="lazy">
 </a><br><sub>История занятий и оплат</sub>
 </td>
-</tr>
-<tr>
 <td width="50%" align="center">
 <a href="docs/assets/readme/cabinet-materials.png">
 <img src="docs/assets/readme/cabinet-materials.png"
 alt="Доступные ученику доски и учебники" loading="lazy">
 </a><br><sub>Доступные ученику доски и учебники</sub>
 </td>
+</tr>
+<tr>
 <td width="50%" align="center">
 <a href="docs/assets/readme/cabinet-notifications.png">
 <img src="docs/assets/readme/cabinet-notifications.png"
 alt="Уведомления о заданиях, оплатах и сообщения учителя" loading="lazy">
 </a><br><sub>Уведомления о заданиях, оплатах и сообщения учителя</sub>
 </td>
+<td></td>
 </tr>
 </table>
 
