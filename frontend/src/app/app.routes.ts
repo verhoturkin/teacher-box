@@ -339,6 +339,8 @@ export const routes: Routes = [
       },
       // the rooms are in the cards and the lessons; calls are in «Занятия» of the settings (357.1)
       { path: 'calls', redirectTo: 'settings/lessons' },
+      // the teacher's account was a category of the settings until it got its own page
+      { path: 'settings/account', redirectTo: 'account' },
       {
         // `/teacher/settings[/:category]`: list-detail of the categories (redesign spec §10.3)
         path: 'settings',
@@ -364,8 +366,11 @@ export const routes: Routes = [
         data: { area: 'teacher' },
         loadComponent: helpPage,
       },
-      // the teacher's «Мой аккаунт» is a category of the settings (234.1)
-      { path: 'account', redirectTo: 'settings/account' },
+      {
+        path: 'account',
+        title: N.account,
+        loadComponent: accountPage,
+      },
       {
         path: '**',
         title: N.notFound,

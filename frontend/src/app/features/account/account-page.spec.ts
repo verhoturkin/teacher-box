@@ -95,7 +95,7 @@ describe('AccountPage', () => {
     await settle();
 
     expect(host.querySelector('tb-account-panel tb-notifications-section')).not.toBeNull();
-    // the subscription to the schedule moved here from the schedule's side pane (481.4)
+    // the subscription to the schedule moved here from the schedule's side pane (471.2)
     expect(host.textContent).toContain('Подписка на календарь');
     expect(host.querySelector('tb-help-button[topic="cabinet/login"]')).not.toBeNull();
     expect(host.textContent).toContain('Изменения сохраняются сразу');

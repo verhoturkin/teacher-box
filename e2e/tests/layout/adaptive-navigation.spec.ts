@@ -68,7 +68,7 @@ test('dark content panes remain distinct from the window outside compact layouts
   page,
 }, testInfo) => {
   await signIn(page);
-  await page.goto('/teacher/settings/account');
+  await page.goto('/teacher/account');
   await page.getByRole('button', { name: 'Тёмная' }).click();
   await expect(page.locator('html')).toHaveClass(/tb-dark/);
 

@@ -993,6 +993,27 @@ const CHECK_062: Readonly<Record<string, readonly (readonly [string, string, str
 };
 
 /** «Что прошли» in the lesson card: the toggle, the autosave, nothing sent (469.2–469.3): [topic, baseline, now]. */
+/** 471.5: the teacher's account has a page of its own and left the settings. */
+const OWN_ACCOUNT: Readonly<Record<string, readonly (readonly [string, string, string])[]>> = {
+  'teacher.ru': [
+    [
+      'settings',
+      '- **Мой аккаунт** — «Профиль» (фото, имя), «Вход» (логин, «Сменить…» пароль, «Выйти»), «Оформление» (тема и язык) и «Уведомления»: куда присылать, что присылать, тихие часы. Изменения сохраняются сразу. Тот же раздел открывается пунктом с вашим именем внизу панели слева (на телефоне — под кнопкой ☰).\n',
+      '«Мой аккаунт» — отдельная страница, её открывает пункт с вашим именем внизу панели слева (на телефоне — под кнопкой ☰): «Профиль» (фото, имя), «Вход» (логин, «Сменить…» пароль, «Выйти»), «Оформление» (тема и язык) и «Уведомления»: куда присылать, что присылать, тихие часы. Изменения сохраняются сразу.\n\n',
+    ],
+  ],
+  'teacher.en': [
+    [
+      'settings',
+      '- **My account:** Profile (photo, name), Sign-in (username, password, sign out), Appearance (theme and language) and Notifications (where and what to send, quiet hours). Changes save immediately. You can also open it by selecting your name in navigation.\n',
+      '“My account” is a page of its own: select your name at the bottom of the navigation (on a phone, under ☰). It holds Profile (photo, name), Sign-in (username, password, sign out), Appearance (theme and language) and Notifications (where and what to send, quiet hours). Changes save immediately.\n\n',
+    ],
+  ],
+};
+const OWN_ACCOUNT_SUMMARY: Readonly<Record<string, string>> = {
+  'teacher.ru': 'Портал, занятия, ученики, мессенджеры, ИИ-помощник, данные',
+};
+
 const SUMMARY_CARD: Readonly<Record<string, readonly (readonly [string, string, string])[]>> = {
   'teacher.ru': [
     [
@@ -1391,7 +1412,7 @@ const BY_PLAN: Readonly<Record<string, readonly (readonly [string, string, strin
   ],
 };
 
-/** Tabs «Предстоящие · История», the subscription in «Мой аккаунт» (481.4): [topic, baseline, now]. */
+/** Tabs «Предстоящие · История», the subscription in «Мой аккаунт» (471.2): [topic, baseline, now]. */
 const SCHEDULE_TABS: Readonly<Record<string, readonly (readonly [string, string, string])[]>> = {
   'student.ru': [
     [
@@ -1537,6 +1558,7 @@ describe('help articles after the split into one file per topic', () => {
       ...(CHECK_062[name] ?? []),
       ...(SUMMARY_CARD[name] ?? []),
       ...(SCHEDULE_TABS[name] ?? []),
+      ...(OWN_ACCOUNT[name] ?? []),
     ]) {
       // several reviews of one topic apply in turn
       const reviewed = expected[topic];
@@ -1544,6 +1566,11 @@ describe('help articles after the split into one file per topic', () => {
         expect(reviewed['body']).toContain(before);
         expected[topic] = { ...reviewed, body: reviewed['body'].replace(before, after) };
       }
+    }
+    const settingsSummary = OWN_ACCOUNT_SUMMARY[name];
+    const settings = expected['settings'];
+    if (settingsSummary !== undefined && isRecord(settings)) {
+      expected['settings'] = { ...settings, summary: settingsSummary };
     }
     // 469.1: «промт» is spelt «промпт» everywhere
     for (const [topic, reviewed] of Object.entries(expected)) {

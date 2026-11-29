@@ -2,8 +2,8 @@
 
 `/teacher/settings[/:category]` (`features/settings/`: `settings.routes.ts`,
 `settings-categories.ts`, `settings-page.ts`; boards `docs/sketches/settings/` 1–6, 10, 13, 14, 16,
-17). List-detail with `medium="two"`; from expanded the bare address opens the account; on a phone
-the account leads the list as its own row.
+17). List-detail with `medium="two"`; from expanded the bare address opens the portal; on a phone
+the list alone. The account is not a category: it has its own page ([cabinet](cabinet.md#account)).
 
 - **Rows show state, not contents** (messenger works, last backup, AI usage); until it loads, what
   the category holds. Messengers carry a badge of failed deliveries.
@@ -13,8 +13,6 @@ the account leads the list as its own row.
 
 ## Categories
 
-- **Account:** the student's `AccountPanel` ([cabinet](cabinet.md#account)) plus the teacher's row
-  for bot actions.
 - **Portal** (board 2): the draft drives a light and a dark preview; from a 48 em container the
   first two cards stack left and the preview spans both rows (*ours*). The only explicit save: a row
   says what changed, and leaving asks. Branding: [design-system §15](../design-system.md).

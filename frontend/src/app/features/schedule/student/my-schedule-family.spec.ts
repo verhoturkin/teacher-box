@@ -67,7 +67,7 @@ describe('MySchedulePage in the family cabinet', () => {
     expect(text).toContain('Запрос родителя (Анна)');
     expect(text).toContain('Отозвать');
     expect(host.querySelector('a[href="https://zoom.us/j/1"]')).toBeNull();
-    // the subscription is in «Мой аккаунт» (481.4)
+    // the subscription is in «Мой аккаунт» (471.2)
     expect(host.querySelector('tb-calendar-feed-panel')).toBeNull();
 
     // the sheet of the lesson: no link of the call, the request can be withdrawn

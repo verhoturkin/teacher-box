@@ -128,11 +128,11 @@ test('the teacher sees the student photo in the list of students', async ({ page
   await expect(row.locator('tb-avatar img')).toBeVisible();
 });
 
-test('the teacher sets a photo in «Мой аккаунт» of the settings', async ({ page }) => {
-  // 234.1: the account is the detail pane beside the categories
+test('the teacher sets a photo in «Мой аккаунт», a page of its own', async ({ page }) => {
+  // the old category of the settings leads to the account page
   await signIn(page, 1600);
-  await page.goto('/teacher/account');
-  await expect(page).toHaveURL(/\/teacher\/settings\/account$/);
+  await page.goto('/teacher/settings/account');
+  await expect(page).toHaveURL(/\/teacher\/account$/);
   await expect(page.locator('#account-name')).toBeVisible();
   await page
     .locator('input[type="file"][aria-label="Файл фото"]')
@@ -151,15 +151,9 @@ test('the settings list their categories, without integrations, profile or addre
   await page.goto('/teacher/settings');
   // 234.1: list-detail of the categories instead of the fold cards
   const list = page.getByRole('navigation', { name: 'Категории настроек' });
-  // 357.1: six categories
-  for (const category of [
-    'Мой аккаунт',
-    'Портал',
-    'Занятия',
-    'Мессенджеры',
-    'ИИ-помощник',
-    'Данные',
-  ]) {
+  // 357.1: the categories; the account has a page of its own
+  await expect(list.getByRole('link', { name: /^Мой аккаунт/ })).toHaveCount(0);
+  for (const category of ['Портал', 'Занятия', 'Мессенджеры', 'ИИ-помощник', 'Данные']) {
     await expect(list.getByRole('link', { name: new RegExp(`^${category}`) })).toBeVisible();
   }
   const main = page.locator('main');
@@ -226,8 +220,12 @@ test('a phone shows no section titles; nested pages keep theirs', async ({ page 
 test('every settings section lays its cards in the same two balanced columns', async ({ page }) => {
   // 448.9: CSS columns, at most two of at least 360 dp, whatever the number of cards
   await signIn(page, 1920);
-  for (const section of ['account', 'lessons', 'data']) {
-    await page.goto(`/teacher/settings/${section}`);
+  for (const address of [
+    '/teacher/account',
+    '/teacher/settings/lessons',
+    '/teacher/settings/data',
+  ]) {
+    await page.goto(address);
     const grid = page.locator('.tb-settings-grid').first();
     await expect(grid).toBeVisible();
     expect(await grid.evaluate((node) => getComputedStyle(node).columnCount)).toBe('2');

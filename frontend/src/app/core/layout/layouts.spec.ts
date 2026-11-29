@@ -17,7 +17,7 @@ describe('The rail of each role (spec §3.2)', () => {
       TeacherLayout,
       'TEACHER',
       TEACHER_MENU.map((item) => String(item.label)),
-      ['/teacher/settings', '/teacher/help', '/teacher/settings/account'],
+      ['/teacher/settings', '/teacher/help', '/teacher/account'],
     ],
     [
       'student',

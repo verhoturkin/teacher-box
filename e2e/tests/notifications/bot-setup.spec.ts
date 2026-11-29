@@ -75,6 +75,6 @@ test('the teacher connects a Telegram bot step by step', async ({ page, request 
     '@teacherbox_e2e_bot',
   );
   // 356.2: the teacher's own connection is a row of «Куда присылать» in «Мой аккаунт»
-  await page.goto('/teacher/settings/account');
+  await page.goto('/teacher/account');
   await expect(page.locator('tb-notifications-section').getByText('@e2e_teacher')).toBeVisible();
 });

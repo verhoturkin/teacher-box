@@ -494,8 +494,8 @@ for the active navigation item and checked states.
   the ☰ drawer, for every role: a 24 px `tb-avatar` (photo or initials) in place of the icon, the
   user's name as the label (two lines at most in the 96 px rail, never hyphenated; «Аккаунт» while
   the name is unknown), accessible name «Аккаунт: <имя>». It leads to
-  `/teacher/settings/account`, `/cabinet/account` or `/admin/account`; active as any item
-  (`NavItem.account`; `except` keeps the teacher's «Настройки» from lighting up with it). Theme,
+  `<area>/account` (`/teacher/account`, `/cabinet/account`, `/admin/account`); active as any item
+  (`NavItem.account`). Theme,
   language and «Выйти» live in «Мой аккаунт» (section «Оформление», `tb-segment-group`).
 - **Global search** (`core/search/global-search-view.ts`, teacher): in the top strip the **M3**
   docked search bar (as `tb-search-field`, §9, with the hint chip «Ctrl K» / «⌘ K») and under it the

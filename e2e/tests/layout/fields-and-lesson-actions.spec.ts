@@ -152,7 +152,7 @@ for (const theme of ['Светлая тема', 'Тёмная тема']) {
       request,
     }) => {
       await signIn(page, 'teacher', TEACHER_PASSWORD, width);
-      await page.goto('/teacher/settings/account');
+      await page.goto('/teacher/account');
       // 356.3: on a phone the theme is on the sub-page «Тема и язык»
       const choice = theme.split(' ')[0] ?? '';
       if (width < 600) {

@@ -50,7 +50,7 @@ test('the interface speaks English and goes back to Russian', async ({ page }) =
     page.getByRole('heading', { name: 'Review a submission', exact: true }),
   ).toBeVisible();
 
-  await page.goto('/teacher/settings/account');
+  await page.goto('/teacher/account');
   // 356.1: the language is a select that shows the chosen one
   await expect(page.locator('#account-language')).toContainText('English');
   await page.locator('#account-language').click();

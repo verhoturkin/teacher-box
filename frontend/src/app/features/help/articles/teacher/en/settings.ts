@@ -7,8 +7,9 @@ export const settingsArticle: HelpArticleText = {
 Open Settings from the sidebar or the ☰ menu on a phone. Select a category to open it beside the list; on a phone, use the back arrow to return. Each \
 category has its own address and can be bookmarked.
 
-- **My account:** Profile (photo, name), Sign-in (username, password, sign out), Appearance (theme and language) and Notifications (where and what to \
-send, quiet hours). Changes save immediately. You can also open it by selecting your name in navigation.
+“My account” is a page of its own: select your name at the bottom of the navigation (on a phone, under ☰). It holds Profile (photo, name), Sign-in \
+(username, password, sign out), Appearance (theme and language) and Notifications (where and what to send, quiet hours). Changes save immediately.
+
 - **Portal:** name and logo, portal colour, and fine tuning (scheme, contrast) with a preview. See [Appearance](/teacher/help/appearance).
 - **Lessons:** under “Time and price”, the time zone (used for lesson times, reminders and monthly reports; lessons already booked keep their time), \
 the currency (fixed once the first charge or payment is recorded), and the length and price for new lessons, students and groups (see \
