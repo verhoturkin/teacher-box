@@ -158,7 +158,8 @@ test('the settings list their categories, without integrations, profile or addre
   }
   const main = page.locator('main');
   await expect(main).not.toContainText('Интеграции');
-  await expect(page.locator('#portal')).toHaveCount(0);
+  // the bare settings open «Портал», the account is no longer a category
+  await expect(page.locator('#portal-name')).toBeVisible();
 
   await list.getByRole('link', { name: /^Портал/ }).click();
   await expect(page).toHaveURL(/\/teacher\/settings\/portal$/);

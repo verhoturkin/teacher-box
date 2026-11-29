@@ -4,8 +4,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.jayway.jsonpath.JsonPath;
 import java.io.UnsupportedEncodingException;
+import java.time.DayOfWeek;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.temporal.TemporalAdjusters;
 import java.util.List;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
@@ -19,6 +22,7 @@ import ru.teacherbox.homework.application.AssignmentService;
 import ru.teacherbox.homework.application.HomeworkViews.AssignmentDetails;
 import ru.teacherbox.homework.application.StudentHomeworkService;
 import ru.teacherbox.identity.api.StudentStatus;
+import ru.teacherbox.shared.time.InstanceTimeZone;
 import ru.teacherbox.testing.FakeUserDirectory;
 import ru.teacherbox.testing.MutableClock;
 import ru.teacherbox.testing.TestUsers;
@@ -41,6 +45,9 @@ class SummaryIntegrationTests {
 
     @Autowired
     MutableClock clock;
+
+    @Autowired
+    InstanceTimeZone timeZone;
 
     @Test
     void theTeacherSeesWorksToReviewAndDeadlines() throws UnsupportedEncodingException {
@@ -65,6 +72,10 @@ class SummaryIntegrationTests {
 
     @Test
     void theTeacherSeesWeekFigures() throws UnsupportedEncodingException {
+        // the test moves the clock 2 h on: start on a Tuesday so it never crosses into the next week
+        LocalDate today = timeZone.today(clock);
+        LocalDate tuesday = today.with(TemporalAdjusters.next(DayOfWeek.TUESDAY));
+        clock.advance(Duration.between(clock.instant(), tuesday.atTime(12, 0).atZone(timeZone.zoneId()).toInstant()));
         String before = summary();
         UUID student = directory.addStudent("Неделя заданий");
         UUID gone = directory.addStudent("Ушёл за неделю");
