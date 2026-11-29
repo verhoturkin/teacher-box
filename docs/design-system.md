@@ -606,7 +606,9 @@ Gallery: [`/gallery/frame`](../frontend/src/app/features/gallery/frame/).
   it, the last header action, filled. FAB only for create / record.
 - **FAB menu** `tb-fab-menu` (**M3E**): the FAB «+» (56 px, primary-container) opens up to six pills
   (56 px, full corners, primary-container, Title Medium, 24 px icon, 24 px padding, 4 px apart,
-  end-aligned) and turns into the round «Закрыть» (primary). Motion: state layers; pressed, the
+  end-aligned) and turns into the round «Закрыть» (primary, at every width; the full corner is
+  28 px, not 999 px, so the overshooting spring never dips to sharp corners). Motion: state
+  layers; pressed, the
   corner morphs large → medium and the FAB shrinks to 96 % on `--tb-spring-fast-spatial` (hover:
   elevation 4); the icon turns 90°; items enter one after another and leave on an effects spring.
   Esc, a tap outside, focus leaving or an item close it; focus goes to the first item and back; ↓ ↑
