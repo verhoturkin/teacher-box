@@ -23,6 +23,14 @@ don't read them unless the task needs history.
   `archive/plans/vX.Y.Z.md`, add a row to `archive/plans/README.md`, move unfinished items to
   Backlog. This file keeps only unreleased work and the Backlog.
 
+## Next release
+
+- [x] 471.1 **F** *simple* — the hovered state layer of the rail and of `tb-nav-menu` survives a
+  page transition (`styles/_motion.scss`: `transition-delay` while `data-tb-page` is set); a
+  choice of the Materials detail in the query (`course`, `tab`) fades the detail pane
+  (`data-tb-detail-params`, `core/routing/page-transitions.ts` `pageMotion`,
+  `features/materials/materials-page.ts`).
+
 ## Backlog
 
 Feature proposals with detailed plans (progress report, packages, invoices, parents, quizzes,

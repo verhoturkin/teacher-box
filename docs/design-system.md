@@ -190,7 +190,11 @@ elevation with their values; springs —
     duration of each part and the 30 dp. Reduced motion keeps only the fades (**M3**). The bars
     show only their live new state (the old snapshot is hidden): one indicator, and it grows from
     its middle during the transition. Nothing moves on the first load and when only the query
-    changes (a tab, a filter); browsers without view transitions swap the page.
+    changes (a tab, a filter) — except a page that keeps the choice of its detail in the query
+    and marks it `data-tb-detail-params` (Materials: `course`, `tab`): beside the list that
+    change fades the detail. The pointer does not hit the page during a transition, so the
+    hover layer of the rail and of `tb-nav-menu` waits it out (`transition-delay`) instead of
+    vanishing and coming back. Browsers without view transitions swap the page.
     The parts get their `view-transition-name` only while `<html data-tb-page>` is set: a named
     element is a stacking context, and a sheet drawn inside the content sank under its scrim.
   - No transition or animation is timed by hand (`200ms`, `ease`, `cubic-bezier`): only the spring
