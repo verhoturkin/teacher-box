@@ -1391,6 +1391,36 @@ const BY_PLAN: Readonly<Record<string, readonly (readonly [string, string, strin
   ],
 };
 
+/** Tabs «Предстоящие · История», the subscription in «Мой аккаунт» (481.4): [topic, baseline, now]. */
+const SCHEDULE_TABS: Readonly<Record<string, readonly (readonly [string, string, string])[]>> = {
+  'student.ru': [
+    [
+      'schedule',
+      'Ближайшие занятия и ответы учителя на запросы доступны на этой же странице.',
+      'На компьютере рядом с календарём две вкладки: «Предстоящие» — ближайшие занятия и ответы учителя на запросы, «История» — проведённые занятия. На телефоне те же вкладки — под повесткой.',
+    ],
+    ['schedule', 'в списке «История занятий»', 'на вкладке «История»'],
+    ['schedule', 'Блок «Подписка на календарь»', '«Мой аккаунт» → «Подписка на календарь»'],
+  ],
+  'student.en': [
+    [
+      'schedule',
+      'On a computer, upcoming lessons and “My requests” appear beside the calendar. On a phone, lesson details',
+      'On a computer, two tabs sit beside the calendar: “Upcoming” has your next lessons and “My requests”, and “History” has your completed lessons. On a phone, the same tabs are below the agenda, and lesson details',
+    ],
+    [
+      'schedule',
+      'also listed in “Lesson history” on the',
+      'also listed on the “History” tab of the',
+    ],
+    [
+      'schedule',
+      'In “Calendar subscription”, choose',
+      'In “My account”, find “Calendar subscription”, choose',
+    ],
+  ],
+};
+
 const EDITIONS: readonly (readonly [string, Texts])[] = [
   ['teacher.ru', TEACHER_RU],
   ['teacher.en', TEACHER_EN],
@@ -1506,6 +1536,7 @@ describe('help articles after the split into one file per topic', () => {
       ...(ONE_CREATE[name] ?? []),
       ...(CHECK_062[name] ?? []),
       ...(SUMMARY_CARD[name] ?? []),
+      ...(SCHEDULE_TABS[name] ?? []),
     ]) {
       // several reviews of one topic apply in turn
       const reviewed = expected[topic];

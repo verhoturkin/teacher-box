@@ -9,8 +9,8 @@ or cancel a lesson \
 ([Rescheduling and cancelling](/guardian/help/requests)).
 
 - **Home** shows the next lesson, work due and recently marked work, and the balance.
-- **Schedule** shows your child’s lessons, with the lesson plan when the teacher has prepared one, the “Lesson history” with what was \
-covered (“Covered as planned” when the lesson followed its plan), and the “Requests” section.
+- **Schedule** shows your child’s lessons, with the lesson plan when the teacher has prepared one, the “History” tab with what was \
+covered (“Covered as planned” when the lesson followed its plan), and the “Requests” section on the “Upcoming” tab.
 - **Homework** shows the task text, materials and textbooks, your child’s answers, the mark and the teacher’s comment, and quiz results.
 - **Payments** shows the balance, history and receipts.
 - **Help** and **My account** cover your password, photo, language, theme and notifications.
@@ -24,7 +24,7 @@ If you pay, your teacher can hide payments from your child: you see the balance,
 
 ## Calendar of all your children
 
-In the schedule, choose “Calendar subscription” → “Get subscription link”. One link covers the lessons of all your children, and each lesson’s title includes the child’s name. Add it \
+In “My account”, choose “Calendar subscription” → “Get subscription link”. One link covers the lessons of all your children, and each lesson’s title includes the child’s name. Add it \
 to your phone’s calendar \
 as a subscription and lessons will appear there on their own.
 `,

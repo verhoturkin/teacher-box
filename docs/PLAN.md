@@ -32,6 +32,10 @@ Goals: visual fixes from the teacher's check.
 - [x] 481.3 **F** The student's schedule side pane drops its own `surface-container-low` and
   list-row tone and takes the shared `tb-pane` surface, as the teacher's schedule
   (`schedule/student/my-schedule-page.ts`). *simple*
+- [x] 481.4 **F** The same side pane under the mini-month gets fixed tabs «Предстоящие» (upcoming
+  lessons, requests) and «История» (`?tab=history`); the calendar subscription moves to «Мой
+  аккаунт» of a student and a parent (`account/account-page.ts`); screens, wiki and help follow.
+  *simple*
 
 ## Backlog
 
