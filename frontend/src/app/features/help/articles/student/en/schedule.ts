@@ -7,7 +7,8 @@ export const scheduleArticle: HelpArticleText = {
 “Schedule” shows your lessons in a week or month view. On a phone it opens in agenda view: choose a day in the week strip to see its lessons. Tap a \
 lesson to see its time, topic, boards and meeting link.
 
-On a computer, upcoming lessons and “My requests” appear beside the calendar. On a phone, lesson details open in a panel at the bottom of the screen.
+On a computer, two tabs sit beside the calendar: “Upcoming” has your next lessons and “My requests”, and “History” has your completed lessons. \
+On a phone, the same tabs are below the agenda, and lesson details open in a panel at the bottom of the screen.
 
 ## Request a change
 
@@ -37,13 +38,13 @@ If you cannot attend a group lesson, choose “I can’t attend”. Let your tea
 
 ## Lesson summaries
 
-Your teacher writes what you covered in the lesson details (“What we covered”). Completed lessons are also listed in “Lesson history” on the \
+Your teacher writes what you covered in the lesson details (“What we covered”). Completed lessons are also listed on the “History” tab of the \
 Schedule page. There is no separate summary notification. If the lesson followed its plan, \
 you will see “Covered as planned”, with anything different listed under “Changes to the plan”.
 
 ## Add lessons to your own calendar
 
-In “Calendar subscription”, choose “Get subscription link” and add the link to your calendar as a subscription. Lessons will update automatically. \
+In “My account”, find “Calendar subscription”, choose “Get subscription link” and add the link to your calendar as a subscription. Lessons will update automatically. \
 You can also get the link through a [messaging bot](/cabinet/help/bot).
 `,
 };
