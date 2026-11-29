@@ -44,6 +44,7 @@ export function pageMotion(
   from: ActivatedRouteSnapshot,
   to: ActivatedRouteSnapshot,
   sideBySide = false,
+  detailParams: readonly string[] = [],
 ): PageMotion | null {
   const before = leaf(from);
   const after = leaf(to);
@@ -52,7 +53,11 @@ export function pageMotion(
   const depth = (): PageMotion => (is.length > was.length ? 'forward' : 'back');
   if (before.routeConfig === after.routeConfig) {
     if (was.join('/') === is.join('/')) {
-      return null;
+      // the choice of a detail kept in the query («Материалы»): the detail changes, the page stays
+      const chosen = detailParams.some(
+        (name) => (before.queryParams[name] ?? null) !== (after.queryParams[name] ?? null),
+      );
+      return sideBySide && chosen ? 'detail' : null;
     }
     return sideBySide ? 'detail' : was.length === is.length ? 'through' : depth();
   }
@@ -113,7 +118,12 @@ let running: ViewTransition | null = null;
  */
 export function startPageTransition({ transition, from, to }: ViewTransitionInfo): void {
   const document = inject(DOCUMENT);
-  const motion = pageMotion(from, to, document.querySelector(SIDE_BY_SIDE) !== null);
+  const detailParams = (
+    document
+      .querySelector('.tb-shell__content [data-tb-detail-params]')
+      ?.getAttribute('data-tb-detail-params') ?? ''
+  ).split(' ');
+  const motion = pageMotion(from, to, document.querySelector(SIDE_BY_SIDE) !== null, detailParams);
   if (motion === null) {
     transition.skipTransition();
     return;

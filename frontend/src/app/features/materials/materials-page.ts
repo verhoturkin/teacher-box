@@ -156,7 +156,11 @@ const CREATE_ICONS: Record<CreateKind, string> = {
         </tb-pane>
       }
       <!-- the detail stays mounted on the list screen of a phone: its feeds give the counts -->
-      <tb-pane [label]="placeTitle()" [style.display]="layout.detail() ? null : 'none'">
+      <tb-pane
+        data-tb-detail-params="course tab"
+        [label]="placeTitle()"
+        [style.display]="layout.detail() ? null : 'none'"
+      >
         <div tbPaneHeader>
           @if (layout.single()) {
             <tb-page-header [title]="placeTitle()" back="/teacher/materials" [backLabel]="t.title">
