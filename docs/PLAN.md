@@ -23,6 +23,16 @@ don't read them unless the task needs history.
   `archive/plans/vX.Y.Z.md`, add a row to `archive/plans/README.md`, move unfinished items to
   Backlog. This file keeps only unreleased work and the Backlog.
 
+## Next release
+
+Goals: visual fixes from the teacher's check.
+
+### 481. Visual fixes (F)
+
+- [x] 481.3 **F** The student's schedule side pane drops its own `surface-container-low` and
+  list-row tone and takes the shared `tb-pane` surface, as the teacher's schedule
+  (`schedule/student/my-schedule-page.ts`). *simple*
+
 ## Backlog
 
 Feature proposals with detailed plans (progress report, packages, invoices, parents, quizzes,

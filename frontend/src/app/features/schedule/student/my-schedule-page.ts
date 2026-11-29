@@ -396,12 +396,6 @@ export function nextMonday(date: Date): Date {
       gap: var(--tb-space-4);
     }
 
-    @media (width < 37.5em) {
-      .tb-my-schedule-side {
-        background: transparent;
-      }
-    }
-
     .tb-schedule-list > li:has(> .tb-list__trail:not(.tb-list__trail--icons) tb-lesson-actions) {
       grid-template-areas: 'lead text text' 'trail trail trail';
     }
@@ -410,21 +404,6 @@ export function nextMonday(date: Date): Date {
       display: flex;
       flex-direction: column;
       align-items: stretch;
-    }
-
-    /* a phone: the pane is transparent, the rows keep the portal's tonal default (surface container), not white;
-       wider: the rows are lighter than the tonal pane, as in the teacher's schedule */
-    .tb-my-schedule-side {
-      @media (width >= 37.5em) {
-        background: var(--p-md-surface-container-low);
-        --tb-list-item: var(--p-md-surface-container-lowest);
-      }
-    }
-
-    :host-context(.tb-dark) .tb-my-schedule-side {
-      @media (width >= 37.5em) {
-        --tb-list-item: var(--p-md-surface-container-high);
-      }
     }
 
     tb-filter-chips {
