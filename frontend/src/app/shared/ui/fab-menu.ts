@@ -242,8 +242,10 @@ let nextId = 0;
       transform: rotate(90deg);
     }
 
-    :host(.tb-fab-menu--open:not(.tb-fab-menu--rail)) .tb-fab-menu__button {
-      border-radius: var(--tb-shape-full);
+    /* open at every width: round and primary; full corners as half the 56 px height, since 999 px
+       on an overshooting spring would dip below 0 and flash sharp corners on the way back */
+    :host(.tb-fab-menu--open) .tb-fab-menu__button {
+      border-radius: 1.75rem;
       background: var(--p-md-primary);
       color: var(--p-md-on-primary);
 

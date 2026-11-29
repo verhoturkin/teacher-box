@@ -23,6 +23,14 @@ don't read them unless the task needs history.
   `archive/plans/vX.Y.Z.md`, add a row to `archive/plans/README.md`, move unfinished items to
   Backlog. This file keeps only unreleased work and the Backlog.
 
+## Next release
+
+### 481. Visual fixes
+
+- [x] 481.1 **F** FAB: the open FAB of `tb-fab-menu` rounds with a real radius (half its height), so
+  the overshooting spring no longer flashes sharp corners on a press; open, it turns primary at
+  every width, the rail too (`shared/ui/fab-menu.ts`) — *simple*
+
 ## Backlog
 
 Feature proposals with detailed plans (progress report, packages, invoices, parents, quizzes,
