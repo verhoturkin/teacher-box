@@ -1,6 +1,6 @@
 # README screenshot gallery
 
-These are real Chromium screenshots of Teacher Box 0.48.1, in Russian, with fictional data.
+These are real Chromium screenshots of Teacher Box 0.62.3, in Russian, with fictional data.
 Desktop captures use 1440 × 1000; phone captures use 390 × 844. The browser uses light mode,
 Europe/Moscow time and reduced motion. Dates are relative to the capture day.
 
@@ -20,6 +20,8 @@ No messenger or AI provider credentials are needed; no external messages or mode
    demo_data_dir="$(mktemp -d)"
    TEACHERBOX_DATA_DIR="$demo_data_dir" \
    TEACHERBOX_IDENTITY_TEACHER_PASSWORD=readme-demo-pass \
+   TEACHERBOX_IDENTITY_ADMIN_PASSWORD=readme-demo-pass \
+   TEACHERBOX_SECURITY_AUTH_RATE_LIMIT_REQUESTS=0 \
    java -jar backend/target/teacher-box.jar
    ```
 

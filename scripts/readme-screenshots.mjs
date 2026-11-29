@@ -11,6 +11,9 @@ import {
   expect,
 } from "../e2e/node_modules/@playwright/test/index.mjs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 const baseURL = process.env.DEMO_BASE_URL ?? "http://localhost:4200";
 if (!["localhost", "127.0.0.1"].includes(new URL(baseURL).hostname)) {
   throw new Error(
@@ -18,10 +21,14 @@ if (!["localhost", "127.0.0.1"].includes(new URL(baseURL).hostname)) {
   );
 }
 const password = process.env.DEMO_PASSWORD ?? "readme-demo-pass";
-const out = new URL("../docs/assets/readme/", import.meta.url).pathname;
-const statePath = "/tmp/teacherbox-readme-state.json";
+const out = fileURLToPath(new URL("../docs/assets/readme/", import.meta.url));
+const statePath = join(tmpdir(), "teacherbox-readme-state.json");
+const defaultBrowser =
+  process.platform === "win32"
+    ? "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe"
+    : "/usr/bin/chromium";
 const browser = await chromium.launch({
-  executablePath: process.env.CHROMIUM_PATH ?? "/usr/bin/chromium",
+  executablePath: process.env.CHROMIUM_PATH ?? defaultBrowser,
   args: ["--no-sandbox"],
 });
 const context = await browser.newContext({
@@ -167,6 +174,10 @@ try {
       "Даниил Орлов",
       "Полина Белова",
       "Илья Соколов",
+      "Ксения Зайцева",
+      "Матвей Попов",
+      "Виктория Павлова",
+      "Егор Смирнов",
     ];
     const colors = [
       "VIOLET",
@@ -177,6 +188,10 @@ try {
       "CYAN",
       "PURPLE",
       "LIME",
+      "VIOLET",
+      "BLUE",
+      "PINK",
+      "GREEN",
     ];
     const topics = [
       "Подготовка к ЕГЭ · профиль",
@@ -203,15 +218,18 @@ try {
         login: `demo-student-${i + 1}`,
         password,
       });
-      const ctx = await browser.newContext({ baseURL });
-      studentHeaders.push(await login(ctx, `demo-student-${i + 1}`));
-      await ctx.close();
+      if (i === 0) {
+        const ctx = await browser.newContext({ baseURL });
+        studentHeaders.push(await login(ctx, `demo-student-${i + 1}`));
+        await ctx.close();
+      }
     }
     const groups = [];
     for (const [name, indexes, color] of [
       ["ЕГЭ · Профиль", [0, 2, 4, 6], "VIOLET"],
       ["ОГЭ · Уверенный старт", [1, 3, 5], "GREEN"],
       ["Олимпиадная мастерская", [0, 6, 7], "ORANGE"],
+      ["Геометрия · 10 класс", [8, 9, 10, 11], "BLUE"],
     ]) {
       groups.push(
         await api("teacher/groups", {
@@ -222,6 +240,17 @@ try {
         }),
       );
     }
+    const guardianCreated = await api(
+      `teacher/students/${students[0].id}/guardians`,
+      { displayName: "Елена Морозова" },
+    );
+    await api(`auth/invites/${guardianCreated.invite.token}/accept`, {
+      login: "demo-guardian-1",
+      password,
+    });
+    await api(`teacher/students/${students[2].id}/guardians/link`, {
+      guardianId: guardianCreated.guardian.id,
+    });
     // A varied current week, with past outcomes and future individual/group lessons.
     const monday = new Date(now);
     monday.setUTCDate(now.getUTCDate() - ((now.getUTCDay() + 6) % 7));
@@ -235,8 +264,8 @@ try {
         const isGroup = slot === 2;
         const lesson = await api("teacher/schedule/lessons", {
           ...(isGroup
-            ? { groupId: groups[day % 3].id }
-            : { studentId: students[(day + slot * 2) % 8].id }),
+            ? { groupId: groups[day % 4].id }
+            : { studentId: students[(day + slot * 2) % 12].id }),
           startsAt,
           durationMinutes: isGroup ? 90 : 60,
           title: [
@@ -259,7 +288,7 @@ try {
           );
       }
     }
-    await api("teacher/schedule/lessons", {
+    const nextLesson = await api("teacher/schedule/lessons", {
       studentId: students[0].id,
       startsAt: new Date(now.getTime() + 35 * 60000).toISOString(),
       durationMinutes: 60,
@@ -408,6 +437,16 @@ try {
       pdf += `trailer\n<< /Size ${objects.length + 1} /Root ${objects.length} 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
       return Buffer.from(pdf, "ascii");
     }
+    const courses = [];
+    for (const name of [
+      "ЕГЭ · Профиль",
+      "ОГЭ · База и практика",
+      "Алгебра · 9 класс",
+      "Олимпиадная математика",
+    ]) {
+      courses.push(await api("teacher/textbooks/courses", { name }));
+    }
+    const books = [];
     for (const [i, title] of [
       "Алгебра · практикум",
       "Геометрия · рабочая тетрадь",
@@ -432,17 +471,52 @@ try {
           },
           kind: i === 1 ? "WORKBOOK" : "TEXTBOOK",
           title,
-          course: "Математика",
+          courseId: courses[i].id,
           studentIds: state?.students?.[0]?.id ?? students[0].id,
         },
       });
       expect(response.ok(), await response.text()).toBeTruthy();
       const book = await response.json();
+      books.push(book);
       if (i === 0)
         await api(
           `teacher/homework/assignments/${assignments[0].id}/textbooks`,
           { textbookId: book.id, pages: "2-4" },
         );
+    }
+    const plan = await api("teacher/textbooks/plans", {
+      title: "ЕГЭ: задачи с параметром · графический метод",
+      body: "## Ход занятия\n\n1. Повторение: семейство прямых и окружность на координатной плоскости (10 мин).\n2. Разбор ключевой задачи с параметром *a* — условие касания (25 мин).\n3. Самостоятельная работа по карточкам из практикума (20 мин).\n4. Подведение итогов и домашнее задание (5 мин).",
+      courseId: courses[0].id,
+      bank: true,
+      textbooks: [{ textbookId: books[0].id, pages: "2-5" }],
+      videos: [],
+    });
+    const usedPlan = await api(`teacher/textbooks/plans/${plan.id}/use`, {
+      lessonId: nextLesson.id,
+    });
+    for (const [idx, [title, body]] of [
+      [
+        "Квадратные уравнения и теорема Виета",
+        "1. Разминка: устный подбор корней.\n2. Разложение квадратного трёхчлена на множители.\n3. Задачи с параметром на знаки корней.",
+      ],
+      [
+        "Производная и исследование функции",
+        "1. Геометрический смысл производной.\n2. Точки экстремума и монотонность.\n3. Разбор прототипов ЕГЭ.",
+      ],
+      [
+        "Окружность и вписанные углы",
+        "1. Свойства хорд и касательных.\n2. Опорные задачи № 17.\n3. Самостоятельная проверка.",
+      ],
+    ].entries()) {
+      await api("teacher/textbooks/plans", {
+        title,
+        body,
+        courseId: courses[idx % courses.length].id,
+        bank: true,
+        textbooks: [{ textbookId: books[idx % books.length].id, pages: "1-5" }],
+        videos: [],
+      });
     }
     // A real, editable Excalidraw scene, saved through the board API.
     const elements = [];
@@ -548,7 +622,7 @@ try {
       body: "Продолжаем подготовку к ЕГЭ: производная и задачи с параметром. До воскресенья сдайте практику, а на занятие принесите вопросы. Хороших выходных! 🌿",
       studentIds: students.map((s) => s.id),
     });
-    state = { students, groups, assignments, boards };
+    state = { students, groups, assignments, boards, planId: plan.id };
     await extraFixtures(state);
     await writeFile(statePath, JSON.stringify(state));
   }
@@ -613,10 +687,45 @@ try {
     animations: "disabled",
   });
   await capture("textbooks", "/teacher/materials?tab=textbooks");
+  await capture("lesson-plans", "/teacher/materials?tab=plans");
+  await capture(
+    "lesson-plan-editor",
+    `/teacher/materials/plans/${state.planId}`,
+  );
+  await capture(
+    "student-summary",
+    `/teacher/students/${state.students[0].id}/summary?from=${date(-14)}&to=${date(1)}`,
+  );
   await capture("notifications", "/teacher?notifications=inbox");
   await capture("settings", "/teacher/settings/lessons");
   await capture("ai", "/teacher/settings/ai");
   await capture("backups", "/teacher/settings/data");
+  const guardianContext = await browser.newContext({
+    baseURL,
+    viewport: { width: 1440, height: 1000 },
+    locale: "ru-RU",
+    timezoneId: "Europe/Moscow",
+    colorScheme: "light",
+    reducedMotion: "reduce",
+  });
+  await login(guardianContext, "demo-guardian-1");
+  const guardianPage = await guardianContext.newPage();
+  guardianPage.on("pageerror", (error) => errors.push(error.message));
+  await capture("family-home", `/family/${state.students[0].id}`, guardianPage);
+  await guardianContext.close();
+  const adminContext = await browser.newContext({
+    baseURL,
+    viewport: { width: 1440, height: 1000 },
+    locale: "ru-RU",
+    timezoneId: "Europe/Moscow",
+    colorScheme: "light",
+    reducedMotion: "reduce",
+  });
+  await login(adminContext, "admin");
+  const adminPage = await adminContext.newPage();
+  adminPage.on("pageerror", (error) => errors.push(error.message));
+  await capture("admin-status", "/admin/status", adminPage);
+  await adminContext.close();
   const studentContext = await browser.newContext({
     baseURL,
     viewport: { width: 1440, height: 1000 },
