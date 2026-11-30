@@ -19,7 +19,7 @@ services:
       TEACHERBOX_MEETINGS_LIVEKIT_API_SECRET: load-livekit-secret-0123456789abcdef
       # Web push needs https: the JVM trusts the mock's self-signed certificate (and nothing else).
       JAVA_TOOL_OPTIONS: >-
-        -XX:MaxRAMPercentage=75 -XX:+ExitOnOutOfMemoryError
+        -XX:MaxRAMPercentage=50 -XX:+ExitOnOutOfMemoryError
         -Djavax.net.ssl.trustStore=/tls/trust.p12 -Djavax.net.ssl.trustStorePassword=load-tls
     volumes:
       - load-tls:/tls:ro
@@ -38,6 +38,24 @@ services:
       LIVEKIT_KEYS: "load: load-livekit-secret-0123456789abcdef"
       LIVEKIT_RTC_USE_EXTERNAL_IP: "false"
       NODE_IP: 127.0.0.1
+      # compose.yaml's config with max_participants 40: an `lk` tester only publishes or only
+      # subscribes, so a call of 15 takes 30 participants (a browser takes one).
+      LIVEKIT_CONFIG: |
+        port: 7880
+        log_level: info
+        rtc:
+          udp_port: 7882
+          tcp_port: 7881
+        turn:
+          enabled: true
+          udp_port: 3478
+          relay_range_start: 30000
+          relay_range_end: 30049
+        room:
+          auto_create: true
+          empty_timeout: 300
+          departure_timeout: 20
+          max_participants: 40
 
   # A self-signed certificate for the mock's https port (web push endpoints must be https), made once
   # with the keytool of the backend image.

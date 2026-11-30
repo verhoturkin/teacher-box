@@ -65,7 +65,9 @@ if (STRESS_VUS > 0) {
   };
 }
 
-export const options = { scenarios, thresholds: peakTargets(), summaryTrendStats: STATS };
+// The stress step has no target; the always-true threshold only puts its numbers in the summary.
+const stress = STRESS_VUS > 0 ? { 'http_req_duration{kind:read,scenario:stress}': ['max>=0'] } : {};
+export const options = { scenarios, thresholds: { ...peakTargets(), ...stress }, summaryTrendStats: STATS };
 
 let me;
 let page = 'home';

@@ -46,7 +46,10 @@ export function backup() {
       call(me, 'POST', '/api/teacher/billing/payments', { studentId: s.id, amount: 100, paidOn: day() });
     }
     const started = Date.now();
-    const info = call(me, 'POST', '/api/teacher/backups', null, { name: 'backups/create' }).json();
+    const info = call(me, 'POST', '/api/teacher/backups', null, {
+      name: 'backups/create',
+      timeout: '5m', // the first copy of a large instance stores every file (≈2 min for 15 GB); nginx allows 180 s
+    }).json();
     took.add(Date.now() - started);
     size.add(info.size);
   }
@@ -66,6 +69,7 @@ export function restore() {
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   call(me, 'POST', `/api/teacher/backups/${newest.name}/restore`, { password: TEACHER_PASSWORD }, {
     name: 'backups/restore',
+    timeout: '5m', // it first makes a BEFORE_RESTORE copy (≈40 s on the large instance)
   });
   let down = 0;
   const deadline = Date.now() + 15 * 60000;

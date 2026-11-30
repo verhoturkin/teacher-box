@@ -212,7 +212,7 @@ container (no new npm dependency), scripts in `load/`.
   `e2e/telegram-mock/server.mjs`, and the scripts `peak.js`, `homework.js`, `boards.js`,
   `reminders.js`, `backup.js` with thresholds for the targets; the `lk load-test` command for the
   call; a smoke run of each at 1–2 VUs — *complex*
-- [ ] 479.3 Run S1–S6 on the default limits and S1/S5 on the minimum candidate (1 CPU, 768m); the
+- [x] 479.3 Run S1–S6 on the default limits and S1/S5 on the minimum candidate (1 CPU, 768m); the
   report `load/report.md` per `load/README.md` §7 (p50 / p95 / errors / CPU / memory / backup time
   and size, the size of 15 kept copies, restore downtime), linked from the PR; fix the bottlenecks
   found (indexes, N+1, pool and heap sizes, the uncached LiveKit calls poll) with tests —

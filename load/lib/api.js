@@ -41,9 +41,9 @@ export const student = (n) => login(studentLogin(n), PASSWORD);
 /**
  * A request as `session`. `body`: an object (JSON), a multipart object or a raw ArrayBuffer (then
  * `contentType`). `name` groups the endpoint in the metrics; `kind` is read for GET, else write.
- * Statuses other than 2xx fail the script unless listed in `ok`.
+ * Statuses other than 2xx fail the script unless listed in `ok`. `timeout` replaces k6's 60 s.
  */
-export function call(session, method, path, body, { name, contentType, ok = [] } = {}) {
+export function call(session, method, path, body, { name, contentType, ok = [], timeout = '60s' } = {}) {
   if (Date.now() - session.at > RELOGIN_MS) Object.assign(session, login(session.name, session.password));
   const headers = { Authorization: `Bearer ${session.token}` };
   let payload = body;
@@ -54,6 +54,7 @@ export function call(session, method, path, body, { name, contentType, ok = [] }
   if (contentType) headers['Content-Type'] = contentType;
   const res = http.request(method, `${BASE}${path}`, payload, {
     headers,
+    timeout,
     tags: { kind: method === 'GET' ? 'read' : 'write', name: name || path },
     responseCallback: http.expectedStatuses({ min: 200, max: 299 }, ...ok),
   });

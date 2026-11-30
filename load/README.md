@@ -46,7 +46,7 @@ The production compose limits are the target: they are what an installation gets
 
 | Service | `mem_limit` | `cpus` | Notes |
 |---|---|---|---|
-| `backend` | `TEACHERBOX_MEMORY_LIMIT` 1g | `TEACHERBOX_CPU_LIMIT` 2 | heap = 75 % of the limit; H2 file DB; Hikari 10; virtual threads |
+| `backend` | `TEACHERBOX_MEMORY_LIMIT` 1g | `TEACHERBOX_CPU_LIMIT` 2 | heap = 50 % of the limit (75 % before 479.3); H2 file DB; Hikari 10; virtual threads |
 | `frontend` (nginx) | 128m | 0.5 | |
 | `livekit` (profile `calls`) | `TEACHERBOX_LIVEKIT_MEMORY_LIMIT` 512m | `TEACHERBOX_LIVEKIT_CPU_LIMIT` 2 | |
 
