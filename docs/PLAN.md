@@ -140,7 +140,7 @@ Today 147 Markdown files, ~1.27 MB outside `docs/archive/` and the vendored skil
   `v0.*` tags); the release workflow stops archiving (`AGENTS.md` §2/§8/§11, `PLAN.md` «How to
   use», the `release` skill, the `docs-sync` agent, `.ignore`, `agent-environment.md`); every link
   to what went becomes plain text or goes (ADRs, `screens/`, design-system) — *simple*
-- [ ] 477.3 Shorten `design-system.md` (102 → ≈75 KB: M3 numbers the skill already has and samples
+- [x] 477.3 Shorten `design-system.md` (102 → ≈75 KB: M3 numbers the skill already has and samples
   the gallery shows go, rules and *ours* stay) and `operations.md` (44 → ≈22 KB: backups, restore,
   reset, proxy and the admin page live in the wiki, the 0.47.1 note goes) — *complex*
 - [ ] 477.4 Shorten `docs/modules/*.md` (169 → ≈118 KB: provenance tags and ADR retelling go),
