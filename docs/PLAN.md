@@ -44,7 +44,7 @@ docs are cut after the code settles (477); the checks run on the finished produc
   one full run of the e2e suite (only type-checked since 0.62.2) — *simple*
 - [x] 472.2 **B** A deactivated student who stays in a group is not put into lessons a group series
   generates later (`ScheduleDirectory.membersOf`); test — *complex*
-- [ ] 472.3 **F** Student card actions fit a 375 px phone; toolbar → calendar gap and `.tb-ops`
+- [x] 472.3 **F** Student card actions fit a 375 px phone; toolbar → calendar gap and `.tb-ops`
   margins become the parent's `gap` — *simple*
 
 ### 473. Legacy settings
@@ -169,10 +169,8 @@ release when the teacher picks it.
 
 Left from 0.62.1 (468): a video with captions in one language was checked live only by the teacher.
 
-Left from 0.57.0 (449.1): the student card actions (3 buttons, 371 px) overflow a 375 px phone;
-the schedule toolbar → calendar gap and the `.tb-ops` section margins are child margins, not the
-parent's gap; lesson rows, student-side cards with data and the teacher homework / Materials lists
-were measured only empty. Left from 472.1: «Позвать» was not checked live (it needs a teacher
+Left from 0.57.0 (449.1): student-side cards with data and the teacher homework / Materials lists were
+measured only empty. Left from 472.1: «Позвать» was not checked live (it needs a teacher
 inside a LiveKit call, which the built-in browser has no camera for; the e2e call suites cover the
 call), and the tab ripple was checked with a mouse press only, not a real touch.
 

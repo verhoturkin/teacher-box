@@ -342,56 +342,58 @@ const NUMBER = new Intl.NumberFormat(locale());
             <h2 class="tb-ops__pane-title">{{ t.byStudents }}</h2>
             <a class="tb-link tb-ops__all" routerLink="/teacher/students">{{ t.allInStudents }}</a>
           </div>
-          @if (overview(); as overview) {
-            <ng-container [ngTemplateOutlet]="debtorsSection" />
+          <div class="tb-ops-stack">
+            @if (overview(); as overview) {
+              <ng-container [ngTemplateOutlet]="debtorsSection" />
 
-            @if (runningOut().length > 0) {
+              @if (runningOut().length > 0) {
+                <section class="tb-ops">
+                  <h3 class="tb-ops__overline">{{ t.running }}</h3>
+                  <ul class="tb-list tb-ops__people">
+                    @for (row of runningOut(); track row.student.studentId) {
+                      <li tbListRow>
+                        <tb-avatar
+                          [attr.data-tb-label]="colors.studentLabel(row.student.studentId)"
+                          [name]="row.student.displayName"
+                          [photo]="row.student.avatar"
+                        />
+                        <div class="tb-list__text">
+                          <a
+                            [routerLink]="['/teacher/students', row.student.studentId]"
+                            [queryParams]="paymentsTab"
+                            class="tb-list__title tb-list__link"
+                            >{{ row.student.displayName }}</a
+                          >
+                          <span class="tb-list__supporting">{{ t.lastsFor(row.lessons) }}</span>
+                        </div>
+                        <div class="tb-list__trail">
+                          <span class="tb-ops__amount">{{
+                            row.student.balance | money: overview.currency
+                          }}</span>
+                        </div>
+                      </li>
+                    }
+                  </ul>
+                </section>
+              }
+            }
+
+            @if (bars().length > 0) {
               <section class="tb-ops">
-                <h3 class="tb-ops__overline">{{ t.running }}</h3>
-                <ul class="tb-list tb-ops__people">
-                  @for (row of runningOut(); track row.student.studentId) {
-                    <li tbListRow>
-                      <tb-avatar
-                        [attr.data-tb-label]="colors.studentLabel(row.student.studentId)"
-                        [name]="row.student.displayName"
-                        [photo]="row.student.avatar"
-                      />
-                      <div class="tb-list__text">
-                        <a
-                          [routerLink]="['/teacher/students', row.student.studentId]"
-                          [queryParams]="paymentsTab"
-                          class="tb-list__title tb-list__link"
-                          >{{ row.student.displayName }}</a
-                        >
-                        <span class="tb-list__supporting">{{ t.lastsFor(row.lessons) }}</span>
-                      </div>
-                      <div class="tb-list__trail">
-                        <span class="tb-ops__amount">{{
-                          row.student.balance | money: overview.currency
-                        }}</span>
-                      </div>
+                <h3 class="tb-ops__overline">{{ t.byWeeks }}</h3>
+                <ol class="tb-ops__weeks">
+                  @for (bar of bars(); track bar.key) {
+                    <li class="tb-ops__week" [class.tb-ops__week--current]="bar.current">
+                      <span class="tb-ops__week-value">{{ bar.value }}</span>
+                      <span class="tb-ops__week-bar" [style.height.%]="bar.height"></span>
+                      <span class="tb-ops__week-label">{{ bar.label }}</span>
+                      <span class="tb-sr-only">{{ bar.amount }}</span>
                     </li>
                   }
-                </ul>
+                </ol>
               </section>
             }
-          }
-
-          @if (bars().length > 0) {
-            <section class="tb-ops">
-              <h3 class="tb-ops__overline">{{ t.byWeeks }}</h3>
-              <ol class="tb-ops__weeks">
-                @for (bar of bars(); track bar.key) {
-                  <li class="tb-ops__week" [class.tb-ops__week--current]="bar.current">
-                    <span class="tb-ops__week-value">{{ bar.value }}</span>
-                    <span class="tb-ops__week-bar" [style.height.%]="bar.height"></span>
-                    <span class="tb-ops__week-label">{{ bar.label }}</span>
-                    <span class="tb-sr-only">{{ bar.amount }}</span>
-                  </li>
-                }
-              </ol>
-            </section>
-          }
+          </div>
         </tb-pane>
       }
     </tb-panes>
@@ -463,12 +465,13 @@ const NUMBER = new Intl.NumberFormat(locale());
       display: flex;
       flex-direction: column;
       gap: var(--tb-space-3);
-      margin-block-end: var(--tb-space-6);
     }
 
-    /* the debtors on a phone stand in the pane header: 24 px to the operations bar are its 16 px gap + 8 */
-    [tbPaneHeader] > .tb-ops {
-      margin-block-end: var(--tb-space-2);
+    /* 24 dp between the sections of the side pane: the parent's gap, not the sections' margins */
+    .tb-ops-stack {
+      display: flex;
+      flex-direction: column;
+      gap: var(--tb-space-6);
     }
 
     .tb-ops__bar {

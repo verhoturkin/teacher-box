@@ -139,37 +139,37 @@ const ALL_DAY_START_HOUR = 10;
             />
           }
         </tb-page-header>
-        @if (mobile()) {
-          <tb-filter-chips
-            class="tb-schedule-screens"
-            [label]="t.screens"
-            [chips]="screenItems()"
-            [value]="screen()"
-            (valueChange)="openScreen($event)"
-          />
-        }
-        @if (calendarScreen()) {
-          <div class="tb-schedule-toolbar">
-            @if (zoneChip(); as chip) {
-              <!-- only when the device zone is not the portal's one: replaces the text line -->
-              <span class="tb-assist-chip" [attr.title]="localTimeHint()">
-                <i class="tb-i tb-i-schedule" aria-hidden="true"></i>
-                {{ chip }}
-              </span>
-            }
-            <!-- a phone (the sketches): the owner filter is hidden, the calendar shows everyone -->
-            @if (!mobile()) {
-              <tb-filter-chips
-                class="tb-schedule-owners"
-                [label]="t.filters"
-                [chips]="ownerChips()"
-                [(value)]="ownerFilter"
-                [oneRow]="true"
-              />
-            }
-          </div>
-        }
-        <div class="tb-stack">
+        <div class="tb-stack tb-schedule-body">
+          @if (mobile()) {
+            <tb-filter-chips
+              class="tb-schedule-screens"
+              [label]="t.screens"
+              [chips]="screenItems()"
+              [value]="screen()"
+              (valueChange)="openScreen($event)"
+            />
+          }
+          @if (calendarScreen()) {
+            <div class="tb-schedule-toolbar">
+              @if (zoneChip(); as chip) {
+                <!-- only when the device zone is not the portal's one: replaces the text line -->
+                <span class="tb-assist-chip" [attr.title]="localTimeHint()">
+                  <i class="tb-i tb-i-schedule" aria-hidden="true"></i>
+                  {{ chip }}
+                </span>
+              }
+              <!-- a phone (the sketches): the owner filter is hidden, the calendar shows everyone -->
+              @if (!mobile()) {
+                <tb-filter-chips
+                  class="tb-schedule-owners"
+                  [label]="t.filters"
+                  [chips]="ownerChips()"
+                  [(value)]="ownerFilter"
+                  [oneRow]="true"
+                />
+              }
+            </div>
+          }
           @if (attentionState.status() === 'error') {
             <p-card [header]="t.attention">
               <tb-load-state
@@ -402,8 +402,9 @@ const ALL_DAY_START_HOUR = 10;
     }
   `,
   styles: `
-    .tb-schedule-screens {
-      margin-block-end: var(--tb-space-4);
+    /* 16 dp between the screens, the toolbar and the calendar: the parent's gap, narrower than a section's */
+    .tb-schedule-body {
+      gap: var(--tb-space-4);
     }
 
     /* 16 dp between the list and «Регулярное занятие» inside their section */
@@ -417,7 +418,6 @@ const ALL_DAY_START_HOUR = 10;
       flex-wrap: wrap;
       align-items: center;
       gap: var(--tb-space-2) var(--tb-space-4);
-      margin-block-end: var(--tb-space-4);
     }
 
     /* the owner chips take the rest of the row (a row of their own when it is narrow) and never grow wider */
