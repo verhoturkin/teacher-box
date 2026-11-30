@@ -47,11 +47,20 @@ docs are cut after the code settles (477); the checks run on the finished produc
 - [x] 472.3 **F** Student card actions fit a 375 px phone; toolbar → calendar gap and `.tb-ops`
   margins become the parent's `gap` — *simple*
 
-### 473. Legacy settings
+### 473. Legacy settings and compatibility code
 
 - [x] 473.1 **B** Remove the one-time import of old variables
   (`shared.settings.TeacherSettingsImport`, `platform.settings.EnvImport`, the modules'
   `*SettingsImport`) and variables that are no longer read; `.env.example`, wiki — *complex*
+- [ ] 473.2 **B** **F** Remove the code kept only for older versions: the `@Deprecated`
+  `schedule.api.SeriesScheduled` / `SeriesStopped` (publications queued before 0.29.0) and their
+  listeners; the redirects of old addresses in `app.routes.ts` (teacher `groups`,
+  `homework/review`, `billing/students/:studentId`, `calls`, `settings/account`, `ai`, `boards`,
+  `textbooks`, the old bot / messenger links; admin `events`, `settings/:section`, `diagnostics`;
+  cabinet `boards`, `textbooks`) and their specs, after checking that no server text, help article
+  or `Portal.link` still builds one of them; the `?notifications=` link handling in
+  `core/layout/shell.ts`; the "legacy tombstones" branch of `boards.application.SceneRetention` if
+  it serves only scenes saved before deletions were recorded — *simple*
 
 ### 474. Retention
 
@@ -112,7 +121,9 @@ Today 134 Markdown files, ~1.1 MB outside `docs/archive/`; the largest: `design-
 (~100 KB), `operations.md` (~41 KB), `modules/homework.md`, `modules/schedule.md`.
 
 - [ ] 477.1 Inventory: each doc — still true? still read by someone (§2 of `AGENTS.md`)? duplicated
-  elsewhere? A table of delete / merge / shorten in the PR, no edits yet — *complex*
+  elsewhere? A table of delete / merge / shorten in the PR, no edits yet; also decide on
+  `docs/archive/` (git keeps the history), the 0.x entries of `CHANGELOG.md` (one 1.0.0 summary?)
+  and marking superseded ADRs in `adr/README.md` — *complex*
 - [ ] 477.2 Delete or archive what is obsolete (`docs/notes/`, stale `sketches/`, `previews/`,
   `screens/`, superseded roadmap items); fix links to them — *simple*
 - [ ] 477.3 Shorten `design-system.md` and `operations.md`: rules over history, no repetition of the
@@ -171,8 +182,8 @@ release when the teacher picks it.
 
 Left from 0.62.1 (468): a video with captions in one language was checked live only by the teacher.
 
-Left from 0.57.0 (449.1): student-side cards with data and the teacher homework / Materials lists were
-measured only empty. Left from 472.1: «Позвать» was not checked live (it needs a teacher
+Left from 0.57.0 (449.1): student-side cards with data and the teacher homework / Materials lists
+were measured only empty. Left from 472.1: «Позвать» was not checked live (it needs a teacher
 inside a LiveKit call, which the built-in browser has no camera for; the e2e call suites cover the
 call), and the tab ripple was checked with a mouse press only, not a real touch.
 
