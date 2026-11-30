@@ -169,7 +169,7 @@ Today 147 Markdown files, ~1.27 MB outside `docs/archive/` and the vendored skil
 - [x] 477.8 **D** Publish on GitHub Pages: a `pages.yml` workflow (`actions/deploy-pages`) on pushes
   to `main` that touch `site/`; a link from README and the wiki; the Pages source «GitHub Actions»
   is switched on by the user in the repository settings — *simple*
-- [ ] 477.9 **F** The project's logo on the site: the portal's glyph (`frontend/public/favicon.svg`,
+- [x] 477.9 **F** The project's logo on the site: the portal's glyph (`frontend/public/favicon.svg`,
   the app's brand mark in the shell) next to «Teacher Box» in `.brand` of both pages and in the
   hero; one SVG in `site/`, colours from the site's tokens in light and dark — *simple*
 

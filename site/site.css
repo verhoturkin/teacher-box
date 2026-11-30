@@ -174,7 +174,7 @@ code {
   width: 1.75rem;
   height: 1.75rem;
   background: var(--primary);
-  mask: url('cookie.svg') center / contain no-repeat;
+  mask: url('favicon.svg') center / contain no-repeat;
 }
 .bar nav {
   display: flex;
@@ -218,17 +218,14 @@ code {
   overflow: hidden;
   padding: 3rem 0 0;
 }
-.hero::before {
-  content: '';
+.hero-shape {
   position: absolute;
   top: 4rem;
   right: -6rem;
   width: 32rem;
   height: 32rem;
-  background: var(--secondary-container);
-  mask: url('cookie.svg') center / contain no-repeat;
+  fill: var(--secondary-container);
   opacity: 0.7;
-  animation: spin 90s linear infinite;
 }
 .hero .wrap {
   position: relative;
@@ -562,11 +559,6 @@ footer p {
   font: 400 0.875rem/1.25rem var(--font);
 }
 
-@keyframes spin {
-  to {
-    rotate: 360deg;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
