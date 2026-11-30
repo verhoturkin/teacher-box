@@ -42,7 +42,7 @@ docs are cut after the code settles (477); the checks run on the finished produc
 - [x] 472.1 **F** Live check of everything marked "not checked live" in the Backlog (courses dialog,
   «Что прошли» card, AI panes of the plan, favicon / apple-touch icon, «Позвать», tab ripple) and
   one full run of the e2e suite (only type-checked since 0.62.2) — *simple*
-- [ ] 472.2 **B** A deactivated student who stays in a group is not put into lessons a group series
+- [x] 472.2 **B** A deactivated student who stays in a group is not put into lessons a group series
   generates later (`ScheduleDirectory.membersOf`); test — *complex*
 - [ ] 472.3 **F** Student card actions fit a 375 px phone; toolbar → calendar gap and `.tb-ops`
   margins become the parent's `gap` — *simple*
@@ -167,10 +167,7 @@ Feature proposals with detailed plans (progress report, packages, invoices, pare
 self-booking, calls, spaced repetition) — [`roadmap/`](roadmap/README.md); move one here as a
 release when the teacher picks it.
 
-Left from 0.62.1 (468): a video with captions in one language was checked live only by the
-teacher. A deactivated student who stays a member of a group may come back into lessons a group
-series generates later (`ScheduleDirectory.membersOf` does not filter by access) — check and
-decide.
+Left from 0.62.1 (468): a video with captions in one language was checked live only by the teacher.
 
 Left from 0.57.0 (449.1): the student card actions (3 buttons, 371 px) overflow a 375 px phone;
 the schedule toolbar → calendar gap and the `.tb-ops` section margins are child margins, not the

@@ -148,7 +148,7 @@ public class LessonRepetitionService {
     private void begin(Lesson selected, int weeks, @Nullable LocalDate until, List<Lesson> protectedLessons, List<LocalDate> suppressed, boolean allowOverlap) {
         UUID groupId = selected.groupId();
         if (groupId == null) directory.currentStudent(selected.studentId());
-        else if (directory.currentGroup(groupId).memberIds().isEmpty()) {
+        else if (directory.currentMembers(directory.currentGroup(groupId)).isEmpty()) {
             throw new BusinessRuleException("schedule.group-empty", "A repeating group lesson needs current members");
         }
         LocalDate date = LocalDate.ofInstant(selected.startsAt(), zone());

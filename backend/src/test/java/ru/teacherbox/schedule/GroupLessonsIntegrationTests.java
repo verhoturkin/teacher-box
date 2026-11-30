@@ -23,6 +23,7 @@ import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import ru.teacherbox.identity.api.GroupArchived;
 import ru.teacherbox.identity.api.GroupChanged;
 import ru.teacherbox.identity.api.StudentDeactivated;
+import ru.teacherbox.identity.api.StudentStatus;
 import ru.teacherbox.schedule.api.LessonChangeRequested;
 import ru.teacherbox.schedule.api.LessonChangeResolved;
 import ru.teacherbox.schedule.api.LessonCompleted;
@@ -34,6 +35,7 @@ import ru.teacherbox.schedule.api.ScheduledLessonCancelled;
 import ru.teacherbox.schedule.api.LessonRepeatScheduled;
 import ru.teacherbox.schedule.api.LessonRepeatStopped;
 import ru.teacherbox.schedule.application.LessonReminders;
+import ru.teacherbox.schedule.application.ScheduleService;
 import ru.teacherbox.schedule.domain.Attendance;
 import ru.teacherbox.schedule.domain.Lesson;
 import ru.teacherbox.schedule.domain.LessonStatus;
@@ -63,6 +65,9 @@ class GroupLessonsIntegrationTests extends ScheduleHttpTestSupport {
 
     @Autowired
     LessonReminders reminders;
+
+    @Autowired
+    ScheduleService schedule;
 
     @Test
     void plansALessonForTheMembersOfAGroup(AssertablePublishedEvents events) throws UnsupportedEncodingException {
@@ -353,6 +358,29 @@ class GroupLessonsIntegrationTests extends ScheduleHttpTestSupport {
                 .as("the series has no lessons left").isEmpty();
         assertThat(studentsOf(together)).as("the group lesson goes on without her").containsExactly(boris);
         assertThat(lessons.findById(past)).get().extracting(Lesson::status).isEqualTo(LessonStatus.SCHEDULED);
+    }
+
+    @Test
+    void aGroupSeriesLeavesADeactivatedMemberOutOfLaterLessons() throws UnsupportedEncodingException {
+        UUID anna = directory.addStudent("Анна");
+        UUID boris = directory.addStudent("Борис");
+        UUID group = groups.addGroup("Позже", anna, boris);
+        LocalDate first = LocalDate.ofInstant(clock.instant(), MOSCOW).plusDays(15);
+        MvcTestResult created = post("/api/teacher/schedule/lessons", """
+                {"groupId":"%s","startsAt":"%s","repeatWeeks":1,"allowOverlap":true}
+                """.formatted(group, first.atTime(7, 0).atZone(MOSCOW).toInstant()));
+        UUID rule = UUID.fromString(JsonPath.read(body(created), "$.seriesId"));
+        directory.setStatus(anna, StudentStatus.DEACTIVATED);
+        lessons.deleteUntouchedOfSeries(rule, first);
+        jdbc.sql("update schedule.repeat_rules set generated_until = :date where id = :id")
+                .param("date", first.minusDays(1)).param("id", rule).update();
+
+        schedule.generateOccurrences();
+
+        UUID single = UUID.fromString(id(post("/api/teacher/schedule/lessons", groupLesson(group, Slots.next(clock)))));
+        assertThat(lessonsOfGroup(group)).hasSizeGreaterThan(1)
+                .allSatisfy(lesson -> assertThat(lesson.studentIds()).containsExactly(boris));
+        assertThat(studentsOf(single)).containsExactly(boris);
     }
 
     @Test

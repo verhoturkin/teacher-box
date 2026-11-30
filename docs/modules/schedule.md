@@ -42,10 +42,13 @@ ADRs: [0008](../adr/0008-schedule.md),
   description.
 - **Overlaps:** one teacher → any overlap is a conflict `409 schedule.overlap`; the UI asks and retries with
   `allowOverlap`.
-- **Participants** (`lesson_participants`): one for an individual lesson; a group series uses the current
-  members; `GroupChanged` updates only future planned lessons; `GroupArchived` stops series and cancels future
-  lessons. `StudentDeactivated` stops the student's own series, cancels their planned lessons
-  («Ученик отключён») and takes them off planned group lessons; reactivation brings nothing back.
+- **Participants** (`lesson_participants`): one for an individual lesson; a group lesson and the
+  lessons a group series generates take the current members — a deactivated student who stays in
+  the group is left out (`ScheduleDirectory.currentMembers`); `GroupChanged` updates only future
+  planned lessons; `GroupArchived` stops series and cancels future lessons. `StudentDeactivated`
+  stops the student's own series, cancels their planned lessons («Ученик отключён») and takes them
+  off planned group lessons; reactivation brings nothing back, only lessons a group series
+  generates later include the student again.
 - **Outcome:** after the start the teacher marks «Проведено» / «Пропуск»; for a group — per participant
   (attended, missed — paid, excused — not paid). Each mark publishes `LessonCompleted` with a `completionId`;
   correcting it publishes `LessonCompletionRevoked`. Lesson statuses: scheduled, conducted, missed, cancelled;
