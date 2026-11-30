@@ -534,12 +534,12 @@ describe('app routes', { timeout: 20_000 }, () => {
     backend.match(() => true);
   });
 
-  it('leads the teacher from the account page to its category of the settings', async () => {
+  it('leads the teacher’s old account category of the settings to the account page', async () => {
     auth.acceptSession(authResponse('TEACHER'));
 
-    await harness.navigateByUrl('/teacher/account');
+    await harness.navigateByUrl('/teacher/settings/account');
 
-    expect(TestBed.inject(Router).url).toBe('/teacher/settings/account');
+    expect(TestBed.inject(Router).url).toBe('/teacher/account');
     TestBed.inject(HttpTestingController).expectOne('/api/me');
     expect(text()).toContain('Мой аккаунт');
   });
@@ -615,8 +615,8 @@ describe('app routes', { timeout: 20_000 }, () => {
 
     TestBed.inject(HttpTestingController).expectOne('/api/teacher/notifications/status');
     // beside the list from expanded: the first category
-    expect(title()).toBe('Мой аккаунт — Настройки — Teacher Box');
-    TestBed.inject(HttpTestingController).expectOne('/api/me');
+    expect(title()).toBe('Портал — Настройки — Teacher Box');
+    TestBed.inject(HttpTestingController).expectOne('/api/teacher/portal');
   });
 
   it.each([

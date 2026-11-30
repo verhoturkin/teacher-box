@@ -423,6 +423,12 @@ $tb-overlay-rows: ':is(.p-menu-list, .p-tieredmenu-root-list, .p-select-list, .p
   }
 }
 
+/* the pointer does not hit the page while it changes, so a hovered item loses :hover and its state
+   layer would vanish and come back; the layer waits out the transition instead */
+:root[data-tb-page] :is(.tb-nav-menu__item, .tb-side-nav__indicator, .tb-side-nav__icon)::after {
+  transition-delay: calc(2 * var(--tb-duration-medium4));
+}
+
 ::view-transition-group(*),
 ::view-transition-old(*),
 ::view-transition-new(*) {

@@ -115,6 +115,17 @@ describe('page transitions', () => {
     expect(pageMotion(student, list)).toBe('back');
   });
 
+  it('changes the detail when a marked query parameter changes beside the list', async () => {
+    const all = await snapshot('/teacher/billing?tab=a');
+    const course = await snapshot('/teacher/billing?course=1&tab=a');
+    const tab = await snapshot('/teacher/billing?course=1&tab=b');
+    expect(pageMotion(all, course, true, ['course'])).toBe('detail');
+    expect(pageMotion(course, tab, true, ['course'])).toBeNull();
+    expect(pageMotion(course, tab, true, ['course', 'tab'])).toBe('detail');
+    expect(pageMotion(all, course, false, ['course'])).toBeNull();
+    expect(pageMotion(all, course, true)).toBeNull();
+  });
+
   it('keeps the page when only its query changes', async () => {
     expect(
       pageMotion(

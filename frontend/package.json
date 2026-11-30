@@ -1,6 +1,6 @@
 {
     "name": "teacher-box",
-    "version": "0.62.3",
+    "version": "0.62.4",
     "scripts": {
         "ng": "ng",
         "start": "ng serve",

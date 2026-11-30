@@ -49,8 +49,6 @@ export const TEACHER_FOOTER_LINKS: NavItem[] = [
     label: CORE_T.nav.settings,
     icon: 'tb-i tb-i-settings',
     routerLink: '/teacher/settings',
-    // «Аккаунт» below has its own place in the rail
-    except: ['/teacher/settings/account'],
   },
 ];
 

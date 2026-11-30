@@ -7,12 +7,13 @@ import {
   signal,
 } from '@angular/core';
 import { ListRow } from '@shared/ui/list-row';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { API_SCOPE } from '@core/http/api-scope';
 import { NgTemplateOutlet } from '@angular/common';
 import { Button } from 'primeng/button';
 import { Tag } from 'primeng/tag';
+import { Tab, TabList, Tabs } from 'primeng/tabs';
 import { injectMobile } from '@core/layout/mobile';
 import { HelpButton } from '@features/help/parts';
 import { fromIsoDate, toIsoDate } from '@shared/dates/iso-date';
@@ -35,7 +36,6 @@ import {
   requestKindLabel,
   widen,
 } from '../schedule-labels';
-import { CalendarFeedPanel } from '../ui/calendar-feed-panel';
 import { LessonActions } from '../ui/lesson-actions';
 import { LessonCard } from '../ui/lesson-card';
 import { LessonCovered, heldByPlan } from '../ui/lesson-covered';
@@ -55,6 +55,7 @@ import { Snackbar } from '@core/snackbar/snackbar';
 import { Busy } from '@shared/ui/busy';
 import { ButtonAttributes } from '@shared/ui/button-attributes';
 import { RowType } from '@shared/ui/row-type.directive';
+import { TabIndicator } from '@shared/ui/tab-indicator';
 import { T } from '../i18n/texts';
 
 /** A page of the history list. */
@@ -68,8 +69,8 @@ export function nextMonday(date: Date): Date {
 }
 
 /**
- * The student's schedule follows the teacher's panes: calendar, with upcoming lessons, requests
- * and a subscription beside it. Compact uses the shared agenda and opens lesson actions in a sheet.
+ * The student's schedule follows the teacher's panes: calendar, with the tabs «Предстоящие»
+ * (upcoming lessons and requests) and «История» beside it; the subscription is in «Мой аккаунт». Compact uses the shared agenda and opens lesson actions in a sheet.
  */
 @Component({
   selector: 'tb-my-schedule-page',
@@ -88,7 +89,6 @@ export function nextMonday(date: Date): Date {
     ScheduleAgenda,
     FilterChips,
     Tag,
-    CalendarFeedPanel,
     ChangeRequestDialog,
     LessonActions,
     ScheduleCalendar,
@@ -97,6 +97,10 @@ export function nextMonday(date: Date): Date {
     LoadStateView,
     LessonCovered,
     PageHeader,
+    Tab,
+    TabIndicator,
+    TabList,
+    Tabs,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -173,138 +177,161 @@ export function nextMonday(date: Date): Date {
             (dateSelect)="focusDate.set($event)"
           />
         }
+        <p-tabs
+          tbPaneHeader
+          tbTabIndicator
+          class="tb-tabs tb-tabs--fixed tb-my-schedule-tabs"
+          [value]="tab()"
+          (valueChange)="selectTab($event)"
+        >
+          <p-tablist [attr.aria-label]="t.tabs">
+            <p-tab value="upcoming"
+              ><span class="tb-tab-label">{{ t.tabUpcoming }}</span></p-tab
+            >
+            <p-tab value="history"
+              ><span class="tb-tab-label">{{ t.tabHistory }}</span></p-tab
+            >
+          </p-tablist>
+        </p-tabs>
         <div class="tb-stack">
-          <section class="tb-my-schedule-section">
-            <h2>{{ t.upcoming }}</h2>
-            <tb-load-state [state]="upcomingState" [what]="t.whatUpcoming" (retry)="reload()">
-              @if (upcoming().length === 0) {
-                <tb-empty-state
-                  icon="tb-i-calendar_month"
-                  [title]="t.noMoreTitle"
-                  [hint]="t.noMoreHint"
-                />
-              } @else {
-                <ul class="tb-list tb-list--no-phone-lead tb-schedule-list">
-                  @for (lesson of upcoming(); track lesson.id) {
-                    <li tbListRow [class.tb-list__item--link]="mobile()">
-                      <span class="tb-list__lead" aria-hidden="true">
-                        <i [class]="leadIcon(lesson)"></i>
-                      </span>
-                      <div class="tb-list__text">
-                        <span class="tb-list__title">{{ time(lesson) }}</span>
-                        <tb-lesson-summary [lesson]="lesson" />
-                      </div>
-                      @if (mobile()) {
-                        <!-- a phone: the row stays one line, its actions are in the bottom sheet -->
-                        <div class="tb-list__trail tb-list__trail--icons">
-                          <!-- stretched over the row: the whole row opens the sheet -->
-                          <p-button
-                            class="tb-list__stretched"
-                            icon="tb-i tb-i-chevron_right"
-                            severity="secondary"
-                            [text]="true"
-                            [rounded]="true"
-                            [ariaLabel]="t.lesson(time(lesson))"
-                            (onClick)="openSheet(lesson)"
-                          />
+          @if (tab() === 'history') {
+            <ng-container *ngTemplateOutlet="historyList" />
+          } @else {
+            <section class="tb-my-schedule-section">
+              <h2>{{ t.upcoming }}</h2>
+              <tb-load-state [state]="upcomingState" [what]="t.whatUpcoming" (retry)="reload()">
+                @if (upcoming().length === 0) {
+                  <tb-empty-state
+                    icon="tb-i-calendar_month"
+                    [title]="t.noMoreTitle"
+                    [hint]="t.noMoreHint"
+                  />
+                } @else {
+                  <ul class="tb-list tb-list--no-phone-lead tb-schedule-list">
+                    @for (lesson of upcoming(); track lesson.id) {
+                      <li tbListRow [class.tb-list__item--link]="mobile()">
+                        <span class="tb-list__lead" aria-hidden="true">
+                          <i [class]="leadIcon(lesson)"></i>
+                        </span>
+                        <div class="tb-list__text">
+                          <span class="tb-list__title">{{ time(lesson) }}</span>
+                          <tb-lesson-summary [lesson]="lesson" />
                         </div>
-                      } @else {
-                        <div class="tb-list__trail">
-                          <tb-lesson-actions
-                            [stacked]="true"
-                            [joinUrl]="joinUrl(lesson)"
-                            [requests]="canAsk(lesson)"
-                            [group]="lesson.groupId !== null"
-                            (ask)="ask(lesson, $event)"
-                          />
-                          @if (lesson.pendingRequests[0]; as request) {
+                        @if (mobile()) {
+                          <!-- a phone: the row stays one line, its actions are in the bottom sheet -->
+                          <div class="tb-list__trail tb-list__trail--icons">
+                            <!-- stretched over the row: the whole row opens the sheet -->
                             <p-button
-                              severity="danger"
-                              [label]="t.withdraw"
+                              class="tb-list__stretched"
+                              icon="tb-i tb-i-chevron_right"
+                              severity="secondary"
                               [text]="true"
-                              [ariaLabel]="t.withdrawOf(time(lesson))"
-                              [loading]="actions.is('withdraw-' + request.id)"
-                              (onClick)="withdraw(request)"
+                              [rounded]="true"
+                              [ariaLabel]="t.lesson(time(lesson))"
+                              (onClick)="openSheet(lesson)"
+                            />
+                          </div>
+                        } @else {
+                          <div class="tb-list__trail">
+                            <tb-lesson-actions
+                              [stacked]="true"
+                              [joinUrl]="joinUrl(lesson)"
+                              [requests]="canAsk(lesson)"
+                              [group]="lesson.groupId !== null"
+                              (ask)="ask(lesson, $event)"
+                            />
+                            @if (lesson.pendingRequests[0]; as request) {
+                              <p-button
+                                severity="danger"
+                                [label]="t.withdraw"
+                                [text]="true"
+                                [ariaLabel]="t.withdrawOf(time(lesson))"
+                                [loading]="actions.is('withdraw-' + request.id)"
+                                (onClick)="withdraw(request)"
+                              />
+                            }
+                          </div>
+                        }
+                      </li>
+                    }
+                  </ul>
+                }
+              </tb-load-state>
+            </section>
+
+            @if (requests().length > 0) {
+              <section class="tb-my-schedule-section">
+                <h2>{{ readOnly ? t.childRequests : t.requests }}</h2>
+                @if (pendingRequests().length > 0) {
+                  <ul class="tb-list tb-list--no-phone-lead tb-schedule-list">
+                    @for (request of pendingRequests(); track request.id) {
+                      <ng-container
+                        *ngTemplateOutlet="requestRow; context: { $implicit: request }"
+                      />
+                    }
+                  </ul>
+                } @else {
+                  <p class="tb-muted">{{ t.noPendingRequests }}</p>
+                }
+                @if (resolvedRequests().length > 0) {
+                  <div class="tb-requests-resolved">
+                    <p-button
+                      [label]="t.resolvedRequests(resolvedRequests().length)"
+                      [icon]="resolvedOpen() ? 'tb-i tb-i-expand_less' : 'tb-i tb-i-expand_more'"
+                      iconPos="right"
+                      [text]="true"
+                      severity="secondary"
+                      [tbAttributes]="{
+                        'aria-expanded': resolvedOpen() ? 'true' : 'false',
+                        'aria-controls': 'tb-requests-resolved',
+                      }"
+                      (onClick)="resolvedOpen.update((open) => !open)"
+                    />
+                    <div id="tb-requests-resolved" role="region" [attr.aria-label]="t.resolved">
+                      @if (resolvedOpen()) {
+                        <ul class="tb-list tb-list--no-phone-lead tb-schedule-list">
+                          @for (request of resolvedRequests(); track request.id) {
+                            <ng-container
+                              *ngTemplateOutlet="requestRow; context: { $implicit: request }"
                             />
                           }
-                        </div>
+                        </ul>
                       }
-                    </li>
-                  }
-                </ul>
-              }
-            </tb-load-state>
-          </section>
-
-          @if (requests().length > 0) {
-            <section class="tb-my-schedule-section">
-              <h2>{{ readOnly ? t.childRequests : t.requests }}</h2>
-              @if (pendingRequests().length > 0) {
-                <ul class="tb-list tb-list--no-phone-lead tb-schedule-list">
-                  @for (request of pendingRequests(); track request.id) {
-                    <ng-container *ngTemplateOutlet="requestRow; context: { $implicit: request }" />
-                  }
-                </ul>
-              } @else {
-                <p class="tb-muted">{{ t.noPendingRequests }}</p>
-              }
-              @if (resolvedRequests().length > 0) {
-                <div class="tb-requests-resolved">
-                  <p-button
-                    [label]="t.resolvedRequests(resolvedRequests().length)"
-                    [icon]="resolvedOpen() ? 'tb-i tb-i-expand_less' : 'tb-i tb-i-expand_more'"
-                    iconPos="right"
-                    [text]="true"
-                    severity="secondary"
-                    [tbAttributes]="{
-                      'aria-expanded': resolvedOpen() ? 'true' : 'false',
-                      'aria-controls': 'tb-requests-resolved',
-                    }"
-                    (onClick)="resolvedOpen.update((open) => !open)"
-                  />
-                  <div id="tb-requests-resolved" role="region" [attr.aria-label]="t.resolved">
-                    @if (resolvedOpen()) {
-                      <ul class="tb-list tb-list--no-phone-lead tb-schedule-list">
-                        @for (request of resolvedRequests(); track request.id) {
-                          <ng-container
-                            *ngTemplateOutlet="requestRow; context: { $implicit: request }"
-                          />
-                        }
-                      </ul>
-                    }
+                    </div>
                   </div>
-                </div>
-              }
-            </section>
-          }
+                }
+              </section>
+            }
 
-          <ng-template #requestRow let-request [tbRowType]="requests()">
-            <li>
-              <span class="tb-list__lead" aria-hidden="true"><i class="tb-i tb-i-forum"></i></span>
-              <div class="tb-list__text">
-                <span class="tb-list__title">
-                  {{ kind(request) }}: {{ start(request.lessonStartsAt) }}
-                  @if (request.groupName !== null) {
-                    · {{ t.group(request.groupName) }}
+            <ng-template #requestRow let-request [tbRowType]="requests()">
+              <li>
+                <span class="tb-list__lead" aria-hidden="true"
+                  ><i class="tb-i tb-i-forum"></i
+                ></span>
+                <div class="tb-list__text">
+                  <span class="tb-list__title">
+                    {{ kind(request) }}: {{ start(request.lessonStartsAt) }}
+                    @if (request.groupName !== null) {
+                      · {{ t.group(request.groupName) }}
+                    }
+                  </span>
+                  @if (byParent(request); as parent) {
+                    <span class="tb-list__supporting">{{ parent }}</span>
                   }
-                </span>
-                @if (byParent(request); as parent) {
-                  <span class="tb-list__supporting">{{ parent }}</span>
-                }
-                @if (request.answer !== null) {
-                  <span class="tb-list__supporting">{{ t.teacher(request.answer) }}</span>
-                }
-              </div>
-              <div class="tb-list__trail">
-                <p-tag
-                  [value]="requestStatuses[request.status].label"
-                  [severity]="requestStatuses[request.status].severity"
-                />
-              </div>
-            </li>
-          </ng-template>
-          <section class="tb-my-schedule-section">
-            <h2>{{ t.history }}</h2>
+                  @if (request.answer !== null) {
+                    <span class="tb-list__supporting">{{ t.teacher(request.answer) }}</span>
+                  }
+                </div>
+                <div class="tb-list__trail">
+                  <p-tag
+                    [value]="requestStatuses[request.status].label"
+                    [severity]="requestStatuses[request.status].severity"
+                  />
+                </div>
+              </li>
+            </ng-template>
+          }
+          <ng-template #historyList>
             <tb-load-state
               [state]="historyState"
               [what]="t.whatHistory"
@@ -342,8 +369,7 @@ export function nextMonday(date: Date): Date {
                 }
               }
             </tb-load-state>
-          </section>
-          <tb-calendar-feed-panel />
+          </ng-template>
         </div>
       </tb-pane>
     </tb-panes>
@@ -396,12 +422,6 @@ export function nextMonday(date: Date): Date {
       gap: var(--tb-space-4);
     }
 
-    @media (width < 37.5em) {
-      .tb-my-schedule-side {
-        background: transparent;
-      }
-    }
-
     .tb-schedule-list > li:has(> .tb-list__trail:not(.tb-list__trail--icons) tb-lesson-actions) {
       grid-template-areas: 'lead text text' 'trail trail trail';
     }
@@ -412,19 +432,9 @@ export function nextMonday(date: Date): Date {
       align-items: stretch;
     }
 
-    /* a phone: the pane is transparent, the rows keep the portal's tonal default (surface container), not white;
-       wider: the rows are lighter than the tonal pane, as in the teacher's schedule */
-    .tb-my-schedule-side {
-      @media (width >= 37.5em) {
-        background: var(--p-md-surface-container-low);
-        --tb-list-item: var(--p-md-surface-container-lowest);
-      }
-    }
-
-    :host-context(.tb-dark) .tb-my-schedule-side {
-      @media (width >= 37.5em) {
-        --tb-list-item: var(--p-md-surface-container-high);
-      }
+    .tb-my-schedule-tabs {
+      display: block;
+      margin-block-end: var(--tb-space-4);
     }
 
     tb-filter-chips {
@@ -450,6 +460,11 @@ export function nextMonday(date: Date): Date {
 })
 export class MySchedulePage implements OnInit {
   protected readonly t = T.mine;
+  private readonly router = inject(Router);
+  /** \`?tab=history\` — the pane's tab; «Предстоящие» by default, left out of the address. */
+  protected readonly tab = signal(
+    inject(ActivatedRoute).snapshot.queryParamMap.get('tab') === 'history' ? 'history' : 'upcoming',
+  );
   protected readonly page = T.page;
   protected readonly screen = signal('agenda');
   protected readonly screens = computed<readonly FilterChip<string>[]>(() => [
@@ -536,6 +551,16 @@ export class MySchedulePage implements OnInit {
     this.currentDay.set(range.current);
     this.range = range;
     this.loadCalendar();
+  }
+
+  protected selectTab(tab: string | number | undefined): void {
+    const value = tab === 'history' ? 'history' : 'upcoming';
+    this.tab.set(value);
+    void this.router.navigate([], {
+      queryParams: { tab: value === 'history' ? value : null },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
   }
 
   protected selectScreen(screen: string): void {
