@@ -405,7 +405,14 @@ const TAP_ROW: Readonly<Record<string, readonly (readonly [string, string, strin
       'notifications',
       'проведите по нему пальцем влево или вправо.',
       'проведите по нему пальцем влево или вправо. Нажатие на само уведомление открывает связанную ' +
-        'страницу (занятие, задание) и закрывает окно; уведомление без ссылки просто читается.',
+        'страницу (занятие, задание) и закрывает окно; уведомление без ссылки просто читается. ' +
+        'Прочитанные уведомления удаляются через год.',
+    ],
+    [
+      'ai',
+      'до следующего месяца.',
+      'до следующего месяца. Список запросов хранится 12 месяцев; за более старые месяцы остаются ' +
+        'только итоги.',
     ],
   ],
   'teacher.en': [
@@ -413,7 +420,14 @@ const TAP_ROW: Readonly<Record<string, readonly (readonly [string, string, strin
       'notifications',
       'swipe an item left or right to mark it as read.',
       'swipe an item left or right to mark it as read. Tapping a notification opens the page it is ' +
-        'about (a lesson, a task) and closes the panel; a notification with no link is just for reading.',
+        'about (a lesson, a task) and closes the panel; a notification with no link is just for reading. ' +
+        'Read notifications are deleted after a year.',
+    ],
+    [
+      'ai',
+      'unavailable until the next month.',
+      'unavailable until the next month. The request list is kept for 12 months; for older months ' +
+        'only the totals remain.',
     ],
   ],
 };

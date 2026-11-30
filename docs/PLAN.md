@@ -76,7 +76,7 @@ Only what grows without end and is not accounting: payments, attendance and less
   period are deleted (a nightly `ZonedJob`); `AiUsage` reads the totals and
   the rows left, so the usage page shows the same numbers; `AiDataReset` erases the new table;
   tests — *complex*
-- [ ] 474.4 `operations.md` (what is kept and how long), wiki, help — *simple*
+- [x] 474.4 `operations.md` (what is kept and how long), wiki, help — *simple*
 
 ### 475. Backups: format 2
 
