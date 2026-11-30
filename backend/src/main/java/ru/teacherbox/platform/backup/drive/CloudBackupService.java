@@ -226,7 +226,9 @@ public class CloudBackupService implements AutoCloseable {
     /** Sends a backup of the server to the Drive in the background. */
     public void requestUpload(String name) {
         requireConnected();
-        backups.file(name);
+        if (backups.info(name).broken()) {
+            throw new BusinessRuleException("backup.damaged", "The backup failed its check");
+        }
         executor.execute(() -> upload(name, false));
     }
 

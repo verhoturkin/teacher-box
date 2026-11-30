@@ -13,6 +13,10 @@ import java.nio.file.StandardCopyOption;
 import java.security.DigestInputStream;
 import java.security.DigestOutputStream;
 import java.security.MessageDigest;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.format.DateTimeFormatter;
@@ -30,6 +34,7 @@ import java.util.function.Supplier;
 import java.util.function.ToLongFunction;
 import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
+import java.util.zip.ZipFile;
 import java.util.zip.ZipOutputStream;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
@@ -56,9 +61,10 @@ public class BackupService {
      *
      * @param kind    why it was made; {@code null} if the manifest names no known kind
      * @param version version of the portal that made it; {@code null} if unknown
+     * @param broken  failed its check ({@code <name>.broken}, ADR-0075 §3): not uploaded, not restorable
      */
     public record BackupInfo(String name, long size, Instant createdAt, @Nullable BackupKind kind,
-            @Nullable String version) {
+            @Nullable String version, boolean broken) {
     }
 
     private final JdbcClient jdbc;
@@ -132,7 +138,11 @@ public class BackupService {
                 Files.deleteIfExists(partial);
                 throw e;
             }
+            Optional<String> damage = damage(partial, true);
             Files.move(partial, target, StandardCopyOption.ATOMIC_MOVE);
+            if (damage.isPresent()) {
+                throw markBroken(target, damage.get());
+            }
             BackupInfo info = info(target);
             log.info("Backup {} created ({}, {} bytes)", info.name(), kind, info.size());
             deleteExpired(now);
@@ -196,7 +206,7 @@ public class BackupService {
 
     public synchronized void delete(String name) {
         try {
-            Files.delete(file(name));
+            deleteBackup(file(name));
             collectGarbage();
         } catch (IOException e) {
             throw new UncheckedIOException(e);
@@ -247,12 +257,113 @@ public class BackupService {
             } finally {
                 Files.deleteIfExists(partial);
             }
+            Optional<String> damage = damage(target, false);
+            if (damage.isPresent()) {
+                throw markBroken(target, damage.get());
+            }
             BackupInfo info = info(target);
             log.info("Backup {} taken from elsewhere ({} bytes)", info.name(), info.size());
             return info;
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
+    }
+
+    /**
+     * Before a restore: the hashes of the dump and of every file (the dump ran when the copy was made).
+     *
+     * @throws BusinessRuleException {@code backup.damaged} if the copy is marked broken or fails the check,
+     *                               which marks it
+     */
+    public synchronized void requireIntact(String name) {
+        Path archive = file(name);
+        if (Files.exists(marker(archive))) {
+            throw new BusinessRuleException("backup.damaged", "The backup failed its check");
+        }
+        Optional<String> damage = damage(archive, false);
+        if (damage.isPresent()) {
+            throw markBroken(archive, damage.get());
+        }
+    }
+
+    /**
+     * Checks a copy against its {@value BackupArchive#CHECKSUMS} (ADR-0075 §3); a blob with a wrong hash is
+     * deleted, so that the next backup stores the file again.
+     *
+     * @param runDump also run the dump into a throw-away database in {@code backups/.check/}
+     * @return what is wrong; empty for a good copy
+     */
+    private Optional<String> damage(Path archive, boolean runDump) {
+        try (ZipFile zip = new ZipFile(archive.toFile())) {
+            Map<String, String> listed = BackupArchive.checksums(zip);
+            if (!listed.containsKey(BackupArchive.DATABASE)) {
+                return Optional.of("No " + BackupArchive.DATABASE + " in " + BackupArchive.CHECKSUMS);
+            }
+            for (Map.Entry<String, String> entry : listed.entrySet()) {
+                MessageDigest digest = BackupArchive.sha256();
+                try (InputStream in = new DigestInputStream(
+                        BackupArchive.open(zip, blobDir, entry.getKey(), entry.getValue()), digest)) {
+                    in.transferTo(OutputStream.nullOutputStream());
+                }
+                if (!BackupArchive.hex(digest).equals(entry.getValue())) {
+                    if (zip.getEntry(entry.getKey()) == null) {
+                        Files.deleteIfExists(blobDir.resolve(entry.getValue()));
+                    }
+                    return Optional.of("Wrong checksum of " + entry.getKey());
+                }
+            }
+        } catch (IOException | RuntimeException e) {
+            return Optional.of(PendingRestore.reason(e));
+        }
+        return runDump ? runDump(archive) : Optional.empty();
+    }
+
+    /** The dump runs as a restore runs it, into a file database: a big dump must not fill the heap. */
+    private Optional<String> runDump(Path archive) {
+        Path check = backupDir.resolve(".check");
+        try {
+            PendingRestore.deleteTree(check);
+            Files.createDirectories(check);
+            try (Connection connection = DriverManager.getConnection(
+                    "jdbc:h2:file:" + check.resolve("check").toAbsolutePath(), "sa", "");
+                    PreparedStatement statement = connection.prepareStatement("RUNSCRIPT FROM ?")) {
+                statement.setString(1, "zip:" + archive.toAbsolutePath() + "!/" + BackupArchive.DATABASE);
+                statement.execute();
+                // closed now, not when H2 decides: the next check starts from an empty database
+                connection.createStatement().execute("SHUTDOWN");
+            }
+            return Optional.empty();
+        } catch (IOException | SQLException | RuntimeException e) {
+            return Optional.of(PendingRestore.reason(e));
+        } finally {
+            try {
+                PendingRestore.deleteTree(check);
+            } catch (IOException e) {
+                log.warn("{} not deleted; the next check deletes it", check, e);
+            }
+        }
+    }
+
+    /** Leaves the copy with a {@code <name>.broken} beside it (the reason) and tells the teacher. */
+    private BusinessRuleException markBroken(Path archive, String reason) {
+        try {
+            Files.writeString(marker(archive), reason);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+        String name = archive.getFileName().toString();
+        log.error("Backup {} failed its check: {}", name, reason);
+        events.publishEvent(new BackupBroken(name));
+        return new BusinessRuleException("backup.damaged", "The backup failed its check: " + reason);
+    }
+
+    private static Path marker(Path archive) {
+        return archive.resolveSibling(archive.getFileName() + ".broken");
+    }
+
+    private static void deleteBackup(Path archive) throws IOException {
+        Files.deleteIfExists(archive);
+        Files.deleteIfExists(marker(archive));
     }
 
     private static BusinessRuleException notABackup() {
@@ -448,7 +559,7 @@ public class BackupService {
         Instant oldest = now.minus(properties.get().retention());
         for (BackupInfo backup : list()) {
             if (backup.createdAt().isBefore(oldest)) {
-                Files.deleteIfExists(backupDir.resolve(backup.name()));
+                deleteBackup(backupDir.resolve(backup.name()));
                 log.info("Old backup {} deleted", backup.name());
             }
         }
@@ -460,7 +571,7 @@ public class BackupService {
             Properties manifest = BackupArchive.manifest(file).orElseGet(Properties::new);
             return new BackupInfo(file.getFileName().toString(), Files.size(file),
                     Files.getLastModifiedTime(file).toInstant(), kind(manifest.getProperty(BackupArchive.KIND_KEY)),
-                    manifest.getProperty(BackupArchive.VERSION_KEY));
+                    manifest.getProperty(BackupArchive.VERSION_KEY), Files.exists(marker(file)));
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }

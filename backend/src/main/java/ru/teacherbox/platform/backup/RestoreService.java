@@ -69,6 +69,7 @@ public class RestoreService {
         confirm(userId, password);
         Path archive = backups.file(name);
         check(archive);
+        backups.requireIntact(name);
         BackupInfo safety = backups.create(BackupKind.BEFORE_RESTORE);
         try {
             Files.createDirectories(restoreDir);

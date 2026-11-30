@@ -13,6 +13,8 @@ export interface BackupInfo {
   readonly kind: BackupKind | null;
   /** Version of the portal that made it. */
   readonly version: string | null;
+  /** Failed its check: neither restored nor sent to the Google Drive. */
+  readonly broken: boolean;
 }
 
 /** What the server does with the Google Drive in the background. */

@@ -49,19 +49,22 @@ guide for people — [`docs/operations.md`](../operations.md) (Russian).
   Address changes by admin are audited.
 - `backup/` — scheduled backups (`TEACHERBOX_BACKUP_CRON`; backups of every kind older than
   `TEACHERBOX_BACKUP_KEEP_DAYS`, 14 by default, are deleted after a new one; a new backup is refused
-  with `backup.no-space` when the free space is below the last archive plus the files not yet in
-  the store; format 2, ADR-0075: files once in `backups/blobs/<sha256>`, the archive holds
+  with `backup.no-space` when the free space is below the last archive plus the files not yet in the
+  store; format 2, ADR-0075: files once in `backups/blobs/<sha256>`, the archive holds
   `database.sql` and `checksums.sha256`, garbage collection of blobs no backup or waiting restore
-  lists), download (the full form with `files/`),
-  restore via restart (check archive → backup current → put into `restore/` → exit → apply before
-  DB opens → module migrations; `TEACHERBOX_BACKUP_RESTART`; after a start `RestoreLeftovers`
-  deletes `restore/previous-*` and `restore/applied/*` older than `TEACHERBOX_BACKUP_KEEP_DAYS`,
-  `restore/failed/` stays), **full reset** (`/api/teacher/reset`) calling every module's
-  `DataReset`;
-  restore and reset are confirmed by password (`PasswordConfirmation`). `ResetIntegrationTest` checks that all
-  tables are covered. What a module leaves out of the backup — SPI `shared.backup.BackupExclusions` (ADR-0037):
-  rows of its tables (dropped from the H2 `SCRIPT` with their `SYSTEM_LOB_STREAM` parts, `BackupDump`) and files
-  of its namespace (found before the dump).
+  lists; each new backup is checked — hashes, then `RUNSCRIPT` into a throw-away H2 in
+  `backups/.check/` — and `requireIntact` (restore) and `adopt` (Drive) check the hashes: a failure
+  writes `<name>.broken` (`BackupInfo.broken`: not uploaded, not restorable, `backup.damaged`),
+  deletes a blob with a wrong hash and publishes `BackupBroken`), download (the full form with
+  `files/`), restore via restart (check archive → backup current → put into `restore/` → exit →
+  apply before DB opens → module migrations; `TEACHERBOX_BACKUP_RESTART`; after a start
+  `RestoreLeftovers` deletes `restore/previous-*` and `restore/applied/*` older than
+  `TEACHERBOX_BACKUP_KEEP_DAYS`, `restore/failed/` stays), **full reset** (`/api/teacher/reset`)
+  calling every module's `DataReset`; restore and reset are confirmed by password
+  (`PasswordConfirmation`). `ResetIntegrationTest` checks that all tables are covered. What a module
+  leaves out of the backup — SPI `shared.backup.BackupExclusions` (ADR-0037): rows of its tables
+  (dropped from the H2 `SCRIPT` with their `SYSTEM_LOB_STREAM` parts, `BackupDump`) and files of its
+  namespace (found before the dump).
 - `backup/drive/` — copies in the teacher's Google Drive (ADR-0037): `DriveApi` (Drive v3, scope
   `drive.file`; the OAuth flow and error mapping are `shared.http.GoogleOAuth`, shared with `schedule`; uploads and downloads streamed through `OutboundHttp.streamingRequestFactory`), the connection in
   `<data-dir>/google-drive.json` (`DriveConnectionStore`; survives restore and reset), `CloudBackupService`: after
@@ -78,14 +81,15 @@ guide for people — [`docs/operations.md`](../operations.md) (Russian).
   `POST …/authorize` (`{origin}` → consent URL), `GET …/files`, `POST …/files/{id}/download` (202, the copy is
   adopted as a backup via `BackupService.adopt` after the archive check), `POST …/uploads/{name}` (202); redirect
   `/api/public/backups/google/callback` → `/teacher/settings?drive=connected|denied|expired|failed#backups`.
-- `backup/` failures (395.1, ADR-0061): a failed scheduled backup (`ScheduledBackup`) and a failed upload
-  of a new scheduled or manual backup (`CloudBackupService`; not one the teacher sends by hand) notify
-  the teacher through `BackupFailures`: `NoticeRequested` with a `BackupNoticeKind` (`BACKUP_FAILED`,
-  `BACKUP_UPLOAD_FAILED`), texts of `BackupNoticeTexts`, link `/teacher/settings#backups`. The platform
-  knows no users: the teacher comes from SPI `shared.notice.NoticeRecipients` (implemented by
-  `identity`); a failure has no transaction, so the notice is published in a new one. Notifying never
-  fails the job; no teacher yet, nothing is sent.
-  `DriveIntegrationCheck` for the administrator (no account address).
+- `backup/` failures (395.1, ADR-0061): a failed scheduled backup (`ScheduledBackup`) and a failed
+  upload of a new scheduled or manual backup (`CloudBackupService`; not one the teacher sends by
+  hand), and a backup that failed its check (`BackupBroken`, kind `BACKUP_FAILED`, 475.3) notify the
+  teacher through `BackupFailures`: `NoticeRequested` with a `BackupNoticeKind` (`BACKUP_FAILED`,
+  `BACKUP_UPLOAD_FAILED`), texts of `BackupNoticeTexts`, link `/teacher/settings#backups`. The
+  platform knows no users: the teacher comes from SPI `shared.notice.NoticeRecipients` (implemented
+  by `identity`); a failure has no transaction, so the notice is published in a new one. Notifying
+  never fails the job; no teacher yet, nothing is sent. `DriveIntegrationCheck` for the
+  administrator (no account address).
 - `settings/` — admin settings (`/api/admin/settings`): `SettingsCatalog` holds every setting;
   `.env.example`
   lists only the read-only ones (deployment, LiveKit, accounts, security, logs — a test compares

@@ -71,7 +71,11 @@ const BACKUPS: Readonly<Record<string, readonly (readonly [string, string])[]>> 
       'более старые портал удаляет после создания новой.\n',
       'более старые портал удаляет после создания новой.\n\nЕсли ночная копия не получилась, портал пришлёт ' +
         'уведомление во «Входящие» и в мессенджеры (тема «Ученики, календарь и копии»). Создайте копию вручную; ' +
-        'если и она не создаётся, напишите администратору портала — причина в его журнале.\n',
+        'если и она не создаётся, напишите администратору портала — причина в его журнале.\n\n' +
+        // 475.3: backups are checked
+        'Каждую копию портал проверяет сразу после создания. Копия, которая не прошла проверку, отмечена ' +
+        '«повреждена»: восстановить её и отправить в Google Диск нельзя, о ней придёт уведомление — создайте ' +
+        'новую и удалите повреждённую.\n',
     ],
     [
       'и ошибку, если не ушла.\n',
@@ -87,7 +91,10 @@ const BACKUPS: Readonly<Record<string, readonly (readonly [string, string])[]>> 
       'Older backups are removed after a new one is created.\n',
       'Older backups are removed after a new one is created.\n\nIf the nightly backup fails, the portal sends ' +
         'you a notification in your inbox and messengers (topic “Students, calendar and backups”). Make a ' +
-        'backup by hand; if that fails too, contact the portal administrator — the reason is in their log.\n',
+        'backup by hand; if that fails too, contact the portal administrator — the reason is in their log.\n\n' +
+        'The portal checks every backup as soon as it is made. A backup that fails the check is marked ' +
+        '“damaged”: it cannot be restored or sent to Google Drive, and you get a notification — make a new ' +
+        'one and delete the damaged one.\n',
     ],
     [
       'The Drive panel shows the latest upload and any error.\n',
@@ -104,7 +111,9 @@ const BACKUPS: Readonly<Record<string, readonly (readonly [string, string])[]>> 
     [
       'на сервере и в Google Диске.\n',
       'на сервере и в Google Диске. В Google Диске, кроме того, остаются только последние копии — ' +
-        '«Сколько копий хранить в Google Диске» (по умолчанию 3).\n',
+        '«Сколько копий хранить в Google Диске» (по умолчанию 3).\n\n' +
+        'Копия, которая не прошла проверку после создания или перед восстановлением, отмечена «повреждена»: ' +
+        'восстановить её нельзя, причина — в журнале.\n',
     ],
     // 473.1: the variable is no longer read
     [' Если адрес задан переменной TEACHERBOX_PUBLIC_URL, в портале он только показывается.', ''],
@@ -113,7 +122,9 @@ const BACKUPS: Readonly<Record<string, readonly (readonly [string, string])[]>> 
     [
       'from both the server and Google Drive.\n',
       'from both the server and Google Drive. Google Drive also keeps only the newest backups: ' +
-        '“Backups to keep in Google Drive”, with a default of 3.\n',
+        '“Backups to keep in Google Drive”, with a default of 3.\n\n' +
+        'A backup that fails its check after it is made or before a restore is marked “damaged”: it cannot ' +
+        'be restored, and the reason is in the log.\n',
     ],
     [' If TEACHERBOX_PUBLIC_URL sets the address, it is read-only in the portal.', ''],
   ],

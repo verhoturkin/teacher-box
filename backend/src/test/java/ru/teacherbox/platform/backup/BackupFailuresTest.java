@@ -50,6 +50,16 @@ class BackupFailuresTest {
     }
 
     @Test
+    void aBrokenBackupIsReportedAsAFailedOne() {
+        failures(() -> Optional.of(TEACHER)).on(new BackupBroken(NAME));
+
+        NoticeRequested notice = (NoticeRequested) published.getFirst();
+        assertThat(notice.kind()).isEqualTo("BACKUP_FAILED");
+        assertThat(notice.text(Language.RU).title()).isEqualTo("Резервная копия повреждена");
+        assertThat(notice.text(Language.EN).body()).contains(NAME);
+    }
+
+    @Test
     void theNoticeIsPublishedInATransaction() {
         TransactionOperations transactions = mock(TransactionOperations.class);
         new BackupFailures(() -> () -> Optional.of(TEACHER), events, transactions).backupFailed();

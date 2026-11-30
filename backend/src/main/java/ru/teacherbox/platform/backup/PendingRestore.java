@@ -160,7 +160,7 @@ public class PendingRestore implements ApplicationListener<ApplicationEnvironmen
     }
 
     /** The error in a few words for the interface: the log has the rest. */
-    private static String reason(Exception e) {
+    static String reason(Exception e) {
         String message = e.getMessage();
         String text = message == null || message.isBlank() ? e.getClass().getSimpleName() : message;
         return text.length() > 300 ? text.substring(0, 300) : text;
@@ -197,7 +197,7 @@ public class PendingRestore implements ApplicationListener<ApplicationEnvironmen
         }
     }
 
-    private static void deleteTree(@Nullable Path root) throws IOException {
+    static void deleteTree(@Nullable Path root) throws IOException {
         if (root == null || !Files.exists(root)) {
             return;
         }

@@ -93,7 +93,7 @@ format change for all of it (`BackupArchive.FORMAT` = 2).
   streams the full form (`files/` inside); `PendingRestore` takes a file from the archive or the
   store; Drive uploads the full form until 475.4 (`BackupArchive`, `BackupService`,
   `BackupController`, `PendingRestore`, `RestoreService`); tests — *complex*
-- [ ] 475.3 **B** Verification (ADR-0075 §3): after each backup check the hashes and run the dump
+- [x] 475.3 **B** Verification (ADR-0075 §3): after each backup check the hashes and run the dump
   (`RUNSCRIPT`) into a throw-away H2 file in `backups/.check/`; before a restore and on a copy
   taken from Drive — the hashes; a failure marks the copy `<name>.broken` (shown in the teacher's
   and the administrator's lists, not uploaded, not restorable), deletes a damaged blob and notifies

@@ -68,6 +68,7 @@ class CloudBackupServiceTest {
         when(api.authorizationUrl(anyString(), anyString(), anyString()))
                 .thenAnswer(call -> "https://consent?state=" + call.getArgument(2));
         when(api.refresh(any(), anyString())).thenReturn(new GoogleOAuth.Tokens("access", 3600, null));
+        when(backups.info(anyString())).thenAnswer(call -> info(call.getArgument(0)));
     }
 
     @Test
@@ -235,9 +236,19 @@ class CloudBackupServiceTest {
     @Test
     void anUnknownBackupIsNotUploaded() {
         connect();
-        when(backups.file("missing.zip")).thenThrow(new NotFoundException("backup.not-found", "Backup not found"));
+        when(backups.info("missing.zip")).thenThrow(new NotFoundException("backup.not-found", "Backup not found"));
 
         assertThatThrownBy(() -> drive.requestUpload("missing.zip")).isInstanceOf(NotFoundException.class);
+    }
+
+    @Test
+    void aBrokenBackupIsNotUploaded() {
+        connect();
+        when(backups.info(B1)).thenReturn(new BackupInfo(B1, 3, clock.instant(), BackupKind.MANUAL, null, true));
+
+        assertThatThrownBy(() -> drive.requestUpload(B1)).isInstanceOfSatisfying(BusinessRuleException.class,
+                e -> assertThat(e.code()).isEqualTo("backup.damaged"));
+        verify(api, never()).upload(anyString(), anyString(), any());
     }
 
     @Test
@@ -384,6 +395,6 @@ class CloudBackupServiceTest {
     }
 
     private static BackupInfo info(String name) {
-        return new BackupInfo(name, 3, Instant.parse("2026-10-12T00:30:00Z"), BackupKind.SCHEDULED, "0.12.0");
+        return new BackupInfo(name, 3, Instant.parse("2026-10-12T00:30:00Z"), BackupKind.SCHEDULED, "0.12.0", false);
     }
 }

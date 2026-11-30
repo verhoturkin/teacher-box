@@ -186,6 +186,7 @@ export const ru = {
     download: 'Скачать',
     deleteItem: 'Удалить…',
     inDrive: 'в Диске',
+    broken: 'повреждена',
     sendToDrive: 'Отправить в Google Диск',
     sending: (name: string) => `Копия ${name} отправляется в Google Диск`,
   },

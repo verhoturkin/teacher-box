@@ -8,6 +8,7 @@ import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.context.event.EventListener;
 import org.springframework.transaction.support.TransactionOperations;
 import ru.teacherbox.shared.i18n.Language;
 import ru.teacherbox.shared.notice.NoticeRecipients;
@@ -15,7 +16,7 @@ import ru.teacherbox.shared.notice.NoticeRequested;
 import ru.teacherbox.shared.notice.NoticeText;
 
 /**
- * Tells the teacher that a scheduled backup or its upload to Google Drive failed (ADR-0061): the
+ * Tells the teacher that a scheduled backup, its check or its upload to Google Drive failed (ADR-0061): the
  * platform writes the notice in every language and publishes {@link NoticeRequested}; the teacher
  * comes from {@link NoticeRecipients} of the identity module. A failure has no transaction of its own,
  * so the notice is published in a new one: the event registry keeps it for {@code notifications}.
@@ -43,6 +44,13 @@ public class BackupFailures {
     public void backupFailed() {
         notifyTeacher(BackupNoticeKind.BACKUP_FAILED,
                 language -> new NoticeText(texts(language).backupFailed(), texts(language).backupFailedBody()));
+    }
+
+    /** A backup failed its check (ADR-0075 §3); the kind is that of a failed backup. */
+    @EventListener
+    public void on(BackupBroken broken) {
+        notifyTeacher(BackupNoticeKind.BACKUP_FAILED, language -> new NoticeText(texts(language).broken(),
+                texts(language).brokenBody(broken.name())));
     }
 
     /** @param name the backup that stays on the server only */

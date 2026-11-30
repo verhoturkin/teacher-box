@@ -17,7 +17,14 @@ function messenger(
 }
 
 function backup(createdAt: string): BackupInfo {
-  return { name: `${createdAt}.zip`, size: 1, createdAt, kind: 'SCHEDULED', version: '1.0.0' };
+  return {
+    name: `${createdAt}.zip`,
+    size: 1,
+    createdAt,
+    kind: 'SCHEDULED',
+    version: '1.0.0',
+    broken: false,
+  };
 }
 
 describe('settings categories', () => {

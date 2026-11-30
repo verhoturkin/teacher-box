@@ -51,6 +51,7 @@ describe('ResetCard', () => {
         createdAt: '2026-09-01T00:30:00Z',
         kind: 'SCHEDULED',
         version: null,
+        broken: false,
       },
       {
         name: 'new.zip',
@@ -58,6 +59,7 @@ describe('ResetCard', () => {
         createdAt: '2026-09-25T00:30:00Z',
         kind: 'MANUAL',
         version: null,
+        broken: false,
       },
     ]);
     await fixture.whenStable();

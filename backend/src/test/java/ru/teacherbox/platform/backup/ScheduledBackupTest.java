@@ -11,6 +11,7 @@ import java.io.UncheckedIOException;
 import java.io.IOException;
 import java.time.Duration;
 import org.junit.jupiter.api.Test;
+import ru.teacherbox.shared.error.BusinessRuleException;
 
 class ScheduledBackupTest {
 
@@ -27,6 +28,21 @@ class ScheduledBackupTest {
 
         when(backups.create(BackupKind.SCHEDULED)).thenThrow(new UncheckedIOException(new IOException("disk full")));
         assertThatCode(job::run).doesNotThrowAnyException();
+        verify(failures).backupFailed();
+    }
+
+    @Test
+    void aBrokenCopyIsNotReportedTwice() {
+        BackupService backups = mock(BackupService.class);
+        BackupFailures failures = mock(BackupFailures.class);
+        when(backups.create(BackupKind.SCHEDULED)).thenThrow(new BusinessRuleException("backup.damaged", "check"))
+                .thenThrow(new BusinessRuleException("backup.no-space", "full"));
+        PlatformBackupAutoConfiguration.ScheduledBackup job =
+                new PlatformBackupAutoConfiguration.ScheduledBackup(backups, failures);
+
+        job.run();
+        verify(failures, never()).backupFailed();
+        job.run();
         verify(failures).backupFailed();
     }
 

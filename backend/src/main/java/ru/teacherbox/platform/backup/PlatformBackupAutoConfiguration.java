@@ -30,6 +30,7 @@ import ru.teacherbox.platform.backup.drive.DriveApi;
 import ru.teacherbox.platform.backup.drive.DriveConnectionStore;
 import ru.teacherbox.platform.backup.drive.DriveIntegrationCheck;
 import ru.teacherbox.shared.backup.BackupExclusions;
+import ru.teacherbox.shared.error.BusinessRuleException;
 import ru.teacherbox.shared.http.OutboundHttp;
 import ru.teacherbox.shared.notice.NoticeRecipients;
 import ru.teacherbox.shared.settings.LiveProperties;
@@ -168,6 +169,12 @@ public class PlatformBackupAutoConfiguration {
         public void run() {
             try {
                 backups.create(BackupKind.SCHEDULED);
+            } catch (BusinessRuleException e) {
+                if (!"backup.damaged".equals(e.code())) {
+                    log.error("Scheduled backup failed", e);
+                    failures.backupFailed();
+                }
+                // backup.damaged: the copy is marked and the teacher notified (BackupBroken)
             } catch (RuntimeException e) {
                 log.error("Scheduled backup failed", e);
                 failures.backupFailed();

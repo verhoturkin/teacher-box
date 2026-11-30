@@ -15,6 +15,7 @@ const BACKUP: BackupInfo = {
   createdAt: '2026-09-26T03:00:00Z',
   kind: 'SCHEDULED',
   version: '1.1.0',
+  broken: false,
 };
 
 describe('StatusPage', () => {

@@ -25,12 +25,14 @@ public class RestoreLeftovers implements ApplicationListener<ApplicationReadyEve
     private static final Logger log = LoggerFactory.getLogger(RestoreLeftovers.class);
 
     private final Path restoreDir;
+    private final Path checkDir;
     /** Read on every start: the administrator changes the days kept without a restart (ADR-0056). */
     private final Supplier<BackupProperties> properties;
     private final Clock clock;
 
     public RestoreLeftovers(Path dataDir, Supplier<BackupProperties> properties, Clock clock) {
         this.restoreDir = dataDir.resolve("restore");
+        this.checkDir = dataDir.resolve("backups").resolve(".check");
         this.properties = properties;
         this.clock = clock;
     }
@@ -38,6 +40,8 @@ public class RestoreLeftovers implements ApplicationListener<ApplicationReadyEve
     @Override
     public void onApplicationEvent(ApplicationReadyEvent event) {
         try {
+            // a crash during the check of a backup (ADR-0075 §3) leaves its throw-away database
+            PendingRestore.deleteTree(checkDir);
             deleteExpired();
         } catch (IOException | UncheckedIOException e) {
             // the portal works without the cleanup; the next start tries again
