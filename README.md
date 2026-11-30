@@ -116,6 +116,9 @@ sudo teacherbox update
 **переход с 0.x на 1.0.0** — новая установка, а не обновление на месте:
 [вики «Обновление»](https://github.com/verhoturkin/teacher-box/wiki/Update).
 
+Убрать портал с сервера целиком (данные, образы, команду): `sudo teacherbox uninstall`,
+[вики «Удаление»](https://github.com/verhoturkin/teacher-box/wiki/Uninstall).
+
 ## Копии и данные
 
 - Копия создаётся каждую ночь и по кнопке («Настройки» → «Данные» → «Резервные копии»);

@@ -30,6 +30,7 @@ teacherbox — обслуживание портала Teacher Box ($TEACHERBOX_
   teacherbox config            открыть настройки (.env) в редакторе и применить их
   teacherbox reset [--yes]     удалить ВСЕ данные портала из Docker (база, файлы, копии, сертификаты)
                                и запустить его заново, как после новой установки; .env остаётся
+  teacherbox uninstall [--yes] удалить портал с сервера целиком: данные, образы, каталог и эту команду
   teacherbox version           версия портала
 EOF
 }
@@ -137,23 +138,23 @@ backups() {
     say "Резервные копии — в $target"
 }
 
-# reset: the containers, networks and volumes of the project go; the images, compose.yaml and .env stay.
-reset() {
-    local assume_yes=false answer project volumes
-    [ "${1:-}" = --yes ] && assume_yes=true
-    if [ "$assume_yes" = false ]; then
-        say "Будут удалены ВСЕ данные портала в Docker: база, файлы, резервные копии на сервере, настройки"
-        say "из интерфейса, сертификаты HTTPS. Учителю создастся новый пароль. Отменить это нельзя."
-        say "Сначала сохраните копии: teacherbox backups"
-        printf 'Чтобы продолжить, введите УДАЛИТЬ: '
-        IFS= read -r answer </dev/tty || answer=""
-        [ "$answer" = "УДАЛИТЬ" ] || fail "отменено"
-    fi
+# Asks to type УДАЛИТЬ unless the first argument is --yes.
+confirm_delete() {
+    local answer
+    [ "${1:-}" = --yes ] && return 0
+    printf 'Чтобы продолжить, введите УДАЛИТЬ: '
+    IFS= read -r answer </dev/tty || answer=""
+    [ "$answer" = "УДАЛИТЬ" ] || fail "отменено"
+}
+
+# The containers, networks and volumes of the project go (extra arguments go to "compose down").
+remove_project() {
+    local project volumes
     # The name compose itself uses (COMPOSE_PROJECT_NAME and .env included).
     project="$(compose config 2>/dev/null | sed -n 's/^name: *//p' | head -1)"
     [ -n "$project" ] || fail "не удалось прочитать конфигурацию: docker compose config"
     say "==> Остановка и удаление контейнеров и томов"
-    compose down --volumes --remove-orphans
+    compose --profile '*' down --volumes --remove-orphans "$@"
     # What "down" leaves: containers of profiles turned off since, volumes of an older compose.yaml.
     local label="label=com.docker.compose.project=$project" leftovers
     leftovers="$(docker ps -aq --filter "$label")"
@@ -165,6 +166,17 @@ reset() {
     leftovers="$(docker network ls -q --filter "$label")"
     # shellcheck disable=SC2086
     [ -z "$leftovers" ] || docker network rm $leftovers >/dev/null
+}
+
+# reset: the images, compose.yaml and .env stay.
+reset() {
+    if [ "${1:-}" != --yes ]; then
+        say "Будут удалены ВСЕ данные портала в Docker: база, файлы, резервные копии на сервере, настройки"
+        say "из интерфейса, сертификаты HTTPS. Учителю создастся новый пароль. Отменить это нельзя."
+        say "Сначала сохраните копии: teacherbox backups"
+    fi
+    confirm_delete "$@"
+    remove_project
     say "==> Запуск с чистыми данными"
     compose up -d --remove-orphans --wait --wait-timeout 300 || fail "портал не запустился: teacherbox logs"
     local login password
@@ -178,6 +190,26 @@ reset() {
     else
         say "Пароль: в журнале — teacherbox logs backend | grep \"Teacher account\""
     fi
+}
+
+# uninstall: reset's removal plus the images, the install directory and this command; Docker stays.
+uninstall() {
+    [ "${1:-}" = --yes ] || {
+        say "Портал будет удалён с сервера целиком: контейнеры, база, файлы, резервные копии на сервере,"
+        say "сертификаты HTTPS, образы, каталог $TEACHERBOX_DIR (с .env) и команда teacherbox."
+        say "Docker останется. Отменить это нельзя."
+        say "Сначала сохраните копии: teacherbox backups"
+        say "и ключ шифрования копий в Google Диске: teacherbox backup-key (без него их не открыть): $(backup_key)"
+    }
+    confirm_delete "$@"
+    case "$TEACHERBOX_DIR" in "" | / | "$HOME") fail "странный каталог установки: '$TEACHERBOX_DIR'" ;; esac
+    say "==> Удаление контейнеров, томов, сетей и образов"
+    remove_project --rmi all
+    local self
+    self="$(command -v teacherbox || true)"
+    rm -rf "$TEACHERBOX_DIR"
+    [ -z "$self" ] || rm -f "$self"
+    say "Готово: Teacher Box удалён, Docker остался."
 }
 
 backup_key() {
@@ -213,6 +245,7 @@ case "$command" in
     backup-key) backup_key ;;
     config) config ;;
     reset) reset "$@" ;;
+    uninstall) uninstall "$@" ;;
     version) version ;;
     *)
         usage

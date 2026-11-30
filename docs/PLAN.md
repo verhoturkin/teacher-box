@@ -186,7 +186,7 @@ Today 147 Markdown files, ~1.27 MB outside `docs/archive/` and the vendored skil
   `.env` + `teacherbox update`); `teacherbox update --check` only tells; the utility updates
   itself as today; checked on a Docker-in-Docker «server» like 478.1 from this branch to a newer
   local build; wiki «Обновление» — *complex*
-- [ ] 478.4 **D** Full removal: `teacherbox uninstall` — after a typed confirmation and an offer
+- [x] 478.4 **D** Full removal: `teacherbox uninstall` — after a typed confirmation and an offer
   to save the backups (`teacherbox backups`) and print the backup key — removes the containers,
   volumes and networks (reuses `reset`), the portal's images, the install directory (`.env`,
   `compose.yaml`) and the `teacherbox` command itself; Docker stays; the same check on a

@@ -7,6 +7,7 @@
 [Настройки](Settings) ·
 [Обновление](Update) ·
 [Копии](Backups) ·
+[Удаление](Uninstall) ·
 [Администрирование](Admin)
 
 [Мессенджеры](Messengers) ·
