@@ -94,8 +94,7 @@ public class PendingRestore implements ApplicationListener<ApplicationEnvironmen
             Path applied = restoreDir.resolve("applied");
             Files.createDirectories(applied);
             Files.move(file, applied.resolve(name), StandardCopyOption.REPLACE_EXISTING);
-            // its age in applied/ counts from the restore (RestoreLeftovers), not from the backup
-            Files.setLastModifiedTime(applied.resolve(name), FileTime.from(now));
+            ageFromRestore(applied.resolve(name), now);
             writeResult(restoreDir, true, name, now, null);
             log.warn("Backup {} restored; the previous data is kept in {}", name, previous);
             return Optional.of(applied.resolve(name));
@@ -104,11 +103,21 @@ public class PendingRestore implements ApplicationListener<ApplicationEnvironmen
         }
     }
 
-    private static Optional<Path> pendingArchive(Path restoreDir) {
-        if (!Files.isDirectory(restoreDir)) {
-            return Optional.empty();
+    /**
+     * Its age in {@code applied/} counts from the restore ({@link RestoreLeftovers}), not from the backup. An archive
+     * put in by {@code docker compose cp} belongs to root, and only the owner may set the time: then it stays.
+     */
+    private static void ageFromRestore(Path archive, Instant now) {
+        try {
+            Files.setLastModifiedTime(archive, FileTime.from(now));
+        } catch (IOException e) {
+            log.info("The restored archive keeps its own time: {}", e.getMessage());
         }
-        try (Stream<Path> files = Files.list(restoreDir)) {
+    }
+
+    private static Optional<Path> pendingArchive(Path restoreDir) {
+        // made at every start, so that "docker compose cp <archive> backend:/data/restore/" finds it
+        try (Stream<Path> files = Files.list(Files.createDirectories(restoreDir))) {
             List<Path> archives = files
                     .filter(file -> Files.isRegularFile(file) && file.getFileName().toString().endsWith(".zip"))
                     .sorted(Comparator.comparing((Path file) -> file.getFileName().toString()).reversed())

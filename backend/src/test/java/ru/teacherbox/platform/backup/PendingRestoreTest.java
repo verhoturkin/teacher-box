@@ -37,7 +37,7 @@ class PendingRestoreTest {
     @Test
     void nothingToRestore() {
         assertThat(PendingRestore.restore(dataDir, url(), "sa", "", NOW)).isEmpty();
-        assertThat(dataDir.resolve("restore")).doesNotExist();
+        assertThat(dataDir.resolve("restore")).as("ready for docker compose cp").isEmptyDirectory();
     }
 
     @Test

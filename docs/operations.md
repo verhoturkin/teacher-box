@@ -123,7 +123,8 @@
 сервере; Enter создаст новый, и копии в Диске не откроются), подключите тот же Google Диск, у нужной
 копии нажмите «Перенести на сервер» и восстановите её. Или вручную:
 
-1. `docker compose cp teacherbox-20260925-033000-000.zip backend:/data/restore/`, затем
+1. В каталоге с `compose.yaml` (у установщика — `/opt/teacher-box`):
+   `docker compose cp teacherbox-20260925-033000-000.zip backend:/data/restore/`, затем
    `docker compose restart backend`. Из нескольких архивов берётся последний по имени.
 2. При старте, до открытия базы, портал переносит текущие `db/` и `files/` в
    `restore/previous-<время>/`, восстанавливает базу из `database.sql`, файлы — из `files/` архива
