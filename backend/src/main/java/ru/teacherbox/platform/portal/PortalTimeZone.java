@@ -13,8 +13,7 @@ import ru.teacherbox.shared.time.InstanceTimeZone;
 
 /**
  * The teacher's time zone in {@code platform.portal_settings.time_zone} (ADR-0056), read on every call of
- * {@link InstanceTimeZone#zoneId()}. Empty (a new portal, a full reset): {@link #DEFAULT}; the variable
- * {@code TEACHERBOX_TIMEZONE} is only imported once ({@link PortalSettingsImport}).
+ * {@link InstanceTimeZone#zoneId()}. Empty (a new portal, a full reset): {@link #DEFAULT}.
  */
 public class PortalTimeZone {
 

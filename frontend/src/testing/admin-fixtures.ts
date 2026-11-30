@@ -141,7 +141,6 @@ export function adminSetting(overrides: Partial<AdminSetting> = {}): AdminSettin
     choices: [],
     secret: false,
     access: 'EDITABLE',
-    owner: 'ADMIN',
     live: true,
     source: 'DEFAULT',
     value: null,
@@ -153,7 +152,7 @@ export function adminSetting(overrides: Partial<AdminSetting> = {}): AdminSettin
 
 /** A read-only setting of `.env` alone. */
 function envOnly(overrides: Partial<AdminSetting>): AdminSetting {
-  return adminSetting({ access: 'ENV', owner: 'ENV_ONLY', live: false, ...overrides });
+  return adminSetting({ access: 'ENV', live: false, ...overrides });
 }
 
 export function adminSettings(overrides: Partial<AdminSettings> = {}): AdminSettings {
@@ -289,7 +288,6 @@ export function adminSettings(overrides: Partial<AdminSettings> = {}): AdminSett
         set: true,
       }),
     ],
-    moved: [],
     restartEnabled: true,
     restartNeeded: false,
     startedAt: '2026-09-28T09:00:00Z',

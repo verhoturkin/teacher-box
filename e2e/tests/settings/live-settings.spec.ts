@@ -2,13 +2,11 @@ import { bearer, startSession } from '../support/session';
 import { type APIRequestContext, expect, test } from '@playwright/test';
 
 /**
- * Stage 363 (ADR-0056): the teacher's lesson settings live in the portal and apply at once, without a restart;
- * an old variable (TEACHERBOX_PUBLIC_URL in compose.e2e.yaml) was imported once and is no longer read.
+ * Stage 363 (ADR-0056): the teacher's lesson settings live in the portal and apply at once, without a restart.
  */
 
 const ADMIN_PASSWORD = process.env['E2E_ADMIN_PASSWORD'] ?? 'e2e-admin-pass';
 const TEACHER_PASSWORD = process.env['E2E_TEACHER_PASSWORD'] ?? 'e2e-teacher-pass';
-const BASE_URL = process.env['E2E_BASE_URL'] ?? 'http://localhost:8091';
 
 interface LessonRules {
   defaultDurationMinutes: number;
@@ -18,8 +16,6 @@ interface LessonRules {
 }
 
 interface AdminSettings {
-  settings: { name: string }[];
-  moved: { name: string; source: string }[];
   startedAt: string;
 }
 
@@ -73,16 +69,4 @@ test('reminders and the time zone change without a restart', async ({ page, requ
       data: { timeZone: zoneBefore },
     });
   }
-});
-
-test('an old variable was imported once and is only listed as moved', async ({ request }) => {
-  // compose.e2e.yaml still sets TEACHERBOX_PUBLIC_URL: the first start copied it into the portal address
-  const portal = await request.get('/api/public/portal');
-  expect(((await portal.json()) as { address: string | null }).address).toBe(BASE_URL);
-
-  const settings = await adminSettings(request);
-  expect(settings.moved.map((item) => item.name)).toContain('TEACHERBOX_PUBLIC_URL');
-  // it is the teacher's setting now: not in the administrator's list, and no value leaks
-  expect(settings.settings.map((item) => item.name)).not.toContain('TEACHERBOX_PUBLIC_URL');
-  expect(JSON.stringify(settings.moved)).not.toContain(BASE_URL);
 });

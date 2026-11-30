@@ -70,7 +70,7 @@ guide for people — [`docs/operations.md`](../operations.md) (Russian).
   and `POST …/files/{id}/download`: technical backup management only, with no archive download to the device,
   OAuth management, account address, client ID or detailed connection errors. The admin backups page reuses
   `DrivePanel` with a page-scoped `DriveStore`; restored cloud copies refresh the server list.
-  OAuth client — entered by the teacher (the old variables imported once, ADR-0056); proxy
+  OAuth client — entered by the teacher (ADR-0056); proxy
   `TEACHERBOX_BACKUP_GOOGLE_PROXY`. REST (teacher): `GET|DELETE /api/teacher/backups/google`, `PUT …/client`,
   `POST …/authorize` (`{origin}` → consent URL), `GET …/files`, `POST …/files/{id}/download` (202, the copy is
   adopted as a backup via `BackupService.adopt` after the archive check), `POST …/uploads/{name}` (202); redirect
@@ -85,13 +85,12 @@ guide for people — [`docs/operations.md`](../operations.md) (Russian).
   `DriveIntegrationCheck` for the administrator (no account address).
 - `settings/` — admin settings (`/api/admin/settings`): `SettingsCatalog` holds every setting;
   `.env.example`
-  lists only the `ENV_ONLY` ones (deployment, LiveKit, accounts, security, logs — a test compares
+  lists only the read-only ones (deployment, LiveKit, accounts, security, logs — a test compares
   them); values in `<data>/config/settings.properties` loaded first
   by `AdminSettingsLoader`; secrets write-only; Compose variables and accounts read-only; change
-  confirmed by password. Each `SettingDefinition` has an `owner` (ADR-0056): `TEACHER` settings are
-  not in the administrator's list (refused with `settings.teacher`) — the view's `moved` list names
-  those whose variable is still set (in `.env` or saved in the file before; values never shown);
-  `ADMIN` ones are editable; `ENV_ONLY` ones read-only — access `DOCKER`, `ACCOUNT` or `ENV` (363.8:
+  confirmed by password. The teacher's settings (ADR-0056) are rows of their modules, not in the
+  catalog (the import of their old variables was removed in 1.0.0, 473.1). Access `EDITABLE` is
+  the administrator's; the rest read-only — `DOCKER`, `ACCOUNT` or `ENV` (363.8:
   the token secret, `BACKUP_RESTART`, `LOGGING_*`, the LiveKit address; a value saved in the file
   before keeps applying and may only be removed with `null`). A `live` setting applies at once:
   `AdminSettingsService` replaces the in-force values in the `teacherboxAdminSettings` property
@@ -112,22 +111,6 @@ guide for people — [`docs/operations.md`](../operations.md) (Russian).
   by name (`admin/settings/settings-page.ts`, 363.8). Sections, titles,
   hints and value problems come in the language of the request (`Accept-Language`, `Wording` pairs
   `ru`/`en`, `SettingKind.problem(…, Language)`; 0.11.1, ADR-0036).
-  `EnvImport` (ADR-0056) takes the teacher's old values once: while the beans are created (after
-  the migrations, before any `SmartInitializingSingleton`, runner, job or request) it hands each
-  SPI bean `shared.settings.TeacherSettingsImport` the values of its variables still set
-  (`SettingsFile` wins over `.env`; an empty value is passed on — `REMINDERS=` means none) as
-  `OldSettings`; the module stores each one unless it keeps its own and skips invalid ones. The
-  variables are written to `<data>/config/imported-settings.properties` and never read again — a
-  new instance marks them on its first start; a variable no bean takes yet is left for the version
-  that adds the bean; a failed bean is retried next start. Every start logs a warning (name only)
-  for each teacher's variable still set: «no longer read — remove it from .env». Takers so far:
-  `platform` (`PortalSettingsImport` → `portal_settings.address`, `.time_zone`;
-  `DriveClientImport` → the Drive client), `billing` (currency → `billing.settings.currency`),
-  `schedule` (lesson rules → `schedule.settings`, the schedule's duration over billing's; Google
-  client), `homework` (due-soon window → `homework.settings`), `notifications` (bot tokens →
-  `channel_settings`, no bot name until it starts), `ai` (the `AI_*` variables except the proxy →
-  the first provider and its model, the default one, and the monthly limit; 364.1); the teacher's
-  name is in the account since its creation.
 - `admin/` — logs search and temporary log levels, status (version, uptime, memory, disk, DB, health),
   incomplete Modulith events with resubmit (completed ones are deleted nightly after 7 days,
   `EventPublications.purgeCompleted`), integration checks (`IntegrationCheck` beans; names and answers in

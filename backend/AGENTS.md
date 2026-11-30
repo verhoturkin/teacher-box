@@ -35,7 +35,6 @@ Each business module is a direct subpackage of `ru.teacherbox` ([ADR-0001](../do
 | Absolute links (messages, invites, calendars, OAuth redirects) | `shared.portal.Portal.link(...)` — never the request address ([ADR-0014](../docs/adr/0014-portal-settings-reset-and-restore.md)) |
 | Outbound HTTP | `RestClient` from `shared.http.OutboundHttp` (HTTP/1.1, buffered body, proxy); Google OAuth (code, refresh, revoke, error mapping) — `shared.http.GoogleOAuth`, the API calls stay in the module; per-integration proxy `TEACHERBOX_<MODULE>_..._PROXY` parsed by `OutboundProxy.setting`; Russian services go direct ([ADR-0009](../docs/adr/0009-external-integrations.md)) |
 | A setting the administrator changes without a restart (ADR-0056) | read it on every call through `shared.settings.LiveProperties` (never keep it in a field) and mark it `live` in `SettingsCatalog`; what is built from it (a client, a schedule) rebuilds on `shared.settings.SettingsChanged` |
-| A teacher's setting that used to be a variable (ADR-0056) | SPI `shared.settings.TeacherSettingsImport` (collected by `platform.settings.EnvImport`, called once): store each `OldSettings` value unless the module keeps its own |
 | Full reset | SPI `shared.reset.DataReset` — **every new table goes into the module's `tables()` and `erase()`**, or `ResetIntegrationTest` fails |
 | Admin / bot audit | `shared.diagnostics.AuditLog` (no personal data) |
 | External service health | SPI `shared.diagnostics.IntegrationCheck` (collected by `platform`) |
@@ -74,8 +73,9 @@ types (`JwtEncoder`, `PasswordEncoder`, `Clock`, `FileStorage`, `CurrentUser`).
   The history was restarted in 0.18.0 (one `V1__create_<module>_schema.sql` per module, no installations before):
   a released script is never edited again — a change is the next `V<n>`.
 - Config — typed `@ConfigurationProperties` records, prefix `teacherbox.<module>`. A new setting →
-  `platform.settings.SettingsCatalog` with an owner (ADR-0056); `.env.example` only for `ENV_ONLY`
-  ones (a test compares them) + the wiki page (skill `new-setting`).
+  `platform.settings.SettingsCatalog` with its access (ADR-0056); `.env.example` only for the
+  read-only ones (a test compares them) + the wiki page (skill `new-setting`). A teacher's setting
+  is a row of its module, not a variable.
 - Input validation — Jakarta Validation in `web`. REST prefixes and role checks — root §4.3; every endpoint
   returning student data has a test "another student gets 403/404" and a guardian decision
   (ADR-0069): the parent reads it under `/api/guardian/students/{studentId}/**` or not at all; a new

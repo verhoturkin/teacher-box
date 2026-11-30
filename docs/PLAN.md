@@ -49,7 +49,7 @@ docs are cut after the code settles (477); the checks run on the finished produc
 
 ### 473. Legacy settings
 
-- [ ] 473.1 **B** Remove the one-time import of old variables
+- [x] 473.1 **B** Remove the one-time import of old variables
   (`shared.settings.TeacherSettingsImport`, `platform.settings.EnvImport`, the modules'
   `*SettingsImport`) and variables that are no longer read; `.env.example`, wiki — *complex*
 

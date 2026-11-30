@@ -34,11 +34,6 @@ public class PlatformPortalAutoConfiguration {
     }
 
     @Bean
-    PortalSettingsImport portalSettingsImport(JdbcClient jdbc, Clock clock) {
-        return new PortalSettingsImport(jdbc, clock);
-    }
-
-    @Bean
     PortalTimeZone portalTimeZone(JdbcClient jdbc, ApplicationEventPublisher events, Clock clock) {
         return new PortalTimeZone(jdbc, events, clock);
     }

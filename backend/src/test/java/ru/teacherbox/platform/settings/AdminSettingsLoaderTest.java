@@ -30,17 +30,17 @@ class AdminSettingsLoaderTest {
     @Test
     void theAdministratorsValuesComeBeforeTheEnvironment() {
         new SettingsFile(dataDir).write(Map.of(
-                "TEACHERBOX_AI_MODEL", "from-admin",
+                "TEACHERBOX_AI_PROXY", "socks5://admin:1080",
                 "TEACHERBOX_IDENTITY_TEACHER_PASSWORD", "never-applied",
                 "SOMETHING_ELSE", "ignored",
                 "TEACHERBOX_IDENTITY_LOCK_DURATION", "30m"));
         StandardEnvironment environment = environment(Map.of(
-                "TEACHERBOX_AI_MODEL", "from-env",
+                "TEACHERBOX_AI_PROXY", "socks5://env:1080",
                 "TEACHERBOX_IDENTITY_TEACHER_PASSWORD", "from-env-password"));
 
         AdminSettingsLoader.apply(environment);
 
-        assertThat(environment.getProperty("teacherbox.ai.model")).isEqualTo("from-admin");
+        assertThat(environment.getProperty("teacherbox.ai.proxy")).isEqualTo("socks5://admin:1080");
         assertThat(Binder.get(environment).bind("teacherbox.identity.lock-duration", Duration.class).get())
                 .isEqualTo(Duration.ofMinutes(30));
         assertThat(environment.getProperty("teacherbox.identity.teacher.password")).isEqualTo("from-env-password");
@@ -66,12 +66,12 @@ class AdminSettingsLoaderTest {
 
     @Test
     void withoutAFileNothingChanges() {
-        StandardEnvironment environment = environment(Map.of("TEACHERBOX_AI_MODEL", "from-env"));
+        StandardEnvironment environment = environment(Map.of("TEACHERBOX_AI_PROXY", "socks5://env:1080"));
         int sources = environment.getPropertySources().size();
 
         AdminSettingsLoader.apply(environment);
 
         assertThat(environment.getPropertySources().size()).isEqualTo(sources);
-        assertThat(environment.getProperty("teacherbox.ai.model")).isEqualTo("from-env");
+        assertThat(environment.getProperty("teacherbox.ai.proxy")).isEqualTo("socks5://env:1080");
     }
 }

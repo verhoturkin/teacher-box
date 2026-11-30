@@ -133,13 +133,10 @@ const SOURCE_LABELS: Readonly<Record<SettingSource, string>> = T.settings.source
 
 const PLACEHOLDERS: Readonly<Partial<Record<SettingKind, string>>> = {
   DURATION: T.settings.placeholders.DURATION,
-  DURATIONS: T.settings.placeholders.DURATIONS,
   DATA_SIZE: T.settings.placeholders.DATA_SIZE,
   CRON: T.settings.placeholders.CRON,
-  ADDRESS: 'https://school.example.com',
   URL: 'https://…',
   PROXY: 'socks5://host:port',
-  CURRENCY: 'RUB',
   NUMBER: T.settings.placeholders.NUMBER,
 };
 
@@ -166,8 +163,7 @@ function dailyCron(time: string): string {
  * The administrator's settings of the portal (ADR-0016, ADR-0056; sketch AdminLive): the editable ones in cards
  * by purpose — «Файлы в заданиях», «Сеть и прокси», «Вход и сеансы», «Сообщения», «Резервные копии» (the backup
  * schedules as «вкл/выкл + время») — in three columns from expanded, one below; «Только в .env» lists what is
- * changed only there, with its current value; «Перенесено в настройки учителя» names the teacher's variables
- * still set. The edits are saved together with the password: live values are in force at once, a restart
+ * changed only there, with its current value. The edits are saved together with the password: live values are in force at once, a restart
  * follows only when a change needs one.
  */
 @Component({
@@ -208,26 +204,6 @@ function dailyCron(time: string): string {
         </tb-page-header>
         <tb-load-state [state]="state" [what]="t.what" (retry)="load()">
           <div class="tb-stack">
-            @if (settings()?.moved; as moved) {
-              @if (moved.length > 0) {
-                <p-message severity="warn" icon="tb-i tb-i-info" styleClass="tb-form-message">
-                  <div class="tb-admin-settings__moved">
-                    <b>{{ t.moved.title }}</b>
-                    <span>{{ t.moved.text }}</span>
-                    <ul>
-                      @for (setting of moved; track setting.name) {
-                        <li>
-                          <code>{{ setting.name }}</code> — {{ setting.group }}: {{ setting.title }}
-                          @if (setting.source === 'ADMIN') {
-                            ({{ t.moved.savedHere }})
-                          }
-                        </li>
-                      }
-                    </ul>
-                  </div>
-                </p-message>
-              }
-            }
             @if (settings()?.restartNeeded) {
               <p-message severity="warn" styleClass="tb-form-message">{{
                 t.restartNeeded
@@ -481,17 +457,6 @@ function dailyCron(time: string): string {
       display: inline-flex;
       align-items: center;
       gap: var(--tb-space-1);
-    }
-
-    .tb-admin-settings__moved {
-      display: flex;
-      flex-direction: column;
-      gap: var(--tb-space-1);
-
-      ul {
-        margin: 0;
-        padding-inline-start: var(--tb-hint-indent);
-      }
     }
 
     /* Two short fields share a row (sketch: «Размер одного файла» · «Файлов за раз»); the rest take it whole */

@@ -27,7 +27,6 @@ import ru.teacherbox.platform.core.PlatformCoreAutoConfiguration;
 import ru.teacherbox.platform.core.PlatformProperties;
 import ru.teacherbox.platform.backup.drive.CloudBackupService;
 import ru.teacherbox.platform.backup.drive.DriveApi;
-import ru.teacherbox.platform.backup.drive.DriveClientImport;
 import ru.teacherbox.platform.backup.drive.DriveConnectionStore;
 import ru.teacherbox.platform.backup.drive.DriveIntegrationCheck;
 import ru.teacherbox.shared.backup.BackupExclusions;
@@ -106,11 +105,6 @@ public class PlatformBackupAutoConfiguration {
     @Bean
     DriveConnectionStore driveConnectionStore(PlatformProperties platform, JsonMapper json) {
         return new DriveConnectionStore(platform.dataDir().resolve("google-drive.json"), json);
-    }
-
-    @Bean
-    DriveClientImport driveClientImport(DriveConnectionStore store) {
-        return new DriveClientImport(store);
     }
 
     /** The teacher comes from the identity module, through {@code shared} (ADR-0061). */

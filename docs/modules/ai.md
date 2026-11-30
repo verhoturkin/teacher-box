@@ -58,10 +58,6 @@ code.**
 - Proxy: the provider's own, else the administrator's live default `TEACHERBOX_AI_PROXY`
   (`AiProperties`, read through `LiveProperties` per request; ADR-0056). No default model → module
   off, UI hides AI features.
-- The `TEACHERBOX_AI_*` variables except the proxy are imported once by `AiSettingsImport`
-  (`shared.settings.TeacherSettingsImport`): the provider (named after its kind) with one model —
-  the given one or the kind's default, labelled by its id — as the default model, and the monthly
-  limit. Nothing is imported while a provider exists; an incomplete configuration is left out.
 - Responses are always drafts the teacher edits. Refusals handled before reading the answer; output validated
   against the schema (tolerant of Markdown wrapping).
 - Monthly token limit (`ai.settings.monthly_token_limit`, default 2 000 000, `0` = unlimited;

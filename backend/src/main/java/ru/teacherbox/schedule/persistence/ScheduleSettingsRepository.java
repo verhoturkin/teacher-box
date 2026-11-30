@@ -86,16 +86,6 @@ public class ScheduleSettingsRepository {
                 .update();
     }
 
-    /** Sets the value unless it is set already; {@code false} if it was. */
-    public boolean saveIfMissing(Setting setting, Object value, Instant now) {
-        insertRow(now);
-        return jdbc.sql("update schedule.settings set " + setting.column + " = :value, updated_at = :now,"
-                + " version = version + 1 where id = 1 and " + setting.column + " is null")
-                .param("value", value)
-                .param("now", now)
-                .update() == 1;
-    }
-
     private void insertRow(Instant now) {
         jdbc.sql("""
                 insert into schedule.settings (id, updated_at, version)

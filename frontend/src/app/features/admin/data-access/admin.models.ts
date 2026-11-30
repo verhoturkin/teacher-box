@@ -138,28 +138,13 @@ export interface AiRequestPage {
 
 /** Mirrors `SettingKind`: what a setting holds. */
 export type SettingKind =
-  | 'TEXT'
-  | 'NUMBER'
-  | 'BOOLEAN'
-  | 'DURATION'
-  | 'DURATIONS'
-  | 'DATA_SIZE'
-  | 'CRON'
-  | 'ADDRESS'
-  | 'URL'
-  | 'PROXY'
-  | 'TIME_ZONE'
-  | 'CURRENCY'
-  | 'CHOICE';
+  'TEXT' | 'NUMBER' | 'BOOLEAN' | 'DURATION' | 'DATA_SIZE' | 'CRON' | 'URL' | 'PROXY' | 'CHOICE';
 
 /**
  * Who may change a setting: the administrator here, only `.env` (Docker reads it; or ADR-0056: needed when the
  * portal cannot be entered, read before it starts) or «Мой аккаунт».
  */
 export type SettingAccess = 'EDITABLE' | 'DOCKER' | 'ENV' | 'ACCOUNT';
-
-/** Mirrors `SettingDefinition.Owner` (ADR-0056); the teacher's settings never come here. */
-export type SettingOwner = 'ADMIN' | 'ENV_ONLY';
 
 /** Where the value in force comes from. */
 export type SettingSource = 'DEFAULT' | 'ENVIRONMENT' | 'ADMIN';
@@ -184,7 +169,6 @@ export interface AdminSetting {
   /** A password, token or key: its value is never sent, only whether it is set. */
   readonly secret: boolean;
   readonly access: SettingAccess;
-  readonly owner: SettingOwner;
   /** A change is in force at once, without a restart (ADR-0056). */
   readonly live: boolean;
   readonly source: SettingSource;
@@ -194,19 +178,9 @@ export interface AdminSetting {
   readonly schedule: DailySchedule | null;
 }
 
-/** Mirrors `AdminSettingsService.MovedView`: a teacher's setting whose variable is still set. */
-export interface MovedSetting {
-  readonly name: string;
-  readonly group: string;
-  readonly title: string;
-  readonly source: SettingSource;
-}
-
 /** Mirrors `AdminSettingsService.SettingsView`. */
 export interface AdminSettings {
   readonly settings: readonly AdminSetting[];
-  /** «Перенесено в настройки учителя»: these variables are no longer read. */
-  readonly moved: readonly MovedSetting[];
   readonly restartEnabled: boolean;
   /** Saved values wait for a restart of the portal. */
   readonly restartNeeded: boolean;

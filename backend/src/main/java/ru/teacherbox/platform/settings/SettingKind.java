@@ -2,9 +2,6 @@ package ru.teacherbox.platform.settings;
 
 import java.net.URI;
 import java.net.URISyntaxException;
-import java.time.DateTimeException;
-import java.time.ZoneId;
-import java.util.Currency;
 import java.util.List;
 import java.util.Locale;
 import java.util.regex.Pattern;
@@ -22,20 +19,14 @@ public enum SettingKind {
     BOOLEAN,
     /** {@code 15m}, {@code 24h}, {@code 7d} or ISO-8601 {@code PT15M}. */
     DURATION,
-    /** Durations separated by commas: {@code 24h,1h}. */
-    DURATIONS,
     /** {@code 20MB}. */
     DATA_SIZE,
     /** Spring cron with seconds, or {@code -} for none. */
     CRON,
-    /** {@code https://host[:port]} without a path. */
-    ADDRESS,
     /** Any http(s) address, e.g. an API with a path. */
     URL,
     /** {@code http://host:port} or {@code socks5://host:port}. */
     PROXY,
-    TIME_ZONE,
-    CURRENCY,
     /** One of {@link SettingDefinition#choices()}. */
     CHOICE;
 
@@ -53,14 +44,10 @@ public enum SettingKind {
             case NUMBER -> WHOLE_NUMBER.matcher(value).matches();
             case BOOLEAN -> value.equals("true") || value.equals("false");
             case DURATION -> duration(value);
-            case DURATIONS -> List.of(value.split(",")).stream().allMatch(part -> duration(part.strip()));
             case DATA_SIZE -> dataSize(value);
             case CRON -> value.equals("-") || CronExpression.isValidExpression(value);
-            case ADDRESS -> address(value, false);
-            case URL -> address(value, true);
+            case URL -> address(value);
             case PROXY -> proxy(value);
-            case TIME_ZONE -> timeZone(value);
-            case CURRENCY -> currency(value);
             case CHOICE -> choices.contains(value);
         };
         return fits ? null : expected(choices, language);
@@ -74,14 +61,10 @@ public enum SettingKind {
                 case NUMBER -> "нужно целое число";
                 case BOOLEAN -> "нужно true или false";
                 case DURATION -> "нужна длительность, например 15m, 24h или 7d";
-                case DURATIONS -> "нужны длительности через запятую, например 24h,1h";
                 case DATA_SIZE -> "нужен размер, например 20MB";
                 case CRON -> "нужно расписание cron из 6 частей (секунда минута час день месяц день недели) или -";
-                case ADDRESS -> "нужен адрес вида https://school.example.com без пути";
                 case URL -> "нужен адрес, начинающийся с http:// или https://";
                 case PROXY -> "нужен адрес прокси вида http://host:port или socks5://host:port";
-                case TIME_ZONE -> "нужен часовой пояс, например Europe/Moscow";
-                case CURRENCY -> "нужен код валюты ISO 4217, например RUB";
                 case CHOICE -> "нужно одно из значений: " + String.join(", ", choices);
             };
             case EN -> switch (this) {
@@ -89,14 +72,10 @@ public enum SettingKind {
                 case NUMBER -> "Enter a whole number";
                 case BOOLEAN -> "Enter true or false";
                 case DURATION -> "Enter a duration, such as 15m, 24h or 7d";
-                case DURATIONS -> "Enter comma-separated durations, such as 24h,1h";
                 case DATA_SIZE -> "Enter a file size, such as 20MB";
                 case CRON -> "Enter a six-field cron expression (second minute hour day month weekday), or -";
-                case ADDRESS -> "Enter a URL such as https://school.example.com, without a path";
                 case URL -> "Enter a URL starting with http:// or https://";
                 case PROXY -> "Enter a proxy URL such as http://host:port or socks5://host:port";
-                case TIME_ZONE -> "Enter a time zone, such as Europe/Moscow";
-                case CURRENCY -> "Enter an ISO 4217 currency code, such as RUB";
                 case CHOICE -> "Choose one of: " + String.join(", ", choices);
             };
         };
@@ -120,14 +99,11 @@ public enum SettingKind {
         }
     }
 
-    private static boolean address(String value, boolean pathAllowed) {
+    private static boolean address(String value) {
         try {
             URI uri = new URI(value);
             String scheme = uri.getScheme() == null ? "" : uri.getScheme().toLowerCase(Locale.ROOT);
-            boolean plain = uri.getRawQuery() == null && uri.getRawFragment() == null
-                    && (uri.getRawPath() == null || uri.getRawPath().isEmpty() || uri.getRawPath().equals("/"));
-            return (scheme.equals("http") || scheme.equals("https")) && uri.getHost() != null
-                    && (pathAllowed || plain);
+            return (scheme.equals("http") || scheme.equals("https")) && uri.getHost() != null;
         } catch (URISyntaxException e) {
             return false;
         }
@@ -139,24 +115,6 @@ public enum SettingKind {
             String scheme = uri.getScheme() == null ? "" : uri.getScheme().toLowerCase(Locale.ROOT);
             return (scheme.equals("http") || scheme.equals("socks5")) && uri.getHost() != null && uri.getPort() > 0;
         } catch (URISyntaxException e) {
-            return false;
-        }
-    }
-
-    private static boolean timeZone(String value) {
-        try {
-            ZoneId.of(value);
-            return true;
-        } catch (DateTimeException e) {
-            return false;
-        }
-    }
-
-    private static boolean currency(String value) {
-        try {
-            Currency.getInstance(value);
-            return true;
-        } catch (IllegalArgumentException e) {
             return false;
         }
     }

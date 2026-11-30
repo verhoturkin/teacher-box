@@ -88,8 +88,7 @@ ADRs: [0008](../adr/0008-schedule.md),
   cancellation, reminders, horizon, working hours. `GET/PUT /api/teacher/schedule/settings`
   (`defaultDurationMinutes` 15–480, `lateCancellationMinutes` 0 – 7 d, `reminderMinutes` ≤ 3 of
   15 min – 7 d, `horizonWeeks` 4–26, `workStart` before `workEnd`; otherwise 422
-  `schedule.settings-*-invalid`). Values imported
-  from the old variables keep the old limits until the teacher changes them.
+  `schedule.settings-*-invalid`).
 - **ICS feed:** `/api/public/schedule/<token>.ics` (256-bit token, hash stored, shown once): the teacher's feed
   has all lessons with names, a student's — own lessons (incl. group ones, group name instead of
   names), a guardian's (ADR-0069, 452.1) — every lesson of their current children once, titled
@@ -105,8 +104,7 @@ ADRs: [0008](../adr/0008-schedule.md),
   with `platform` backups); `GoogleApi` keeps the Calendar calls and its own exceptions.
   Redirect via `Portal.link`. Proxy `TEACHERBOX_SCHEDULE_GOOGLE_PROXY` (administrator setting, live:
   read per request).
-  The OAuth client id and secret are the teacher's (Settings → Lessons), imported once from the old
-  variables.
+  The OAuth client id and secret are the teacher's (Settings → Lessons).
 - `joinUrl` of a lesson = its own link or the link of the student's/group's room from `MeetingRooms` (an external
   link or the portal link of the built-in call, ADR-0030).
 
@@ -152,7 +150,7 @@ button in messengers; the text has no address — 429.1).
 `change_requests`, `lesson_notes`, `reminders_sent`, `feeds`,
 `off_times`, `google_connection`, `google_events`, `google_oauth_states`, `settings` (one row,
 ADR-0056: default duration in minutes, late cancellation, reminders, horizon — ISO-8601, empty =
-default; filled once from `.env` by `ScheduleSettingsImport`, read by `LessonRulesService`).
+default; read by `LessonRulesService`).
 
 Lesson summary (0.37.0): `lessons.summary` (4000, Markdown, shown to the participants), and
 `summary_updated_at`; `lesson_notes (lesson_id, student_id, note, updated_at)` — the teacher's private note per

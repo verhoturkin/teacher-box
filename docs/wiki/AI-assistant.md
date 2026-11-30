@@ -33,47 +33,6 @@ API-ключ, «Проверить и продолжить», затем мод�
 Выбор запоминается на этом устройстве; если модель удалили, черновики снова пишет модель по
 умолчанию.
 
-Переменные ниже нужны только тем, кто уже настроил ИИ в `.env` в прошлых версиях: при **первом**
-запуске новой версии портал один раз переносит их в «Настройки» — сервис становится первым
-подключением, а его модель основной — и дальше эти переменные не читает (см.
-[Обновление](Update)); всё остальное меняется в «Настройках».
-
-```ini
-# Claude (Anthropic): ключ — на console.anthropic.com
-TEACHERBOX_AI_PROVIDER=anthropic
-TEACHERBOX_AI_API_KEY=sk-ant-...
-# модель по умолчанию — claude-opus-5
-
-# или Google Gemini: ключ Gemini API — на aistudio.google.com («Get API key»)
-TEACHERBOX_AI_PROVIDER=gemini
-TEACHERBOX_AI_API_KEY=AIza...
-# модель по умолчанию — gemini-3.8-flash
-
-# или OpenRouter: ключ — на openrouter.ai/keys, модели разных компаний по одному ключу
-TEACHERBOX_AI_PROVIDER=openrouter
-TEACHERBOX_AI_API_KEY=sk-or-...
-# модель по умолчанию — openrouter/auto (OpenRouter выбирает её сам);
-# конкретная — по названию с openrouter.ai/models, например TEACHERBOX_AI_MODEL=deepseek/deepseek-v4
-
-# или DeepSeek: ключ — на platform.deepseek.com
-TEACHERBOX_AI_PROVIDER=deepseek
-TEACHERBOX_AI_API_KEY=sk-...
-# модель по умолчанию — deepseek-flash; посильнее — deepseek-v4-pro
-
-# или OpenAI-совместимый сервис
-TEACHERBOX_AI_PROVIDER=openai-compatible
-TEACHERBOX_AI_BASE_URL=https://api.openai.com/v1
-TEACHERBOX_AI_API_KEY=sk-...
-TEACHERBOX_AI_MODEL=gpt-5
-
-# или локальная модель в Ollama (ключ не нужен)
-TEACHERBOX_AI_PROVIDER=openai-compatible
-TEACHERBOX_AI_BASE_URL=http://ollama:11434/v1
-TEACHERBOX_AI_MODEL=qwen3:14b
-
-TEACHERBOX_AI_MONTHLY_TOKEN_LIMIT=2000000
-```
-
 Как только выбрана модель по умолчанию, в редакторе задания появится «ИИ-помощник» («Написать с
 ИИ»), а на странице проверки — «Черновик проверки».
 В широком окне помощник находится справа от редактора и занимает половину доступной ширины; в узком открывается отдельной панелью

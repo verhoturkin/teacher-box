@@ -443,7 +443,6 @@ installer_dry_run() {
         COMPOSE_PROFILES=https,calls; do
         grep -qx "$line" "$env" || { echo "missing in .env: $line"; return 1; }
     done
-    ! grep -q '^TEACHERBOX_TIMEZONE=' "$env" || { echo "the installer must not set the time zone"; return 1; }
     grep -Eqx 'TEACHERBOX_MEETINGS_LIVEKIT_API_SECRET=[A-Za-z0-9]{48}' "$env" || { echo "no LiveKit secret"; return 1; }
     # The domain (the default portal address) reaches the backend; Caddy and LiveKit are in the configuration.
     docker compose --project-directory "$tmp/opt" -f "$tmp/opt/compose.yaml" config >"$tmp/config.yaml" || return 1

@@ -30,6 +30,6 @@ restoration runs the next time the portal starts.
 ## Portal address
 
 Find the public address in “Status” → “Portal address”. It is used for invitation links, bot messages, calendar subscriptions and Google and Yandex \
-callback URLs. If TEACHERBOX_PUBLIC_URL sets the address, it is read-only in the portal.
+callback URLs.
 `,
 };

@@ -60,7 +60,7 @@ delivers it to the guardians (454.1).
 
 `student_accounts`, `lessons`, `payments` (+ receipt), `pending_receipts`, `group_prices`,
 `payments_guardians_only` (V3, 452.3: `student_id`, `created_at`), `settings` (default
-lesson price; `currency` — filled once from `.env` by `BillingSettingsImport`, ADR-0056, kept in
+lesson price; `currency` — ADR-0056, kept in
 memory by `BillingCurrencySetting` between changes, forgotten by the full reset).
 
 ## REST and bot

@@ -1,24 +1,24 @@
 ---
 name: new-setting
-description: Add a new setting to Teacher Box — a TEACHERBOX_* variable and its place in the portal (properties record, SettingsCatalog owner/live, administrator's or teacher's Settings page, .env.example for deployment-only ones, wiki, tests). Use whenever code needs a new setting.
+description: Add a new setting to Teacher Box — a TEACHERBOX_* variable and its place in the portal (properties record, SettingsCatalog access/live, administrator's or teacher's Settings page, .env.example for deployment-only ones, wiki, tests). Use whenever code needs a new setting.
 ---
 
 # New setting `TEACHERBOX_<MODULE>_<NAME>`
 
-Since ADR-0056 (amends 0014, 0016) `.env` is no longer the home of every setting. **First decide the
-owner**, it fixes every later step:
+Since ADR-0056 (amends 0014, 0016) `.env` is no longer the home of every setting. **First decide
+whose it is**, it fixes every later step:
 
-| Owner (`SettingDefinition.Owner`) | Whose | Lives in | `.env.example` |
+| Whose | What | Lives in | `.env.example` |
 |---|---|---|---|
-| `TEACHER` | the teacher's own choice (rules, messengers, keys, prices…) | a row in the owning module's schema, edited in the portal's Settings; applies at once | no |
-| `ADMIN` | server limits, proxies, sessions, delivery, backup crons | `.env` > the administrator's «Настройки» (`<data>/config/settings.properties`) > default | no |
-| `ENV_ONLY` | read before the portal starts or needed when it cannot be entered: Compose, accounts, token secret, LiveKit, log | `.env` only (read-only in the interface) | **yes** |
+| teacher | the teacher's own choice (rules, messengers, keys, prices…) | a row in the owning module's schema, edited in the portal's Settings; applies at once; no variable | no |
+| administrator (`add`, `Access.EDITABLE`) | server limits, proxies, sessions, delivery, backup crons | `.env` > the administrator's «Настройки» (`<data>/config/settings.properties`) > default | no |
+| deployment (any other call) | read before the portal starts or needed when it cannot be entered: Compose, accounts, token secret, LiveKit, log | `.env` only (read-only in the interface) | **yes** |
 
-Default to `ADMIN` for a technical knob and `TEACHER` for what the teacher would want to change
-without an administrator. `ENV_ONLY` only when the portal cannot work without it at start. A new
-`TEACHER` setting needs no `.env` variable at all — see the last section.
+Default to the administrator for a technical knob and the teacher for what the teacher would want to
+change without an administrator. Deployment only when the portal cannot work without it at start. A
+teacher's setting is not a `TEACHERBOX_*` variable at all — see the last section.
 
-## Every owner
+## Every variable (administrator's and deployment)
 
 1. **Property** — a typed field (`Duration`, `DataSize`, enums, `@DefaultValue`) in the module's
    `@ConfigurationProperties("teacherbox.<module>")` record, `<module>/application/<Module>Properties`
@@ -30,27 +30,27 @@ without an administrator. `ENV_ONLY` only when the portal cannot work without it
    languages. The type (`SettingKind`: number, duration, data size, cron, URL, proxy, time zone,
    currency, choice…) validates the value. Secrets (`*_TOKEN`, `*_SECRET`, `*_API_KEY`,
    `*_PASSWORD`) must be `secret`: never shown, only "set / not set" (`SettingsCatalogTest` checks the
-   name pattern). The owner follows from the call: `ENV_ONLY` for every non-`add`; an `add` is `ADMIN`
-   unless the name is in `SettingsCatalog.TEACHER`.
+   name pattern). Only an `add` is the administrator's (`SettingDefinition.editable()`); every other
+   call is `.env` only.
 3. **Tests** (`backend/src/test/.../platform/settings/`):
-   - `SettingsCatalogTest` — update the sets it pins (`TEACHER`, `LIVE`, the list of `Access.ENV`
-     names), and that `.env.example` has exactly the `ENV_ONLY` variables, nothing more;
+   - `SettingsCatalogTest` — update the sets it pins (`LIVE`, the list of `Access.ENV` names), and
+     that `.env.example` has exactly the variables the administrator cannot edit, nothing more;
    - `AdminSettingsIntegrationTest` / `LiveAdminSettingsIntegrationTest` — a behaviour test for an
      editable (and live) setting: stored, validated, `applied` or restart;
    - the module's own test for the behaviour the setting changes;
    - `ModularityTests` / `SchemaIsolationTests` stay green. `./mvnw clean verify` (CI in the cloud:
      no JDK 25) and the JaCoCo gates.
-4. **Wiki** (Russian, `docs/wiki/`, same commit, AGENTS.md §6.1): the page by owner —
+4. **Wiki** (Russian, `docs/wiki/`, same commit, AGENTS.md §6.1): the page by whose it is —
    `Admin.md` («Настройки» → cards; `Settings.md` has only a pointer), the teacher's page by topic
    (`Settings`, `Messengers`, `Schedule`, `Calls`, `Boards`, `AI-assistant`, `Backups`, `Proxy`),
    `Install.md` for deployment ones. README stays slim. Lines ≤ 100 columns; `./scripts/verify.sh docs`
    checks the links.
 5. **Secrets** never in the repo, logs or API responses; logs hold IDs only (AGENTS.md §4.3).
-6. A proxy of an external service: own `TEACHERBOX_<MODULE>_..._PROXY` (`ADMIN`, usually `live`),
+6. A proxy of an external service: own `TEACHERBOX_<MODULE>_..._PROXY` (an `add`, usually `live`),
    parsed by `OutboundProxy.setting`, requests through `OutboundHttp` (`liveRequestFactory` re-reads
    it per request); Russian services go direct (ADR-0009).
 
-## `ADMIN`
+## Administrator's
 
 - Not in `.env.example`; the administrator edits it in «Администрирование» → «Настройки» (change
   confirmed by password). `.env` still wins, the interface shows the source («по умолчанию», «из
@@ -67,7 +67,7 @@ without an administrator. `ENV_ONLY` only when the portal cannot work without it
   texts in both languages and a row in `COLUMNS`. Update `settings-page.spec.ts` if the card changes.
 - Wiki: `Admin.md`, section «Настройки» (card list).
 
-## `ENV_ONLY`
+## Deployment
 
 - `.env.example` — a commented line (`# TEACHERBOX_X=default`) in the fitting `# ---` block, English
   comment (as the file already is), the default shown. The test requires the exact set of variables.
@@ -78,10 +78,9 @@ without an administrator. `ENV_ONLY` only when the portal cannot work without it
 - Wiki: `Install.md` (deployment, HTTPS, resources) or `Calls.md`; `docs/operations.md` if it
   changes how the server is run.
 
-## `TEACHER` — a setting in the portal
+## Teacher's — a setting in the portal
 
-No `.env.example`, no administrator's card (the administrator sees only «Перенесено в настройки
-учителя» for old variables still set).
+No variable, no `SettingsCatalog` entry, no `.env.example`, no administrator's card.
 
 1. **Storage:** a row/column in the owning module's schema — a Flyway migration in
    `db/migration/<module>/` (e.g. `schedule/V5__settings.sql`); only UUIDs cross modules. Data is
@@ -93,13 +92,4 @@ No `.env.example`, no administrator's card (the administrator sees only «Пер
    in `settings/fields/`) and, if it is needed on the first login, the setup wizard
    (`settings/setup/`). Made with the `m3-expressive` skill; texts in both languages; a new shared
    component gets its gallery sample (ADR-0059).
-4. **Catalog entry — only when there was an old variable** with that name: add it to
-   `SettingsCatalog.TEACHER` and implement `shared.settings.TeacherSettingsImport` in the module
-   (`names()`, `importFrom(OldSettings)`: store each value unless the teacher's own exists, skip
-   invalid ones; the `…SettingsImport` classes of `schedule`, `billing`, `homework`, `notifications`,
-   `ai`, `platform` are the models; do not depend on module order). `platform.settings.EnvImport`
-   collects the beans and calls them once. Tests: the module's import test
-   (`SettingsImportIntegrationTests`), `EnvImportTest` if the mechanics change. A brand-new
-   teacher setting has no old variable — skip this step.
-5. **Wiki:** the teacher's page and the table «Учитель — только в портале» in `Update.md` (only for
-   an old variable). `docs/modules/<module>.md`, `docs/screens.md` for the screen.
+4. **Wiki:** the teacher's page; `docs/modules/<module>.md`, `docs/screens.md` for the screen.

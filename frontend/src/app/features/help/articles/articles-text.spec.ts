@@ -106,6 +106,8 @@ const BACKUPS: Readonly<Record<string, readonly (readonly [string, string])[]>> 
       'на сервере и в Google Диске. В Google Диске, кроме того, остаются только последние копии — ' +
         '«Сколько копий хранить в Google Диске» (по умолчанию 3).\n',
     ],
+    // 473.1: the variable is no longer read
+    [' Если адрес задан переменной TEACHERBOX_PUBLIC_URL, в портале он только показывается.', ''],
   ],
   'admin.en': [
     [
@@ -113,6 +115,7 @@ const BACKUPS: Readonly<Record<string, readonly (readonly [string, string])[]>> 
       'from both the server and Google Drive. Google Drive also keeps only the newest backups: ' +
         '“Backups to keep in Google Drive”, with a default of 3.\n',
     ],
+    [' If TEACHERBOX_PUBLIC_URL sets the address, it is read-only in the portal.', ''],
   ],
 };
 
@@ -994,6 +997,24 @@ const CHECK_062: Readonly<Record<string, readonly (readonly [string, string, str
 
 /** «Что прошли» in the lesson card: the toggle, the autosave, nothing sent (469.2–469.3): [topic, baseline, now]. */
 /** 471.5: the teacher's account has a page of its own and left the settings. */
+/** 473.1: the import of old variables and its «moved» list are gone: [topic, baseline, now]. */
+const NO_IMPORT: Readonly<Record<string, readonly (readonly [string, string, string])[]>> = {
+  'admin.ru': [
+    [
+      'settings',
+      '## Перенесено в настройки учителя\n\nЧасовой пояс, валюта, правила занятий, адрес портала, боты и подключения Google теперь задаёт учитель в своих «Настройках». Если в .env остались их переменные, портал перечисляет их вверху страницы: значения уже перенесены, строки можно удалить из .env.\n\n',
+      '',
+    ],
+  ],
+  'admin.en': [
+    [
+      'settings',
+      '## Moved to the teacher’s settings\n\nThe time zone, currency, lesson rules, portal address, bots and Google connections are now set by the teacher in their own “Settings”. If .env still contains their variables, the page lists them at the top. Their values have already been moved, so you can delete those lines from .env.\n\n',
+      '',
+    ],
+  ],
+};
+
 const OWN_ACCOUNT: Readonly<Record<string, readonly (readonly [string, string, string])[]>> = {
   'teacher.ru': [
     [
@@ -1559,6 +1580,7 @@ describe('help articles after the split into one file per topic', () => {
       ...(SUMMARY_CARD[name] ?? []),
       ...(SCHEDULE_TABS[name] ?? []),
       ...(OWN_ACCOUNT[name] ?? []),
+      ...(NO_IMPORT[name] ?? []),
     ]) {
       // several reviews of one topic apply in turn
       const reviewed = expected[topic];

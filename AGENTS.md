@@ -111,8 +111,8 @@ with everything staged. A failed step prints its log tail: read it, then grep
 - Languages — `docs/writing.md`: code, commits, agent files, plan, developer docs — English; README,
   operations, glossary, ADRs, CHANGELOG, wiki — Russian; product copy and help — both together. A
   user-visible change edits its `docs/wiki/<Page>.md` in the same commit, never the GitHub wiki.
-- No secrets in the repo. A setting has an owner (teacher / administrator / deployment-only) in
-  `platform.settings.SettingsCatalog` — skill `new-setting`.
+- No secrets in the repo. A setting is the teacher's (in the portal), the administrator's or
+  deployment-only (`platform.settings.SettingsCatalog`) — skill `new-setting`.
 - Time in UTC (`Instant`); teacher time zone — `shared.time.InstanceTimeZone`, read per call.
   Money — `long` minor units + instance currency, never `double`.
 - An architecture change → a new ADR (row in `docs/adr/README.md`) and an update of the spec it
