@@ -198,20 +198,27 @@ Today 147 Markdown files, ~1.27 MB outside `docs/archive/` and the vendored skil
 No hardware minimum is written down yet and nothing was measured under load. Tool — k6 in a
 container (no new npm dependency), scripts in `load/`.
 
-- [ ] 479.1 Plan in the PR: the profile of a large instance (one teacher, ~200 students, two years
-  of lessons, payments, homework and boards); scenarios — evening peak of cabinets and the
+- [x] 479.1 Plan in `load/README.md`: the profile of a large instance (one teacher, ~200 students,
+  two years of lessons, payments, homework and boards); scenarios — evening peak of cabinets and the
   schedule, homework submissions with files, a group board (`boards/live`, 10–15 participants per
   room), a reminder burst to all students' messengers and web push, a backup with its trial
-  restore and a restore under load, the nightly retention jobs, a LiveKit call (CPU per
-  participant); targets — p95 < 500 ms for reads, no 5xx, flat memory over an hour; limits of the
-  target server (compose `cpus` / `mem_limit`) — *complex*
-- [ ] 479.2 **B** Seed generator of the large instance (dev profile or a script against the API,
-  never in production code paths) and the k6 scripts per scenario — *complex*
-- [ ] 479.3 Run on the target limits, a report (p50 / p95 / errors / CPU / memory / backup time and
-  size, the size of 15 kept copies) in the PR; fix the bottlenecks found (indexes, N+1, pool and
-  heap sizes) with tests — *complex*
+  restore and a restore under load, a LiveKit call (CPU per participant); targets — p95 < 500 ms
+  for reads, no 5xx, flat memory over an hour; limits of the target server (compose `cpus` /
+  `mem_limit`) — *complex* *The nightly retention jobs and the Drive upload were dropped (no load a
+  teacher feels; reasons in `load/README.md` §5).*
+- [ ] 479.2 **B** Per `load/README.md`: `load/compose.load.yaml` (auth rate limit off, Telegram
+  mock, `k6` service), `load/lib/api.js`, `load/stats.sh`, the seed `load/seed.js` (k6 against the
+  API, never in production code paths; the volume saved for reuse), a `/push/:id` route in
+  `e2e/telegram-mock/server.mjs`, and the scripts `peak.js`, `homework.js`, `boards.js`,
+  `reminders.js`, `backup.js` with thresholds for the targets; the `lk load-test` command for the
+  call; a smoke run of each at 1–2 VUs — *complex*
+- [ ] 479.3 Run S1–S6 on the default limits and S1/S5 on the minimum candidate (1 CPU, 768m); the
+  report `load/report.md` per `load/README.md` §7 (p50 / p95 / errors / CPU / memory / backup time
+  and size, the size of 15 kept copies, restore downtime), linked from the PR; fix the bottlenecks
+  found (indexes, N+1, pool and heap sizes, the uncached LiveKit calls poll) with tests —
+  *complex*
 - [ ] 479.4 Minimum and recommended server and disk in wiki «Установка» and `operations.md` from
-  the measured numbers; `./scripts/verify.sh` stays without load tests (run by hand before a
+  `load/report.md`; `./scripts/verify.sh` stays without load tests (run by hand before a
   release) — *simple*
 
 ### 480. Security review
