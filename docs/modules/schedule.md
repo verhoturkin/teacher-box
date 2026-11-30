@@ -158,8 +158,8 @@ only read — in the lesson details and the student's history feed, teacher only
 a lesson that has started and is not `CANCELLED`, and not for an individual `MISSED` one (errors
 `schedule.lesson-cancelled`, `schedule.lesson-not-started`, `schedule.lesson-missed`,
 `schedule.summary-too-long`). Series edits do not touch them; deleting a lesson deletes its notes.
-Nothing is sent to the students: they read the summary in their lesson history (ADR-0073). The old `next_plan` column is dropped (`V11__drop_next_plan.sql`), the next
-lesson's topic is never filled from a plan.
+Nothing is sent to the students: they read the summary in their lesson history (ADR-0073). The
+lesson has no `next_plan` column, the next lesson's topic is never filled from a plan.
 Calendar lists, ICS and Google carry none of these fields.
 
 Lesson plan (461.2, [ADR-0071](../adr/0071-courses-lesson-plans-and-bank.md)): `lessons.plan_id`

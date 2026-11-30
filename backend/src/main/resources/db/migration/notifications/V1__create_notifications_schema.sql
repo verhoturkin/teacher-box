@@ -1,6 +1,8 @@
 -- Notifications module: personal inbox, messenger bindings, the delivery outbox (ADR-0005), bots configured in
--- the settings, recipients' preferences, the teacher's messages and dialogs with the bots (ADR-0013).
--- recipient_id refers to identity users by value only: no foreign keys across module schemas.
+-- the settings, recipients' preferences, the teacher's messages, dialogs with the bots (ADR-0013) and
+-- web push (ADR-0051).
+-- recipient_id, user_id and guardian_id refer to identity users by value only: no foreign keys across
+-- module schemas.
 
 create table inbox (
     id           uuid                     primary key,
@@ -14,6 +16,8 @@ create table inbox (
 );
 
 create index ix_inbox_recipient on inbox (recipient_id, created_at);
+-- Housekeeping (ADR-0074) deletes read notices by read_at.
+create index ix_inbox_read_at on inbox (read_at);
 
 -- A recipient's account in a messenger (Telegram chat, VK user, MAX user).
 create table channel_links (
@@ -131,3 +135,41 @@ create table chat_settings (
     updated_at      timestamp with time zone not null,
     constraint ck_chat_settings_single check (id = 1)
 );
+
+-- The categories of a child's notices a guardian (ADR-0069) has switched off; no row — all four are on.
+create table guardian_preferences (
+    guardian_id    uuid                     primary key,
+    off_categories varchar(200)             not null,
+    updated_at     timestamp with time zone not null
+);
+
+-- VAPID key pair of the portal (ADR-0051): created on the first start, one row. The subscriptions of the
+-- devices are bound to the public key, so the pair goes into backups with the rest of the schema.
+-- Both keys are base64url; the private one (a 32-byte scalar) is never given out.
+create table webpush_keys (
+    id          integer                  primary key,
+    public_key  varchar(100)             not null,
+    private_key varchar(100)             not null,
+    created_at  timestamp with time zone not null,
+    constraint ck_webpush_keys_single check (id = 1)
+);
+
+-- Devices that receive web push (ADR-0051): one row per browser subscription of a user. The endpoint
+-- is the address of the device's account at the push service, so it is never shown to the
+-- administrator or written to logs. failures counts deliveries in a row that did not get through; a
+-- success resets it.
+create table push_subscriptions (
+    id              uuid                     primary key,
+    user_id         uuid                     not null,
+    endpoint        varchar(1000)            not null,
+    p256dh          varchar(200)             not null,
+    auth            varchar(100)             not null,
+    user_agent      varchar(200),
+    language        varchar(8),
+    created_at      timestamp with time zone not null,
+    last_success_at timestamp with time zone,
+    failures        integer                  not null,
+    constraint uq_push_subscriptions_endpoint unique (endpoint)
+);
+
+create index ix_push_subscriptions_user on push_subscriptions (user_id);

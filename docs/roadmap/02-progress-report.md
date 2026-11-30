@@ -57,7 +57,7 @@ it as PDF and sends it to a parent; in phase 2 the parent opens it in the portal
 
 ### A — Numeric scores (B, F)
 
-- [ ] **A.1** ADR (Russian) + migration `homework/V6__task_scores.sql`, setting storage,
+- [ ] **A.1** ADR (Russian) + migration `homework/V2__task_scores.sql`, setting storage,
   `ReviewService` validation (`homework.score-invalid`), `HomeworkReviewed` carries `score`;
   views; tests incl. scale change keeping old scores.
 - [ ] **A.2** `homework/teacher/review-form.ts`: score control by scale (connected single-select

@@ -71,14 +71,24 @@ create table pending_receipts (
 );
 
 -- Settings of the billing module (ADR-0014). A single row; an empty default lesson price means the
--- one from TEACHERBOX_BILLING_DEFAULT_LESSON_PRICE.
+-- one from TEACHERBOX_BILLING_DEFAULT_LESSON_PRICE, an empty currency (ISO 4217 code, ADR-0056) the
+-- one from TEACHERBOX_BILLING_CURRENCY.
 create table settings (
     id                   int                      primary key,
     default_lesson_price bigint,
     updated_at           timestamp with time zone,
     version              bigint                   not null,
+    currency             varchar(3),
     constraint ck_settings_single check (id = 1),
     constraint ck_settings_default_lesson_price check (default_lesson_price >= 0)
 );
 
 insert into settings (id, version) values (1, 0);
+
+-- Students whose payments only their guardians see (ADR-0069): the teacher switched it on in the
+-- student card. A row is effective only while the student has a guardian; unlinking the last one
+-- deletes it.
+create table payments_guardians_only (
+    student_id uuid                     primary key,
+    created_at timestamp with time zone not null
+);

@@ -83,7 +83,7 @@ teacher's setting is not a `TEACHERBOX_*` variable at all — see the last secti
 No variable, no `SettingsCatalog` entry, no `.env.example`, no administrator's card.
 
 1. **Storage:** a row/column in the owning module's schema — a Flyway migration in
-   `db/migration/<module>/` (e.g. `schedule/V5__settings.sql`); only UUIDs cross modules. Data is
+   `db/migration/<module>/` (the next `V<n>`); only UUIDs cross modules. Data is
    in backups with the schema.
 2. **API:** a read and a `PUT` under `/api/teacher/**` (role `TEACHER`; a controller test with
    role checks first, AGENTS.md §10.2); a student gets 403. Another module reads the value through

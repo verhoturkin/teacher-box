@@ -116,9 +116,9 @@ format change for all of it (`BackupArchive.FORMAT` = 2).
 
 ### 476. Migration history restart
 
-- [ ] 476.1 **B** One `V1__create_<module>_schema.sql` per module, the schema equal to the result of
+- [x] 476.1 **B** One `V1__create_<module>_schema.sql` per module, the schema equal to the result of
   the current scripts (compare `SCRIPT NODATA` dumps before / after, seed rows included); update the
-  migrations rule in `backend/AGENTS.md` — *complex*
+  migrations rule in `backend/AGENTS.md`; full e2e before and after — *complex*
 - [ ] 476.2 **D** Recreate the dev instance and the teacher's check instance from scratch (by hand,
   after the teacher saves what they need) — *simple*
 

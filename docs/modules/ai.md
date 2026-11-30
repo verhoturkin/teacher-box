@@ -124,7 +124,7 @@ code.**
   `homework::api.QuizDrafts`, which applies the same rules as saving (limits, ids, a correct option) and drops what
   fails; a draft with no valid question is an empty list. The answer is never saved: the editor shows it with the key
   and the teacher appends it to the questions or replaces them, then saves the assignment. The enum value
-  `QUIZ_DRAFT` is allowed in `system_prompts` by migration `V3__quiz_draft_feature.sql`.
+  `QUIZ_DRAFT` is allowed in `system_prompts` (`ck_system_prompts_feature`).
 - Review draft (`POST review-draft` `{title ≤ 200, description ≤ 20000?, answer ≤ 20000, context?}` →
   `{comment, grade?, accept}`, prompts `review-draft.system.v1`, `review-draft.user.v2`): the answer goes between
   `<answer>` tags as data.
@@ -143,7 +143,7 @@ code.**
   `lesson-summary.user.v2`, since 0.37.0): a short Markdown «Что прошли» from the topic, the
   titles of the assignments given at the lesson and the teacher's words (between `<words>` tags, data only); at least the topic or the
   words must be non-blank. `ai` does not depend on `schedule`: the frontend sends the texts. The enum value
-  `LESSON_SUMMARY` is allowed in `system_prompts` by migration `V2__lesson_summary_feature.sql`.
+  `LESSON_SUMMARY` is allowed in `system_prompts` (`ck_system_prompts_feature`).
   With `planTitle` (466.3, the lesson has a plan) `lesson-summary-plan.v1` goes into the user
   prompt: only what went differently from the plan, and an empty `summary` is an answer — all by
   the plan (no 422); the frontend then keeps «Прошли по плану» and needs the teacher's words.
@@ -160,8 +160,8 @@ code.**
   — a picture, a file, a video or pages beyond are dropped; entries of one textbook are merged and
   normalized (`1-3, 7`). The frontend sends the lesson's texts (`schedule::api` is read only for
   `PERIOD_SUMMARY`). The answer is never saved: the plan editor
-  shows the draft. `LESSON_PLAN` is allowed in `system_prompts` by migration
-  `V5__lesson_plan_feature.sql`.
+  shows the draft. `LESSON_PLAN` is allowed in `system_prompts`
+  (`ck_system_prompts_feature`).
 - Period summary (465.1, [ADR-0072](../adr/0072-ai-reads-the-period-journal.md); `POST
   period-summary` `{studentId, from, to, prompt ≤ 4000?, context?, modelId?}` → `{summary ≤
   20000}`): the days `[from, to]` of the teacher's time zone, at most 6 months (422
@@ -175,7 +175,7 @@ code.**
   422 `ai.period-empty`, no call. Prompts `period-summary.system.v1` (sections «Что прошли»,
   «Задания», «Получается», «Трудности», «Что дальше») and `period-summary.user.v1` (`<lessons>`,
   `<homework>`, `<request>` as data; no wishes — `—`). The draft is neither saved nor sent;
-  `PERIOD_SUMMARY` is allowed in `system_prompts` by migration `V6__period_summary_feature.sql`.
+  `PERIOD_SUMMARY` is allowed in `system_prompts` (`ck_system_prompts_feature`).
 - Tests: Anthropic adapter against a local HTTP server (SDK uses OkHttp); OpenAI-compatible — `MockRestServiceServer`.
   Module tests run on `FakeProvider` (an OpenAI-compatible row whose adapter returns
   `FakeLlmClient`). E2E (`e2e/tests/ai/providers.spec.ts`) runs against `e2e/ai-mock`, an

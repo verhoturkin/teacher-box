@@ -70,8 +70,9 @@ types (`JwtEncoder`, `PasswordEncoder`, `Clock`, `FileStorage`, `CurrentUser`).
 - Migrations — bean `ModuleMigrations.initializer(migrationConnection, "<module>")` in the module config (a
   `MigrationConnection` outside the pool — H2 check constraints keep the session that altered the table), scripts in
   `src/main/resources/db/migration/<module>/V<n>__<description>.sql`, own history table.
-  The history was restarted in 0.18.0 (one `V1__create_<module>_schema.sql` per module, no installations before):
-  a released script is never edited again — a change is the next `V<n>`.
+  The history was restarted in 1.0.0 (one `V1__create_<module>_schema.sql` per module, no
+  installations before): from now on a released script is never edited — every change is the next
+  `V<n>`; the upgrade test (478.2) migrates the previous release's database.
 - Config — typed `@ConfigurationProperties` records, prefix `teacherbox.<module>`. A new setting →
   `platform.settings.SettingsCatalog` with its access (ADR-0056); `.env.example` only for the
   read-only ones (a test compares them) + the wiki page (skill `new-setting`). A teacher's setting
