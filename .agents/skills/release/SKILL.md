@@ -28,6 +28,10 @@ Do it as the last stage of the release section in `docs/PLAN.md`, in one commit
    incompatibility → MAJOR, features → MINOR, fixes → PATCH.
 4. **Version** — `backend/pom.xml` `<version>`, `frontend/package.json` `version` and the root entries of
    `frontend/package-lock.json` (run `npx -y npm@11 install --package-lock-only` in `frontend/`).
+   **Upgrade fixture** — once this release's last migration is in, run `./mvnw -q test
+   -Dtest=UpgradeIntegrationTest -Dteacherbox.upgrade.refresh=true` in `backend/`: it migrates the
+   previous release's database and rewrites `src/test/resources/upgrade/previous-release.sql` with
+   it, so the next release is tested against this one; commit the fixture with the release.
 5. **Plan** — tick the stage; delete the whole release section from `docs/PLAN.md` (git and the
    tag keep it), moving unfinished items to Backlog.
 6. **Verify** — `./scripts/verify.sh` (backend, frontend, docker, e2e compile) green before

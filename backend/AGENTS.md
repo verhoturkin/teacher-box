@@ -72,8 +72,12 @@ Spring/`shared` types (`JwtEncoder`, `PasswordEncoder`, `Clock`, `FileStorage`, 
 - Migrations — bean `ModuleMigrations.initializer(migrationConnection, "<module>")` in the module
   config (a `MigrationConnection` outside the pool — H2 check constraints keep the session that
   altered the table), scripts in `src/main/resources/db/migration/<module>/V<n>__<description>.sql`,
-  own history table. A released script is never edited — every change is the next `V<n>`; the
-  upgrade test migrates the previous release's database.
+  own history table. A released script is never edited — every change is the next `V<n>`.
+  `UpgradeIntegrationTest` loads the previous release's database — `upgrade/previous-release.sql`,
+  an H2 `SCRIPT` dump with every module's Flyway history and a few seeded rows — starts the
+  application on it (this release's migrations run, Flyway validates the checksums of the released
+  ones) and reads a row of each module through its own code. Each release refreshes the dump
+  (skill `release`, step 4), so the next one is tested against it.
 - Config — typed `@ConfigurationProperties` records, prefix `teacherbox.<module>`; a new setting —
   skill `new-setting`. A teacher's setting is a row of its module, not a variable.
 - Input validation — Jakarta Validation in `web`. REST prefixes and role checks — root §4.3; every

@@ -175,7 +175,7 @@ Today 147 Markdown files, ~1.27 MB outside `docs/archive/` and the vendored skil
 - [x] 478.1 **D** Clean machine: installer → compose → teacher's first sign-in → invite → lesson →
   payment → backup (Drive, encrypted) → restore on another server from Drive and from a downloaded
   copy; fix what breaks; a note of the run in the PR — *complex*
-- [ ] 478.2 **B** Upgrade test: the database of the previous release + new migrations start (base
+- [x] 478.2 **B** Upgrade test: the database of the previous release + new migrations start (base
   for every 1.x) — *complex*
 
 ### 479. Load testing
