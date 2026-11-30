@@ -57,12 +57,14 @@ docs are cut after the code settles (477); the checks run on the finished produc
 
 Only what grows without end and is not accounting: payments, attendance and lessons stay forever.
 
-- [ ] 474.1 ADR of retention: read inbox notices older than a year, AI requests older than 12
+- [x] 474.1 ADR of retention: read inbox notices older than a year, AI requests older than 12
   months (fixed periods, no settings unless the ADR finds a reason) — *simple*
 - [ ] 474.2 **B** `notifications`: a nightly `ZonedJob` deletes read notices older than the period
-  (`InboxRepository`, an index on the read time); unread ones stay; test — *simple*
-- [ ] 474.3 **B** `ai`: monthly totals per feature and model (requests, tokens, cost) kept in a new
-  table before `ai.requests` rows older than the period are deleted; `AiUsage` reads the totals and
+  (`InboxRepository.deleteReadBefore` with its deliveries, `NotificationsHousekeeping`; an index on
+  `read_at` in `notifications/V1`); unread ones stay; test — *simple*
+- [ ] 474.3 **B** `ai`: monthly totals per feature and model (requests, tokens; the log has no cost)
+  kept in a new table `ai.usage_months` before `ai.requests` rows of whole months older than the
+  period are deleted (a nightly `ZonedJob`); `AiUsage` reads the totals and
   the rows left, so the usage page shows the same numbers; `AiDataReset` erases the new table;
   tests — *complex*
 - [ ] 474.4 `operations.md` (what is kept and how long), wiki, help — *simple*
