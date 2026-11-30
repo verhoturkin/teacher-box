@@ -153,7 +153,7 @@ class DriveApiTest {
     void listsTheFolderPageByPage() {
         api.expect(requestTo(org.hamcrest.Matchers.startsWith(API + "/files?")))
                 .andExpect(queryParam("q", "%27f%5C%271%27%20in%20parents%20and%20trashed%20%3D%20false"
-                        + "%20and%20mimeType%20%3D%20%27application%2Fzip%27"))
+                        + "%20and%20mimeType%20%21%3D%20%27application%2Fvnd.google-apps.folder%27"))
                 .andExpect(queryParam("orderBy", "name%20desc"))
                 .andRespond(withSuccess("""
                         {"nextPageToken": "p2", "files": [{"id": "1", "name": "teacherbox-20261012-033000-000.zip",
@@ -171,6 +171,25 @@ class DriveApiTest {
     }
 
     @Test
+    void findsOrMakesASubfolder() {
+        api.expect(requestTo(org.hamcrest.Matchers.startsWith(API + "/files?")))
+                .andExpect(queryParam("q", "%27f1%27%20in%20parents%20and%20trashed%20%3D%20false%20and%20mimeType%20"
+                        + "%3D%20%27application%2Fvnd.google-apps.folder%27%20and%20name%20%3D%20%27blobs%27"))
+                .andRespond(withSuccess("{\"files\": [{\"id\": \"b1\", \"name\": \"blobs\"}]}",
+                        MediaType.APPLICATION_JSON));
+        api.expect(requestTo(org.hamcrest.Matchers.startsWith(API + "/files?")))
+                .andRespond(withSuccess("{\"files\": []}", MediaType.APPLICATION_JSON));
+        api.expect(requestTo(API + "/files?fields=id")).andExpect(method(HttpMethod.POST))
+                .andExpect(jsonPath("$.name").value("blobs"))
+                .andExpect(jsonPath("$.parents[0]").value("f1"))
+                .andRespond(withSuccess("{\"id\": \"b2\"}", MediaType.APPLICATION_JSON));
+
+        assertThat(drive.subfolder("a", "f1", "blobs")).isEqualTo("b1");
+        assertThat(drive.subfolder("a", "f1", "blobs")).isEqualTo("b2");
+        api.verify();
+    }
+
+    @Test
     void uploadsAFileThroughAnUploadSession(@TempDir Path dir) throws IOException {
         Path file = dir.resolve("teacherbox-20261012-033000-000.zip");
         Files.writeString(file, "zip content");
@@ -178,7 +197,7 @@ class DriveApiTest {
         location.setLocation(URI.create(UPLOAD + "/files?uploadType=resumable&upload_id=s1"));
         files.expect(requestTo(UPLOAD + "/files?uploadType=resumable&fields=id"))
                 .andExpect(method(HttpMethod.POST))
-                .andExpect(header("X-Upload-Content-Type", "application/zip"))
+                .andExpect(header("X-Upload-Content-Type", "application/octet-stream"))
                 .andExpect(header("X-Upload-Content-Length", "11"))
                 .andExpect(jsonPath("$.name").value("teacherbox-20261012-033000-000.zip"))
                 .andExpect(jsonPath("$.parents[0]").value("folder-1"))
@@ -214,9 +233,9 @@ class DriveApiTest {
         api.expect(requestTo(API + "/files/file-1")).andRespond(withStatus(HttpStatus.FORBIDDEN));
         api.expect(requestTo(API + "/files/file-1")).andRespond(withException(new IOException("x")));
 
-        drive.download("a", "file-1", dir.resolve("copy.zip"));
+        drive.download("a", "file-1", in -> Files.copy(in, dir.resolve("copy.zip")));
         assertThat(dir.resolve("copy.zip")).hasContent("zip content");
-        assertThatThrownBy(() -> drive.download("a", "file-2", dir.resolve("other.zip")))
+        assertThatThrownBy(() -> drive.download("a", "file-2", in -> Files.copy(in, dir.resolve("other.zip"))))
                 .hasMessageContaining("404: File not found");
         drive.delete("a", "file-1");
         drive.delete("a", "file-1");

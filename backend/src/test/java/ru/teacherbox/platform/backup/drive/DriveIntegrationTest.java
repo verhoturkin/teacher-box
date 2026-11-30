@@ -38,9 +38,12 @@ import ru.teacherbox.shared.http.GoogleOAuth;
 import ru.teacherbox.testing.TestUsers;
 
 /** The teacher's Google Drive for the backups through REST, with the Drive API mocked (ADR-0037). */
-@SpringBootTest
+@SpringBootTest(properties = "teacherbox.backup.key=" + DriveIntegrationTest.KEY)
 @AutoConfigureMockMvc
 class DriveIntegrationTest {
+
+    static final String KEY = "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=";
+    private static final BackupCipher CIPHER = BackupCipher.of(KEY);
 
     private static final UUID TEACHER = UUID.randomUUID();
     private static final String URI = "/api/teacher/backups/google";
@@ -126,41 +129,48 @@ class DriveIntegrationTest {
     }
 
     @Test
-    void aNewBackupGoesToTheDriveAndACopyComesBack() throws IOException {
+    void aNewBackupGoesToTheDriveEncryptedAndComesBackToAnEmptyStore() throws IOException {
         connect();
         when(api.refresh(any(), eq("refresh"))).thenReturn(new GoogleOAuth.Tokens("access", 3600, null));
-        when(api.folderExists("access", "folder-1")).thenReturn(true);
-        when(api.list("access", "folder-1")).thenReturn(List.of());
+        FakeDrive cloud = new FakeDrive(api, "folder-1", java.time.Instant::now);
+        Path textbook = platform.dataDir().resolve("files/textbooks/drive-test.pdf");
+        Files.createDirectories(textbook.getParent());
+        Files.writeString(textbook, "pages of the textbook");
 
         String name = mvc.post().uri("/api/teacher/backups").with(TestUsers.teacher(TEACHER)).exchange()
                 .getResponse().getContentAsString().replaceAll(".*\"name\":\"([^\"]+)\".*", "$1");
 
         await().atMost(Duration.ofSeconds(10)).untilAsserted(() ->
-                verify(api).upload(eq("access"), eq("folder-1"), argThat(full -> full.getFileName().toString().equals(name))));
-        await().atMost(Duration.ofSeconds(10)).untilAsserted(() ->
                 assertThat(mvc.get().uri(URI).with(TestUsers.teacher(TEACHER))).bodyJson()
                         .extractingPath("$.lastUploadName").isEqualTo(name));
+        assertThat(cloud.names("folder-1")).containsExactly(name + ".enc");
+        assertThat(cloud.names(FakeDrive.BLOBS_ID)).isNotEmpty().allMatch(blob -> blob.endsWith("." + CIPHER.id()));
+        assertThat(cloud.decrypted("folder-1", name + ".enc", CIPHER)).isEqualTo(Files.readAllBytes(backups.file(name)));
 
-        Path archive = Files.copy(backups.file(name), platform.dataDir().resolve("cloud-copy.zip"),
-                StandardCopyOption.REPLACE_EXISTING);
+        // the second upload of the same copy sends only the archive
+        int blobs = cloud.names(FakeDrive.BLOBS_ID).size();
+        assertThat(mvc.post().uri(URI + "/uploads/" + name).with(TestUsers.teacher(TEACHER)))
+                .hasStatus(HttpStatus.ACCEPTED);
+        await().atMost(Duration.ofSeconds(10)).untilAsserted(() ->
+                verify(api, times(blobs + 2)).upload(eq("access"), any(), any()));
+
+        // a new server: no copies, no blobs; the same key
         backups.delete(name);
-        when(api.list("access", "folder-1"))
-                .thenReturn(List.of(new DriveApi.DriveFile("file-1", name, Files.size(archive), null)));
-        doAnswer(call -> Files.copy(archive, call.<Path>getArgument(2), StandardCopyOption.REPLACE_EXISTING))
-                .when(api).download(eq("access"), eq("file-1"), any());
-
+        Files.delete(textbook);
+        assertThat(platform.dataDir().resolve("backups/blobs")).isEmptyDirectory();
+        String id = cloud.list("folder-1").getFirst().id();
         assertThat(mvc.get().uri(URI + "/files").with(TestUsers.teacher(TEACHER))).hasStatusOk().bodyJson()
                 .extractingPath("$[0].name").isEqualTo(name);
-        assertThat(mvc.post().uri(URI + "/files/file-1/download").with(TestUsers.teacher(TEACHER)))
+        assertThat(mvc.post().uri(URI + "/files/" + id + "/download").with(TestUsers.teacher(TEACHER)))
                 .hasStatus(HttpStatus.ACCEPTED).bodyJson().extractingPath("$.name").isEqualTo(name);
         await().atMost(Duration.ofSeconds(10)).untilAsserted(() ->
                 assertThat(backups.list()).extracting(BackupService.BackupInfo::name).contains(name));
-        assertThat(mvc.post().uri(URI + "/uploads/" + name).with(TestUsers.teacher(TEACHER)))
-                .hasStatus(HttpStatus.ACCEPTED);
-        // the upload has read the backup: on Windows an open file cannot be deleted by the clean-up
-        await().atMost(Duration.ofSeconds(10)).untilAsserted(() ->
-                verify(api, times(2)).upload(eq("access"), eq("folder-1"), any()));
-        Files.delete(archive);
+
+        backups.requireIntact(name);
+        assertThat(backups.info(name).broken()).isFalse();
+        try (java.util.stream.Stream<Path> stored = Files.list(platform.dataDir().resolve("backups/blobs"))) {
+            assertThat(stored.map(DriveIntegrationTest::read)).contains("pages of the textbook");
+        }
     }
 
     @Test
@@ -175,29 +185,20 @@ class DriveIntegrationTest {
                     assertThat(json).extractingPath("$.connected").isEqualTo(true);
                 });
         when(api.refresh(any(), eq("refresh"))).thenReturn(new GoogleOAuth.Tokens("access", 3600, null));
-        when(api.folderExists("access", "folder-1")).thenReturn(true);
-        when(api.list("access", "folder-1")).thenReturn(List.of());
+        FakeDrive cloud = new FakeDrive(api, "folder-1", java.time.Instant::now);
 
         String name = mvc.post().uri("/api/admin/backups").with(TestUsers.admin(TEACHER)).exchange()
                 .getResponse().getContentAsString().replaceAll(".*\"name\":\"([^\"]+)\".*", "$1");
 
         await().atMost(Duration.ofSeconds(10)).untilAsserted(() ->
-                verify(api).upload(eq("access"), eq("folder-1"), argThat(full -> full.getFileName().toString().equals(name))));
-        await().atMost(Duration.ofSeconds(10)).untilAsserted(() ->
                 assertThat(mvc.get().uri(adminUri).with(TestUsers.admin(TEACHER))).bodyJson()
                         .extractingPath("$.lastUploadName").isEqualTo(name));
-
-        Path archive = Files.copy(backups.file(name), platform.dataDir().resolve("cloud-copy.zip"),
-                StandardCopyOption.REPLACE_EXISTING);
         backups.delete(name);
-        when(api.list("access", "folder-1"))
-                .thenReturn(List.of(new DriveApi.DriveFile("file-1", name, Files.size(archive), null)));
-        doAnswer(call -> Files.copy(archive, call.<Path>getArgument(2), StandardCopyOption.REPLACE_EXISTING))
-                .when(api).download(eq("access"), eq("file-1"), any());
+        String id = cloud.list("folder-1").getFirst().id();
 
         assertThat(mvc.get().uri(adminUri + "/files").with(TestUsers.admin(TEACHER))).hasStatusOk().bodyJson()
                 .extractingPath("$[0].name").isEqualTo(name);
-        assertThat(mvc.post().uri(adminUri + "/files/file-1/download").with(TestUsers.admin(TEACHER)))
+        assertThat(mvc.post().uri(adminUri + "/files/" + id + "/download").with(TestUsers.admin(TEACHER)))
                 .hasStatus(HttpStatus.ACCEPTED).bodyJson().extractingPath("$.name").isEqualTo(name);
         await().atMost(Duration.ofSeconds(10)).untilAsserted(() ->
                 assertThat(backups.list()).extracting(BackupService.BackupInfo::name).contains(name));
@@ -205,8 +206,8 @@ class DriveIntegrationTest {
                 .hasStatus(HttpStatus.ACCEPTED);
         // the upload has read the backup: on Windows an open file cannot be deleted by the clean-up
         await().atMost(Duration.ofSeconds(10)).untilAsserted(() ->
-                verify(api, times(2)).upload(eq("access"), eq("folder-1"), any()));
-        Files.delete(archive);
+                assertThat(mvc.get().uri(adminUri).with(TestUsers.admin(TEACHER))).bodyJson()
+                        .extractingPath("$.running").isNull());
     }
 
     @Test
@@ -237,14 +238,14 @@ class DriveIntegrationTest {
         String name = backups.create().name();
         Path archive = backups.file(name);
 
-        assertThatThrownBy(() -> backups.adopt(name, partial -> { })).isInstanceOf(ConflictException.class);
-        assertThatThrownBy(() -> backups.adopt("notes.zip", partial -> { })).isInstanceOf(BusinessRuleException.class);
+        assertThatThrownBy(() -> backups.adopt(name, partial -> { }, (hash, partial) -> { })).isInstanceOf(ConflictException.class);
+        assertThatThrownBy(() -> backups.adopt("notes.zip", partial -> { }, (hash, partial) -> { })).isInstanceOf(BusinessRuleException.class);
         String other = "teacherbox-20200101-000000-000.zip";
-        assertThatThrownBy(() -> backups.adopt(other, partial -> write(partial, "not a zip")))
+        assertThatThrownBy(() -> backups.adopt(other, partial -> write(partial, "not a zip"), (hash, partial) -> { }))
                 .isInstanceOf(BusinessRuleException.class);
         assertThat(platform.dataDir().resolve("backups").resolve(other + ".part")).doesNotExist();
 
-        assertThat(backups.adopt(other, partial -> copy(archive, partial)).name()).isEqualTo(other);
+        assertThat(backups.adopt(other, partial -> copy(archive, partial), (hash, partial) -> { }).name()).isEqualTo(other);
         assertThat(backups.list()).extracting(BackupService.BackupInfo::name).contains(name, other);
     }
 
@@ -258,6 +259,14 @@ class DriveIntegrationTest {
     private static void write(Path file, String content) {
         try {
             Files.writeString(file, content);
+        } catch (IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+    }
+
+    private static String read(Path file) {
+        try {
+            return Files.readString(file, java.nio.charset.StandardCharsets.ISO_8859_1);
         } catch (IOException e) {
             throw new java.io.UncheckedIOException(e);
         }

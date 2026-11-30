@@ -23,12 +23,14 @@ import java.time.format.DateTimeFormatter;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Properties;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import java.util.function.ToLongFunction;
@@ -225,6 +227,16 @@ public class BackupService {
         }
     }
 
+    /** The hashes of the files a backup lists: the blobs it needs. */
+    public Set<String> blobs(String name) {
+        return new LinkedHashSet<>(BackupArchive.listedFiles(file(name)).values());
+    }
+
+    /** Reads a blob of the store; {@code hash} is one {@link #blobs(String)} gave. */
+    public InputStream openBlob(String hash) throws IOException {
+        return Files.newInputStream(blobDir.resolve(hash));
+    }
+
     /** Whether the name is one a backup of the portal has, e.g. {@code teacherbox-20261012-033000-000.zip}. */
     public static boolean isBackupName(String name) {
         return BackupArchive.isValidName(name);
@@ -232,12 +244,13 @@ public class BackupService {
 
     /**
      * Takes a backup made elsewhere (a copy from Google Drive): {@code writer} writes the archive into a
-     * temporary file, which becomes a backup if it is one.
+     * temporary file, which becomes a backup if it is one; {@code fetch} writes each blob it lists that the
+     * store lacks (hash, temporary file). The hashes are checked before the copy can be restored.
      *
      * @throws ConflictException     if a backup with the name is already here
      * @throws BusinessRuleException if the file is not a backup of the portal
      */
-    public synchronized BackupInfo adopt(String name, Consumer<Path> writer) {
+    public synchronized BackupInfo adopt(String name, Consumer<Path> writer, BiConsumer<String, Path> fetch) {
         if (!BackupArchive.isValidName(name)) {
             throw notABackup();
         }
@@ -253,6 +266,7 @@ public class BackupService {
                 if (BackupArchive.manifest(partial).isEmpty() || !BackupArchive.hasDatabase(partial)) {
                     throw notABackup();
                 }
+                fetchMissing(partial, fetch);
                 Files.move(partial, target, StandardCopyOption.ATOMIC_MOVE);
             } finally {
                 Files.deleteIfExists(partial);
@@ -266,6 +280,23 @@ public class BackupService {
             return info;
         } catch (IOException e) {
             throw new UncheckedIOException(e);
+        }
+    }
+
+    /** Blobs fetched without a copy that lists them (a failure) are garbage for the next backup. */
+    private void fetchMissing(Path archive, BiConsumer<String, Path> fetch) throws IOException {
+        Files.createDirectories(blobDir);
+        for (String hash : new LinkedHashSet<>(BackupArchive.listedFiles(archive).values())) {
+            Path blob = blobDir.resolve(hash);
+            if (!Files.exists(blob)) {
+                Path partial = Files.createTempFile(blobDir, "blob-", ".part");
+                try {
+                    fetch.accept(hash, partial);
+                    Files.move(partial, blob, StandardCopyOption.ATOMIC_MOVE);
+                } finally {
+                    Files.deleteIfExists(partial);
+                }
+            }
         }
     }
 

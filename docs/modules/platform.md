@@ -71,7 +71,13 @@ guide for people — [`docs/operations.md`](../operations.md) (Russian).
   `BackupCreated` of a scheduled or manual backup it uploads it in the background (one task at a time) into the
   portal's folder and keeps there the `TEACHERBOX_BACKUP_GOOGLE_KEEP` newest uploads (3 by default,
   live; 395.2), none older than `TEACHERBOX_BACKUP_KEEP_DAYS`; a rejected token disconnects with an
-  error.
+  error. Format 2 in the Drive (ADR-0075 §2, §4; 475.4): `<name>.zip.enc` and the subfolder `blobs`
+  with `<sha256>.<key id>`, all encrypted by `BackupCipher` (AES-256-GCM in 64 KiB segments, key
+  `TEACHERBOX_BACKUP_KEY`, deployment only; a bad value stops the start). An upload sends only the
+  blobs the Drive lacks, the archive last; after the rotation the blobs no kept copy lists are
+  deleted (only when the server has every kept copy's archive). A copy taken back is decrypted and
+  `adopt` fetches the blobs the store lacks, then checks the hashes. No key — `backup.no-key`, a
+  copy of another key — `backup.wrong-key`; the download stays plain.
   The administrator also has `GET /api/admin/backups/google`, `GET …/files`, `POST …/uploads/{name}`
   and `POST …/files/{id}/download`: technical backup management only, with no archive download to the device,
   OAuth management, account address, client ID or detailed connection errors. The admin backups page reuses

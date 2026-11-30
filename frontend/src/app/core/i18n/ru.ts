@@ -238,6 +238,10 @@ export const ru = {
       'backup.google-not-connected': 'Google Диск не подключён',
       'backup.google-client-missing': 'Сначала укажите Client ID и Client secret',
       'backup.google-origin-invalid': 'Не удалось определить адрес портала',
+      'backup.no-key':
+        'Копии уходят в Google Диск только зашифрованными: задайте TEACHERBOX_BACKUP_KEY в .env и перезапустите портал',
+      'backup.wrong-key':
+        'Копия зашифрована другим ключом: укажите в TEACHERBOX_BACKUP_KEY тот, с которым её выгрузили',
       'portal.logo-invalid': 'Логотип должен быть картинкой PNG, JPEG, WebP или SVG',
       'portal.logo-too-large': 'Логотип больше 1 МБ',
       'portal.accent-invalid': 'Такого цвета нет',

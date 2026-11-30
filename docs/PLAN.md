@@ -98,7 +98,7 @@ format change for all of it (`BackupArchive.FORMAT` = 2).
   taken from Drive — the hashes; a failure marks the copy `<name>.broken` (shown in the teacher's
   and the administrator's lists, not uploaded, not restorable), deletes a damaged blob and notifies
   the teacher (`BackupFailures`); tests with a damaged archive — *complex*
-- [ ] 475.4 **B** Drive in format 2 and encryption (ADR-0075 §2, §4): AES-256-GCM from the JDK in
+- [x] 475.4 **B** Drive in format 2 and encryption (ADR-0075 §2, §4): AES-256-GCM from the JDK in
   64 KiB segments; `TEACHERBOX_BACKUP_KEY` deployment-only (skill `new-setting`, `.env.example`);
   Drive holds `<archive>.zip.enc` and `blobs/<sha256>.<key id>`, uploads only missing blobs,
   deletes blobs no kept Drive copy lists, a copy taken back fetches missing blobs; without the key

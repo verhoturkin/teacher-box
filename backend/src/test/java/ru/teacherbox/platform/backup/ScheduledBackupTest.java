@@ -48,7 +48,7 @@ class ScheduledBackupTest {
 
     @Test
     void keepsBackupsForADayAtLeast() {
-        assertThat(new BackupProperties("-", 0, false, null).retention()).isEqualTo(Duration.ofDays(1));
-        assertThat(new BackupProperties("-", 9, false, null).retention()).isEqualTo(Duration.ofDays(9));
+        assertThat(new BackupProperties("-", 0, false, null, null).retention()).isEqualTo(Duration.ofDays(1));
+        assertThat(new BackupProperties("-", 9, false, null, null).retention()).isEqualTo(Duration.ofDays(9));
     }
 }

@@ -95,7 +95,7 @@ class PendingRestoreLeftoversTest {
     }
 
     private BackupProperties properties() {
-        return new BackupProperties("-", keepDays, false, new BackupProperties.Google(null, "a", "o", "p", "u", 3));
+        return new BackupProperties("-", keepDays, false, new BackupProperties.Google(null, "a", "o", "p", "u", 3), null);
     }
 
     private Path previous(String name, Instant modified) throws IOException {

@@ -165,6 +165,12 @@ public final class SettingsCatalog {
                 .env("TEACHERBOX_BACKUP_RESTART", w("Перезапуск после восстановления", "Restart after restore"),
                         BOOLEAN, w("true в Docker; false — перезапускать портал вручную.",
                                 "Use true in Docker. With false, restart the portal manually after restoring."))
+                .envSecret("TEACHERBOX_BACKUP_KEY", w("Ключ шифрования копий в Google Диске",
+                        "Encryption key for Google Drive backups"),
+                        w("32 байта в base64 (openssl rand -base64 32). Без ключа копии в Диск не уходят; "
+                                + "потерянный ключ — потерянные копии в Диске.",
+                                "32 bytes in base64 (openssl rand -base64 32). Without it, nothing is sent to "
+                                        + "Google Drive; if you lose the key, you lose the backups there."))
                 .add("TEACHERBOX_BACKUP_GOOGLE_PROXY", w("Google Диск: прокси", "Google Drive: proxy"), PROXY,
                         w("Если Google недоступен напрямую.", "If Google can't be reached directly."))
                 .add("TEACHERBOX_BACKUP_GOOGLE_KEEP",

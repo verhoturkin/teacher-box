@@ -131,7 +131,7 @@ class BackupIntegrationTest {
     void refusesABackupWhenTheFreeSpaceIsBelowTheLastOne() throws IOException {
         BackupService.BackupInfo last = backups.create();
         BackupService tight = new BackupService(jdbc, platform.dataDir(),
-                () -> new BackupProperties("-", 3, false, new BackupProperties.Google(null, "a", "o", "p", "u", 3)),
+                () -> new BackupProperties("-", 3, false, new BackupProperties.Google(null, "a", "o", "p", "u", 3), null),
                 new InstanceTimeZone(ZoneOffset.UTC), null, Clock.systemUTC(), List::of, event -> { },
                 directory -> last.size() - 1);
 

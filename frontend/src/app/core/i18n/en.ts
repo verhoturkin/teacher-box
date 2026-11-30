@@ -242,6 +242,10 @@ export const en: Translation<typeof ru> = {
       'backup.google-not-connected': 'Google Drive is not connected',
       'backup.google-client-missing': 'Enter the Client ID and the Client secret first',
       'backup.google-origin-invalid': 'The portal address could not be determined',
+      'backup.no-key':
+        'Backups go to Google Drive only encrypted: set TEACHERBOX_BACKUP_KEY in .env and restart the portal',
+      'backup.wrong-key':
+        'The backup was encrypted with another key: set TEACHERBOX_BACKUP_KEY to the one it was uploaded with',
       'portal.logo-invalid': 'The logo must be a PNG, JPEG, WebP or SVG picture',
       'portal.logo-too-large': 'The logo is larger than 1 MB',
       'portal.accent-invalid': 'There is no such colour',

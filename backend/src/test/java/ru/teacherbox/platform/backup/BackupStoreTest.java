@@ -42,7 +42,7 @@ class BackupStoreTest {
     @BeforeEach
     void setUp() throws IOException {
         backups = new BackupService(jdbc, dataDir,
-                () -> new BackupProperties("-", 3, false, new BackupProperties.Google(null, "a", "o", "p", "u", 3)),
+                () -> new BackupProperties("-", 3, false, new BackupProperties.Google(null, "a", "o", "p", "u", 3), null),
                 new InstanceTimeZone(ZoneOffset.UTC), null, Clock.systemUTC(), List::of, event -> { },
                 directory -> free);
         write("textbooks/a/book.pdf", TEXTBOOK);

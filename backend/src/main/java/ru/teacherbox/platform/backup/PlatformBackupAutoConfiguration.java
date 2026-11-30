@@ -119,9 +119,10 @@ public class PlatformBackupAutoConfiguration {
 
     @Bean
     CloudBackupService cloudBackupService(DriveApi api, DriveConnectionStore store, BackupService backups,
-            Environment environment, Portal portal, Clock clock, BackupFailures failures) {
+            Environment environment, Portal portal, Clock clock, BackupFailures failures, BackupProperties properties) {
         return new CloudBackupService(api, store, backups, new LiveProperties<>(environment, BackupProperties.class),
-                portal, clock, failures, Executors.newSingleThreadExecutor(Thread.ofVirtual().name("google-drive").factory()));
+                portal, clock, failures, Executors.newSingleThreadExecutor(Thread.ofVirtual().name("google-drive").factory()),
+                properties.key());
     }
 
     @Bean

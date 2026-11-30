@@ -46,6 +46,7 @@ class SettingsCatalogTest {
                 .allMatch(setting -> setting.stored() && !setting.editable())
                 .extracting(SettingDefinition::name)
                 .containsExactlyInAnyOrder("TEACHERBOX_SECURITY_JWT_SECRET", "TEACHERBOX_BACKUP_RESTART",
+                        "TEACHERBOX_BACKUP_KEY",
                         "TEACHERBOX_MEETINGS_LIVEKIT_API_URL", "LOGGING_STRUCTURED_FORMAT_CONSOLE",
                         "LOGGING_LOGBACK_ROLLINGPOLICY_MAX_FILE_SIZE", "LOGGING_LOGBACK_ROLLINGPOLICY_TOTAL_SIZE_CAP",
                         "LOGGING_LOGBACK_ROLLINGPOLICY_MAX_HISTORY");
@@ -67,7 +68,7 @@ class SettingsCatalogTest {
     @Test
     void secretsAreNeverShownAndAccountsAreNotChangedHere() {
         assertThat(SettingsCatalog.all())
-                .filteredOn(setting -> setting.name().matches(".*(PASSWORD|TOKEN|SECRET|API_KEY)$")
+                .filteredOn(setting -> setting.name().matches(".*(PASSWORD|TOKEN|SECRET|API_KEY|BACKUP_KEY)$")
                         && !setting.name().endsWith("_RESET_PASSWORD"))
                 .isNotEmpty()
                 .allMatch(SettingDefinition::secret);

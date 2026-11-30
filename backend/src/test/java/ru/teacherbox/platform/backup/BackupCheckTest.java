@@ -139,7 +139,7 @@ class BackupCheckTest {
 
     private BackupService service(JdbcClient client) {
         return new BackupService(client, dataDir,
-                () -> new BackupProperties("-", 3, false, new BackupProperties.Google(null, "a", "o", "p", "u", 3)),
+                () -> new BackupProperties("-", 3, false, new BackupProperties.Google(null, "a", "o", "p", "u", 3), null),
                 new InstanceTimeZone(ZoneOffset.UTC), null, Clock.systemUTC(), List::of, published::add,
                 directory -> Long.MAX_VALUE);
     }

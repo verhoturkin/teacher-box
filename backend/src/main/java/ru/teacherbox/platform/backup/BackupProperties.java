@@ -15,13 +15,23 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
  * @param restart restoring from the interface ends the application to be started again by the
  *                container ({@code TEACHERBOX_BACKUP_RESTART}, {@code true} in the Docker image)
  * @param google  copies in the teacher's Google Drive (ADR-0037)
+ * @param key     {@code TEACHERBOX_BACKUP_KEY}, deployment only: 32 bytes in base64 that encrypt the copies
+ *                in Google Drive (ADR-0075 §4); without it nothing is uploaded. Never logged or shown
  */
 @ConfigurationProperties("teacherbox.backup")
 public record BackupProperties(
         @DefaultValue("0 30 3 * * *") String cron,
         @DefaultValue("14") int keepDays,
         @DefaultValue("false") boolean restart,
-        @DefaultValue Google google) {
+        @DefaultValue Google google,
+        @Nullable String key) {
+
+    /** Without the key: a record's own {@code toString} would print it. */
+    @Override
+    public String toString() {
+        return "BackupProperties[cron=" + cron + ", keepDays=" + keepDays + ", restart=" + restart + ", google="
+                + google + ", key=" + (key == null ? "unset" : "set") + "]";
+    }
 
     /** How long a backup is kept: at least a day. */
     public Duration retention() {
