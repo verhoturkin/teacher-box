@@ -132,8 +132,8 @@ Today 147 Markdown files, ~1.27 MB outside `docs/archive/` and the vendored skil
   elsewhere? A table of delete / merge / shorten in the PR, no edits yet; also decide on
   `docs/archive/` (git keeps the history), the 0.x entries of `CHANGELOG.md` (one 1.0.0 summary?)
   and marking superseded ADRs in `adr/README.md` — *complex* *The table and decisions are in
-  `docs/docs-audit.md` (temporary): 147 files, 1.27 MB → ≈142 files, ≈1.07 MB.*
-- [x] 477.2 Delete what is obsolete, per `docs/docs-audit.md`: `docs/archive/` whole, `docs/notes/`,
+  the audit (deleted in 477.5): 147 files, 1.27 MB → ≈142 files, ≈1.07 MB.*
+- [x] 477.2 Delete what is obsolete, per the 477.1 audit: `docs/archive/` whole, `docs/notes/`,
   `docs/sketches/`, the loading-indicator preview page (its geometry inputs move to
   `frontend/scripts/loading-geometry/`), `frontend/README.md`, `roadmap/05`, the shipped parts of
   `roadmap/02` and `09`, the 0.x entries of `CHANGELOG.md` (a line pointing to Releases and the
@@ -147,7 +147,7 @@ Today 147 Markdown files, ~1.27 MB outside `docs/archive/` and the vendored skil
   `glossary.md`, `e2e/README.md` (migration map and cleanup notes go), the nested `AGENTS.md`;
   `adr/README.md` rows to one line with a uniform status (24 → ≈12 KB); ADRs stay as written —
   *complex*
-- [ ] 477.5 Wiki for a newcomer: «Установка», «Обновление», «Резервная копия» read end to end on a
+- [x] 477.5 Wiki for a newcomer: «Установка», «Обновление», «Резервная копия» read end to end on a
   clean machine; README brought up to date for 1.0.0 (features as they are now, install with the
   generated backup key, update, backups in format 2, retention, FAQ, screenshots via
   `scripts/readme-screenshots.mjs`; server requirements get their numbers in 479.4); «Обновление»
