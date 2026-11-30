@@ -59,7 +59,7 @@ Only what grows without end and is not accounting: payments, attendance and less
 
 - [x] 474.1 ADR of retention: read inbox notices older than a year, AI requests older than 12
   months (fixed periods, no settings unless the ADR finds a reason) — *simple*
-- [ ] 474.2 **B** `notifications`: a nightly `ZonedJob` deletes read notices older than the period
+- [x] 474.2 **B** `notifications`: a nightly `ZonedJob` deletes read notices older than the period
   (`InboxRepository.deleteReadBefore` with its deliveries, `NotificationsHousekeeping`; an index on
   `read_at` in `notifications/V1`); unread ones stay; test — *simple*
 - [ ] 474.3 **B** `ai`: monthly totals per feature and model (requests, tokens; the log has no cost)

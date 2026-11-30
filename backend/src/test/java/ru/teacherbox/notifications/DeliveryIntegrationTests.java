@@ -21,6 +21,7 @@ import ru.teacherbox.notifications.domain.DeliveryStatus;
 import ru.teacherbox.notifications.domain.NotificationKind;
 import ru.teacherbox.notifications.persistence.ChannelLinkRepository;
 import ru.teacherbox.notifications.persistence.DeliveryRepository;
+import ru.teacherbox.notifications.persistence.InboxRepository;
 import ru.teacherbox.shared.Ids;
 import ru.teacherbox.testing.FakeUserDirectory;
 import ru.teacherbox.testing.MutableClock;
@@ -47,6 +48,9 @@ class DeliveryIntegrationTests {
 
     @Autowired
     NotificationsHousekeeping housekeeping;
+
+    @Autowired
+    InboxRepository inbox;
 
     @Autowired
     FakeUserDirectory directory;
@@ -232,6 +236,24 @@ class DeliveryIntegrationTests {
 
         assertThat(deliveries.findByRecipient(student)).singleElement()
                 .satisfies(delivery -> assertThat(delivery.status()).isEqualTo(DeliveryStatus.PENDING));
+    }
+
+    @Test
+    void housekeepingRemovesReadNoticesOlderThanAYearWithTheirDeliveries() {
+        UUID student = connectedStudent("7010");
+        UUID readOld = notifications.notify(student, NotificationKind.MESSAGE, "Прочитано давно", null, null).id();
+        UUID unreadOld = notifications.notify(student, NotificationKind.MESSAGE, "Не прочитано", null, null).id();
+        inbox.markRead(readOld, clock.instant());
+        UUID readRecent = notifications.notify(student, NotificationKind.MESSAGE, "Прочитано недавно", null, null).id();
+        inbox.markRead(readRecent, clock.instant().plus(Duration.ofDays(200)));
+
+        housekeeping.purge(clock.instant().plus(Duration.ofDays(400)));
+
+        assertThat(inbox.findById(readOld)).as("read more than a year ago").isEmpty();
+        assertThat(inbox.findById(unreadOld)).as("unread stays").isPresent();
+        assertThat(inbox.findById(readRecent)).as("read recently").isPresent();
+        assertThat(deliveries.findByRecipient(student)).extracting(Delivery::notificationId)
+                .doesNotContain(readOld);
     }
 
     @Test

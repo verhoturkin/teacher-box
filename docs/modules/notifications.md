@@ -28,8 +28,9 @@ ADRs: [0005](../adr/0005-notifications.md), [0009](../adr/0009-external-integrat
   text in the recipient's language (`UserDirectory.language`), writes the **inbox** record and an
   outbox **delivery** per connected and enabled channel of the recipient. A stored notification
   keeps the language it was written in. The notice id is the inbox id: a notice delivered again
-  notifies once. `notifications` holds no text of another module — only its own
-  (`NotificationMessages`: the buttons «Открыть» / «Подключиться», the reminder to connect a
+  notifies once. The nightly housekeeping deletes read notices older than a year with their
+  deliveries; unread ones stay (ADR-0074, 474.2). `notifications` holds no text of another
+  module — only its own (`NotificationMessages`: the buttons «Открыть» / «Подключиться», the reminder to connect a
   messenger, the test message; `BotMessages`).
 - **Guardians get their children's notices (ADR-0069, 454.1).** After the student's own record
   (skipped for a `guardiansOnly` notice) `notify(NoticeRequested)` copies a notice about a
