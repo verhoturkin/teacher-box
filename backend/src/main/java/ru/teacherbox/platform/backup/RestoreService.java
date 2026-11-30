@@ -115,6 +115,10 @@ public class RestoreService {
         } catch (NumberFormatException e) {
             throw new BusinessRuleException("backup.damaged", "The backup has an unknown format");
         }
+        if (format < BackupArchive.FORMAT) {
+            throw new BusinessRuleException("backup.older-version",
+                    "The backup was made by a portal before 1.0.0 and cannot be restored");
+        }
         if (format > BackupArchive.FORMAT) {
             throw new BusinessRuleException("backup.newer-version", "The backup was made by a newer portal");
         }

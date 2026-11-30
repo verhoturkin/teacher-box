@@ -104,7 +104,7 @@ format change for all of it (`BackupArchive.FORMAT` = 2).
   deletes blobs no kept Drive copy lists, a copy taken back fetches missing blobs; without the key
   upload is refused (`backup.no-key`), a wrong key — `backup.wrong-key`; the download stays plain;
   wiki: a lost key means lost Drive copies — *complex*
-- [ ] 475.5 **B** `RestoreService.check` refuses a backup of format 1 with `backup.older-version`
+- [x] 475.5 **B** `RestoreService.check` refuses a backup of format 1 with `backup.older-version`
   (texts in every language, test); recompute «Место на сервере» and «Место в Google Диске» in
   `operations.md` — *simple*
 

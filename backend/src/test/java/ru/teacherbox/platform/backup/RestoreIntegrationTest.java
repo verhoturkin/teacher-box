@@ -144,16 +144,22 @@ class RestoreIntegrationTest {
     @Test
     void rejectsBackupsOfANewerPortalAndDamagedOnes() throws IOException {
         Path newer = archive("teacherbox-20990101-000000-000.zip",
-                Map.of(BackupArchive.MANIFEST, "format=1\nversion=99.0.0\n", BackupArchive.DATABASE, "select 1;"));
+                Map.of(BackupArchive.MANIFEST, "format=2\nversion=99.0.0\n", BackupArchive.DATABASE, "select 1;"));
+        Path old = archive("teacherbox-20990106-000000-000.zip",
+                Map.of(BackupArchive.MANIFEST, "format=1\n", BackupArchive.DATABASE, "select 1;"));
+        Path unmarked = archive("teacherbox-20990107-000000-000.zip",
+                Map.of(BackupArchive.MANIFEST, "version=0.9.0\n", BackupArchive.DATABASE, "select 1;"));
         Path future = archive("teacherbox-20990102-000000-000.zip",
                 Map.of(BackupArchive.MANIFEST, "format=3\n", BackupArchive.DATABASE, "select 1;"));
-        Path noDatabase = archive("teacherbox-20990103-000000-000.zip", Map.of(BackupArchive.MANIFEST, "format=1\n"));
+        Path noDatabase = archive("teacherbox-20990103-000000-000.zip", Map.of(BackupArchive.MANIFEST, "format=2\n"));
         Path garbage = archive("teacherbox-20990104-000000-000.zip",
                 Map.of(BackupArchive.MANIFEST, "format=first\n", BackupArchive.DATABASE, "select 1;"));
         Path notAZip = backups.file(backups.create().name()).resolveSibling("teacherbox-20990105-000000-000.zip");
         Files.writeString(notAZip, "not a zip");
 
         assertThat(restoreFile(newer)).bodyJson().extractingPath("$.code").isEqualTo("backup.newer-version");
+        assertThat(restoreFile(old)).bodyJson().extractingPath("$.code").isEqualTo("backup.older-version");
+        assertThat(restoreFile(unmarked)).bodyJson().extractingPath("$.code").isEqualTo("backup.older-version");
         assertThat(restoreFile(future)).bodyJson().extractingPath("$.code").isEqualTo("backup.newer-version");
         assertThat(restoreFile(noDatabase)).bodyJson().extractingPath("$.code").isEqualTo("backup.damaged");
         assertThat(restoreFile(garbage)).bodyJson().extractingPath("$.code").isEqualTo("backup.damaged");

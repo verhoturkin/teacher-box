@@ -234,6 +234,8 @@ export const en: Translation<typeof ru> = {
       // platform
       'backup.not-found': 'Backup not found',
       'backup.damaged': 'The backup is damaged: it cannot be restored',
+      'backup.older-version':
+        'This backup was made by a portal before 1.0.0 and cannot be restored',
       'backup.newer-version':
         'The backup was made by a newer version of the portal. Update the portal first',
       'backup.exists': 'This backup is already on the server',
