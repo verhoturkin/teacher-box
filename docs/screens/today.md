@@ -28,7 +28,7 @@
 
 ## Lessons today
 
-`home/today-lessons.ts` (sketches `docs/sketches/today/`, 432): no hero card on the teacher's Today
+`home/today-lessons.ts` (432): no hero card on the teacher's Today
 since 0.57.0 — the lesson is shown once.
 
 - Rows in start order, one line each: time, avatar, name and the outcome chip (scheduled lessons

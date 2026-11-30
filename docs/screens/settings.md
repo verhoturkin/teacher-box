@@ -1,8 +1,7 @@
 # Settings (teacher)
 
 `/teacher/settings[/:category]` (`features/settings/`: `settings.routes.ts`,
-`settings-categories.ts`, `settings-page.ts`; boards `docs/sketches/settings/` 1–6, 10, 13, 14, 16,
-17). List-detail with `medium="two"`; from expanded the bare address opens the portal; on a phone
+`settings-categories.ts`, `settings-page.ts`). List-detail with `medium="two"`; from expanded the bare address opens the portal; on a phone
 the list alone. The account is not a category: it has its own page ([cabinet](cabinet.md#account)).
 
 - **Rows show state, not contents** (messenger works, last backup, AI usage); until it loads, what

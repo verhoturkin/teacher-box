@@ -6,7 +6,7 @@ the rules are unchanged. Read the section you need: `grep -n '^##' docs/agent-en
 ## Repository layout
 
 ```
-docs/          PLAN.md, design-system.md, screens.md, glossary.md, writing.md, operations.md, modules/, adr/, archive/, wiki/, sketches/, notes/ (research notes)
+docs/          PLAN.md, design-system.md, screens.md, glossary.md, writing.md, operations.md, modules/, adr/, roadmap/, screens/, wiki/
 backend/       Spring Boot app — src/main/java/ru/teacherbox/{shared,platform,<modules>}
 frontend/      Angular app — src/app/{core,shared,features/<module>}
 docker/        Dockerfile (targets backend, frontend), nginx
@@ -22,7 +22,6 @@ Deployment: Docker Compose — nginx + backend (ADR-0031), images in GHCR (ADR-0
 
 | Task | Read |
 |---|---|
-| History of the 2026-10 redesign (stages 229–249) | [`archive/redesign-2026-10/README.md`](archive/redesign-2026-10/README.md) — only for history |
 | Running the product | `README.md`, [`operations.md`](operations.md), `docs/wiki/` (the [wiki](https://github.com/verhoturkin/teacher-box/wiki), Russian) |
 
 ## Commands

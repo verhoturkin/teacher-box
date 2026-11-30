@@ -37,7 +37,10 @@ test('the teacher notifications are in the bell: the inbox and the messages; the
 }) => {
   await signIn(page);
   // 0.22.0: the bell's sheet has the tabs «Входящие» and «Отправленные» (235.1)
-  await page.locator('tb-notification-bell').getByRole('button', { name: /^Уведомления/ }).click();
+  await page
+    .locator('tb-notification-bell')
+    .getByRole('button', { name: /^Уведомления/ })
+    .click();
   await expect(page.getByRole('tab', { name: /^Входящие/ })).toHaveAttribute(
     'aria-selected',
     'true',

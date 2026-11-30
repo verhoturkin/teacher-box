@@ -1,6 +1,6 @@
 # Student cabinet
 
-Routes under `/cabinet`. Boards: `docs/sketches/homework/` and `docs/sketches/settings/` 7–9, 12.
+Routes under `/cabinet`.
 
 ## Home
 

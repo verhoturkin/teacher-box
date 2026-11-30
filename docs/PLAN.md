@@ -1,13 +1,13 @@
 # Teacher Box plan
 
-Active plan only, in English. Completed releases — [`archive/plans/`](archive/plans/README.md);
-don't read them unless the task needs history.
+Active plan only, in English. A finished release section is deleted at the release; git and the
+release tag keep it (`git show vX.Y.Z:docs/PLAN.md`).
 
 ## How to use
 
 - A release is a `## vX.Y.Z` section (or `## Next release` until the number is known): goals (2–5
   lines), new/changed ADRs, then stages.
-- Stages are numbered globally, continuing from the archive. Substeps: `85.1`, `85.2`, … Tags: **B**
+- Stages are numbered globally, continuing from the last release. Substeps: `85.1`, `85.2`, … Tags: **B**
   backend, **F** frontend, **D** docker/infra.
 - A substep names its entry points — files, classes, endpoints, routes
   (`schedule/teacher/lesson-details-dialog.ts`, `ScheduleService.cancel`) — so the work starts there
@@ -19,9 +19,8 @@ don't read them unless the task needs history.
 - Each substep ends with a green `./scripts/verify.sh` and a commit that also ticks its `[x]`.
 - Partly done? Tick it and note in italics what was dropped and where it went (Backlog or next
   release).
-- **Archiving** (skill `release`): in the release commit move the whole section to
-  `archive/plans/vX.Y.Z.md`, add a row to `archive/plans/README.md`, move unfinished items to
-  Backlog. This file keeps only unreleased work and the Backlog.
+- **Releasing** (skill `release`): in the release commit delete the whole section, moving
+  unfinished items to Backlog. This file keeps only unreleased work and the Backlog.
 
 ## v1.0.0
 
@@ -134,7 +133,7 @@ Today 147 Markdown files, ~1.27 MB outside `docs/archive/` and the vendored skil
   `docs/archive/` (git keeps the history), the 0.x entries of `CHANGELOG.md` (one 1.0.0 summary?)
   and marking superseded ADRs in `adr/README.md` — *complex* *The table and decisions are in
   `docs/docs-audit.md` (temporary): 147 files, 1.27 MB → ≈142 files, ≈1.07 MB.*
-- [ ] 477.2 Delete what is obsolete, per `docs/docs-audit.md`: `docs/archive/` whole, `docs/notes/`,
+- [x] 477.2 Delete what is obsolete, per `docs/docs-audit.md`: `docs/archive/` whole, `docs/notes/`,
   `docs/sketches/`, the loading-indicator preview page (its geometry inputs move to
   `frontend/scripts/loading-geometry/`), `frontend/README.md`, `roadmap/05`, the shipped parts of
   `roadmap/02` and `09`, the 0.x entries of `CHANGELOG.md` (a line pointing to Releases and the
