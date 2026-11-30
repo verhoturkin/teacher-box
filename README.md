@@ -4,6 +4,8 @@
 
 #### Портал репетитора на вашем сервере: ученики, расписание, задания, оплаты, звонки и доски — на компьютере и с телефона.
 
+[Сайт-презентация](https://verhoturkin.github.io/teacher-box/)
+
 [![Версия](https://img.shields.io/github/v/tag/verhoturkin/teacher-box?label=%D0%B2%D0%B5%D1%80%D1%81%D0%B8%D1%8F&color=4f46e5&style=flat-square)](CHANGELOG.md)
 [![CI](https://img.shields.io/github/actions/workflow/status/verhoturkin/teacher-box/ci.yml?branch=main&label=CI&style=flat-square)](https://github.com/verhoturkin/teacher-box/actions/workflows/ci.yml)
 [![Docker](https://img.shields.io/badge/Docker-amd64%20%C2%B7%20arm64-0db7ed?style=flat-square&logo=docker&logoColor=white)](https://github.com/verhoturkin?tab=packages&repo_name=teacher-box)

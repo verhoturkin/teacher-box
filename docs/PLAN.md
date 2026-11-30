@@ -166,7 +166,7 @@ Today 147 Markdown files, ~1.27 MB outside `docs/archive/` and the vendored skil
   alt texts), Open Graph tags and a favicon; checked in the built-in browser — *complex*
   *`DEMO_LANG=en` → `site/screens/en/`; Google Sans self-hosted (≈52 KB, OFL); skip link; all
   text pairs ≥ 4.5:1 in both themes; checked at 375 px and 1440 px, light and dark.*
-- [ ] 477.8 **D** Publish on GitHub Pages: a `pages.yml` workflow (`actions/deploy-pages`) on pushes
+- [x] 477.8 **D** Publish on GitHub Pages: a `pages.yml` workflow (`actions/deploy-pages`) on pushes
   to `main` that touch `site/`; a link from README and the wiki; the Pages source «GitHub Actions»
   is switched on by the user in the repository settings — *simple*
 
