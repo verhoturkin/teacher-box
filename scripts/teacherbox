@@ -25,6 +25,7 @@ teacherbox — обслуживание портала Teacher Box ($TEACHERBOX_
   teacherbox start | stop | restart
   teacherbox update            свежий compose.yaml и образы, перезапуск (данные остаются)
   teacherbox backups [каталог] скопировать резервные копии портала в каталог на сервере
+  teacherbox backup-key        показать ключ шифрования копий в Google Диске (храните его вне сервера)
   teacherbox config            открыть настройки (.env) в редакторе и применить их
   teacherbox reset [--yes]     удалить ВСЕ данные портала из Docker (база, файлы, копии, сертификаты)
                                и запустить его заново, как после новой установки; .env остаётся
@@ -122,6 +123,10 @@ reset() {
     fi
 }
 
+backup_key() {
+    sed -n 's/^TEACHERBOX_BACKUP_KEY=//p' "$TEACHERBOX_DIR/.env" | tail -1
+}
+
 config() {
     "${EDITOR:-nano}" "$TEACHERBOX_DIR/.env"
     compose up -d --remove-orphans
@@ -148,6 +153,7 @@ case "$command" in
     restart) compose restart ;;
     update) update ;;
     backups) backups "$@" ;;
+    backup-key) backup_key ;;
     config) config ;;
     reset) reset "$@" ;;
     version) version ;;

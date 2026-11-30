@@ -444,6 +444,9 @@ installer_dry_run() {
         grep -qx "$line" "$env" || { echo "missing in .env: $line"; return 1; }
     done
     grep -Eqx 'TEACHERBOX_MEETINGS_LIVEKIT_API_SECRET=[A-Za-z0-9]{48}' "$env" || { echo "no LiveKit secret"; return 1; }
+    grep -Eqx 'TEACHERBOX_BACKUP_KEY=[A-Za-z0-9+/]{43}=' "$env" || { echo "no backup key"; return 1; }
+    [ "$(TEACHERBOX_DIR="$tmp/opt" bash "$tmp/bin/teacherbox" backup-key)" = "$(sed -n 's/^TEACHERBOX_BACKUP_KEY=//p' "$env")" ] ||
+        { echo "backup-key differs from .env"; return 1; }
     # The domain (the default portal address) reaches the backend; Caddy and LiveKit are in the configuration.
     docker compose --project-directory "$tmp/opt" -f "$tmp/opt/compose.yaml" config >"$tmp/config.yaml" || return 1
     for line in "TEACHERBOX_DOMAIN: school.example.com" "image: caddy:" "image: livekit/"; do
@@ -453,6 +456,17 @@ installer_dry_run() {
     # A second run keeps the settings.
     bash scripts/install.sh --yes --no-start --source "$ROOT" --dir "$tmp/opt" --bin "$tmp/bin" --no-calls || return 1
     grep -qx COMPOSE_PROFILES=https,calls "$env" || { echo ".env was rewritten"; return 1; }
+    # An existing .env without the key gets one; an invalid key is refused, a valid one is kept.
+    sed -i '/^TEACHERBOX_BACKUP_KEY=/d' "$env"
+    bash scripts/install.sh --yes --no-start --source "$ROOT" --dir "$tmp/opt" --bin "$tmp/bin" || return 1
+    grep -Eqx 'TEACHERBOX_BACKUP_KEY=[A-Za-z0-9+/]{43}=' "$env" || { echo "no key added to the old .env"; return 1; }
+    sed -i '/^TEACHERBOX_BACKUP_KEY=/d' "$env"
+    if TEACHERBOX_BACKUP_KEY=abc bash scripts/install.sh --yes --no-start --source "$ROOT" --dir "$tmp/opt" --bin "$tmp/bin"; then
+        echo "an invalid key was accepted"; return 1
+    fi
+    key="$(head -c 32 /dev/urandom | base64)"
+    TEACHERBOX_BACKUP_KEY="$key" bash scripts/install.sh --yes --no-start --source "$ROOT" --dir "$tmp/opt" --bin "$tmp/bin" || return 1
+    grep -qx "TEACHERBOX_BACKUP_KEY=$key" "$env" || { echo "the pasted key was not kept"; return 1; }
 }
 
 verify_installer() {

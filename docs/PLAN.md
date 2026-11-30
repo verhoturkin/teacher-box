@@ -108,7 +108,7 @@ format change for all of it (`BackupArchive.FORMAT` = 2).
   (texts in every language, test); recompute «Место на сервере» and «Место в Google Диске» in
   `operations.md` — *simple*
 
-- [ ] 475.6 **D** The backup key without manual steps: `scripts/install.sh` generates
+- [x] 475.6 **D** The backup key without manual steps: `scripts/install.sh` generates
   `TEACHERBOX_BACKUP_KEY` like the LiveKit secret (also when `.env` exists without it), asks for
   the key of the old server first (Enter — a new one) and prints it at the end with «сохраните в
   менеджере паролей»; `teacherbox backup-key` prints it again; `.env.example`, wiki «Резервная

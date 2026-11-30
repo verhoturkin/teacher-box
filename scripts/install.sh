@@ -80,14 +80,20 @@ if [ "$assume_yes" = false ] && { : </dev/tty; } 2>/dev/null; then
     interactive=true
 fi
 
-# ask <question> <default>: prints the answer (the default on an empty line or without a terminal).
+# ask <question> <default> [silent]: prints the answer (the default on an empty line or without a terminal).
 ask() {
     local answer=""
     if [ "$interactive" = true ]; then
         printf '%s' "$1" >/dev/tty
         [ -n "$2" ] && printf ' [%s]' "$2" >/dev/tty
         printf ': ' >/dev/tty
-        IFS= read -r answer </dev/tty || true
+        if [ "${3:-}" = silent ]; then
+            IFS= read -rs answer </dev/tty || true
+            printf '
+' >/dev/tty
+        else
+            IFS= read -r answer </dev/tty || true
+        fi
     fi
     printf '%s' "${answer:-$2}"
 }
@@ -144,6 +150,9 @@ set_env() {
     cat "$tmp" >"$file"
     rm -f "$tmp"
 }
+
+# valid_key <value>: 32 bytes in base64, as platform.backup.drive.BackupCipher expects.
+valid_key() { [ "$(printf '%s' "$1" | base64 -d 2>/dev/null | wc -c)" -eq 32 ]; }
 
 # get_env <file> <name>: the value of an uncommented "NAME=" line.
 get_env() {
@@ -221,6 +230,27 @@ else
     say "Настройки записаны в $env_file (пароль учителя создаст портал при первом запуске; часовой пояс и остальное — мастер в портале)."
 fi
 
+# The key that encrypts the backups sent to Google Drive: the old server's (moving) or a new one.
+new_key=false
+if [ -z "$(get_env "$env_file" TEACHERBOX_BACKUP_KEY)" ]; then
+    backup_key="${TEACHERBOX_BACKUP_KEY:-}"
+    if [ -n "$backup_key" ]; then
+        valid_key "$backup_key" || fail "TEACHERBOX_BACKUP_KEY должен быть 32 байта в base64"
+    else
+        while :; do
+            backup_key="$(ask "Ключ копий со старого сервера, если переезжаете (Enter — создать новый)" "" silent)"
+            if [ -z "$backup_key" ] || valid_key "$backup_key"; then break; fi
+            say "Это не ключ: нужны 32 байта в base64 (44 символа, оканчивается на «=»). Попробуйте ещё раз." >&2
+        done
+    fi
+    if [ -z "$backup_key" ]; then
+        backup_key="$(head -c 32 /dev/urandom | base64 | tr -d '
+')"
+        new_key=true
+    fi
+    set_env "$env_file" TEACHERBOX_BACKUP_KEY "$backup_key"
+fi
+
 # The "teacherbox" command knows where the installation is and where updates come from.
 mkdir -p "$bin_dir"
 get scripts/teacherbox "$bin_dir/teacherbox.new"
@@ -265,6 +295,12 @@ elif [ "$existing" = true ]; then
 else
     say "Пароль: в журнале — teacherbox logs backend | grep \"Teacher account\""
 fi
+if [ "$new_key" = true ]; then
+    say ""
+    say "Ключ копий: $(get_env "$env_file" TEACHERBOX_BACKUP_KEY)"
+    say "  Сохраните его в менеджере паролей: потеряете ключ — потеряете копии в Google Диске."
+    say "  Показать снова: teacherbox backup-key"
+fi
 say ""
 say "Откройте на сервере (и в файрволе облачного провайдера, если он есть) порты:"
 if [ -n "$domain" ]; then
@@ -276,4 +312,4 @@ case ",$profiles," in
     *,calls,*) say "  7881/tcp, 7882/udp, 3478/udp, 30000-30049/udp — звонки." ;;
 esac
 say ""
-say "Обслуживание: teacherbox status | logs | update | backups | config | help"
+say "Обслуживание: teacherbox status | logs | update | backups | backup-key | config | help"
