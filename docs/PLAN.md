@@ -143,7 +143,7 @@ Today 147 Markdown files, ~1.27 MB outside `docs/archive/` and the vendored skil
 - [x] 477.3 Shorten `design-system.md` (102 → ≈75 KB: M3 numbers the skill already has and samples
   the gallery shows go, rules and *ours* stay) and `operations.md` (44 → ≈22 KB: backups, restore,
   reset, proxy and the admin page live in the wiki, the 0.47.1 note goes) — *complex*
-- [ ] 477.4 Shorten `docs/modules/*.md` (169 → ≈118 KB: provenance tags and ADR retelling go),
+- [x] 477.4 Shorten `docs/modules/*.md` (169 → ≈118 KB: provenance tags and ADR retelling go),
   `glossary.md`, `e2e/README.md` (migration map and cleanup notes go), the nested `AGENTS.md`;
   `adr/README.md` rows to one line with a uniform status (24 → ≈12 KB); ADRs stay as written —
   *complex*
