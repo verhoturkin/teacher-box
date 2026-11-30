@@ -258,7 +258,7 @@
 
 ## Ресурсы
 
-- Лимиты контейнера: `TEACHERBOX_MEMORY_LIMIT` (по умолчанию 1 ГБ; JVM берёт 75%) и
+- Лимиты контейнера: `TEACHERBOX_MEMORY_LIMIT` (по умолчанию 1 ГБ; куча JVM — половина) и
   `TEACHERBOX_CPU_LIMIT` (по умолчанию 2); у LiveKit — `TEACHERBOX_LIVEKIT_MEMORY_LIMIT` (512 МБ) и
   `TEACHERBOX_LIVEKIT_CPU_LIMIT` (2). Для одного учителя с десятками учеников хватает
   512 МБ.

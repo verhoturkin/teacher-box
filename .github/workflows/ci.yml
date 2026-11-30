@@ -107,7 +107,7 @@ jobs:
       - name: Check the AOT cache of the backend
         run: |
           image=ghcr.io/verhoturkin/teacher-box-backend:latest
-          options='-XX:MaxRAMPercentage=75 -XX:+ExitOnOutOfMemoryError'
+          options='-XX:MaxRAMPercentage=50 -XX:+ExitOnOutOfMemoryError'
           docker run --rm --network=none --memory=1g --cpus=2 \
             -e JAVA_TOOL_OPTIONS="$options -XX:AOTMode=on -Dspring.context.exit=onRefresh" "$image"
           for mode in off auto; do
