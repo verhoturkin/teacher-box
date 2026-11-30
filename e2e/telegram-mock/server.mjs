@@ -8,7 +8,13 @@
 //   POST /press {"data": "...", "chatId": 777}      - the user presses an inline button with the callback data
 //   GET  /sent                                      - messages the bot has sent, with their buttons
 //   GET  /health                                    - for docker compose --wait
+//   POST /push/<id>                                 - a web push endpoint (load tests): answers 201 and counts;
+//                                                   GET /push gives the counts. With PUSH_PFX (a PKCS#12 key
+//                                                   and certificate) the same routes are also served on https
+//                                                   PUSH_PORT, since push endpoints must be https
+import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
+import { createServer as createHttpsServer } from 'node:https';
 
 const PORT = Number(process.env.MOCK_PORT ?? 8099);
 const TOKEN = process.env.MOCK_TOKEN ?? '123456:e2e-token';
@@ -18,6 +24,7 @@ const MAX_POLL_MS = 2_000;
 const queue = [];
 const sent = [];
 const files = new Map();
+const pushed = new Map();
 let updateId = 100;
 
 function json(response, status, body) {
@@ -62,10 +69,21 @@ function user(chatId) {
   };
 }
 
-createServer(async (request, response) => {
+async function handle(request, response) {
   const url = new URL(request.url ?? '/', 'http://mock');
   if (url.pathname === '/health') {
     return json(response, 200, { ok: true });
+  }
+  const push = /^\/push\/([\w-]+)$/.exec(url.pathname);
+  if (push !== null && request.method === 'POST') {
+    request.resume();
+    pushed.set(push[1], (pushed.get(push[1]) ?? 0) + 1);
+    response.writeHead(201, { 'Content-Length': 0 });
+    return response.end();
+  }
+  if (url.pathname === '/push') {
+    const byId = Object.fromEntries(pushed);
+    return json(response, 200, { total: Object.values(byId).reduce((a, b) => a + b, 0), byId });
   }
   if (url.pathname === '/sent') {
     return json(response, 200, sent);
@@ -154,6 +172,15 @@ createServer(async (request, response) => {
     default:
       return json(response, 200, { ok: true, result: true });
   }
-}).listen(PORT, () => {
+}
+
+createServer(handle).listen(PORT, () => {
   console.log(`Telegram Bot API imitation on port ${PORT}`);
 });
+if (process.env.PUSH_PFX) {
+  const port = Number(process.env.PUSH_PORT ?? 8443);
+  const tls = { pfx: readFileSync(process.env.PUSH_PFX), passphrase: process.env.PUSH_PFX_PASSWORD };
+  createHttpsServer(tls, handle).listen(port, () => {
+    console.log(`Web push endpoints on https port ${port}`);
+  });
+}

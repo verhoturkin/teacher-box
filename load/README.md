@@ -6,27 +6,39 @@ are run by hand before a release; `./scripts/verify.sh` does not run them.
 
 ## 1. Tooling
 
-- **k6 in a container** (pinned `grafana/k6` tag), no npm dependency. Scripts are plain k6
-  JavaScript in this folder; the WebSocket scenario uses k6's `k6/websockets` module.
+- **k6 in a container** (`grafana/k6:1.8.0`), no npm dependency. Scripts are plain k6 JavaScript
+  in this folder; the WebSocket scenario uses k6's `k6/websockets` module. `homework.js`,
+  `reminders.js` and `backup.js` import the peak's VU functions from `peak.js` to run S1 alongside.
 - **`load/compose.load.yaml`** — an overlay on the production `compose.yaml` (images built from
-  the commit under test with `compose.build.yaml`, profile `calls` on). It:
+  the commit under test with `compose.build.yaml`, profile `calls` on). Its own project
+  `teacher-box-load` (own data volume, frontend on port `LOAD_PORT`, 8092), so a developer's
+  portal is never touched. It:
   - turns the auth rate limit off: `TEACHERBOX_SECURITY_AUTH_RATE_LIMIT_REQUESTS=0` (k6 logs in 200
     students from one IP; the default 30/min per IP would block the seed and the token refreshes);
   - points `TEACHERBOX_NOTIFICATIONS_TELEGRAM_API_URL` at the Telegram mock from
     `e2e/telegram-mock` (service `telegram`);
   - turns the scheduled backup off (`TEACHERBOX_BACKUP_CRON=-`), backups are started by the scripts;
+  - serves the mock's web push endpoints on https 8443 (push endpoints must be https): a one-shot
+    `tls` service makes a self-signed certificate with the backend image's `keytool` into the
+    `load-tls` volume, and the backend's `JAVA_TOOL_OPTIONS` trust only it;
+  - fixes the LiveKit key and secret (`load`) for the backend, LiveKit and the `lk` service;
   - adds a `k6` service (profile `load`) on the compose network that mounts `load/` and writes to
     `load/results/` (git-ignored). Base URL `http://frontend:8080`, so nginx is in the path as in
     production.
 - **`load/stats.sh`** — samples `docker stats --no-stream` of `backend`, `frontend` and `livekit`
   every 15 s into `load/results/<run>-stats.csv` (time, CPU %, memory, restart count) while a
-  scenario runs.
+  scenario runs (`INTERVAL` to change).
 - **`load/lib/api.js`** — login (`POST /api/auth/login`, Bearer token), re-login before the
   15-minute access-token expiry, request tags (`kind: read|write`, `name: <endpoint group>`), a
-  `server_errors` counter of 5xx responses.
+  `server_errors` counter of 5xx responses (and of failed connections), the thresholds of §4 per
+  scenario and `handleSummary`. Two sign-ins of one user at the same moment conflict (409
+  `concurrent.modification`: the login updates the user row's version), so `login` tries again —
+  a finding for 479.3.
 
 Every scenario script has thresholds that encode the targets (§4), so k6 exits non-zero when one is
-missed, and a `handleSummary` writing `load/results/<scenario>.json`.
+missed, and a `handleSummary` writing `load/results/<scenario>.json`. Write groups get an
+always-true threshold only so that their p50/p95/p99 reach the summary (k6 keeps per-tag numbers
+only for thresholds).
 
 ## 2. Target server
 
@@ -55,21 +67,21 @@ One teacher, two years of history, ~200 students:
 | Students | 200: 170 individual, 30 in 5 groups of 6 | `POST /api/teacher/students`, then `POST /api/auth/invites/{token}/accept`; logins `s001`…`s200`, password `LOAD_PASSWORD` |
 | Groups | 5 | `POST /api/teacher/groups` |
 | Lessons | ≈20 000 past (one a week per student or group, 104 weeks) + 4 weeks ahead | `POST /api/teacher/schedule/lessons` with a past `startsAt`, `allowOverlap: true` |
-| Charges | one per past lesson | `PUT /api/teacher/schedule/lessons/{id}/outcome` (the billing listener charges) |
+| Charges | one per past lesson | `PUT /api/teacher/schedule/lessons/{id}/outcome`, a group's `…/attendance` with every member `ATTENDED` (the billing listener charges) |
 | Payments | ≈4 800 (monthly per student) | `POST /api/teacher/billing/payments` with a past `paidOn` |
 | Homework | ≈20 000 assignments (weekly per student), 70 % submitted, all submitted reviewed | `POST /api/teacher/homework/assignments`; as the student `POST /api/me/homework/tasks/{id}/submissions` with one 1 MB file of random bytes (unique, since files are stored once by SHA-256); `POST /api/teacher/homework/tasks/{id}/review` |
 | Boards | 200 personal + 5 group boards, scene ≈300 elements, 2 images of 500 KB each | `BoardsController` create, `PUT /api/boards/{id}/scene`, `PUT /api/boards/{id}/files/{fileId}` |
 | Messengers | every student linked to Telegram (mock chat id = student number) | `POST /api/me/channels/TELEGRAM/link-code`, then the code into the mock's `/inject` (as `e2e/tests/journeys/groups-and-messengers.spec.ts`) — after the history, so the past does not flood the mock |
-| Web push | one subscription per student, endpoint = the mock's `/push/<n>` | `POST /api/me/push/subscriptions` with P-256 keys made by k6 WebCrypto; the mock gets a `/push/:id` route that answers 201 and counts |
+| Web push | one subscription per student, endpoint = the mock's `https://telegram:8443/push/<n>` | `POST /api/me/push/subscriptions` with the P-256 generator point as `p256dh` (a valid key; the mock decrypts nothing) and a random `auth`; the mock's `/push/:id` route answers 201 and counts, `GET /push` gives the counts |
 | Inbox | whatever the events above produce | — |
 
-- **`load/seed.js`** — one k6 run with one VU per student (concurrency 20) against the API; no
+- **`load/seed.js`** — one k6 run against the API: `setup` makes the students (accepting their
+  invites) and groups, then one iteration per student or group (20 VUs, `CONCURRENCY`); no
   production code path changes, no dev profile. It refuses to run when students already exist.
+  `STUDENTS`, `WEEKS`, `FILE_KB` and `IMAGE_KB` shrink it for a smoke run.
 - After seeding, the `teacherbox-data` volume is saved to `load/results/seed.tar.gz`; each scenario
   starts from that copy, so runs are comparable. The report gives the seed's counts, the size of
   `db/`, of the files and of the whole data dir.
-- If a past lesson cannot be created or marked through the API, the substep says so and the seed
-  uses `POST /api/teacher/billing/lessons` (held lessons straight into billing) for that part.
 
 ## 4. Targets
 
@@ -107,7 +119,8 @@ One teacher, two years of history, ~200 students:
 - The teacher: home (`/api/teacher/{schedule,billing,homework,notifications}/summary`,
   `schedule/unmarked`, `schedule/requests`, `homework/review-queue`), the week
   (`/api/teacher/schedule/lessons?from&to`), `/api/teacher/students`,
-  `/api/teacher/billing/overview`, `/operations?month`, `/api/teacher/homework/journal`; `/api/teacher/meetings/calls` every 10 s.
+  `/api/teacher/billing/overview`, `/operations?month`, `/api/teacher/homework/journal`;
+  `/api/teacher/meetings/calls` every 10 s.
 - **Measured:** p50/p95/p99 per `name`, 5xx, backend and nginx CPU/memory from `stats.sh`.
 - **S1-soak:** the same at 50 VUs for 60 min (`DURATION=60m`) — the memory target.
 
@@ -126,10 +139,13 @@ One teacher, two years of history, ~200 students:
   `/api/public/boards/live?ticket=…` and pings every 30 s. In each room 3 drawers send `elements`
   every 100 ms and save the scene with `PUT /api/boards/{id}/scene` every 2 s (the client's
   debounce); all 15 send `pointer` at the client's rate (read from
-  `frontend/src/app/features/boards/editor/board-live.ts`); everyone polls `GET …/scene` every 30 s.
-- A drawer puts `Date.now()` in an element's `customData`; receivers in the same k6 process take
-  the difference (one clock). If the server does not pass it through, the substep picks another
-  field and says so.
+  `frontend/src/app/features/boards/editor/board-live.ts`: every 50 ms while moving); everyone
+  polls `GET …/scene` every 30 s.
+- A group has 6 students, so a room of 15 is the teacher and the group's members, each in several
+  tabs: the server keeps a peer per channel, not per user. `ROOMS`, `PER_ROOM`, `DRAWERS` and
+  `DURATION_S` (300) set the run.
+- A drawer puts `Date.now()` in an element's `customData.sentAt`; receivers in the same k6
+  process take the difference (one clock). The server passes `customData` through.
 - **Measured:** fan-out latency p95 (target < 200 ms), scene save p95 and conflicts, WebSocket
   errors and closes, backend CPU.
 
@@ -138,26 +154,32 @@ One teacher, two years of history, ~200 students:
 - The script creates one lesson per student, all starting at the same minute just after the
   reminder lead time, so one run of `LessonReminders` (every 5 min) sends 200 reminders to
   Telegram and web push at once; S1 at 50 VUs runs alongside.
-- **Measured:** time from the job run to the last message the mock got (`GET /sent` and the push
-  counter), failed deliveries (target: all 400 delivered within 2 min), S1 read p95 during the
-  burst.
+- The baseline of the mock's counts is taken 30 s after the lessons are made (their "new lesson"
+  notices go first); a watcher VU then polls `GET /sent` and `GET /push` every 2 s for `WAIT_S`
+  (900).
+- **Measured:** `reminder_burst` — from the first reminder the mock got to the last one (the job's
+  start is not visible from outside; it is at most 2 s before the first), `reminders_missing`
+  (target: all 400 delivered within 2 min), S1 read p95 during the burst.
 
 ### S5 — backup and restore (`backup.js`)
 
 - **S5a:** with S1 at 50 VUs, `POST /api/teacher/backups`. Measured: time to finish, archive size,
   no `.broken` marker (the trial restore passed), S1 read p95 and backend memory peak during it.
-  Then 14 more backups, each after a few writes, and `du` of `/data/backups` — the size of the 15
-  kept copies (`keep-days` 14).
-- **S5b:** with S1 running, `POST /api/teacher/backups/{name}/restore` (password), then
-  `docker compose restart backend`. Measured: downtime (first failed to first good `GET
-  /api/public/portal`), 5xx only inside that window, counts of students, lessons and payments
-  equal to the seed's afterwards, S1 read p95 back on target within 1 min.
+  Then 14 more backups (`COPIES`), each after a write, and the sum of the sizes
+  `GET /api/teacher/backups` lists — the size of the 15 kept copies (`keep-days` 14).
+- **S5b** (`-e MODE=restore`, after S5a): with S1 running, `POST
+  /api/teacher/backups/{name}/restore` (password) of the newest copy; the backend restarts itself
+  (`TEACHERBOX_BACKUP_RESTART` is on in the image). Measured: downtime (first failed to first good
+  `GET /api/public/portal`, polled every second), the 5xx count (no threshold: S1 gets them while
+  the backend is down; their times are in the JSON output if needed), counts of students and
+  lessons equal before and after, S1 read p95 back on target within 1 min.
 
 ### S6 — LiveKit call
 
-- `livekit/livekit-cli` container on the compose network: `lk load-test --url ws://livekit:7880`
-  with the instance's API key and secret, one room, 2 min per step; every participant publishes
-  audio, the teacher and up to 4 students video, at 2, 5, 10 and 15 participants.
+- `livekit/livekit-cli:v2.16.0` container (service `lk`) on the compose network, with the key and
+  secret of the overlay; one room, 2 min per step at 2, 5, 10 and 15 participants. An `lk` tester
+  either publishes or subscribes, so N participants are `min(N, 5)` video publishers (the teacher
+  and up to 4 students), `N - min(N, 5)` audio publishers and N subscribers (§6).
 - **Measured:** LiveKit CPU and memory per step from `stats.sh` → CPU per participant, packet loss
   and bitrate from `lk`'s summary. Target: 15 participants within `TEACHERBOX_LIVEKIT_CPU_LIMIT`
   and memory limit with no loss reported.
@@ -170,13 +192,52 @@ One teacher, two years of history, ~200 students:
 
 ## 6. Running
 
+Git Bash on Windows needs `export MSYS_NO_PATHCONV=1` first, or `/load/…` paths are rewritten.
+
 ```bash
-docker compose -f compose.yaml -f compose.build.yaml -f load/compose.load.yaml --profile calls up -d --build
-docker compose -f compose.yaml -f load/compose.load.yaml run --rm k6 run /load/seed.js
-./load/stats.sh s1 & docker compose -f compose.yaml -f load/compose.load.yaml run --rm k6 run /load/peak.js
+L="docker compose -f compose.yaml -f compose.build.yaml -f load/compose.load.yaml --profile calls"
+$L up -d --build --wait
+$L run --rm k6 run /load/seed.js                     # the seed: hours for the full profile
 ```
 
-Exact commands and the volume save/restore steps are filled in by 479.2.
+Save the seeded volume once, and put it back before every scenario (S5b follows S5a without it):
+
+```bash
+V="-v teacher-box-load_teacherbox-data:/data -v $PWD/load/results:/out"
+$L stop backend && docker run --rm $V alpine tar czf /out/seed.tar.gz -C /data . && $L up -d --wait
+$L stop backend && docker run --rm $V alpine sh -c 'rm -rf /data/* && tar xzf /out/seed.tar.gz -C /data'   && $L up -d --wait
+```
+
+The scenarios, each with `stats.sh` alongside (`kill %1` after it):
+
+```bash
+./load/stats.sh s1 & $L run --rm k6 run /load/peak.js
+./load/stats.sh s1-soak & $L run --rm k6 run -e DURATION=60m -e STRESS_VUS=0 /load/peak.js
+./load/stats.sh s2 & $L run --rm k6 run /load/homework.js
+./load/stats.sh s3 & $L run --rm k6 run /load/boards.js            # -e ROOMS=3 for the headroom
+./load/stats.sh s4 & $L run --rm k6 run /load/reminders.js
+./load/stats.sh s5a & $L run --rm k6 run /load/backup.js
+./load/stats.sh s5b & $L run --rm k6 run -e MODE=restore /load/backup.js
+# S6, one step per N in 2 5 10 15 (V = min(N, 5)):
+./load/stats.sh s6-$N & $L run --rm lk load-test --room load --duration 2m --video-resolution medium   --video-publishers $V --audio-publishers $((N - V)) --subscribers $N
+```
+
+The minimum candidate: `TEACHERBOX_MEMORY_LIMIT=768m TEACHERBOX_CPU_LIMIT=1
+TEACHERBOX_LIVEKIT_CPU_LIMIT=1` in the environment of `$L up -d --wait`.
+
+**Smoke run** (479.2; 14 students: 2 alone, 2 groups of 6), a minute or two each:
+
+```bash
+S="-e STUDENTS=14 -e VUS=1 -e RAMP_S=5"
+$L run --rm k6 run -e STUDENTS=14 -e WEEKS=10 -e FILE_KB=10 -e IMAGE_KB=10 -e CONCURRENCY=4 /load/seed.js
+$L run --rm k6 run $S -e DURATION=40s -e STRESS_VUS=0 /load/peak.js
+$L run --rm k6 run $S -e DURATION=40s -e UPLOADERS=2 -e MIN_MB=0.1 -e MAX_MB=0.5 /load/homework.js
+$L run --rm k6 run -e STUDENTS=14 -e PER_ROOM=2 -e DRAWERS=1 -e DURATION_S=20 /load/boards.js
+$L run --rm k6 run $S -e DURATION=60s -e COPIES=2 /load/backup.js
+$L run --rm k6 run $S -e DURATION=60s -e MODE=restore /load/backup.js
+$L run --rm k6 run $S -e WAIT_S=720 /load/reminders.js
+$L run --rm lk load-test --room load --duration 20s --video-publishers 1 --audio-publishers 1 --subscribers 2
+```
 
 ## 7. Report (479.3)
 

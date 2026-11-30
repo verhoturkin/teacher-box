@@ -206,7 +206,7 @@ container (no new npm dependency), scripts in `load/`.
   for reads, no 5xx, flat memory over an hour; limits of the target server (compose `cpus` /
   `mem_limit`) — *complex* *The nightly retention jobs and the Drive upload were dropped (no load a
   teacher feels; reasons in `load/README.md` §5).*
-- [ ] 479.2 **B** Per `load/README.md`: `load/compose.load.yaml` (auth rate limit off, Telegram
+- [x] 479.2 **B** Per `load/README.md`: `load/compose.load.yaml` (auth rate limit off, Telegram
   mock, `k6` service), `load/lib/api.js`, `load/stats.sh`, the seed `load/seed.js` (k6 against the
   API, never in production code paths; the volume saved for reuse), a `/push/:id` route in
   `e2e/telegram-mock/server.mjs`, and the scripts `peak.js`, `homework.js`, `boards.js`,
