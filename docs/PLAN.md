@@ -85,24 +85,25 @@ board images): up to 15 copies of the same files on the server and 3 more in Goo
 checks that a copy restores, and Drive copies hold students' personal data in the clear. One
 format change for all of it (`BackupArchive.FORMAT` = 2).
 
-- [ ] 475.1 ADR of format 2: the file store, the manifest, verification, encryption; how a copy
-  downloaded for a move to another server stays self-contained — *complex*
-- [ ] 475.2 **B** Files once: stored files never change, so backups keep each one once in a
-  content-addressed store next to the archives (`<sha256>`); the archive holds the dump and a
-  manifest of files with hashes; a file leaves the store when no kept archive lists it; Drive
-  uploads only the files it lacks; a downloaded copy stays one full archive; restore reads both
-  forms (`BackupService`, `RestoreService`, `drive/`); tests — *complex*
-- [ ] 475.3 **B** Checksums and trial restore: SHA-256 of the dump and of every file in the
-  manifest; after each backup and before a restore — check the hashes and run the dump
-  (`RUNSCRIPT`) into a separate throw-away H2 database (a temp file rather than memory, so a large
-  dump does not fill the heap); a failed check marks the copy broken, notifies the teacher and the
-  administrator (`BackupFailures`, `NoticeRequested`) and refuses to restore it; tests with a
-  damaged archive — *complex*
-- [ ] 475.4 **B** Encryption of the copies that leave the server (Drive; the download too if the
-  ADR says so): AES-256-GCM from the JDK or age — the ADR picks, no dependency without need; the
-  key is deployment-only (skill `new-setting`, `.env.example`); without it Drive upload is refused
-  with a clear message; restoring an encrypted copy needs the key; wiki: a lost key means lost
-  copies — *complex*
+- [x] 475.1 ADR of format 2: the file store, the manifest, verification, encryption; how a copy
+  downloaded for a move to another server stays self-contained (ADR-0075) — *complex*
+- [ ] 475.2 **B** Files once (ADR-0075 §1): `backups/blobs/<sha256>`, written before the archive;
+  the archive holds `database.sql` and `checksums.sha256`; garbage collection of blobs no copy in
+  `backups/` or archive in `restore/` lists; `backup.no-space` counts the new files; the download
+  streams the full form (`files/` inside); `PendingRestore` takes a file from the archive or the
+  store; Drive uploads the full form until 475.4 (`BackupArchive`, `BackupService`,
+  `BackupController`, `PendingRestore`, `RestoreService`); tests — *complex*
+- [ ] 475.3 **B** Verification (ADR-0075 §3): after each backup check the hashes and run the dump
+  (`RUNSCRIPT`) into a throw-away H2 file in `backups/.check/`; before a restore and on a copy
+  taken from Drive — the hashes; a failure marks the copy `<name>.broken` (shown in the teacher's
+  and the administrator's lists, not uploaded, not restorable), deletes a damaged blob and notifies
+  the teacher (`BackupFailures`); tests with a damaged archive — *complex*
+- [ ] 475.4 **B** Drive in format 2 and encryption (ADR-0075 §2, §4): AES-256-GCM from the JDK in
+  64 KiB segments; `TEACHERBOX_BACKUP_KEY` deployment-only (skill `new-setting`, `.env.example`);
+  Drive holds `<archive>.zip.enc` and `blobs/<sha256>.<key id>`, uploads only missing blobs,
+  deletes blobs no kept Drive copy lists, a copy taken back fetches missing blobs; without the key
+  upload is refused (`backup.no-key`), a wrong key — `backup.wrong-key`; the download stays plain;
+  wiki: a lost key means lost Drive copies — *complex*
 - [ ] 475.5 **B** `RestoreService.check` refuses a backup of format 1 with `backup.older-version`
   (texts in every language, test); recompute «Место на сервере» and «Место в Google Диске» in
   `operations.md` — *simple*
