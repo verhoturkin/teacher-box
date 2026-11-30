@@ -126,24 +126,34 @@ format change for all of it (`BackupArchive.FORMAT` = 2).
 
 ### 477. Docs audit and the presentation site
 
-Today 134 Markdown files, ~1.1 MB outside `docs/archive/`; the largest: `design-system.md`
-(~100 KB), `operations.md` (~41 KB), `modules/homework.md`, `modules/schedule.md`.
+Today 147 Markdown files, ~1.27 MB outside `docs/archive/` and the vendored skill; the largest:
+`design-system.md` (~100 KB), `operations.md` (~44 KB), `modules/homework.md`, `modules/schedule.md`.
 
-- [ ] 477.1 Inventory: each doc — still true? still read by someone (§2 of `AGENTS.md`)? duplicated
+- [x] 477.1 Inventory: each doc — still true? still read by someone (§2 of `AGENTS.md`)? duplicated
   elsewhere? A table of delete / merge / shorten in the PR, no edits yet; also decide on
   `docs/archive/` (git keeps the history), the 0.x entries of `CHANGELOG.md` (one 1.0.0 summary?)
-  and marking superseded ADRs in `adr/README.md` — *complex*
-- [ ] 477.2 Delete or archive what is obsolete (`docs/notes/`, stale `sketches/`, `previews/`,
-  `screens/`, superseded roadmap items); fix links to them — *simple*
-- [ ] 477.3 Shorten `design-system.md` and `operations.md`: rules over history, no repetition of the
-  code or ADRs, a section per question — *complex*
-- [ ] 477.4 Shorten `docs/modules/*.md`, `glossary.md`, `agent-environment.md`, the nested
-  `AGENTS.md` the same way; ADRs stay as written, only `adr/README.md` rows are tightened —
+  and marking superseded ADRs in `adr/README.md` — *complex* *The table and decisions are in
+  `docs/docs-audit.md` (temporary): 147 files, 1.27 MB → ≈142 files, ≈1.07 MB.*
+- [ ] 477.2 Delete what is obsolete, per `docs/docs-audit.md`: `docs/archive/` whole, `docs/notes/`,
+  `docs/sketches/`, the loading-indicator preview page (its geometry inputs move to
+  `frontend/scripts/loading-geometry/`), `frontend/README.md`, `roadmap/05`, the shipped parts of
+  `roadmap/02` and `09`, the 0.x entries of `CHANGELOG.md` (a line pointing to Releases and the
+  `v0.*` tags); the release workflow stops archiving (`AGENTS.md` §2/§8/§11, `PLAN.md` «How to
+  use», the `release` skill, the `docs-sync` agent, `.ignore`, `agent-environment.md`); every link
+  to what went becomes plain text or goes (ADRs, `screens/`, design-system) — *simple*
+- [ ] 477.3 Shorten `design-system.md` (102 → ≈75 KB: M3 numbers the skill already has and samples
+  the gallery shows go, rules and *ours* stay) and `operations.md` (44 → ≈22 KB: backups, restore,
+  reset, proxy and the admin page live in the wiki, the 0.47.1 note goes) — *complex*
+- [ ] 477.4 Shorten `docs/modules/*.md` (169 → ≈118 KB: provenance tags and ADR retelling go),
+  `glossary.md`, `e2e/README.md` (migration map and cleanup notes go), the nested `AGENTS.md`;
+  `adr/README.md` rows to one line with a uniform status (24 → ≈12 KB); ADRs stay as written —
   *complex*
 - [ ] 477.5 Wiki for a newcomer: «Установка», «Обновление», «Резервная копия» read end to end on a
   clean machine; README brought up to date for 1.0.0 (features as they are now, install with the
   generated backup key, update, backups in format 2, retention, FAQ, screenshots via
-  `scripts/readme-screenshots.mjs`; server requirements get their numbers in 479.4) — *simple*
+  `scripts/readme-screenshots.mjs`; server requirements get their numbers in 479.4); «Обновление»
+  says how a 0.x instance moves to 1.0.0 after the V1 restart and loses the 0.47.1 note; delete
+  `docs/docs-audit.md` — *simple*
 - [ ] 477.6 Design of the presentation site (Russian and English): one page per language — what
   Teacher Box is, for whom, features with screenshots, self-hosting and privacy, install in three
   steps, links to the wiki, releases and the repository; static HTML/CSS in `site/` with no new
