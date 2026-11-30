@@ -122,7 +122,7 @@ format change for all of it (`BackupArchive.FORMAT` = 2).
 - [ ] 476.2 **D** Recreate the dev instance and the teacher's check instance from scratch (by hand,
   after the teacher saves what they need) — *simple*
 
-### 477. Docs audit
+### 477. Docs audit and the presentation site
 
 Today 134 Markdown files, ~1.1 MB outside `docs/archive/`; the largest: `design-system.md`
 (~100 KB), `operations.md` (~41 KB), `modules/homework.md`, `modules/schedule.md`.
@@ -139,7 +139,21 @@ Today 134 Markdown files, ~1.1 MB outside `docs/archive/`; the largest: `design-
   `AGENTS.md` the same way; ADRs stay as written, only `adr/README.md` rows are tightened —
   *complex*
 - [ ] 477.5 Wiki for a newcomer: «Установка», «Обновление», «Резервная копия» read end to end on a
-  clean machine; README — *simple*
+  clean machine; README brought up to date for 1.0.0 (features as they are now, install with the
+  generated backup key, update, backups in format 2, retention, FAQ, screenshots via
+  `scripts/readme-screenshots.mjs`; server requirements get their numbers in 479.4) — *simple*
+- [ ] 477.6 Design of the presentation site (Russian and English): one page per language — what
+  Teacher Box is, for whom, features with screenshots, self-hosting and privacy, install in three
+  steps, links to the wiki, releases and the repository; static HTML/CSS in `site/` with no new
+  framework, the look of the product (`m3-expressive` skill, the product's tokens and font), a
+  language switch, light and dark; texts per `docs/writing.md` — *complex*
+- [ ] 477.7 **F** Build the site from 477.6: both languages, the screenshots from
+  `scripts/readme-screenshots.mjs` (no copies kept twice), responsive down to 375 px,
+  accessibility (contrast, alt texts, `lang`), Open Graph tags; checked in the built-in browser —
+  *complex*
+- [ ] 477.8 **D** Publish on GitHub Pages: a `pages.yml` workflow (`actions/deploy-pages`) on pushes
+  to `main` that touch `site/`; a link from README and the wiki; the Pages source «GitHub Actions»
+  is switched on by the user in the repository settings — *simple*
 
 ### 478. Clean install and restore
 
