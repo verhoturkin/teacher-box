@@ -3,7 +3,9 @@
 Static pages for GitHub Pages: `index.html` (Russian, default), `en/index.html` (English) and one
 `site.css`; no framework, no build step, no JavaScript, nothing loaded from other hosts. Colours
 are the portal's default scheme (`frontend/src/app/core/theme/generated-colors.ts`), light and
-dark by `prefers-color-scheme`. Open `index.html` in a browser to preview.
+dark by `prefers-color-scheme`. `cookie.svg` is the decorative M3-style shape (12 scallops,
+radius `50·(1 − a)(1 + a·cos 12θ)`, a = 0.07), used as a CSS mask. Preview through any static
+server from `site/` (e.g. `python -m http.server -d site`): a `file://` page may not load images.
 
 Screenshots live in `screens/` only — the root `README.md` links them from here too, and
 `scripts/readme-screenshots.mjs` writes them here. The folder is self-contained, so the Pages
