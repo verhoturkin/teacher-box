@@ -8,8 +8,22 @@
   <link rel="alternate" hreflang="ru" href="../">
   <link rel="alternate" hreflang="en" href="./">
   <link rel="stylesheet" href="../site.css">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Teacher Box">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:url" content="https://verhoturkin.github.io/teacher-box/en/">
+  <meta property="og:title" content="Teacher Box — a tutor's portal on your own server">
+  <meta property="og:description" content="Students, timetable, homework, payments, calls and whiteboards in one portal. One command installs it on your server, and the data stays with you.">
+  <meta property="og:image" content="https://verhoturkin.github.io/teacher-box/screens/en/home.png">
+  <meta property="og:image:width" content="1440">
+  <meta property="og:image:height" content="1000">
+  <meta property="og:image:alt" content="The teacher's home page: upcoming lessons, work to mark and students' debts">
+  <meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
+  <a class="skip" href="#main">Skip to content</a>
   <header class="bar">
     <div class="wrap">
       <a class="brand" href="./">Teacher Box</a>
@@ -22,7 +36,7 @@
     </div>
   </header>
 
-  <main>
+  <main id="main">
     <div class="hero">
       <div class="wrap">
         <p class="eyebrow">Your own server · one teacher · students by invitation</p>
@@ -39,7 +53,7 @@
           <li>Nightly backups</li>
         </ul>
         <figure class="shot">
-          <img src="../screens/home.png" width="1440" height="1000"
+          <img src="../screens/en/home.png" width="1440" height="1000"
             alt="The teacher's home page: upcoming lessons, work to mark and students' debts">
         </figure>
       </div>
@@ -77,56 +91,59 @@
             <h3>Timetable</h3>
             <p>One-off and recurring lessons, drag to reschedule, students' requests to move or
               cancel, reminders, a calendar link and Google Calendar sync.</p>
-            <figure><img src="../screens/schedule.png" width="1440" height="1000" loading="lazy"
+            <figure><img src="../screens/en/schedule.png" width="1440" height="1000" loading="lazy"
               alt="A week's timetable with individual and group lessons"></figure>
-          </article>
-          <article class="tile tone-2">
-            <h3>Payments</h3>
-            <p>Marking a lesson “Completed” or “Missed” charges for it. Each student's balance and
-              debt, a monthly report, receipts.</p>
           </article>
           <article class="tile">
             <h3>Calls</h3>
             <p>Built-in video calls with a room for each student and group, or an outside link:
               Telemost, Zoom and others.</p>
           </article>
-          <article class="tile wide end">
-            <h3>Homework</h3>
-            <p>Markdown and files, a marking queue, grades, sending work back for another try,
-              short quizzes, due-date reminders.</p>
-            <figure><img src="../screens/homework-review.png" width="1440" height="1000"
-              loading="lazy" alt="Marking homework: the student's answer, a grade and a comment"></figure>
-          </article>
-          <article class="tile">
-            <h3>Whiteboards and textbooks</h3>
-            <p>Excalidraw boards you draw on together with the student; one button puts homework on
-              the board. Textbook pages go into homework and onto boards.</p>
-          </article>
           <article class="tile tone-2">
             <h3>Notifications</h3>
             <p>Telegram, VK, MAX and the browser. Through the bot you can mark a lesson, answer a
               request to move it, record a payment.</p>
           </article>
+          <article class="tile wide end">
+            <h3>Homework</h3>
+            <p>Markdown and files, a marking queue, grades, sending work back for another try,
+              short quizzes, due-date reminders.</p>
+            <figure><img src="../screens/en/homework-review.png" width="1440" height="1000"
+              loading="lazy" alt="Marking homework: the student's answer, a grade and a comment"></figure>
+          </article>
+          <article class="tile tone-3 phone tall">
+            <h3>On a phone</h3>
+            <p>The same portal in the phone's browser, for the teacher and the student alike.</p>
+            <figure><img src="../screens/en/teacher-mobile.png" width="390" height="844" loading="lazy"
+              alt="The teacher's day on a phone"></figure>
+          </article>
+          <article class="tile half tone-2">
+            <h3>Payments</h3>
+            <p>Marking a lesson “Completed” or “Missed” charges for it. Each student's balance and
+              debt, a monthly report, receipts.</p>
+            <figure><img src="../screens/en/billing.png" width="1440" height="1000" loading="lazy"
+              alt="Payments: students' balances and debts, recent payments"></figure>
+          </article>
+          <article class="tile half">
+            <h3>Whiteboards and textbooks</h3>
+            <p>Excalidraw boards you draw on together with the student; one button puts homework on
+              the board. Textbook pages go into homework and onto boards.</p>
+            <figure><img src="../screens/en/board-editor.png" width="1440" height="1000" loading="lazy"
+              alt="An Excalidraw board: the homework and the student's working"></figure>
+          </article>
           <article class="tile wide">
             <h3>Student account</h3>
             <p>The next lesson with a “Join lesson” button, homework with due dates, balance,
               timetable and boards.</p>
-            <figure><img src="../screens/cabinet-home.png" width="1440" height="1000" loading="lazy"
+            <figure><img src="../screens/en/cabinet-home.png" width="1440" height="1000" loading="lazy"
               alt="The student's account: the next lesson, homework and balance"></figure>
           </article>
-          <article class="tile tone-3 phone">
-            <h3>On a phone</h3>
-            <p>The same portal in the phone's browser, for the teacher and the student alike.</p>
-            <figure><img src="../screens/teacher-mobile.png" width="390" height="844" loading="lazy"
-              alt="The teacher's day on a phone"></figure>
-          </article>
-          <article class="tile tone-1 full">
+          <article class="tile tone-1 tall">
             <h3>AI assistant</h3>
             <p>Optional: drafts of homework and feedback with Claude, Gemini, DeepSeek, OpenRouter or
               a local model. The portal works fine without it.</p>
           </article>
         </div>
-        <p class="note">The screenshots show the Russian interface; the portal speaks English too.</p>
       </div>
     </section>
 

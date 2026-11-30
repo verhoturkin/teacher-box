@@ -8,8 +8,22 @@
   <link rel="alternate" hreflang="ru" href="./">
   <link rel="alternate" hreflang="en" href="en/">
   <link rel="stylesheet" href="site.css">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Teacher Box">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:locale:alternate" content="en_GB">
+  <meta property="og:url" content="https://verhoturkin.github.io/teacher-box/">
+  <meta property="og:title" content="Teacher Box — портал репетитора на вашем сервере">
+  <meta property="og:description" content="Ученики, расписание, задания, оплаты, звонки и доски в одном портале. Ставится на ваш сервер одной командой, данные остаются у вас.">
+  <meta property="og:image" content="https://verhoturkin.github.io/teacher-box/screens/home.png">
+  <meta property="og:image:width" content="1440">
+  <meta property="og:image:height" content="1000">
+  <meta property="og:image:alt" content="Главная страница учителя: ближайшие занятия, работы на проверку и долги учеников">
+  <meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
+  <a class="skip" href="#main">Перейти к содержимому</a>
   <header class="bar">
     <div class="wrap">
       <a class="brand" href="./">Teacher Box</a>
@@ -22,7 +36,7 @@
     </div>
   </header>
 
-  <main>
+  <main id="main">
     <div class="hero">
       <div class="wrap">
         <p class="eyebrow">Свой сервер · один учитель · ученики по приглашению</p>
@@ -80,15 +94,15 @@
             <figure><img src="screens/schedule.png" width="1440" height="1000" loading="lazy"
               alt="Расписание недели: индивидуальные и групповые занятия"></figure>
           </article>
-          <article class="tile tone-2">
-            <h3>Оплаты</h3>
-            <p>Занятие списывается отметкой «Проведено» или «Пропуск». Баланс и долги каждого
-              ученика, отчёт за месяц, чеки.</p>
-          </article>
           <article class="tile">
             <h3>Звонки</h3>
             <p>Встроенные видеозвонки — своя комната у ученика и группы — или внешняя ссылка:
               Телемост, Zoom и другие.</p>
+          </article>
+          <article class="tile tone-2">
+            <h3>Уведомления</h3>
+            <p>Telegram, ВКонтакте, MAX и браузер. Через бота можно отметить занятие, ответить на
+              запрос переноса, записать оплату.</p>
           </article>
           <article class="tile wide end">
             <h3>Задания</h3>
@@ -97,15 +111,25 @@
             <figure><img src="screens/homework-review.png" width="1440" height="1000" loading="lazy"
               alt="Проверка домашней работы: ответ ученика, оценка и комментарий"></figure>
           </article>
-          <article class="tile">
+          <article class="tile tone-3 phone tall">
+            <h3>С телефона</h3>
+            <p>Тот же портал в браузере телефона — и у учителя, и у ученика.</p>
+            <figure><img src="screens/teacher-mobile.png" width="390" height="844" loading="lazy"
+              alt="Рабочий день учителя на телефоне"></figure>
+          </article>
+          <article class="tile half tone-2">
+            <h3>Оплаты</h3>
+            <p>Занятие списывается отметкой «Проведено» или «Пропуск». Баланс и долги каждого
+              ученика, отчёт за месяц, чеки.</p>
+            <figure><img src="screens/billing.png" width="1440" height="1000" loading="lazy"
+              alt="Оплаты: баланс и долги учеников, последние платежи"></figure>
+          </article>
+          <article class="tile half">
             <h3>Доски и учебники</h3>
             <p>Доски Excalidraw: рисуете вместе с учеником, задание кладётся на доску одной кнопкой.
               Страницы учебников — в задание и на доску.</p>
-          </article>
-          <article class="tile tone-2">
-            <h3>Уведомления</h3>
-            <p>Telegram, ВКонтакте, MAX и браузер. Через бота можно отметить занятие, ответить на
-              запрос переноса, записать оплату.</p>
+            <figure><img src="screens/board-editor.png" width="1440" height="1000" loading="lazy"
+              alt="Доска Excalidraw: задание и решение ученика"></figure>
           </article>
           <article class="tile wide">
             <h3>Кабинет ученика</h3>
@@ -114,13 +138,7 @@
             <figure><img src="screens/cabinet-home.png" width="1440" height="1000" loading="lazy"
               alt="Кабинет ученика: ближайшее занятие, задания и баланс"></figure>
           </article>
-          <article class="tile tone-3 phone">
-            <h3>С телефона</h3>
-            <p>Тот же портал в браузере телефона — и у учителя, и у ученика.</p>
-            <figure><img src="screens/teacher-mobile.png" width="390" height="844" loading="lazy"
-              alt="Рабочий день учителя на телефоне"></figure>
-          </article>
-          <article class="tile tone-1 full">
+          <article class="tile tone-1 tall">
             <h3>ИИ-помощник</h3>
             <p>По желанию: черновики заданий и проверок через Claude, Gemini, DeepSeek, OpenRouter
               или локальную модель. Без него портал работает как обычно.</p>

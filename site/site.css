@@ -1,6 +1,25 @@
 /* Teacher Box presentation site. Colours: the portal's default scheme (indigo, Fidelity) from
    frontend/src/app/core/theme/generated-colors.ts; type, shape and motion: M3 Expressive values
    (m3-expressive skill), named in comments. Layout values not published by M3 are ours. */
+/* The portal's font, self-hosted (fonts/OFL.txt): @fontsource-variable/google-sans 5.3.1,
+   weight axis only, the two subsets the pages use */
+@font-face {
+  font-family: 'Google Sans Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 700;
+  src: url('fonts/google-sans-cyrillic-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Google Sans Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 700;
+  src: url('fonts/google-sans-latin-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
+    U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
 :root {
   color-scheme: light dark;
   --primary: #4648d4;
@@ -24,7 +43,7 @@
   --inverse-surface: #303038;
   --inverse-on-surface: #f2effb;
   --inverse-primary: #c0c1ff;
-  --font: 'Google Sans Variable', 'Google Sans', system-ui, -apple-system, 'Segoe UI',
+  --font: 'Google Sans Variable', system-ui, -apple-system, 'Segoe UI',
     'Helvetica Neue', Arial, sans-serif;
   --mono: ui-monospace, 'Cascadia Code', Consolas, monospace;
   /* Expressive fast spatial spring as a curve (tokens.md, web table) */
@@ -103,6 +122,23 @@ img {
 }
 code {
   font-family: var(--mono);
+}
+/* Skip link: hidden until focused, then a filled pill over the top bar */
+.skip {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 3;
+  padding: 0.625rem 1rem;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--on-primary);
+  font: 500 0.875rem/1.25rem var(--font); /* label large */
+  text-decoration: none;
+  translate: 0 -200%;
+}
+.skip:focus-visible {
+  translate: 0;
 }
 .wrap {
   max-width: var(--max);
@@ -346,17 +382,17 @@ h3 {
     grid-column: span 2;
   }
   .tile.wide,
-  .tile.phone {
+  .tile.tall {
     grid-row: span 2;
+  }
+  .tile.half {
+    grid-column: span 3;
   }
   .tile.wide {
     grid-column: span 4;
   }
   .tile.wide.end {
     grid-column: 3 / -1;
-  }
-  .tile.full {
-    grid-column: 1 / -1;
   }
 }
 .tile {
@@ -370,11 +406,7 @@ h3 {
 .tile p {
   color: var(--on-surface-variant);
 }
-.tile.full p {
-  max-width: 48rem;
-}
-.tile.wide h3,
-.tile.full h3 {
+.tile.wide h3 {
   font: 500 1.5rem/2rem var(--font); /* headline small emphasized */
 }
 .tile figure {
@@ -411,11 +443,6 @@ h3 {
   object-fit: cover;
   object-position: top;
   border-radius: 28px 28px 0 0;
-}
-.note {
-  margin: 1rem 0 0;
-  color: var(--on-surface-variant);
-  font: 400 0.875rem/1.25rem var(--font);
 }
 
 /* Privacy: the inverse band, the one dark-on-light moment */

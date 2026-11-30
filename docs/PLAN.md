@@ -160,10 +160,12 @@ Today 147 Markdown files, ~1.27 MB outside `docs/archive/` and the vendored skil
   language switch, light and dark; texts per `docs/writing.md` — *complex* *`site/index.html`,
   `site/en/index.html`, `site/site.css`, no JS; screenshots moved to `site/screens/` (README and
   the screenshot scripts point there); checked at 375 px and desktop, light and dark.*
-- [ ] 477.7 **F** Polish the site from 477.6: final screenshots (board and billing, the English
+- [x] 477.7 **F** Polish the site from 477.6: final screenshots (board and billing, the English
   page with an English-interface set from `scripts/readme-screenshots.mjs`, still one folder),
   the product font (self-hosted or the system fallback), accessibility (contrast, focus rings,
   alt texts), Open Graph tags and a favicon; checked in the built-in browser — *complex*
+  *`DEMO_LANG=en` → `site/screens/en/`; Google Sans self-hosted (≈52 KB, OFL); skip link; all
+  text pairs ≥ 4.5:1 in both themes; checked at 375 px and 1440 px, light and dark.*
 - [ ] 477.8 **D** Publish on GitHub Pages: a `pages.yml` workflow (`actions/deploy-pages`) on pushes
   to `main` that touch `site/`; a link from README and the wiki; the Pages source «GitHub Actions»
   is switched on by the user in the repository settings — *simple*
