@@ -81,8 +81,9 @@ public class AuthService {
             throw new UnauthorizedException("identity.guardian-no-students",
                     "The parent has no students in the portal. Ask the teacher");
         }
-        user.recordSuccessfulLogin(now);
-        users.update(user);
+        if (user.recordSuccessfulLogin(now)) {
+            users.update(user);
+        }
         return sessionIssuer.startSession(user);
     }
 

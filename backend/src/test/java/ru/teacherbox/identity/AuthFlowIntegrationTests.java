@@ -12,6 +12,7 @@ import java.time.Duration;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.http.HttpStatus;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
@@ -36,6 +37,9 @@ class AuthFlowIntegrationTests {
     @Autowired
     InviteService invites;
 
+    @Autowired
+    JdbcClient jdbc;
+
     @Test
     void teacherSignsInWithConfiguredCredentials() {
         MvcTestResult result = login(mvc, "Teacher", IdentityTestSupport.TEACHER_PASSWORD);
@@ -56,6 +60,20 @@ class AuthFlowIntegrationTests {
         assertThat(mvc.get().uri("/api/me").header(HttpHeaders.AUTHORIZATION, tokens.bearer()))
                 .hasStatusOk()
                 .bodyJson().extractingPath("$.login").isEqualTo("teacher");
+    }
+
+    @Test
+    void signInWithoutFailuresLeavesTheUserRowAlone() {
+        long before = userVersion();
+
+        assertThat(login(mvc, "Teacher", IdentityTestSupport.TEACHER_PASSWORD)).hasStatusOk();
+        assertThat(login(mvc, "Teacher", IdentityTestSupport.TEACHER_PASSWORD)).hasStatusOk();
+
+        assertThat(userVersion()).isEqualTo(before);
+    }
+
+    private long userVersion() {
+        return jdbc.sql("SELECT version FROM identity.users WHERE login = 'teacher'").query(Long.class).single();
     }
 
     @Test

@@ -205,11 +205,17 @@ public final class User {
         touch(now);
     }
 
-    public void recordSuccessfulLogin(Instant now) {
-        if (failedLogins != 0 || lockedUntil != null) {
-            resetFailures();
-            touch(now);
+    /**
+     * @return whether the user changed and needs saving: a plain sign-in writes nothing, so two sign-ins
+     *         of one user at the same moment never conflict on the row's version
+     */
+    public boolean recordSuccessfulLogin(Instant now) {
+        if (failedLogins == 0 && lockedUntil == null) {
+            return false;
         }
+        resetFailures();
+        touch(now);
+        return true;
     }
 
     /** Called by the repository after the user has been saved with a new version. */
