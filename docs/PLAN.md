@@ -180,7 +180,7 @@ Today 147 Markdown files, ~1.27 MB outside `docs/archive/` and the vendored skil
   copy; fix what breaks; a note of the run in the PR — *complex*
 - [x] 478.2 **B** Upgrade test: the database of the previous release + new migrations start (base
   for every 1.x) — *complex*
-- [ ] 478.3 **D** Update in `scripts/teacherbox`: `teacherbox update` first shows the running and
+- [x] 478.3 **D** Update in `scripts/teacherbox`: `teacherbox update` first shows the running and
   the newest release (and its notes link), says «уже последняя» when there is nothing new, makes a
   backup before pulling, and on a failed start says how to go back (the previous image tag in
   `.env` + `teacherbox update`); `teacherbox update --check` only tells; the utility updates

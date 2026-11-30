@@ -63,6 +63,11 @@ public class PlatformBackupAutoConfiguration {
     }
 
     @Bean
+    BackupEndpoint backupEndpoint(BackupService backups) {
+        return new BackupEndpoint(backups);
+    }
+
+    @Bean
     RestoreLeftovers restoreLeftovers(PlatformProperties platform, Environment environment, Clock clock) {
         return new RestoreLeftovers(platform.dataDir(), new LiveProperties<>(environment, BackupProperties.class),
                 clock);

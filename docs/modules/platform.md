@@ -49,6 +49,8 @@ Operations guide — [`docs/operations.md`](../operations.md) (Russian).
 - `backup/` — format 2 ([ADR-0075](../adr/0075-backup-format-2.md); for people —
   [`operations.md`](../operations.md)): scheduled (`TEACHERBOX_BACKUP_CRON`) and manual backups,
   files once in `backups/blobs/<sha256>`, the archive holds `database.sql` and `checksums.sha256`.
+  `teacherbox update` makes a manual one first through `POST /actuator/backup` (`BackupEndpoint`;
+  from the loopback address only, nginx never exposes `/actuator/`), answered with its name.
   Backups older than `TEACHERBOX_BACKUP_KEEP_DAYS` (14) go after a new one; blobs no backup or
   waiting restore lists are collected. A new backup is refused with `backup.no-space` when free
   space is below the last archive plus the files not yet in the store. Each new backup is checked —

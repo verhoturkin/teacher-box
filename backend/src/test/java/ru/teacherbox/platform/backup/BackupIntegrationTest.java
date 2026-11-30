@@ -109,6 +109,21 @@ class BackupIntegrationTest {
     }
 
     @Test
+    void teacherboxUpdateAsksForABackupFromInsideTheContainerOnly() throws IOException {
+        assertThat(mvc.post().uri("/actuator/backup").with(request -> {
+            request.setRemoteAddr("172.18.0.5");
+            return request;
+        })).hasStatus(HttpStatus.UNAUTHORIZED);
+        assertThat(backups.list()).isEmpty();
+
+        MvcTestResult created = mvc.post().uri("/actuator/backup").contentType(MediaType.APPLICATION_JSON).content("{}")
+                .exchange();
+        assertThat(created).hasStatusOk();
+        assertThat(created.getResponse().getContentAsString()).contains(backups.list().getFirst().name());
+        assertThat(backups.list().getFirst().kind()).isEqualTo(BackupKind.MANUAL);
+    }
+
+    @Test
     void backupsOfEveryKindOlderThanTheRetentionAreDeletedAfterANewOne() throws IOException {
         String scheduled = backups.create(BackupKind.SCHEDULED).name();
         String beforeReset = backups.create(BackupKind.BEFORE_RESET).name();

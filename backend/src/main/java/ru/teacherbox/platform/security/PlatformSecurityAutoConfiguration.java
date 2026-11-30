@@ -4,6 +4,7 @@ import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import com.nimbusds.jose.proc.SecurityContext;
 import java.time.Clock;
 import java.util.List;
+import java.util.Set;
 import javax.crypto.SecretKey;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
@@ -11,6 +12,7 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.annotation.Bean;
 import org.springframework.core.env.Environment;
 import org.springframework.http.HttpMethod;
+import org.springframework.security.authorization.AuthorizationDecision;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -93,6 +95,8 @@ public class PlatformSecurityAutoConfiguration {
     static final String PERMISSIONS_POLICY =
             "camera=(self), microphone=(self), display-capture=(self), geolocation=()";
 
+    private static final Set<String> LOOPBACK = Set.of("127.0.0.1", "0:0:0:0:0:0:0:1", "::1");
+
     /** Every signed-in user, the administrator included, reaches their own account here. */
     static final String[] OWN_ACCOUNT = {"/api/me", "/api/me/password", "/api/me/language"};
 
@@ -138,6 +142,10 @@ public class PlatformSecurityAutoConfiguration {
                         .requestMatchers(GUARDIAN_CABINET).hasAnyRole("TEACHER", "STUDENT", "GUARDIAN")
                         .requestMatchers("/api/**").hasAnyRole("TEACHER", "STUDENT")
                         .requestMatchers("/actuator/health", "/actuator/health/**", "/actuator/info").permitAll()
+                        // teacherbox update asks for a backup from inside the container (BackupEndpoint).
+                        .requestMatchers(HttpMethod.POST, "/actuator/backup")
+                        .access((authentication, context) -> new AuthorizationDecision(
+                                isLoopback(context.getRequest().getRemoteAddr())))
                         .requestMatchers("/actuator/**").denyAll()
                         .anyRequest().permitAll())
                 .oauth2ResourceServer(resourceServer -> resourceServer
@@ -165,5 +173,10 @@ public class PlatformSecurityAutoConfiguration {
                 resolvers.add(new CurrentUserArgumentResolver());
             }
         };
+    }
+
+    /** The connection's own address only: a name in X-Forwarded-For is never resolved. */
+    static boolean isLoopback(String address) {
+        return LOOPBACK.contains(address);
     }
 }

@@ -16,7 +16,7 @@
 | `teacherbox status` | контейнеры, их состояние и версия портала |
 | `teacherbox logs [сервис]` | журнал (`backend`, `frontend`, `caddy`, `livekit`); Ctrl+C — выход |
 | `teacherbox start`, `stop`, `restart` | запуск, остановка, перезапуск |
-| `teacherbox update` | свежий `compose.yaml` и образы, перезапуск; данные и `.env` остаются |
+| `teacherbox update [--check]` | показывает работающую и последнюю версии; без `--check` — резервная копия, свежий `compose.yaml` и образы, перезапуск; данные и `.env` остаются ([вики](https://github.com/verhoturkin/teacher-box/wiki/Update)) |
 | `teacherbox backups [каталог]` | копирует резервные копии из контейнера в каталог на сервере |
 | `teacherbox backup-key` | ключ шифрования копий в Google Диске |
 | `teacherbox config` | открывает `.env` в редакторе (`$EDITOR`, по умолчанию nano) и применяет его |
