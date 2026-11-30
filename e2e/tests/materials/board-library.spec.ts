@@ -37,7 +37,7 @@ test.beforeAll(async ({ request }) => {
 
 test('«Доски» lists every board without a member filter', async ({ page }) => {
   await signIn(page);
-  await page.goto('/teacher/boards');
+  await page.goto('/teacher/materials?tab=boards');
 
   await expect(page.getByRole('listitem').filter({ hasText: BOARD })).toBeVisible();
   // 466.1: the kind is a «Фильтр» menu, «Все» until another is picked

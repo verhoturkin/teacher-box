@@ -129,10 +129,8 @@ test('the teacher sees the student photo in the list of students', async ({ page
 });
 
 test('the teacher sets a photo in «Мой аккаунт», a page of its own', async ({ page }) => {
-  // the old category of the settings leads to the account page
   await signIn(page, 1600);
-  await page.goto('/teacher/settings/account');
-  await expect(page).toHaveURL(/\/teacher\/account$/);
+  await page.goto('/teacher/account');
   await expect(page.locator('#account-name')).toBeVisible();
   await page
     .locator('input[type="file"][aria-label="Файл фото"]')

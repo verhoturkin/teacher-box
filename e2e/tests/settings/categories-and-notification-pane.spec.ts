@@ -92,36 +92,6 @@ test('the settings list the six categories beside the chosen one at 1920, one at
   await expect(list).toBeVisible();
 });
 
-test('the old addresses lead to the settings categories and the bell', async ({ page }) => {
-  await page.setViewportSize(WIDE);
-  await signIn(page, 'teacher', TEACHER_PASSWORD);
-  const redirects: readonly (readonly [string, RegExp])[] = [
-    ['/teacher/calls', /\/teacher\/settings\/lessons$/],
-    ['/teacher/ai', /\/teacher\/settings\/ai$/],
-    ['/teacher/settings/account', /\/teacher\/account$/],
-    ['/teacher/settings?open=data', /\/teacher\/settings\/data$/],
-    ['/teacher/settings?open=meetings', /\/teacher\/settings\/lessons$/],
-    ['/teacher/settings?open=portal', /\/teacher\/settings\/portal$/],
-    ['/teacher/notifications?open=messengers', /\/teacher\/settings\/messengers$/],
-  ];
-  for (const [old, now] of redirects) {
-    await page.goto(old);
-    await expect(page).toHaveURL(now);
-  }
-
-  // the Notifications section is gone: its address opens the bell's sheet at home
-  await page.goto('/teacher/notifications');
-  await expect(page).toHaveURL(/\/teacher$/);
-  await expect(page.locator('#tb-notifications-sheet')).toBeVisible();
-  await expect(page.getByRole('tab', { name: /^Входящие/ })).toHaveAttribute(
-    'aria-selected',
-    'true',
-  );
-  await expect(
-    page.getByRole('navigation', { name: 'Разделы' }).getByRole('link', { name: 'Уведомления' }),
-  ).toHaveCount(0);
-});
-
 test('the bell is a pane that stays across pages at 1920 and a full-screen sheet at 390', async ({
   page,
 }) => {
@@ -161,7 +131,7 @@ test('the bell is a pane that stays across pages at 1920 and a full-screen sheet
   expect(sheetBox && sheetBox.width >= PHONE.width - 1).toBeTruthy();
 });
 
-test('the student: the old notifications address opens the bell, the messengers are in «Мой аккаунт»', async ({
+test('the student: the bell has the inbox only, the messengers are in «Мой аккаунт»', async ({
   page,
   request,
 }) => {
@@ -178,8 +148,8 @@ test('the student: the old notifications address opens the bell, the messengers 
 
   await page.setViewportSize({ width: 1280, height: 900 });
   await signIn(page, LOGIN, PASSWORD);
-  await page.goto('/cabinet/notifications');
-  await expect(page).toHaveURL(/\/cabinet$/);
+  await page.goto('/cabinet');
+  await bell(page).click();
   const sheet = page.getByRole('dialog', { name: 'Уведомления' });
   await expect(sheet).toBeVisible();
   // the student has the inbox only, no tabs

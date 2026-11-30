@@ -82,7 +82,8 @@ test('a notification has no tick on a phone, keeps it on a computer', async ({ p
   const row = page.locator('ul[aria-label="Непрочитанные"] > li').filter({ hasText: HOMEWORK });
   // the notification of the task comes from an event: wait for it, opening the bell's sheet again (0.22.0)
   await expect(async () => {
-    await page.goto('/cabinet/notifications');
+    await page.goto('/cabinet');
+    await page.locator('tb-notification-bell').getByRole('button').click();
     await expect(row).toBeVisible({ timeout: 2_000 });
   }).toPass();
   await expect(row.getByRole('button', { name: 'Отметить прочитанным' })).toHaveCount(0);
@@ -94,7 +95,7 @@ test('a notification has no tick on a phone, keeps it on a computer', async ({ p
 test('the teacher filters the boards by «Фильтр» and one search', async ({ page }) => {
   await signIn(page, 'teacher', TEACHER_PASSWORD);
   // 466.1: the boards are the row «Доски» of «Материалы»: cards, «Фильтр» «На портале» / «Внешние», one search
-  await page.goto('/teacher/boards');
+  await page.goto('/teacher/materials?tab=boards');
   const feed = page.locator('tb-boards-feed');
   const search = page.getByRole('searchbox', { name: 'Название, ученик или группа' });
 

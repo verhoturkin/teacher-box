@@ -129,7 +129,7 @@ test('the teacher creates a board for a student and a group, draws and returns',
   page,
 }) => {
   await signIn(page, 'teacher', TEACHER_PASSWORD);
-  await page.goto('/teacher/boards');
+  await page.goto('/teacher/materials?tab=boards');
   await create(page, 'Доска');
   const dialog = page.getByRole('dialog', { name: 'Новая доска' });
   await page.locator('#board-title').fill(BOARD);
@@ -263,7 +263,7 @@ test('an external board opens in a new tab', async ({ page, request }) => {
   expect(created.ok()).toBe(true);
 
   await signIn(page, 'teacher', TEACHER_PASSWORD);
-  await page.goto(`/teacher/boards`);
+  await page.goto('/teacher/materials?tab=boards');
   const link = page.getByRole('link', { name: `Холст ${RUN}` });
   await expect(link).toHaveAttribute('href', 'https://app.holst.so/board/e2e-1-7');
   await expect(link).toHaveAttribute('target', '_blank');

@@ -88,7 +88,7 @@ test('a student history is a list with amounts', async ({ page }) => {
 
 test('boards are a list with a row menu', async ({ page }) => {
   await signIn(page);
-  await page.goto('/teacher/boards');
+  await page.goto('/teacher/materials?tab=boards');
   // 0.15.3: the Excalidraw boards are in «Доски на портале», the card tells the kind
   const row = page
     .getByRole('list', { name: 'Список досок' })
@@ -105,8 +105,8 @@ test('boards are a list with a row menu', async ({ page }) => {
 
 test('a read notification moves into the folded «Прочитанные»', async ({ page }) => {
   await signIn(page, 1280, LOGIN, PASSWORD);
-  // 0.22.0: the old address opens the bell's sheet on the home page
-  await page.goto('/cabinet/notifications');
+  await page.goto('/cabinet');
+  await page.locator('tb-notification-bell').getByRole('button').click();
   const unread = page.locator('ul[aria-label="Непрочитанные"] > li');
   await expect(unread.filter({ hasText: 'Получена оплата 2 000 ₽' })).toBeVisible({
     timeout: 20_000,

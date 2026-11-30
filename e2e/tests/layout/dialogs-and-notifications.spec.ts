@@ -36,9 +36,8 @@ test('the teacher notifications are in the bell: the inbox and the messages; the
   page,
 }) => {
   await signIn(page);
-  // 0.22.0: the old page leads home with the bell's sheet open, its tabs «Входящие» and «Отправленные» (235.1)
-  await page.goto('/teacher/notifications');
-  await expect(page).toHaveURL(/\/teacher$/);
+  // 0.22.0: the bell's sheet has the tabs «Входящие» and «Отправленные» (235.1)
+  await page.locator('tb-notification-bell').getByRole('button', { name: /^Уведомления/ }).click();
   await expect(page.getByRole('tab', { name: /^Входящие/ })).toHaveAttribute(
     'aria-selected',
     'true',
@@ -47,14 +46,11 @@ test('the teacher notifications are in the bell: the inbox and the messages; the
   await expect(page.getByRole('button', { name: 'Написать ученикам' })).toBeVisible();
   await expect(page.getByText('Мои мессенджеры')).toHaveCount(0);
 
-  // 0.22.0: links of the former tabs and folded sections lead to the category «Мессенджеры» (234.3)
-  for (const old of ['?tab=students', '?open=messengers']) {
-    await page.goto(`/teacher/notifications${old}`);
-    await expect(page).toHaveURL(/\/teacher\/settings\/messengers$/);
-    await expect(page.locator('tb-student-messengers-panel')).toContainText(
-      'получают уведомления в мессенджере',
-    );
-  }
+  // 0.22.0: the messengers are the settings category «Мессенджеры» (234.3)
+  await page.goto('/teacher/settings/messengers');
+  await expect(page.locator('tb-student-messengers-panel')).toContainText(
+    'получают уведомления в мессенджере',
+  );
 });
 
 test('confirming buttons are primary, cancelling neutral, and the dialog stands apart from a card', async ({

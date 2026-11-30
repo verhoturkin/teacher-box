@@ -179,7 +179,7 @@ test('boards are found by a student, and «Назад» of a board returns to th
 }) => {
   await signIn(page);
   // 0.26.0: the boards are a tab of «Материалы» with one search
-  await page.goto('/teacher/boards');
+  await page.goto('/teacher/materials?tab=boards');
   const search = page.getByRole('searchbox', { name: 'Название, ученик или группа' });
   await search.fill(STUDENT);
   await expect(page.getByRole('link', { name: BOARD })).toBeVisible();
