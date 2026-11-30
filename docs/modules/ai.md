@@ -70,6 +70,13 @@ code.**
   logged before models had ids). The limit stays one for all the models.
 - `ai.requests` stores metadata only (feature, provider kind, model, configured `model_id`,
   status, tokens, duration, error) — never texts.
+- Retention (474.3, ADR-0074): the nightly `ZonedJob` `ai-housekeeping` (04:40,
+  `AiUsage.foldOldMonths`) folds whole months older than 12 full months before the current one
+  (`RETENTION_MONTHS`, fixed, no setting; months in the instance time zone) into
+  `ai.usage_months` — requests and tokens per month, feature and model, grouped as `totalsByModel`
+  groups — and deletes their rows, in one transaction; a rerun finds no rows and adds nothing.
+  `usage` sums the log and the totals, so the numbers stay the same; an old month has no `recent`.
+  No cost is kept. In the full reset.
 - Request log by pages of 10 (since 0.14.6): `usage` returns the first page (`recent`, `moreRecent`), `GET requests`
   `?month&offset` the next ones (`RequestPage {items, hasMore}`), for the teacher and the administrator.
 - Prompt library (`PromptLibrary`, `ai.prompts`): the teacher's saved prompts — title 1–100, text 1–4000 (no kinds
@@ -176,7 +183,7 @@ code.**
 
 ## Data, REST
 
-`requests`, `prompts`, `system_prompts`, `providers`, `models`, `settings` (all in the full reset).
+`requests`, `usage_months`, `prompts`, `system_prompts`, `providers`, `models`, `settings` (all in the full reset).
 `/api/teacher/ai/**` (status, usage — with `models`, requests, homework-draft, quiz-draft,
 review-draft, lesson-summary, lesson-plan, period-summary — each with an optional `modelId`,
 `prompts` CRUD, `system-prompts` list / `PUT` / `DELETE` by feature, `providers` — list, `POST

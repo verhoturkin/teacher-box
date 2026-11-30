@@ -5,6 +5,7 @@ import java.time.Instant;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -29,6 +30,15 @@ public class AiRequestRepository {
     public record ModelTotals(@Nullable UUID modelId, String provider, String model, long requests, long inputTokens,
             long outputTokens) {
     }
+
+    /** The log plus the totals of the months removed from it (ADR-0074), a folded month at its first instant. */
+    private static final String USAGE = """
+            (select feature, provider, model, model_id, 1 as requests, input_tokens, output_tokens, created_at
+                from ai.requests
+            union all
+            select feature, provider, model, model_id, requests, input_tokens, output_tokens, month_start
+                from ai.usage_months) logged
+            """;
 
     private final JdbcClient jdbc;
 
@@ -60,9 +70,9 @@ public class AiRequestRepository {
     /** Input plus output tokens of requests in {@code [from, to)}. */
     public long totalTokens(Instant from, Instant to) {
         return jdbc.sql("""
-                select coalesce(sum(input_tokens + output_tokens), 0) from ai.requests
+                select coalesce(sum(input_tokens + output_tokens), 0) from %s
                 where created_at >= :from and created_at < :to
-                """)
+                """.formatted(USAGE))
                 .param("from", from)
                 .param("to", to)
                 .query(Long.class)
@@ -72,12 +82,12 @@ public class AiRequestRepository {
     public Map<AiFeature, FeatureTotals> totalsByFeature(Instant from, Instant to) {
         Map<AiFeature, FeatureTotals> totals = new EnumMap<>(AiFeature.class);
         jdbc.sql("""
-                select feature, count(*) as requests, sum(input_tokens) as input_tokens,
+                select feature, sum(requests) as requests, sum(input_tokens) as input_tokens,
                     sum(output_tokens) as output_tokens
-                from ai.requests
+                from %s
                 where created_at >= :from and created_at < :to
                 group by feature
-                """)
+                """.formatted(USAGE))
                 .param("from", from)
                 .param("to", to)
                 .query((ResultSet rs) -> {
@@ -90,13 +100,13 @@ public class AiRequestRepository {
     /** Totals per model of requests in {@code [from, to)}, most tokens first. */
     public List<ModelTotals> totalsByModel(Instant from, Instant to) {
         return jdbc.sql("""
-                select model_id, max(provider) as provider, max(model) as model, count(*) as requests,
+                select model_id, max(provider) as provider, max(model) as model, sum(requests) as requests,
                     sum(input_tokens) as input_tokens, sum(output_tokens) as output_tokens
-                from ai.requests
+                from %s
                 where created_at >= :from and created_at < :to
                 group by model_id, case when model_id is null then provider || '/' || model end
                 order by sum(input_tokens + output_tokens) desc, max(model)
-                """)
+                """.formatted(USAGE))
                 .param("from", from)
                 .param("to", to)
                 .query(RecordRowMapper.of(ModelTotals.class))
@@ -124,5 +134,41 @@ public class AiRequestRepository {
                 .param("limit", limit)
                 .query(RecordRowMapper.of(AiRequest.class))
                 .list();
+    }
+
+    /** The time of the oldest request before {@code before}, if any. */
+    public Optional<Instant> oldestBefore(Instant before) {
+        return jdbc.sql("""
+                select created_at from ai.requests where created_at < :before
+                order by created_at fetch first 1 rows only
+                """)
+                .param("before", before)
+                .query(Instant.class)
+                .optional();
+    }
+
+    /**
+     * Moves the requests in {@code [from, to)} into the totals of the month starting at {@code from}, grouped as
+     * {@link #totalsByFeature} and {@link #totalsByModel} group them, and deletes them; call in a transaction.
+     *
+     * @return number of removed requests (0 on a rerun)
+     */
+    public int foldMonth(Instant from, Instant to) {
+        jdbc.sql("""
+                insert into ai.usage_months (month_start, feature, model_id, provider, model, requests, input_tokens,
+                    output_tokens)
+                select :from, feature, model_id, max(provider), max(model), count(*), sum(input_tokens),
+                    sum(output_tokens)
+                from ai.requests
+                where created_at >= :from and created_at < :to
+                group by feature, model_id, case when model_id is null then provider || '/' || model end
+                """)
+                .param("from", from)
+                .param("to", to)
+                .update();
+        return jdbc.sql("delete from ai.requests where created_at >= :from and created_at < :to")
+                .param("from", from)
+                .param("to", to)
+                .update();
     }
 }

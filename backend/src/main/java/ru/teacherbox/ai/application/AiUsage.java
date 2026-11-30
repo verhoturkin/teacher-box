@@ -13,7 +13,10 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import ru.teacherbox.ai.application.AiViews.AiStatus;
 import ru.teacherbox.ai.application.AiViews.FeatureUsage;
 import ru.teacherbox.ai.application.AiViews.ModelUsage;
@@ -40,6 +43,10 @@ public class AiUsage {
 
     /** Requests on a page of the log. */
     public static final int PAGE_SIZE = 10;
+    /** Whole months older than this many full months before the current one are folded into totals (ADR-0074). */
+    static final int RETENTION_MONTHS = 12;
+
+    private static final Logger log = LoggerFactory.getLogger(AiUsage.class);
 
     private final AiRequestRepository requests;
     private final LlmClients llm;
@@ -129,6 +136,28 @@ public class AiUsage {
     public RequestPage requests(@Nullable YearMonth month, int offset) {
         YearMonth period = month == null ? currentMonth() : month;
         return page(start(period), start(period.plusMonths(1)), Math.max(0, offset));
+    }
+
+    /**
+     * Folds the requests of whole months older than {@link #RETENTION_MONTHS} into monthly totals and removes them
+     * from the log (ADR-0074); a rerun finds no rows left and adds nothing.
+     *
+     * @return number of removed requests
+     */
+    @Transactional
+    public int foldOldMonths(Instant now) {
+        ZoneId zone = timeZone.zoneId();
+        Instant before = start(YearMonth.from(now.atZone(zone)).minusMonths(RETENTION_MONTHS));
+        int removed = 0;
+        for (YearMonth month = requests.oldestBefore(before).map(at -> YearMonth.from(at.atZone(zone))).orElse(null);
+                month != null && start(month).isBefore(before); month = month.plusMonths(1)) {
+            removed += requests.foldMonth(start(month), start(month.plusMonths(1)));
+        }
+        if (removed > 0) {
+            log.info("Housekeeping: folded {} AI requests older than {} months into monthly totals", removed,
+                    RETENTION_MONTHS);
+        }
+        return removed;
     }
 
     private RequestPage page(Instant from, Instant to, int offset) {
