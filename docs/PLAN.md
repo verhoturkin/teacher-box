@@ -169,14 +169,29 @@ Today 147 Markdown files, ~1.27 MB outside `docs/archive/` and the vendored skil
 - [x] 477.8 **D** Publish on GitHub Pages: a `pages.yml` workflow (`actions/deploy-pages`) on pushes
   to `main` that touch `site/`; a link from README and the wiki; the Pages source «GitHub Actions»
   is switched on by the user in the repository settings — *simple*
+- [ ] 477.9 **F** The project's logo on the site: the portal's glyph (`frontend/public/favicon.svg`,
+  the app's brand mark in the shell) next to «Teacher Box» in `.brand` of both pages and in the
+  hero; one SVG in `site/`, colours from the site's tokens in light and dark — *simple*
 
-### 478. Clean install and restore
+### 478. Clean install, update and removal
 
 - [x] 478.1 **D** Clean machine: installer → compose → teacher's first sign-in → invite → lesson →
   payment → backup (Drive, encrypted) → restore on another server from Drive and from a downloaded
   copy; fix what breaks; a note of the run in the PR — *complex*
 - [x] 478.2 **B** Upgrade test: the database of the previous release + new migrations start (base
   for every 1.x) — *complex*
+- [ ] 478.3 **D** Update in `scripts/teacherbox`: `teacherbox update` first shows the running and
+  the newest release (and its notes link), says «уже последняя» when there is nothing new, makes a
+  backup before pulling, and on a failed start says how to go back (the previous image tag in
+  `.env` + `teacherbox update`); `teacherbox update --check` only tells; the utility updates
+  itself as today; checked on a Docker-in-Docker «server» like 478.1 from this branch to a newer
+  local build; wiki «Обновление» — *complex*
+- [ ] 478.4 **D** Full removal: `teacherbox uninstall` — after a typed confirmation and an offer
+  to save the backups (`teacherbox backups`) and print the backup key — removes the containers,
+  volumes and networks (reuses `reset`), the portal's images, the install directory (`.env`,
+  `compose.yaml`) and the `teacherbox` command itself; Docker stays; the same check on a
+  Docker-in-Docker «server» leaves nothing of the portal (`docker images`, volumes, files); wiki
+  «Удаление», README one line — *simple*
 
 ### 479. Load testing
 
