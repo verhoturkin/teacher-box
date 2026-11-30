@@ -6,7 +6,7 @@ import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A single lesson was planned (lessons of a series are announced by {@link SeriesScheduled}).
+ * A lesson was planned.
  *
  * @param groupId    the group of a group lesson, {@code null} for a lesson with one student
  * @param studentIds participants of the lesson

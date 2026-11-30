@@ -128,9 +128,7 @@ no private notes). The outcome: a cancelled lesson —
 `LATE_CANCELLED` for a lesson with one student cancelled late and charged (`cancelledBy` set),
 `MISSED` otherwise. An unknown student — none; more than 400 days or `to` before `from` — 422
 `schedule.range-invalid`. Consumer: `ai` (period summary).
-Repeat events aggregate notifications; generation itself does not notify per occurrence. The
-deprecated `SeriesScheduled`/`SeriesStopped` records stay only so that the event registry can read
-publications written before 0.29.0; nothing listens to them since ADR-0061.
+Repeat events aggregate notifications; generation itself does not notify per occurrence.
 
 **Notices (`notices/`, ADR-0061, 380.2):** the schedule writes its own notifications.
 `ScheduleNotices` listens to the module's events synchronously (`@EventListener`, in the

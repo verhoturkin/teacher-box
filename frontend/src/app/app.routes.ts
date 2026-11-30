@@ -1,12 +1,5 @@
 import { Injector, inject } from '@angular/core';
-import {
-  CanActivateFn,
-  RedirectFunction,
-  Router,
-  Routes,
-  UrlMatchResult,
-  UrlMatcher,
-} from '@angular/router';
+import { CanActivateFn, Routes, UrlMatchResult, UrlMatcher } from '@angular/router';
 import { guestGuard, redirectToHome, roleGuard } from '@core/auth/auth.guards';
 import { setupGuard } from '@core/portal/setup.guard';
 import { canLeaveGuard } from '@core/routing/can-leave.guard';
@@ -64,25 +57,10 @@ const homeworkMatcher: UrlMatcher = (segments): UrlMatchResult | null => {
   if (first.path === 'tasks') {
     return second === undefined ? null : { consumed: segments, posParams: { taskId: second } };
   }
-  return second !== undefined || first.path === 'new' || first.path === 'review'
+  return second !== undefined || first.path === 'new'
     ? null
     : { consumed: segments, posParams: { assignmentId: first } };
 };
-
-/**
- * Old `/teacher/boards`, `/teacher/textbooks` and the student's `/cabinet/boards`, `/cabinet/textbooks`: the tab of
- * Materials, the query (`?student=`, `?create=`…) stays.
- */
-function materialsTab(tab: 'boards' | 'textbooks', area = 'teacher'): RedirectFunction {
-  return ({ queryParams }) =>
-    inject(Router).createUrlTree([`/${area}/materials`], { queryParams: { ...queryParams, tab } });
-}
-
-/** The old `/admin/events` is the «События» chip of the journal. */
-function adminJournal(view: 'events'): RedirectFunction {
-  return ({ queryParams }) =>
-    inject(Router).createUrlTree(['/admin/logs'], { queryParams: { ...queryParams, view } });
-}
 
 /** `/admin/<page>` and `/admin/<page>/:section` are one route: the list stays, the section beside it changes (247.2). */
 function adminSectionMatcher(page: string): UrlMatcher {
@@ -269,8 +247,6 @@ export const routes: Routes = [
         title: NAV.students,
         loadComponent: () => import('@features/students').then((m) => m.StudentsPage),
       },
-      // the groups are rows of the students' list (237.2)
-      { path: 'groups', redirectTo: 'students' },
       {
         path: 'schedule',
         title: NAV.schedule,
@@ -281,11 +257,6 @@ export const routes: Routes = [
         matcher: homeworkMatcher,
         title: NAV.homework,
         loadComponent: () => import('@features/homework').then((m) => m.AssignmentsPage),
-      },
-      {
-        // the queue is the «На проверку» filter of the list (242.1)
-        path: 'homework/review',
-        redirectTo: 'homework',
       },
       {
         path: 'homework/new',
@@ -319,9 +290,6 @@ export const routes: Routes = [
         resolve: { linkToLesson, lessonOf: lessonOfPlan },
         canDeactivate: [canLeaveGuard],
       },
-      // boards and textbooks are the two tabs of Materials (245.2); the filters of the address stay
-      { path: 'boards', pathMatch: 'full', redirectTo: materialsTab('boards') },
-      { path: 'textbooks', pathMatch: 'full', redirectTo: materialsTab('textbooks') },
       {
         path: 'billing',
         title: NAV.billing,
@@ -332,27 +300,10 @@ export const routes: Routes = [
         title: N.monthlyReport,
         loadComponent: () => import('@features/billing').then((m) => m.MonthlyReportPage),
       },
-      // the history of a student's payments is the Оплаты tab of the card (237.4)
-      {
-        path: 'billing/students/:studentId',
-        redirectTo: '/teacher/students/:studentId?tab=payments',
-      },
-      // the rooms are in the cards and the lessons; calls are in «Занятия» of the settings (357.1)
-      { path: 'calls', redirectTo: 'settings/lessons' },
-      // the teacher's account was a category of the settings until it got its own page
-      { path: 'settings/account', redirectTo: 'account' },
       {
         // `/teacher/settings[/:category]`: list-detail of the categories (redesign spec §10.3)
         path: 'settings',
         loadChildren: () => import('@features/settings').then((m) => m.SETTINGS_ROUTES),
-      },
-      // the AI assistant is a category of the settings (234.4)
-      { path: 'ai', redirectTo: 'settings/ai' },
-      {
-        // the inbox and the messages; old links to the bots and messengers lead to the settings (234.3)
-        path: 'notifications',
-        loadChildren: () =>
-          import('@features/notifications').then((m) => m.TEACHER_NOTIFICATIONS_ROUTES),
       },
       {
         path: 'help',
@@ -404,21 +355,12 @@ export const routes: Routes = [
         title: NAV.materials,
         loadComponent: () => import('@features/materials').then((m) => m.MyMaterialsPage),
       },
-      // boards and textbooks are the two tabs of Materials (245.3)
-      { path: 'boards', pathMatch: 'full', redirectTo: materialsTab('boards', 'cabinet') },
-      { path: 'textbooks', pathMatch: 'full', redirectTo: materialsTab('textbooks', 'cabinet') },
       {
         path: 'billing',
         title: NAV.billing,
         // the teacher may hide the payments from a student who has a parent (452.3)
         canActivate: [paymentsVisibleGuard],
         loadComponent: () => import('@features/billing').then((m) => m.MyBillingPage),
-      },
-      {
-        // the inbox is in the bell's sheet, the messengers in «Мой аккаунт» (235.2)
-        path: 'notifications',
-        loadChildren: () =>
-          import('@features/notifications').then((m) => m.STUDENT_NOTIFICATIONS_ROUTES),
       },
       {
         path: 'help',
@@ -506,7 +448,6 @@ export const routes: Routes = [
         title: NAV.log,
         loadComponent: () => import('@features/admin').then((m) => m.JournalPage),
       },
-      { path: 'events', pathMatch: 'full', redirectTo: adminJournal('events') },
       {
         matcher: adminSectionMatcher('integrations'),
         title: NAV.integrations,
@@ -522,10 +463,6 @@ export const routes: Routes = [
         title: NAV.settings,
         loadComponent: () => import('@features/admin').then((m) => m.SettingsPage),
       },
-      // the sections of the old list-detail page and its fold cards (`?open=`) are cards of one page now (363.8)
-      { path: 'settings/:section', redirectTo: 'settings' },
-      // the archive for the developer is collected on «Состояние»
-      { path: 'diagnostics', pathMatch: 'full', redirectTo: 'status' },
       {
         path: 'help',
         title: N.help,

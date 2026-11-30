@@ -159,9 +159,7 @@ POST takes `PushSubscription.toJSON()`, the same endpoint again updates it),
 `features/notifications/` has no page (235.2): `sheet/notifications-sheet-content.ts` (the bell's sheet,
 shadowless with a transparent scrim on compact, 235.1:
 the teacher's tabs «Входящие» / «Отправленные», the student's inbox; the header and tab bar stay fixed while
-the active tab's content scrolls inside the sheet on desktop and compact screens; `/teacher/notifications` leads to
-`/teacher?notifications=inbox`, the old `?open=` / `?tab=` messenger addresses to `/teacher/settings/messengers`;
-`/cabinet/notifications` to `/cabinet?notifications=inbox`), `teacher/messengers-settings-panel.ts`
+the active tab's content scrolls inside the sheet on desktop and compact screens), `teacher/messengers-settings-panel.ts`
 = the settings category «Мессенджеры» (failed deliveries, bots, bot abilities, students as
 «5 из 7»; the user's own messengers and what to send moved to «Мой аккаунт», 356.2), `inbox/` (unread notifications on top; «Прочитанные» folded by default, loaded when
 opened, each part with its own «Показать ещё»; a notification marked read moves there; `notification-list.ts`), `account/` (the «Уведомления» section of «Мой аккаунт» for both roles), `channels/` (the connect code view), `teacher/` (broadcast —

@@ -52,7 +52,6 @@ public class SceneRetention {
 
     /**
      * Drops the tombstones older than {@link #RETENTION}, records the new ones and forgets the undone ones.
-     * Legacy tombstones receive a full retention period on their first observation.
      *
      * @param deletions from {@link #deletions} for (at least) these elements; updated with the records written
      */

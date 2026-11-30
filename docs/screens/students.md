@@ -46,7 +46,6 @@
 
 ## Student tabs (`card-tabs.ts`, `CARD_TABS`, `?tab=`)
 
-`/teacher/billing/students/:studentId` redirects to `?tab=payments`.
 
 - **Lessons** (`schedule/teacher/student-lessons-tab.ts`): upcoming (`GET …/upcoming`) shows a
   series as one row with its rule and range, exceptions as rows of their own, and can expand to

@@ -83,8 +83,8 @@ feature-detected; `CallSession.pip`; the `call-window` node moves to the floatin
 window title «<call> — <portal name>»; 421.2: the only floating mode, no mini window — elsewhere the
 call stays full), layout in `call-layout.ts`, moving between corners in `call-corner.ts` (own
 camera, remembered in `localStorage`); `index.ts` exports `CallHost` (root `@defer`) and
-`CALL_ROUTES` (`/call/:ownerId`, `openCallGuard`; 0.22.0: no «Звонки» section — `/teacher/calls` redirects to the
-settings category «Занятия», `/teacher/settings/lessons`) — never import them from `parts.ts` in the root, it pulls the
+`CALL_ROUTES` (`/call/:ownerId`, `openCallGuard`; 0.22.0: no «Звонки» section; calls are in the settings category «Занятия»,
+`/teacher/settings/lessons`) — never import them from `parts.ts` in the root, it pulls the
 help articles into the first load (0.15.3: no call card on the student's home — the student joins from the lesson). `rooms/` (`room-panel.ts` — the card «Видеовстреча» on the Профиль tab of a student's or a group's card, saved at
 once), `settings/` (`meetings-settings-panel.ts`: calls status and device setting, the «Звонки» block of the category «Занятия»), `ui/` (start-lesson split button), `telemost.ts` (app/browser opening); embedded
 via `parts.ts`.

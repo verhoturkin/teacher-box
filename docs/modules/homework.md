@@ -259,7 +259,7 @@ and groups in one searchable picker). The list (`teacher/assignments-page.ts`, 3
 toolbar (search by title or student, «Кому», «Активные · Черновики · Готовые» with counts) and the
 table of `AssignmentSummary` grouped by `deadline-groups.ts` (cards on a phone); an assignment
 (`assignment-page.ts`) and a work (`task-review-page.ts`) are pages of their own with «back»
-(layout: `docs/screens.md`). `/teacher/homework/review` redirects to the list.
+(layout: `docs/screens.md`).
 Detail (242.2): `/teacher/homework`, `/teacher/homework/tasks/:taskId` and `/teacher/homework/:assignmentId` are one route
 (`homeworkMatcher` in `app.routes.ts`, as the students'): the page shows the list, the work or the assignment
 (since 339.1 never beside each other); «back» (`single` input, always on) leads to the list. The pages (`task-review-page.ts`, `assignment-page.ts`) reload when the id

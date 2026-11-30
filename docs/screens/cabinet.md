@@ -52,7 +52,7 @@ The same pages serve the parent's [family cabinet](family.md) read-only.
 `/cabinet/account`, `/teacher/account`, `/family/<id>/account`, `/admin/account`
 (`account/account-page.ts` → `AccountPanel` of `identity`): profile, sign-in, appearance and
 notifications (`notifications/account/notifications-section.ts`); the teacher's adds the row for bot
-actions. The old `/teacher/settings/account` redirects to `/teacher/account`. A student and a parent
+actions. A student and a parent
 (`/family/<id>/account`, the parent's feed of all children) have the card «Подписка на календарь»
 under the panel (`schedule/ui/calendar-feed-panel.ts`, moved from the schedule's side pane).
 

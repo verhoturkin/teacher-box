@@ -52,7 +52,7 @@ docs are cut after the code settles (477); the checks run on the finished produc
 - [x] 473.1 **B** Remove the one-time import of old variables
   (`shared.settings.TeacherSettingsImport`, `platform.settings.EnvImport`, the modules'
   `*SettingsImport`) and variables that are no longer read; `.env.example`, wiki — *complex*
-- [ ] 473.2 **B** **F** Remove the code kept only for older versions: the `@Deprecated`
+- [x] 473.2 **B** **F** Remove the code kept only for older versions: the `@Deprecated`
   `schedule.api.SeriesScheduled` / `SeriesStopped` (publications queued before 0.29.0) and their
   listeners; the redirects of old addresses in `app.routes.ts` (teacher `groups`,
   `homework/review`, `billing/students/:studentId`, `calls`, `settings/account`, `ai`, `boards`,

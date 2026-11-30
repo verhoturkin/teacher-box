@@ -1,7 +1,7 @@
 # Admin
 
 Shell `core/layout/admin-layout.ts` (`ADMIN_MENU`); pages in `features/admin/`. `/admin` → status;
-`/admin/events` → the journal's events (`?view=events`); `/admin/diagnostics` → status. The admin
+the journal's events are `/admin/logs?view=events`. The admin
 sees IDs and technical data only (AGENTS.md §4.3).
 
 - **Status** (`status/status-page.ts`): a feed of tiles in a fixed order — services, event queue,
@@ -15,8 +15,7 @@ sees IDs and technical data only (AGENTS.md §4.3).
   (`events/events-panel.ts`) is a wide page with resubmit of stuck events.
 - **Integrations** (`/admin/integrations[/:section]`, `integrations/integrations-page.ts`):
   list-detail with `tb-pane-nav`; `?open=<section>` redirects.
-- **Portal settings** (`/admin/settings`, `settings/settings-page.ts`, board 18 `AdminLive`; old
-  `/admin/settings/:section` and `?open=` open it): one pane with one save. A warning lists the
+- **Portal settings** (`/admin/settings`, `settings/settings-page.ts`, board 18 `AdminLive`): one pane with one save. A warning lists the
   teacher's variables still set in `.env` («moved to the teacher's settings») and another one values
   waiting for a restart. A card grid — a named exception to one column (ADR-0021):
   `tb-section-card--flow` cards in three columns from expanded in a fixed order (files, network and

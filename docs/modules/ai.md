@@ -201,7 +201,7 @@ proxies).
 `features/ai/`: `homework-ai-panel.ts` (the editor's assistant bar over the text: request, «Промпты»
 menu — search, «Сохранить запрос как промпт», link to the library; «Опереться на» popover; draft with
 «Заменить» / «Вставить в конец» / «Отбросить», «Ещё раз»), `ai-settings-panel.ts` = the settings
-category «ИИ-помощник» (`/teacher/settings/ai`, `/teacher/ai` redirects; usage split by model with
+category «ИИ-помощник» (`/teacher/settings/ai`; usage split by model with
 the monthly limit, the request log with «Показать ещё»; `ai-setup.ts` holds the connections and
 `/settings` the cards share, `ai-connections-card.ts` — connections with nested models and the
 default radio, `ai-provider-dialog.ts` — the two-step connection dialog, `ai-model-dialog.ts` — a
