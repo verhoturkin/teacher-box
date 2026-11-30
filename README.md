@@ -19,7 +19,7 @@
 
 </div>
 
-[![Главная страница Teacher Box](docs/assets/readme/home.png)](docs/assets/readme/home.png)
+[![Главная страница Teacher Box](site/screens/home.png)](site/screens/home.png)
 
 Один учитель, без регистрации «с улицы»: ученики входят по ссылке-приглашению и видят только своё.
 Всё хранится на вашем сервере, копии делаются каждую ночь. Все имена, контакты, занятия и оплаты
@@ -51,24 +51,24 @@
 <table>
 <tr>
 <td width="50%" align="center">
-<a href="docs/assets/readme/schedule.png"><img src="docs/assets/readme/schedule.png"
+<a href="site/screens/schedule.png"><img src="site/screens/schedule.png"
 alt="Расписание: индивидуальные и групповые занятия" loading="lazy"></a><br>
 <sub>Расписание</sub>
 </td>
 <td width="50%" align="center">
-<a href="docs/assets/readme/homework-review.png"><img src="docs/assets/readme/homework-review.png"
+<a href="site/screens/homework-review.png"><img src="site/screens/homework-review.png"
 alt="Проверка домашней работы" loading="lazy"></a><br>
 <sub>Проверка работы</sub>
 </td>
 </tr>
 <tr>
 <td width="50%" align="center">
-<a href="docs/assets/readme/cabinet-home.png"><img src="docs/assets/readme/cabinet-home.png"
+<a href="site/screens/cabinet-home.png"><img src="site/screens/cabinet-home.png"
 alt="Главная страница ученика" loading="lazy"></a><br>
 <sub>Кабинет ученика</sub>
 </td>
 <td width="50%" align="center">
-<a href="docs/assets/readme/teacher-mobile.png"><img src="docs/assets/readme/teacher-mobile.png"
+<a href="site/screens/teacher-mobile.png"><img src="site/screens/teacher-mobile.png"
 alt="Рабочий день учителя на телефоне" height="360" loading="lazy"></a><br>
 <sub>На телефоне</sub>
 </td>

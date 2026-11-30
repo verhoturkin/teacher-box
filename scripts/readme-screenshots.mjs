@@ -21,7 +21,7 @@ if (!["localhost", "127.0.0.1"].includes(new URL(baseURL).hostname)) {
   );
 }
 const password = process.env.DEMO_PASSWORD ?? "readme-demo-pass";
-const out = fileURLToPath(new URL("../docs/assets/readme/", import.meta.url));
+const out = fileURLToPath(new URL("../site/screens/", import.meta.url));
 const statePath = join(tmpdir(), "teacherbox-readme-state.json");
 const defaultBrowser =
   process.platform === "win32"

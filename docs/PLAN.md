@@ -153,15 +153,17 @@ Today 147 Markdown files, ~1.27 MB outside `docs/archive/` and the vendored skil
   `scripts/readme-screenshots.mjs`; server requirements get their numbers in 479.4); «Обновление»
   says how a 0.x instance moves to 1.0.0 after the V1 restart and loses the 0.47.1 note; delete
   `docs/docs-audit.md` — *simple*
-- [ ] 477.6 Design of the presentation site (Russian and English): one page per language — what
+- [x] 477.6 Design of the presentation site (Russian and English): one page per language — what
   Teacher Box is, for whom, features with screenshots, self-hosting and privacy, install in three
   steps, links to the wiki, releases and the repository; static HTML/CSS in `site/` with no new
   framework, the look of the product (`m3-expressive` skill, the product's tokens and font), a
-  language switch, light and dark; texts per `docs/writing.md` — *complex*
-- [ ] 477.7 **F** Build the site from 477.6: both languages, the screenshots from
-  `scripts/readme-screenshots.mjs` (no copies kept twice), responsive down to 375 px,
-  accessibility (contrast, alt texts, `lang`), Open Graph tags; checked in the built-in browser —
-  *complex*
+  language switch, light and dark; texts per `docs/writing.md` — *complex* *`site/index.html`,
+  `site/en/index.html`, `site/site.css`, no JS; screenshots moved to `site/screens/` (README and
+  the screenshot scripts point there); checked at 375 px and desktop, light and dark.*
+- [ ] 477.7 **F** Polish the site from 477.6: final screenshots (board and billing, the English
+  page with an English-interface set from `scripts/readme-screenshots.mjs`, still one folder),
+  the product font (self-hosted or the system fallback), accessibility (contrast, focus rings,
+  alt texts), Open Graph tags and a favicon; checked in the built-in browser — *complex*
 - [ ] 477.8 **D** Publish on GitHub Pages: a `pages.yml` workflow (`actions/deploy-pages`) on pushes
   to `main` that touch `site/`; a link from README and the wiki; the Pages source «GitHub Actions»
   is switched on by the user in the repository settings — *simple*

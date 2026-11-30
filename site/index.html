@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Teacher Box — портал репетитора на вашем сервере</title>
+  <meta name="description" content="Ученики, расписание, задания, оплаты, звонки и доски в одном портале. Ставится на ваш сервер одной командой, данные остаются у вас.">
+  <link rel="alternate" hreflang="ru" href="./">
+  <link rel="alternate" hreflang="en" href="en/">
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+  <header class="bar">
+    <div class="wrap">
+      <a class="brand" href="./">Teacher Box</a>
+      <nav aria-label="Разделы">
+        <a href="#features">Возможности</a>
+        <a href="#data">Данные</a>
+        <a href="#install">Установка</a>
+      </nav>
+      <a class="lang" href="en/" hreflang="en" lang="en">English</a>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap hero">
+      <h1>Портал репетитора на вашем сервере</h1>
+      <p class="lead">Ученики, расписание, задания, оплаты, звонки и доски — на компьютере и с
+        телефона. Один учитель, ученики входят по ссылке-приглашению и видят только своё.</p>
+      <div class="actions">
+        <a class="button filled" href="#install">Установить</a>
+        <a class="button tonal" href="https://github.com/verhoturkin/teacher-box">Код на GitHub</a>
+      </div>
+      <figure class="shot">
+        <img src="screens/home.png" width="1440" height="1000"
+          alt="Главная страница учителя: ближайшие занятия, работы на проверку и долги учеников">
+      </figure>
+    </div>
+
+    <section aria-labelledby="who">
+      <div class="wrap">
+        <h2 id="who">Для кого</h2>
+        <ul class="cards roles">
+          <li>
+            <h3>Учитель</h3>
+            <p>Один портал — один учитель. Регистрации «с улицы» нет: учитель ведёт своих учеников и
+              группы и видит все их данные.</p>
+          </li>
+          <li>
+            <h3>Ученики</h3>
+            <p>Сколько угодно. Ученик получает ссылку-приглашение, сам задаёт логин и пароль и видит
+              в кабинете только своё.</p>
+          </li>
+          <li>
+            <h3>Родители</h3>
+            <p>Родитель видит данные своего ребёнка: занятия, задания и оплаты.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section aria-labelledby="features">
+      <div class="wrap">
+        <h2 id="features">Возможности</h2>
+        <ul class="cards">
+          <li><h3>Расписание</h3><p>Разовые и регулярные занятия, перенос перетаскиванием, запросы
+            учеников на перенос и отмену, напоминания, календарь по ссылке и Google Календарь.</p></li>
+          <li><h3>Оплаты</h3><p>Занятие списывается отметкой «Проведено» или «Пропуск». Баланс и
+            долги каждого ученика, отчёт за месяц, чеки.</p></li>
+          <li><h3>Задания</h3><p>Markdown и файлы, очередь проверки, оценки, возврат на доработку,
+            мини-тесты, напоминания о сроке.</p></li>
+          <li><h3>Звонки</h3><p>Встроенные видеозвонки — своя комната у ученика и группы — или
+            внешняя ссылка: Телемост, Zoom и другие.</p></li>
+          <li><h3>Доски и учебники</h3><p>Доски Excalidraw: рисуете вместе с учеником, задание
+            кладётся на доску одной кнопкой. Страницы учебников — в задание и на доску.</p></li>
+          <li><h3>Уведомления</h3><p>Telegram, ВКонтакте, MAX и браузер. Через бота можно отметить
+            занятие, ответить на запрос переноса, записать оплату.</p></li>
+          <li><h3>ИИ-помощник</h3><p>По желанию: черновики заданий и проверок через Claude, Gemini,
+            DeepSeek, OpenRouter или локальную модель. Без него портал работает как обычно.</p></li>
+          <li><h3>Кабинет ученика</h3><p>Ближайшее занятие с кнопкой «Войти в урок», задания со
+            сроками, баланс, расписание и доски.</p></li>
+        </ul>
+        <div class="gallery">
+          <figure>
+            <img src="screens/schedule.png" width="1440" height="1000" loading="lazy"
+              alt="Расписание недели: индивидуальные и групповые занятия">
+            <figcaption>Расписание</figcaption>
+          </figure>
+          <figure>
+            <img src="screens/homework-review.png" width="1440" height="1000" loading="lazy"
+              alt="Проверка домашней работы: ответ ученика, оценка и комментарий">
+            <figcaption>Проверка работы</figcaption>
+          </figure>
+          <figure>
+            <img src="screens/cabinet-home.png" width="1440" height="1000" loading="lazy"
+              alt="Кабинет ученика: ближайшее занятие, задания и баланс">
+            <figcaption>Кабинет ученика</figcaption>
+          </figure>
+          <figure class="phone">
+            <img src="screens/teacher-mobile.png" width="390" height="844" loading="lazy"
+              alt="Рабочий день учителя на телефоне">
+            <figcaption>На телефоне</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="privacy" aria-labelledby="data">
+      <div class="wrap">
+        <h2 id="data">Ваш сервер — ваши данные</h2>
+        <ul class="cards">
+          <li><h3>Всё у вас</h3><p>Портал работает на вашем сервере, компьютере или NAS. Данные
+            учеников не покидают его: наружу уходят только сообщения в подключённые мессенджеры и —
+            по нажатию учителя — тексты для ИИ-помощника.</p></li>
+          <li><h3>Копии каждую ночь</h3><p>И по кнопке. Каждая копия проверяется сразу после
+            создания, восстановление — из интерфейса.</p></li>
+          <li><h3>Зашифрованные копии</h3><p>В Google Диск учителя копии уходят зашифрованными
+            ключом, который создал установщик.</p></li>
+          <li><h3>Каждый видит своё</h3><p>Ученик — только своё. Администратор технический и данных
+            учеников не видит. В интернет — только через HTTPS.</p></li>
+        </ul>
+      </div>
+    </section>
+
+    <section aria-labelledby="install">
+      <div class="wrap">
+        <h2 id="install">Установка в три шага</h2>
+        <ol class="steps">
+          <li><div><h3>Подготовьте сервер</h3><p>Linux с Docker и Docker Compose v2; направьте на
+            него домен — для звонков и учеников снаружи нужен HTTPS.</p></div></li>
+          <li><div><h3>Выполните одну команду</h3><p>Установщик спросит домен, звонки и ключ копий,
+            запишет настройки и запустит портал из готовых образов.</p>
+            <pre><code>curl -fsSL https://raw.githubusercontent.com/verhoturkin/teacher-box/main/scripts/install.sh | sudo bash</code></pre></div></li>
+          <li><div><h3>Войдите</h3><p>Установщик напечатает адрес, логин, пароль и ключ копий —
+            сохраните ключ в менеджере паролей. Откройте адрес и пройдите мастер настройки.</p></div></li>
+        </ol>
+        <p>Без установщика, на NAS и с собственным прокси —
+          <a href="https://github.com/verhoturkin/teacher-box/wiki/Install">вики «Установка»</a>.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <ul>
+        <li><a href="https://github.com/verhoturkin/teacher-box/wiki">Вики</a></li>
+        <li><a href="https://github.com/verhoturkin/teacher-box/releases">Выпуски</a></li>
+        <li><a href="https://github.com/verhoturkin/teacher-box">Репозиторий</a></li>
+      </ul>
+      <p>Все имена, контакты, занятия и оплаты на снимках вымышлены.</p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Teacher Box — a tutor's portal on your own server</title>
+  <meta name="description" content="Students, timetable, homework, payments, calls and whiteboards in one portal. One command installs it on your server, and the data stays with you.">
+  <link rel="alternate" hreflang="ru" href="../">
+  <link rel="alternate" hreflang="en" href="./">
+  <link rel="stylesheet" href="../site.css">
+</head>
+<body>
+  <header class="bar">
+    <div class="wrap">
+      <a class="brand" href="./">Teacher Box</a>
+      <nav aria-label="Sections">
+        <a href="#features">Features</a>
+        <a href="#data">Your data</a>
+        <a href="#install">Install</a>
+      </nav>
+      <a class="lang" href="../" hreflang="ru" lang="ru">Русский</a>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap hero">
+      <h1>A tutor's portal on your own server</h1>
+      <p class="lead">Students, timetable, homework, payments, calls and whiteboards — on a computer
+        or a phone. One teacher; students join through an invite link and see only their own
+        things.</p>
+      <div class="actions">
+        <a class="button filled" href="#install">Install</a>
+        <a class="button tonal" href="https://github.com/verhoturkin/teacher-box">Code on GitHub</a>
+      </div>
+      <figure class="shot">
+        <img src="../screens/home.png" width="1440" height="1000"
+          alt="The teacher's home page: upcoming lessons, work to mark and students' debts">
+      </figure>
+    </div>
+
+    <section aria-labelledby="who">
+      <div class="wrap">
+        <h2 id="who">Who it is for</h2>
+        <ul class="cards roles">
+          <li>
+            <h3>The teacher</h3>
+            <p>One portal, one teacher. Nobody can sign up off the street: the teacher runs their
+              own students and groups and sees all of their data.</p>
+          </li>
+          <li>
+            <h3>Students</h3>
+            <p>As many as you teach. A student gets an invite link, chooses a login and password,
+              and sees only their own things in their account.</p>
+          </li>
+          <li>
+            <h3>Parents</h3>
+            <p>A parent sees their child's data: lessons, homework and payments.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section aria-labelledby="features">
+      <div class="wrap">
+        <h2 id="features">Features</h2>
+        <ul class="cards">
+          <li><h3>Timetable</h3><p>One-off and recurring lessons, drag to reschedule, students'
+            requests to move or cancel, reminders, a calendar link and Google Calendar sync.</p></li>
+          <li><h3>Payments</h3><p>Marking a lesson “Completed” or “Missed” charges for it. Each
+            student's balance and debt, a monthly report, receipts.</p></li>
+          <li><h3>Homework</h3><p>Markdown and files, a marking queue, grades, sending work back
+            for another try, short quizzes, due-date reminders.</p></li>
+          <li><h3>Calls</h3><p>Built-in video calls with a room for each student and group, or an
+            outside link: Telemost, Zoom and others.</p></li>
+          <li><h3>Whiteboards and textbooks</h3><p>Excalidraw boards you draw on together with
+            the student; one button puts homework on the board. Textbook pages go into homework
+            and onto boards.</p></li>
+          <li><h3>Notifications</h3><p>Telegram, VK, MAX and the browser. Through the bot you can
+            mark a lesson, answer a request to move it, record a payment.</p></li>
+          <li><h3>AI assistant</h3><p>Optional: drafts of homework and feedback with Claude,
+            Gemini, DeepSeek, OpenRouter or a local model. The portal works fine without it.</p></li>
+          <li><h3>Student account</h3><p>The next lesson with a “Join lesson” button, homework
+            with due dates, balance, timetable and boards.</p></li>
+        </ul>
+        <div class="gallery">
+          <figure>
+            <img src="../screens/schedule.png" width="1440" height="1000" loading="lazy"
+              alt="A week's timetable with individual and group lessons">
+            <figcaption>Timetable</figcaption>
+          </figure>
+          <figure>
+            <img src="../screens/homework-review.png" width="1440" height="1000" loading="lazy"
+              alt="Marking homework: the student's answer, a grade and a comment">
+            <figcaption>Marking work</figcaption>
+          </figure>
+          <figure>
+            <img src="../screens/cabinet-home.png" width="1440" height="1000" loading="lazy"
+              alt="The student's account: the next lesson, homework and balance">
+            <figcaption>Student account</figcaption>
+          </figure>
+          <figure class="phone">
+            <img src="../screens/teacher-mobile.png" width="390" height="844" loading="lazy"
+              alt="The teacher's day on a phone">
+            <figcaption>On a phone</figcaption>
+          </figure>
+        </div>
+        <p>Screenshots show the Russian interface; the portal also speaks English.</p>
+      </div>
+    </section>
+
+    <section class="privacy" aria-labelledby="data">
+      <div class="wrap">
+        <h2 id="data">Your server, your data</h2>
+        <ul class="cards">
+          <li><h3>It all stays with you</h3><p>The portal runs on your server, computer or NAS.
+            Students' data never leaves it: only messages to the messengers you connect and —
+            when the teacher asks — texts for the AI assistant go out.</p></li>
+          <li><h3>Nightly backups</h3><p>And one at the press of a button. Each backup is checked
+            right after it is made; you restore from the interface.</p></li>
+          <li><h3>Encrypted off-server copies</h3><p>Backups go to the teacher's Google Drive
+            encrypted with a key the installer created.</p></li>
+          <li><h3>Everyone sees their own</h3><p>A student sees only their own things. The
+            administrator account is technical and cannot see students' data. Access from the
+            internet is HTTPS only.</p></li>
+        </ul>
+      </div>
+    </section>
+
+    <section aria-labelledby="install">
+      <div class="wrap">
+        <h2 id="install">Install in three steps</h2>
+        <ol class="steps">
+          <li><div><h3>Prepare a server</h3><p>Linux with Docker and Docker Compose v2. Point a
+            domain at it: calls and students outside your network need HTTPS.</p></div></li>
+          <li><div><h3>Run one command</h3><p>The installer asks for the domain, calls and the
+            backup key, writes the settings and starts the portal from ready-made images.</p>
+            <pre><code>curl -fsSL https://raw.githubusercontent.com/verhoturkin/teacher-box/main/scripts/install.sh | sudo bash</code></pre></div></li>
+          <li><div><h3>Sign in</h3><p>The installer prints the address, login, password and backup
+            key — keep the key in a password manager. Open the address and follow the setup
+            wizard.</p></div></li>
+        </ol>
+        <p>Without the installer, on a NAS or behind your own proxy — the
+          <a href="https://github.com/verhoturkin/teacher-box/wiki/Install" hreflang="ru">Install</a>
+          wiki page (in Russian).</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <ul>
+        <li><a href="https://github.com/verhoturkin/teacher-box/wiki" hreflang="ru">Wiki (in Russian)</a></li>
+        <li><a href="https://github.com/verhoturkin/teacher-box/releases">Releases</a></li>
+        <li><a href="https://github.com/verhoturkin/teacher-box">Repository</a></li>
+      </ul>
+      <p>All names, contacts, lessons and payments in the screenshots are made up.</p>
+    </div>
+  </footer>
+</body>
+</html>
