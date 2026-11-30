@@ -5,8 +5,10 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.awaitility.Awaitility.await;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -134,7 +136,7 @@ class DriveIntegrationTest {
                 .getResponse().getContentAsString().replaceAll(".*\"name\":\"([^\"]+)\".*", "$1");
 
         await().atMost(Duration.ofSeconds(10)).untilAsserted(() ->
-                verify(api).upload(eq("access"), eq("folder-1"), eq(backups.file(name))));
+                verify(api).upload(eq("access"), eq("folder-1"), argThat(full -> full.getFileName().toString().equals(name))));
         await().atMost(Duration.ofSeconds(10)).untilAsserted(() ->
                 assertThat(mvc.get().uri(URI).with(TestUsers.teacher(TEACHER))).bodyJson()
                         .extractingPath("$.lastUploadName").isEqualTo(name));
@@ -155,6 +157,9 @@ class DriveIntegrationTest {
                 assertThat(backups.list()).extracting(BackupService.BackupInfo::name).contains(name));
         assertThat(mvc.post().uri(URI + "/uploads/" + name).with(TestUsers.teacher(TEACHER)))
                 .hasStatus(HttpStatus.ACCEPTED);
+        // the upload has read the backup: on Windows an open file cannot be deleted by the clean-up
+        await().atMost(Duration.ofSeconds(10)).untilAsserted(() ->
+                verify(api, times(2)).upload(eq("access"), eq("folder-1"), any()));
         Files.delete(archive);
     }
 
@@ -177,7 +182,7 @@ class DriveIntegrationTest {
                 .getResponse().getContentAsString().replaceAll(".*\"name\":\"([^\"]+)\".*", "$1");
 
         await().atMost(Duration.ofSeconds(10)).untilAsserted(() ->
-                verify(api).upload(eq("access"), eq("folder-1"), eq(backups.file(name))));
+                verify(api).upload(eq("access"), eq("folder-1"), argThat(full -> full.getFileName().toString().equals(name))));
         await().atMost(Duration.ofSeconds(10)).untilAsserted(() ->
                 assertThat(mvc.get().uri(adminUri).with(TestUsers.admin(TEACHER))).bodyJson()
                         .extractingPath("$.lastUploadName").isEqualTo(name));
@@ -198,6 +203,9 @@ class DriveIntegrationTest {
                 assertThat(backups.list()).extracting(BackupService.BackupInfo::name).contains(name));
         assertThat(mvc.post().uri(adminUri + "/uploads/" + name).with(TestUsers.admin(TEACHER)))
                 .hasStatus(HttpStatus.ACCEPTED);
+        // the upload has read the backup: on Windows an open file cannot be deleted by the clean-up
+        await().atMost(Duration.ofSeconds(10)).untilAsserted(() ->
+                verify(api, times(2)).upload(eq("access"), eq("folder-1"), any()));
         Files.delete(archive);
     }
 

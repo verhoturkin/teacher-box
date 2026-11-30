@@ -2,22 +2,29 @@ package ru.teacherbox.platform.backup;
 
 import java.io.BufferedWriter;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.io.OutputStreamWriter;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.security.DigestInputStream;
+import java.security.DigestOutputStream;
+import java.security.MessageDigest;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.format.DateTimeFormatter;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Properties;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import java.util.function.ToLongFunction;
@@ -57,6 +64,8 @@ public class BackupService {
     private final JdbcClient jdbc;
     private final Path dataDir;
     private final Path backupDir;
+    /** The file store of the backups: {@code blobs/<sha256>}, one file for every copy that lists it. */
+    private final Path blobDir;
     /** Read on every use: the administrator changes the days kept without a restart (ADR-0056). */
     private final Supplier<BackupProperties> properties;
     private final InstanceTimeZone timeZone;
@@ -79,6 +88,7 @@ public class BackupService {
         this.jdbc = jdbc;
         this.dataDir = dataDir;
         this.backupDir = dataDir.resolve("backups");
+        this.blobDir = backupDir.resolve("blobs");
         this.properties = properties;
         this.timeZone = timeZone;
         this.appVersion = appVersion;
@@ -94,26 +104,30 @@ public class BackupService {
     }
 
     /**
-     * Writes a new backup and deletes the ones older than {@link BackupProperties#keepDays()}.
+     * Writes a new backup and deletes the ones older than {@link BackupProperties#keepDays()}. Files new
+     * to the store go to {@code blobs/} first; the archive, moved into place last, lists them (ADR-0075).
      *
-     * @throws BusinessRuleException {@code backup.no-space} if the free disk space is below the size of
-     *                               the last backup: the new one would most likely not fit
+     * @throws BusinessRuleException {@code backup.no-space} if the free disk space is below the last dump
+     *                               plus the files not yet in the store: the new one would most likely not fit
      */
     public synchronized BackupInfo create(BackupKind kind) {
         Instant now = clock.instant();
         try {
-            Files.createDirectories(backupDir);
-            requireSpace();
-            Path target = uniqueTarget(now);
-            Path partial = backupDir.resolve(target.getFileName() + ".part");
+            Files.createDirectories(blobDir);
+            // a crash between the blobs and the archive leaves blobs no copy lists
+            collectGarbage();
             // the files left out are found before the dump, so that it cannot refer to them
             List<BackupExclusions> excluded = exclusions.get();
-            Set<String> skippedFiles = skippedFiles(excluded);
+            Map<String, Path> files = files(skippedFiles(excluded));
+            Map<String, String> known = knownHashes(files);
+            requireSpace(files, known);
+            Path target = uniqueTarget(now);
+            Path partial = backupDir.resolve(target.getFileName() + ".part");
             try (ZipOutputStream zip = new ZipOutputStream(Files.newOutputStream(partial))) {
                 writeManifest(zip, now, kind);
-                writeDatabase(zip, new BackupDump(excluded.stream()
+                String dumpHash = writeDatabase(zip, new BackupDump(excluded.stream()
                         .flatMap(module -> module.tables().stream()).toList()));
-                writeFiles(zip, skippedFiles);
+                writeChecksums(zip, dumpHash, files, known);
             } catch (IOException | RuntimeException e) {
                 Files.deleteIfExists(partial);
                 throw e;
@@ -129,18 +143,22 @@ public class BackupService {
         }
     }
 
-    /** A backup is about as big as the last one: refuse before a half-written {@code .part} fills the disk. */
-    private void requireSpace() {
-        Optional<BackupInfo> last = list().stream().findFirst();
-        if (last.isEmpty()) {
-            return;
+    /**
+     * A backup takes about the last dump plus the files new to the store: refuse before a half-written
+     * {@code .part} fills the disk.
+     */
+    private void requireSpace(Map<String, Path> files, Map<String, String> known) throws IOException {
+        long needed = list().stream().findFirst().map(BackupInfo::size).orElse(0L);
+        for (Map.Entry<String, Path> file : files.entrySet()) {
+            if (!known.containsKey(file.getKey())) {
+                needed += Files.size(file.getValue());
+            }
         }
-        long needed = last.get().size();
         long free = freeSpace.applyAsLong(backupDir);
         if (free < needed) {
-            log.warn("Backup not created: {} bytes free, the last backup has {}", free, needed);
+            log.warn("Backup not created: {} bytes free, {} needed", free, needed);
             throw new BusinessRuleException("backup.no-space",
-                    "Not enough free disk space for a backup: " + free + " bytes free, the last backup has " + needed,
+                    "Not enough free disk space for a backup: " + free + " bytes free, " + needed + " needed",
                     Map.of("free", free, "needed", needed));
         }
     }
@@ -176,9 +194,22 @@ public class BackupService {
         return info(file(name));
     }
 
-    public void delete(String name) {
+    public synchronized void delete(String name) {
         try {
             Files.delete(file(name));
+            collectGarbage();
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    /**
+     * Streams the full, self-contained form of a backup ({@code files/} inside): a download for a move to
+     * another server, restorable without this server's store.
+     */
+    public void writeFull(String name, OutputStream out) {
+        try {
+            BackupArchive.writeFull(file(name), blobDir, out);
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
@@ -278,11 +309,17 @@ public class BackupService {
         return paths;
     }
 
-    /** Streams the H2 {@code SCRIPT} result (one SQL statement per row) into the archive. */
-    private void writeDatabase(ZipOutputStream zip, BackupDump dump) throws IOException {
+    /**
+     * Streams the H2 {@code SCRIPT} result (one SQL statement per row) into the archive.
+     *
+     * @return SHA-256 of the dump
+     */
+    private String writeDatabase(ZipOutputStream zip, BackupDump dump) throws IOException {
         zip.putNextEntry(new ZipEntry(BackupArchive.DATABASE));
+        MessageDigest digest = BackupArchive.sha256();
         // Not closed on purpose: that would close the zip stream; flushed before the entry ends.
-        BufferedWriter writer = new BufferedWriter(new OutputStreamWriter(zip, StandardCharsets.UTF_8));
+        BufferedWriter writer = new BufferedWriter(new OutputStreamWriter(new DigestOutputStream(zip, digest),
+                StandardCharsets.UTF_8));
         jdbc.sql("SCRIPT").query((java.sql.ResultSet rs) -> {
             try {
                 String row = rs.getString(1);
@@ -296,25 +333,113 @@ public class BackupService {
         });
         writer.flush();
         zip.closeEntry();
+        return BackupArchive.hex(digest);
     }
 
-    private void writeFiles(ZipOutputStream zip, Set<String> skipped) throws IOException {
+    /** The files of the copy by their entry name ({@code files/<path>}), sorted. */
+    private Map<String, Path> files(Set<String> skipped) throws IOException {
         Path files = dataDir.resolve("files");
+        Map<String, Path> found = new TreeMap<>();
         if (!Files.isDirectory(files)) {
+            return found;
+        }
+        try (Stream<Path> tree = Files.walk(files)) {
+            tree.filter(Files::isRegularFile).forEach(file -> {
+                String relative = files.relativize(file).toString().replace('\\', '/');
+                if (!skipped.contains(relative)) {
+                    found.put(BackupArchive.FILES + relative, file);
+                }
+            });
+        }
+        return found;
+    }
+
+    /**
+     * Hashes without reading the files again: {@code FileStorage} files never change, so a path the last
+     * copy lists with a blob of the same size has that blob's hash.
+     */
+    private Map<String, String> knownHashes(Map<String, Path> files) throws IOException {
+        Map<String, String> known = new HashMap<>();
+        Optional<BackupInfo> last = list().stream().findFirst();
+        if (last.isEmpty()) {
+            return known;
+        }
+        for (Map.Entry<String, String> listed : BackupArchive.listedFiles(backupDir.resolve(last.get().name()))
+                .entrySet()) {
+            Path file = files.get(listed.getKey());
+            Path blob = blobDir.resolve(listed.getValue());
+            if (file != null && Files.isRegularFile(blob) && Files.size(blob) == Files.size(file)) {
+                known.put(listed.getKey(), listed.getValue());
+            }
+        }
+        return known;
+    }
+
+    /** Puts the files new to the store into {@code blobs/} and lists the dump and every file. */
+    private void writeChecksums(ZipOutputStream zip, String dumpHash, Map<String, Path> files,
+            Map<String, String> known) throws IOException {
+        StringBuilder lines = new StringBuilder(dumpHash + "  " + BackupArchive.DATABASE + "\n");
+        for (Map.Entry<String, Path> file : files.entrySet()) {
+            String hash = known.containsKey(file.getKey()) ? known.get(file.getKey()) : store(file.getValue());
+            lines.append(hash).append("  ").append(file.getKey()).append('\n');
+        }
+        zip.putNextEntry(new ZipEntry(BackupArchive.CHECKSUMS));
+        zip.write(lines.toString().getBytes(StandardCharsets.UTF_8));
+        zip.closeEntry();
+    }
+
+    /** Hashes the file while copying it into the store; a blob already there is kept. */
+    private String store(Path file) throws IOException {
+        MessageDigest digest = BackupArchive.sha256();
+        Path partial = Files.createTempFile(blobDir, "blob-", ".part");
+        try (InputStream in = new DigestInputStream(Files.newInputStream(file), digest)) {
+            Files.copy(in, partial, StandardCopyOption.REPLACE_EXISTING);
+        }
+        String hash = BackupArchive.hex(digest);
+        Path blob = blobDir.resolve(hash);
+        if (Files.exists(blob)) {
+            Files.delete(partial);
+        } else {
+            Files.move(partial, blob, StandardCopyOption.ATOMIC_MOVE);
+        }
+        return hash;
+    }
+
+    /**
+     * Deletes the blobs no backup in {@code backups/} and no archive waiting in {@code restore/} lists, and
+     * the {@code *.part} left by a failed backup. Runs under the lock of {@link #create(BackupKind)}.
+     */
+    private void collectGarbage() throws IOException {
+        if (!Files.isDirectory(blobDir)) {
             return;
         }
-        List<Path> regularFiles;
-        try (Stream<Path> tree = Files.walk(files)) {
-            regularFiles = tree.filter(Files::isRegularFile).sorted().toList();
+        Set<String> listed = new HashSet<>();
+        Stream.concat(archives(backupDir).filter(file -> BackupArchive.isValidName(file.getFileName().toString())),
+                archives(dataDir.resolve("restore")))
+                .forEach(archive -> listed.addAll(BackupArchive.listedFiles(archive).values()));
+        List<Path> garbage;
+        try (Stream<Path> blobs = Files.list(blobDir); Stream<Path> backups = Files.list(backupDir)) {
+            garbage = Stream.concat(blobs.filter(blob -> !listed.contains(blob.getFileName().toString())),
+                    backups.filter(file -> file.getFileName().toString().endsWith(".part"))).toList();
         }
-        for (Path file : regularFiles) {
-            String relative = files.relativize(file).toString().replace('\\', '/');
-            if (skipped.contains(relative)) {
-                continue;
-            }
-            zip.putNextEntry(new ZipEntry(BackupArchive.FILES + relative));
-            Files.copy(file, zip);
-            zip.closeEntry();
+        for (Path file : garbage) {
+            Files.deleteIfExists(file);
+        }
+        if (!garbage.isEmpty()) {
+            log.info("{} blobs and partial files no backup lists deleted", garbage.size());
+        }
+    }
+
+    /** The {@code .zip} files directly in a directory. */
+    private static Stream<Path> archives(Path directory) {
+        if (!Files.isDirectory(directory)) {
+            return Stream.empty();
+        }
+        try (Stream<Path> files = Files.list(directory)) {
+            return files.filter(file -> Files.isRegularFile(file) && file.getFileName().toString().endsWith(".zip"))
+                    .toList().stream();
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
         }
     }
 
@@ -327,6 +452,7 @@ public class BackupService {
                 log.info("Old backup {} deleted", backup.name());
             }
         }
+        collectGarbage();
     }
 
     private static BackupInfo info(Path file) {

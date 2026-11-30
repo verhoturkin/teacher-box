@@ -3,10 +3,7 @@ package ru.teacherbox.platform.backup.web;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
-import java.nio.file.Path;
 import java.util.List;
-import org.springframework.core.io.FileSystemResource;
-import org.springframework.core.io.Resource;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -20,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
 import ru.teacherbox.platform.backup.BackupService;
 import ru.teacherbox.platform.backup.BackupService.BackupInfo;
 import ru.teacherbox.platform.backup.RestoreService;
@@ -57,13 +55,13 @@ class BackupController {
     }
 
     @GetMapping("/{name}")
-    ResponseEntity<Resource> download(@PathVariable String name) {
-        Path file = backups.file(name);
+    ResponseEntity<StreamingResponseBody> download(@PathVariable String name) {
+        backups.file(name);
         return ResponseEntity.ok()
                 .contentType(MediaType.parseMediaType("application/zip"))
                 .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment().filename(name).build().toString())
                 .header(HttpHeaders.CACHE_CONTROL, "no-store")
-                .body(new FileSystemResource(file));
+                .body(out -> backups.writeFull(name, out));
     }
 
     @PostMapping("/{name}/restore")

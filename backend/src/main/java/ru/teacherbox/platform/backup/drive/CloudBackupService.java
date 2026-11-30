@@ -1,6 +1,11 @@
 package ru.teacherbox.platform.backup.drive;
 
+import java.io.IOException;
+import java.io.OutputStream;
+import java.io.UncheckedIOException;
 import java.net.URI;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.security.SecureRandom;
 import java.time.Clock;
 import java.time.Duration;
@@ -286,7 +291,7 @@ public class CloudBackupService implements AutoCloseable {
                 return;
             }
             String folderId = withToken(connection, token -> folder(token, connection));
-            withToken(connection, token -> api.upload(token, folderId, backups.file(name)));
+            uploadFull(connection, folderId, name);
             store.update(current -> current.uploaded(name, clock.instant()));
             log.info("Backup {} uploaded to Google Drive", name);
             rotate(connection, folderId);
@@ -297,6 +302,28 @@ public class CloudBackupService implements AutoCloseable {
             }
         } finally {
             running = null;
+        }
+    }
+
+    /**
+     * The Drive gets the full form ({@code files/} inside) from a temporary file under the backup's name.
+     * shortcut: every upload sends all the files again; 475.4 uploads encrypted blobs, only the missing ones.
+     */
+    private void uploadFull(DriveConnection connection, String folderId, String name) {
+        try {
+            Path directory = Files.createTempDirectory("teacherbox-upload");
+            Path full = directory.resolve(name);
+            try {
+                try (OutputStream out = Files.newOutputStream(full)) {
+                    backups.writeFull(name, out);
+                }
+                withToken(connection, token -> api.upload(token, folderId, full));
+            } finally {
+                Files.deleteIfExists(full);
+                Files.delete(directory);
+            }
+        } catch (IOException | UncheckedIOException e) {
+            throw new DriveException("Backup " + name + " could not be prepared: " + e.getMessage());
         }
     }
 

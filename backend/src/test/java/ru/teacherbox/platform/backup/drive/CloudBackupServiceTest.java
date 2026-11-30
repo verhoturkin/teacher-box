@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doThrow;
@@ -143,7 +144,7 @@ class CloudBackupServiceTest {
 
         drive.on(new BackupCreated(info(B3), BackupKind.SCHEDULED));
 
-        verify(api).upload("access", "folder-1", file);
+        verify(api).upload(eq("access"), eq("folder-1"), argThat(full -> full.getFileName().toString().equals(B3)));
         verify(api).delete("access", "1");
         verify(api, never()).delete("access", "2");
         verify(api, never()).delete("access", "x");
@@ -243,7 +244,7 @@ class CloudBackupServiceTest {
     void aBackupGoneBeforeItsUploadIsShownAsAnError() {
         connect();
         when(api.folderExists("access", "folder-1")).thenReturn(true);
-        when(backups.file(B1)).thenThrow(new NotFoundException("backup.not-found", "Backup not found"));
+        doThrow(new NotFoundException("backup.not-found", "Backup not found")).when(backups).writeFull(eq(B1), any());
 
         drive.upload(B1, false);
 

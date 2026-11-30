@@ -15,11 +15,12 @@ import java.sql.SQLException;
 import java.time.Instant;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Properties;
 import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
-import java.util.zip.ZipInputStream;
+import java.util.zip.ZipFile;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -121,30 +122,32 @@ public class PendingRestore implements ApplicationListener<ApplicationEnvironmen
         }
     }
 
+    /** Every file the archive lists comes from its entry or, in a copy of the server, from the store. */
     private static void extract(Path archive, Path dataDir, String url, String user, String password)
             throws IOException, SQLException {
         Path files = dataDir.resolve("files");
+        Path blobs = dataDir.resolve("backups").resolve("blobs");
         Path script = Files.createTempFile("teacherbox-restore", ".sql");
-        boolean hasDatabase = false;
         try {
-            try (ZipInputStream zip = new ZipInputStream(Files.newInputStream(archive))) {
-                for (ZipEntry entry = zip.getNextEntry(); entry != null; entry = zip.getNextEntry()) {
-                    if (entry.isDirectory()) {
+            try (ZipFile zip = new ZipFile(archive.toFile())) {
+                ZipEntry database = zip.getEntry(BackupArchive.DATABASE);
+                if (database == null) {
+                    throw new IllegalStateException("The archive has no " + BackupArchive.DATABASE);
+                }
+                try (InputStream in = zip.getInputStream(database)) {
+                    copy(in, script);
+                }
+                for (Map.Entry<String, String> file : BackupArchive.checksums(zip).entrySet()) {
+                    if (!file.getKey().startsWith(BackupArchive.FILES)) {
                         continue;
                     }
-                    if (entry.getName().equals(BackupArchive.DATABASE)) {
-                        Files.copy(zip, script, StandardCopyOption.REPLACE_EXISTING);
-                        hasDatabase = true;
-                    } else if (entry.getName().startsWith(BackupArchive.FILES)) {
-                        Path target = BackupArchive.safeResolve(files,
-                                entry.getName().substring(BackupArchive.FILES.length()));
-                        Files.createDirectories(target.getParent());
-                        copy(zip, target);
+                    Path target = BackupArchive.safeResolve(files,
+                            file.getKey().substring(BackupArchive.FILES.length()));
+                    Files.createDirectories(target.getParent());
+                    try (InputStream in = BackupArchive.open(zip, blobs, file.getKey(), file.getValue())) {
+                        copy(in, target);
                     }
                 }
-            }
-            if (!hasDatabase) {
-                throw new IllegalStateException("The archive has no " + BackupArchive.DATABASE);
             }
             try (Connection connection = DriverManager.getConnection(url, user, password);
                     PreparedStatement statement = connection.prepareStatement("RUNSCRIPT FROM ?")) {

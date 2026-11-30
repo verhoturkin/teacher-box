@@ -87,7 +87,7 @@ format change for all of it (`BackupArchive.FORMAT` = 2).
 
 - [x] 475.1 ADR of format 2: the file store, the manifest, verification, encryption; how a copy
   downloaded for a move to another server stays self-contained (ADR-0075) — *complex*
-- [ ] 475.2 **B** Files once (ADR-0075 §1): `backups/blobs/<sha256>`, written before the archive;
+- [x] 475.2 **B** Files once (ADR-0075 §1): `backups/blobs/<sha256>`, written before the archive;
   the archive holds `database.sql` and `checksums.sha256`; garbage collection of blobs no copy in
   `backups/` or archive in `restore/` lists; `backup.no-space` counts the new files; the download
   streams the full form (`files/` inside); `PendingRestore` takes a file from the archive or the

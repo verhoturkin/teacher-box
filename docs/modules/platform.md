@@ -49,7 +49,10 @@ guide for people — [`docs/operations.md`](../operations.md) (Russian).
   Address changes by admin are audited.
 - `backup/` — scheduled backups (`TEACHERBOX_BACKUP_CRON`; backups of every kind older than
   `TEACHERBOX_BACKUP_KEEP_DAYS`, 14 by default, are deleted after a new one; a new backup is refused
-  with `backup.no-space` when the free space is below the size of the last one), download,
+  with `backup.no-space` when the free space is below the last archive plus the files not yet in
+  the store; format 2, ADR-0075: files once in `backups/blobs/<sha256>`, the archive holds
+  `database.sql` and `checksums.sha256`, garbage collection of blobs no backup or waiting restore
+  lists), download (the full form with `files/`),
   restore via restart (check archive → backup current → put into `restore/` → exit → apply before
   DB opens → module migrations; `TEACHERBOX_BACKUP_RESTART`; after a start `RestoreLeftovers`
   deletes `restore/previous-*` and `restore/applied/*` older than `TEACHERBOX_BACKUP_KEEP_DAYS`,

@@ -146,7 +146,7 @@ class RestoreIntegrationTest {
         Path newer = archive("teacherbox-20990101-000000-000.zip",
                 Map.of(BackupArchive.MANIFEST, "format=1\nversion=99.0.0\n", BackupArchive.DATABASE, "select 1;"));
         Path future = archive("teacherbox-20990102-000000-000.zip",
-                Map.of(BackupArchive.MANIFEST, "format=2\n", BackupArchive.DATABASE, "select 1;"));
+                Map.of(BackupArchive.MANIFEST, "format=3\n", BackupArchive.DATABASE, "select 1;"));
         Path noDatabase = archive("teacherbox-20990103-000000-000.zip", Map.of(BackupArchive.MANIFEST, "format=1\n"));
         Path garbage = archive("teacherbox-20990104-000000-000.zip",
                 Map.of(BackupArchive.MANIFEST, "format=first\n", BackupArchive.DATABASE, "select 1;"));
