@@ -179,7 +179,10 @@ createServer(handle).listen(PORT, () => {
 });
 if (process.env.PUSH_PFX) {
   const port = Number(process.env.PUSH_PORT ?? 8443);
-  const tls = { pfx: readFileSync(process.env.PUSH_PFX), passphrase: process.env.PUSH_PFX_PASSWORD };
+  const tls = {
+    pfx: readFileSync(process.env.PUSH_PFX),
+    passphrase: process.env.PUSH_PFX_PASSWORD,
+  };
   createHttpsServer(tls, handle).listen(port, () => {
     console.log(`Web push endpoints on https port ${port}`);
   });
