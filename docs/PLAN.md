@@ -150,7 +150,7 @@ Today 147 Markdown files, ~1.27 MB outside `docs/archive/` and the vendored skil
 - [x] 477.5 Wiki for a newcomer: «Установка», «Обновление», «Резервная копия» read end to end on a
   clean machine; README brought up to date for 1.0.0 (features as they are now, install with the
   generated backup key, update, backups in format 2, retention, FAQ, screenshots via
-  `scripts/readme-screenshots.mjs`; server requirements get their numbers in 479.4); «Обновление»
+  `scripts/readme-screenshots.mjs`; server requirements get their numbers in 479.5); «Обновление»
   says how a 0.x instance moves to 1.0.0 after the V1 restart and loses the 0.47.1 note; delete
   `docs/docs-audit.md` — *simple*
 - [x] 477.6 Design of the presentation site (Russian and English): one page per language — what
@@ -217,7 +217,12 @@ container (no new npm dependency), scripts in `load/`.
   and size, the size of 15 kept copies, restore downtime), linked from the PR; fix the bottlenecks
   found (indexes, N+1, pool and heap sizes, the uncached LiveKit calls poll) with tests —
   *complex*
-- [ ] 479.4 Minimum and recommended server and disk in wiki «Установка» and `operations.md` from
+- [ ] 479.4 **B** Close the open items of `load/report.md` §6: a new ADR amending ADR-0075 — after a
+  backup check only the blobs this copy added (stored ones were checked when written), the full
+  check stays before a restore; the backup and restore requests outlive nginx's 180 s; nginx 1 CPU;
+  re-run S5a on the default limits and S1/S5a on 2 CPU / 768m and 1 CPU / 768m, update the report
+  §4–§7 with a minimum; tests — *complex*
+- [ ] 479.5 Minimum and recommended server and disk in wiki «Установка» and `operations.md` from
   `load/report.md`; `./scripts/verify.sh` stays without load tests (run by hand before a
   release) — *simple*
 
