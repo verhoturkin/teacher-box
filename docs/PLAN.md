@@ -222,7 +222,7 @@ container (no new npm dependency), scripts in `load/`.
   check stays before a restore; the backup and restore requests outlive nginx's 180 s; nginx 1 CPU;
   re-run S5a on the default limits and S1/S5a on 2 CPU / 768m and 1 CPU / 768m, update the report
   §4–§7 with a minimum; tests — *complex*
-- [ ] 479.5 Minimum and recommended server and disk in wiki «Установка» and `operations.md` from
+- [x] 479.5 Minimum and recommended server and disk in wiki «Установка» and `operations.md` from
   `load/report.md`; `./scripts/verify.sh` stays without load tests (run by hand before a
   release) — *simple*
 
