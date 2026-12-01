@@ -453,6 +453,11 @@ installer_dry_run() {
         grep -qF "$line" "$tmp/config.yaml" || { echo "missing in the configuration: $line"; return 1; }
     done
     TEACHERBOX_DIR="$tmp/opt" bash "$tmp/bin/teacherbox" help | grep -q "teacherbox reset" || return 1
+    # A domain without Caddy: the address is https://<domain>, the "https" profile is off, the port stays on the loopback.
+    bash scripts/install.sh --yes --no-start --source "$ROOT" --dir "$tmp/own" --bin "$tmp/bin"         --domain school.example.com --no-caddy --no-calls || return 1
+    for line in TEACHERBOX_DOMAIN=school.example.com TEACHERBOX_HTTP_PORT=127.0.0.1:8080 COMPOSE_PROFILES=; do
+        grep -qx "$line" "$tmp/own/.env" || { echo "missing in the no-Caddy .env: $line"; return 1; }
+    done
     # A second run keeps the settings.
     bash scripts/install.sh --yes --no-start --source "$ROOT" --dir "$tmp/opt" --bin "$tmp/bin" --no-calls || return 1
     grep -qx COMPOSE_PROFILES=https,calls "$env" || { echo ".env was rewritten"; return 1; }

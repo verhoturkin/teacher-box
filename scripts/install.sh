@@ -11,6 +11,7 @@
 #
 # Options (all optional; without a terminal or with --yes the defaults are used):
 #   --domain NAME      domain for HTTPS through the built-in Caddy (empty: plain HTTP on port 8080)
+#   --no-caddy         with a domain: no built-in Caddy, HTTPS is done by your own proxy (nginx, Traefik ...)
 #   --port PORT        host port of the portal (default 8080; with a domain only on 127.0.0.1)
 #   --calls | --no-calls   built-in calls (LiveKit), on by default
 #   --version TAG      image version (default latest)
@@ -34,6 +35,7 @@ domain=""
 domain_set=false
 port=""
 calls=""
+caddy=""
 version=""
 start=true
 pull=true
@@ -58,6 +60,7 @@ while [ $# -gt 0 ]; do
     case "$1" in
         --domain) domain="${2:-}"; domain_set=true; shift ;;
         --port) port="${2:-}"; shift ;;
+        --no-caddy) caddy=no ;;
         --calls) calls=yes ;;
         --no-calls) calls=no ;;
         --version) version="${2:-}"; shift ;;
@@ -206,6 +209,13 @@ else
     domain="${domain#http://}"
     domain="${domain#https://}"
     domain="${domain%%/*}"
+    if [ -n "$domain" ] && [ -z "$caddy" ]; then
+        if confirm "Получить сертификат встроенным Caddy (нет — HTTPS делает ваш прокси: nginx, Traefik…)?" y; then
+            caddy=yes
+        else
+            caddy=no
+        fi
+    fi
     if [ -z "$calls" ]; then
         if confirm "Включить звонки в портале (нужны открытые UDP-порты)?" y; then calls=yes; else calls=no; fi
     fi
@@ -215,8 +225,13 @@ else
     profiles=""
     if [ -n "$domain" ]; then
         set_env "$env_file" TEACHERBOX_DOMAIN "$domain"
-        set_env "$env_file" TEACHERBOX_HTTP_PORT "127.0.0.1:${port:-8080}"
-        profiles="https"
+        if [ "$caddy" = no ]; then
+            # Your proxy usually runs on this server; --port 8080 publishes the portal for a proxy elsewhere.
+            set_env "$env_file" TEACHERBOX_HTTP_PORT "${port:-127.0.0.1:8080}"
+        else
+            set_env "$env_file" TEACHERBOX_HTTP_PORT "127.0.0.1:${port:-8080}"
+            profiles="https"
+        fi
     elif [ -n "$port" ]; then
         set_env "$env_file" TEACHERBOX_HTTP_PORT "$port"
     fi
@@ -275,11 +290,11 @@ docker compose up -d --remove-orphans --wait --wait-timeout 300 ||
 
 domain="$(get_env "$env_file" TEACHERBOX_DOMAIN)"
 profiles="$(get_env "$env_file" COMPOSE_PROFILES)"
+http_port="$(get_env "$env_file" TEACHERBOX_HTTP_PORT)"
 if [ -n "$domain" ]; then
     address="https://$domain"
 else
     ip="$(hostname -I 2>/dev/null | awk '{print $1}' || true)"
-    http_port="$(get_env "$env_file" TEACHERBOX_HTTP_PORT)"
     address="http://${ip:-<адрес-сервера>}:${http_port:-8080}"
 fi
 login="$(get_env "$env_file" TEACHERBOX_IDENTITY_TEACHER_LOGIN)"
@@ -303,8 +318,17 @@ if [ "$new_key" = true ]; then
 fi
 say ""
 say "Откройте на сервере (и в файрволе облачного провайдера, если он есть) порты:"
-if [ -n "$domain" ]; then
+case ",$profiles," in
+    *,https,*) caddy=yes ;;
+    *) caddy=no ;;
+esac
+if [ -n "$domain" ] && [ "$caddy" = yes ]; then
     say "  80/tcp и 443/tcp, 443/udp — HTTPS; домен $domain должен указывать на этот сервер."
+elif [ -n "$domain" ]; then
+    upstream="${http_port:-127.0.0.1:8080}"
+    case "$upstream" in *:*) ;; *) upstream="localhost:$upstream" ;; esac
+    say "  те, что слушает ваш прокси; направьте его для $domain на http://$upstream"
+    say "  (с пропуском WebSocket — для досок и звонков)."
 else
     say "  ${http_port:-8080}/tcp — портал."
 fi
