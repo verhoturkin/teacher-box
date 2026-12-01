@@ -15,3 +15,5 @@ Screenshots live in `screens/` only — the root `README.md` links them from her
 `scripts/readme-screenshots.mjs` writes them here; the English page uses `screens/en/`, taken
 with `DEMO_LANG=en DEMO_CAPTURE_ONLY=1` after the Russian run (the demo data stays Russian).
 The folder is self-contained, so the Pages workflow (477.8) uploads `site/` as it is.
+The script takes the seven shots the site shows; the rest of the README gallery are shots of
+0.62.3 (their capture code is in `scripts/readme-screenshots.mjs` at commit `d102fa87`).

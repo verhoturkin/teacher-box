@@ -108,6 +108,314 @@ alt="Рабочий день учителя на телефоне" height="360" 
 «Занятие» — после урока отметьте «Проведено» или «Пропуск». Подробнее —
 [Первые шаги](https://github.com/verhoturkin/teacher-box/wiki/First-steps).
 
+## Скриншоты
+
+Снимки сделаны на версии 0.62.3. Все имена, контакты, занятия и оплаты на снимках вымышлены.
+
+На демонстрационном портале — двенадцать учеников, четыре группы, курсы, индивидуальные и групповые
+занятия, планы уроков, работы на проверке и доработке, мини-тест, оплаты и долги, совместные
+доски, учебники, кабинет родителя и страница администратора.
+
+<details>
+<summary><b>Кабинет учителя · занятия и ученики</b></summary>
+
+<table>
+<tr>
+<td width="50%" align="center">
+<a href="site/screens/home.png">
+<img src="site/screens/home.png"
+alt="Рабочий день: ближайшее занятие и задачи учителя" loading="lazy">
+</a><br><sub>Рабочий день: ближайшее занятие и задачи учителя</sub>
+</td>
+<td width="50%" align="center">
+<a href="site/screens/schedule.png">
+<img src="site/screens/schedule.png"
+alt="Расписание: индивидуальные и групповые занятия" loading="lazy">
+</a><br><sub>Расписание: индивидуальные и групповые занятия</sub>
+</td>
+</tr>
+<tr>
+<td width="50%" align="center">
+<a href="site/screens/students.png">
+<img src="site/screens/students.png"
+alt="Ученики и группы" loading="lazy">
+</a><br><sub>Ученики и группы</sub>
+</td>
+<td width="50%" align="center">
+<a href="site/screens/student-profile.png">
+<img src="site/screens/student-profile.png"
+alt="Карточка ученика: занятия, задания и баланс" loading="lazy">
+</a><br><sub>Карточка ученика: занятия, задания и баланс</sub>
+</td>
+</tr>
+<tr>
+<td width="50%" align="center">
+<a href="site/screens/groups.png">
+<img src="site/screens/groups.png"
+alt="Группа: состав и общие занятия" loading="lazy">
+</a><br><sub>Группа: состав и общие занятия</sub>
+</td>
+<td width="50%" align="center">
+<a href="site/screens/student-summary.png">
+<img src="site/screens/student-summary.png"
+alt="Итоги за период по ученику: занятия и задания" loading="lazy">
+</a><br><sub>Итоги за период по ученику: занятия и задания</sub>
+</td>
+</tr>
+<tr>
+<td width="50%" align="center">
+<a href="site/screens/settings.png">
+<img src="site/screens/settings.png"
+alt="Настройки занятий, календаря и звонков" loading="lazy">
+</a><br><sub>Настройки занятий, календаря и звонков</sub>
+</td>
+<td width="50%" align="center">
+<a href="site/screens/admin-status.png">
+<img src="site/screens/admin-status.png"
+alt="Кабинет администратора: состояние портала и диагностика" loading="lazy">
+</a><br><sub>Кабинет администратора: состояние портала и диагностика</sub>
+</td>
+</tr>
+</table>
+
+</details>
+
+<details>
+<summary><b>Задания и оплаты</b></summary>
+
+<table>
+<tr>
+<td width="50%" align="center">
+<a href="site/screens/homework.png">
+<img src="site/screens/homework.png"
+alt="Задания: сроки, статусы и очередь проверки" loading="lazy">
+</a><br><sub>Задания: сроки, статусы и очередь проверки</sub>
+</td>
+<td width="50%" align="center">
+<a href="site/screens/assignment.png">
+<img src="site/screens/assignment.png"
+alt="Задание: условия, учебник и прогресс учеников" loading="lazy">
+</a><br><sub>Задание: условия, учебник и прогресс учеников</sub>
+</td>
+</tr>
+<tr>
+<td width="50%" align="center">
+<a href="site/screens/homework-review.png">
+<img src="site/screens/homework-review.png"
+alt="Проверка ответа: оценка и комментарий" loading="lazy">
+</a><br><sub>Проверка ответа: оценка и комментарий</sub>
+</td>
+<td width="50%" align="center">
+<a href="site/screens/billing.png">
+<img src="site/screens/billing.png"
+alt="Оплаты: начисления, поступления и баланс" loading="lazy">
+</a><br><sub>Оплаты: начисления, поступления и баланс</sub>
+</td>
+</tr>
+<tr>
+<td width="50%" align="center">
+<a href="site/screens/billing-report.png">
+<img src="site/screens/billing-report.png"
+alt="Отчёт по ученикам за месяц" loading="lazy">
+</a><br><sub>Отчёт по ученикам за месяц</sub>
+</td>
+<td width="50%" align="center">
+<a href="site/screens/notifications.png">
+<img src="site/screens/notifications.png"
+alt="Уведомления и сообщения ученикам" loading="lazy">
+</a><br><sub>Уведомления и сообщения ученикам</sub>
+</td>
+</tr>
+</table>
+
+</details>
+
+<details>
+<summary><b>Видеозвонки</b></summary>
+
+Звонки сняты на работающем LiveKit с отдельными сессиями учителя и учеников.
+Вместо личных камер использованы учебные демо-видеопотоки с графиками и решениями задач.
+
+<table>
+<tr>
+<td width="50%" align="center">
+<a href="site/screens/call-prejoin.png">
+<img src="site/screens/call-prejoin.png"
+alt="Перед звонком: проверка камеры и микрофона" loading="lazy">
+</a><br><sub>Перед звонком: проверка камеры и микрофона</sub>
+</td>
+<td width="50%" align="center">
+<a href="site/screens/call-individual.png">
+<img src="site/screens/call-individual.png"
+alt="Индивидуальное занятие: видео ученика и своя камера" loading="lazy">
+</a><br><sub>Индивидуальное занятие: видео ученика и своя камера</sub>
+</td>
+</tr>
+<tr>
+<td width="50%" align="center">
+<a href="site/screens/call-group.png">
+<img src="site/screens/call-group.png"
+alt="Групповое занятие: учитель и два ученика" loading="lazy">
+</a><br><sub>Групповое занятие: учитель и два ученика</sub>
+</td>
+<td width="50%" align="center">
+<a href="site/screens/call-mini.png">
+<img src="site/screens/call-mini.png"
+alt="Свёрнутый звонок во время работы на доске" loading="lazy">
+</a><br><sub>Свёрнутый звонок во время работы на доске</sub>
+</td>
+</tr>
+</table>
+
+</details>
+
+<details>
+<summary><b>Материалы, мини-тесты и настройки</b></summary>
+
+<table>
+<tr>
+<td width="50%" align="center">
+<a href="site/screens/boards.png">
+<img src="site/screens/boards.png"
+alt="Библиотека совместных и внешних досок" loading="lazy">
+</a><br><sub>Библиотека совместных и внешних досок</sub>
+</td>
+<td width="50%" align="center">
+<a href="site/screens/board-editor.png">
+<img src="site/screens/board-editor.png"
+alt="Совместная доска Excalidraw с разбором задачи" loading="lazy">
+</a><br><sub>Совместная доска Excalidraw с разбором задачи</sub>
+</td>
+</tr>
+<tr>
+<td width="50%" align="center">
+<a href="site/screens/textbooks.png">
+<img src="site/screens/textbooks.png"
+alt="Учебники и рабочие тетради" loading="lazy">
+</a><br><sub>Учебники и рабочие тетради</sub>
+</td>
+<td width="50%" align="center">
+<a href="site/screens/lesson-plans.png">
+<img src="site/screens/lesson-plans.png"
+alt="Курсы и планы уроков" loading="lazy">
+</a><br><sub>Курсы и планы уроков</sub>
+</td>
+</tr>
+<tr>
+<td width="50%" align="center">
+<a href="site/screens/lesson-plan-editor.png">
+<img src="site/screens/lesson-plan-editor.png"
+alt="Редактор плана урока с учебниками" loading="lazy">
+</a><br><sub>Редактор плана урока с учебниками</sub>
+</td>
+<td width="50%" align="center">
+<a href="site/screens/ai.png">
+<img src="site/screens/ai.png"
+alt="Настройки ИИ-помощника" loading="lazy">
+</a><br><sub>Настройки ИИ-помощника</sub>
+</td>
+</tr>
+<tr>
+<td width="50%" align="center">
+<a href="site/screens/backups.png">
+<img src="site/screens/backups.png"
+alt="Резервные копии данных портала" loading="lazy">
+</a><br><sub>Резервные копии данных портала</sub>
+</td>
+<td width="50%" align="center">
+<a href="site/screens/cabinet-quiz.png">
+<img src="site/screens/cabinet-quiz.png"
+alt="Мини-тест с выбором ответа и автоматической проверкой" loading="lazy">
+</a><br><sub>Мини-тест с выбором ответа и автоматической проверкой</sub>
+</td>
+</tr>
+</table>
+
+</details>
+
+<details>
+<summary><b>Кабинет ученика и родителя</b></summary>
+
+<table>
+<tr>
+<td width="50%" align="center">
+<a href="site/screens/cabinet-home.png">
+<img src="site/screens/cabinet-home.png"
+alt="Главная: ближайшее занятие, задания и баланс" loading="lazy">
+</a><br><sub>Главная: ближайшее занятие, задания и баланс</sub>
+</td>
+<td width="50%" align="center">
+<a href="site/screens/family-home.png">
+<img src="site/screens/family-home.png"
+alt="Кабинет родителя: расписание, задания и оплаты ребёнка" loading="lazy">
+</a><br><sub>Кабинет родителя: расписание, задания и оплаты ребёнка</sub>
+</td>
+</tr>
+<tr>
+<td width="50%" align="center">
+<a href="site/screens/cabinet-schedule.png">
+<img src="site/screens/cabinet-schedule.png"
+alt="Личное расписание ученика" loading="lazy">
+</a><br><sub>Личное расписание ученика</sub>
+</td>
+<td width="50%" align="center">
+<a href="site/screens/cabinet-homework.png">
+<img src="site/screens/cabinet-homework.png"
+alt="Задания ученика и результаты проверки" loading="lazy">
+</a><br><sub>Задания ученика и результаты проверки</sub>
+</td>
+</tr>
+<tr>
+<td width="50%" align="center">
+<a href="site/screens/cabinet-billing.png">
+<img src="site/screens/cabinet-billing.png"
+alt="История занятий и оплат" loading="lazy">
+</a><br><sub>История занятий и оплат</sub>
+</td>
+<td width="50%" align="center">
+<a href="site/screens/cabinet-materials.png">
+<img src="site/screens/cabinet-materials.png"
+alt="Доступные ученику доски и учебники" loading="lazy">
+</a><br><sub>Доступные ученику доски и учебники</sub>
+</td>
+</tr>
+<tr>
+<td width="50%" align="center">
+<a href="site/screens/cabinet-notifications.png">
+<img src="site/screens/cabinet-notifications.png"
+alt="Уведомления о заданиях, оплатах и сообщения учителя" loading="lazy">
+</a><br><sub>Уведомления о заданиях, оплатах и сообщения учителя</sub>
+</td>
+<td></td>
+</tr>
+</table>
+
+</details>
+
+<details>
+<summary><b>На телефоне</b></summary>
+
+<table>
+<tr>
+<td width="50%" align="center">
+<a href="site/screens/teacher-mobile.png">
+<img src="site/screens/teacher-mobile.png"
+alt="Рабочий день учителя на телефоне" loading="lazy">
+</a><br><sub>Рабочий день учителя на телефоне</sub>
+</td>
+<td width="50%" align="center">
+<a href="site/screens/cabinet-mobile.png">
+<img src="site/screens/cabinet-mobile.png"
+alt="Главная ученика на телефоне" loading="lazy">
+</a><br><sub>Главная ученика на телефоне</sub>
+</td>
+</tr>
+</table>
+
+</details>
+
+Повторная съёмка галереи — [инструкция](site/README.md).
+
 ## Обновление
 
 ```bash
