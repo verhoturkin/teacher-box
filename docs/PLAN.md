@@ -34,7 +34,7 @@ restore, encryption of off-server copies); stability of 1.x (upgrade from any 1.
 public `TEACHERBOX_*` variables).
 
 Order: code and schema changes first (472–475), so they land in the new `V1` scripts (476); the
-docs are cut after the code settles (477); the checks run on the finished product (478–480).
+docs are cut after the code settles (477); the checks run on the finished product (478–481).
 
 ### 472. Backlog leftovers
 
@@ -226,16 +226,30 @@ container (no new npm dependency), scripts in `load/`.
   `load/report.md`; `./scripts/verify.sh` stays without load tests (run by hand before a
   release) — *simple*
 
-### 480. Security review
+### 480. Test suite and CI speed
 
-- [ ] 480.1 `/security-review` of the branch and a pass over §4.3: every student-data endpoint
+A faster CI without losing quality: the same coverage gates, lint rules and kinds of tests.
+
+- [ ] 480.1 Audit in `docs/test-audit.md` (temporary): time per step of `ci.yml` and
+  `./scripts/verify.sh` (the latest CI runs and a local run), the slowest test classes and specs,
+  how many Spring contexts the backend tests start and why (different `@MockitoBean`, properties,
+  profiles), duplicated cases between unit, integration and E2E, steps that run without need
+  (path filters, cache misses, image builds); a ranked list of changes with the expected saving —
+  *complex*
+- [ ] 480.2 **B** **F** Do the changes the audit ranks worth it (shared contexts, merged or
+  dropped duplicates, parallel jobs, caches, path filters); the gates stay as they are; before and
+  after times in the audit; the note is deleted once its findings are in the code — *complex*
+
+### 481. Security review
+
+- [ ] 481.1 `/security-review` of the branch and a pass over §4.3: every student-data endpoint
   checks the owner and has a guardian decision, `EndpointRolesTest` complete, no personal data in
   logs, the backup key never logged or shown — *complex*
 
-### 481. Release 1.0.0
+### 482. Release 1.0.0
 
-- [ ] 481.1 ADR of 1.x stability (above) — *simple*
-- [ ] 481.2 Release by skill `release`: help, E2E, CHANGELOG summary of 1.0.0, version — *simple*
+- [ ] 482.1 ADR of 1.x stability (above) — *simple*
+- [ ] 482.2 Release by skill `release`: help, E2E, CHANGELOG summary of 1.0.0, version — *simple*
 
 ## Backlog
 
