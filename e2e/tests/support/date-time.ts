@@ -67,12 +67,21 @@ export async function enterDateTime(
   if (pick) {
     await pickDay(page, id, daysFromToday);
   }
-  for (const [selector, text] of [
+  const time = `${pad(hours)}:${pad(minutes)}`;
+  const fields = [
     ...(pick ? [] : [[`#${id}`, dayText(daysFromToday)] as const]),
-    [`#${id}-time`, `${pad(hours)}:${pad(minutes)}`] as const,
-  ]) {
-    const field = page.locator(selector);
-    await field.fill(text);
-    await field.blur();
-  }
+    [`#${id}-time`, time] as const,
+  ];
+  // A dialog that has just opened may still move the focus into the date field, and the time typed
+  // then lands there ("01.12.202607:00"): check the fields, and enter both again if one is off.
+  await expect(async () => {
+    for (const [selector, text] of fields) {
+      const field = page.locator(selector);
+      await field.fill(text);
+      await field.blur();
+    }
+    // the date is shown in the UI language's format, so only the time is compared as typed
+    await expect(page.locator(`#${id}-time`)).toHaveValue(time, { timeout: 1_000 });
+    await expect(page.locator(`#${id}`)).not.toHaveValue(/:/, { timeout: 1_000 });
+  }).toPass();
 }
