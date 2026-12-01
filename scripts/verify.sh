@@ -9,7 +9,8 @@
 #                                # + the installer checks
 #   scripts/verify.sh installer  # shellcheck of the scripts, a dry run of install.sh (ADR-0032)
 #   scripts/verify.sh e2e        # the E2E tests compile and are formatted (running them: scripts/e2e.sh)
-#   scripts/verify.sh docs       # wiki links are valid, agent configs are in sync, the stamp test
+#   scripts/verify.sh docs       # wiki links are valid, agent configs are in sync, the stamp test,
+#                                # the site's settings generator
 #   scripts/verify.sh fresh <part>  # exit 0 if <part> passed on exactly the current working tree
 #   scripts/verify.sh staged <part> # the pre-commit check of <part>: on exactly the content of the commit
 #
@@ -463,6 +464,14 @@ installer_dry_run() {
     if bash scripts/install.sh --yes --no-start --source "$ROOT" --dir "$tmp/bad" --bin "$tmp/bin" --port abc; then
         echo "an invalid port was accepted"; return 1
     fi
+    # A password given in advance (the site's settings generator) goes to .env; a short one writes nothing.
+    TEACHERBOX_IDENTITY_TEACHER_PASSWORD=Secret123 bash scripts/install.sh --yes --no-start --source "$ROOT" \
+        --dir "$tmp/pw" --bin "$tmp/bin" --no-calls || return 1
+    grep -qx TEACHERBOX_IDENTITY_TEACHER_PASSWORD=Secret123 "$tmp/pw/.env" || { echo "the password was not kept"; return 1; }
+    if TEACHERBOX_IDENTITY_TEACHER_PASSWORD=short bash scripts/install.sh --yes --no-start --source "$ROOT" \
+        --dir "$tmp/pwbad" --bin "$tmp/bin" || [ -f "$tmp/pwbad/.env" ]; then
+        echo "a short password was accepted"; return 1
+    fi
     # A second run keeps the settings.
     bash scripts/install.sh --yes --no-start --source "$ROOT" --dir "$tmp/opt" --bin "$tmp/bin" --no-calls || return 1
     grep -qx COMPOSE_PROFILES=https,calls "$env" || { echo ".env was rewritten"; return 1; }
@@ -504,6 +513,7 @@ verify_docs() {
     run docs-wiki-links "$ROOT" bash scripts/check-wiki.sh
     run docs-agent-configs "$ROOT" bash scripts/check-agents.sh
     run docs-stamp-selftest "$ROOT" stamp_selftest
+    run docs-site-generator "$ROOT" node --test scripts/site-install.test.mjs
 }
 
 # Runs the part and stamps it when it passed in full on the tree it started with.

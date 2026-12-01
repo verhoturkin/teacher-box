@@ -1,7 +1,11 @@
 # Presentation site
 
 Static pages for GitHub Pages: `index.html` (Russian, default), `en/index.html` (English) and one
-`site.css`; no framework, no build step, no JavaScript, nothing loaded from other hosts. Colours
+`site.css`; no framework, no build step, nothing loaded from other hosts. JavaScript only on the
+settings generator `install.html` / `en/install.html` (`install.js`, an ES module): it makes the
+teacher password, backup key and LiveKit secret with `crypto.getRandomValues` and builds a VPS
+user-data script for `scripts/install.sh` or a `.env`; nothing leaves the browser. Its `build()`
+is tested by `scripts/site-install.test.mjs` (`verify.sh docs`), the texts live in the two pages. Colours
 are the portal's default scheme (`frontend/src/app/core/theme/generated-colors.ts`), light and
 dark by `prefers-color-scheme`. `cookie.svg` is the decorative M3-style shape (12 scallops,
 radius `50·(1 − a)(1 + a·cos 12θ)`, a = 0.07), used as a CSS mask. The font is the portal's

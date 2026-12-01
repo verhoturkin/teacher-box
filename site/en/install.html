@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Install without a terminal — Teacher Box</title>
+  <meta name="description" content="This form prepares the portal's settings in your browser: a start-up script for a cloud server or a settings file for a NAS and Portainer.">
+  <link rel="alternate" hreflang="ru" href="../install.html">
+  <link rel="alternate" hreflang="en" href="install.html">
+  <link rel="stylesheet" href="../site.css">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <script type="module" src="../install.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="bar">
+    <div class="wrap">
+      <a class="brand" href="./">Teacher Box</a>
+      <nav aria-label="Sections">
+        <a href="./#features">Features</a>
+        <a href="./#install">Install</a>
+      </nav>
+      <a class="lang" href="../install.html" hreflang="ru" lang="ru">Русский</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="generator">
+      <div class="wrap">
+        <p class="eyebrow">Install</p>
+        <h1>Without a terminal</h1>
+        <p class="lead">This form prepares the portal's settings right in this tab. The password and
+          the backup key are made here and never sent anywhere.</p>
+        <noscript><p class="note">The form needs JavaScript. Without it, see the <a
+          href="https://github.com/verhoturkin/teacher-box/wiki/Install" hreflang="ru">“Install” wiki page</a> (in Russian).</p></noscript>
+
+        <form id="generator" class="form">
+          <fieldset>
+            <legend>Where are you installing it?</legend>
+            <label class="choice"><input type="radio" name="target" value="vps" checked>
+              A cloud server (VPS)</label>
+            <label class="choice"><input type="radio" name="target" value="env">
+              A NAS, Portainer or your own computer with Docker</label>
+          </fieldset>
+
+          <div class="field">
+            <label for="domain">Portal domain</label>
+            <input id="domain" name="domain" type="text" inputmode="url" autocomplete="off"
+              spellcheck="false" placeholder="school.example.com" aria-describedby="domain-help domain-error">
+            <p id="domain-help" class="help">Optional. Without a domain the portal runs over plain HTTP
+              on port 8080: fine for a try, but students on the internet need HTTPS.</p>
+            <p id="domain-error" class="error" hidden>That isn't a domain: enter an address such as
+              school.example.com.</p>
+          </div>
+
+          <fieldset>
+            <legend>HTTPS certificate</legend>
+            <label class="choice"><input type="radio" name="proxy" value="no" checked>
+              The portal gets it itself (built-in Caddy)</label>
+            <label class="choice"><input type="radio" name="proxy" value="yes">
+              I have my own proxy: nginx, Traefik, the NAS's reverse proxy</label>
+          </fieldset>
+
+          <label class="choice"><input type="checkbox" name="calls" checked>
+            Calls in the portal (needs open UDP ports)</label>
+        </form>
+
+        <div class="secrets">
+          <h2>Save these now</h2>
+          <p>Put them in a password manager: this page won't remember them.</p>
+          <dl>
+            <dt>Login</dt><dd><code>teacher</code></dd>
+            <dt>Password</dt><dd><code id="password"></code>
+              <button type="button" class="button tonal small" data-copy="password" data-done="Copied">Copy</button></dd>
+            <dt>Backup key</dt><dd><code id="backup-key"></code>
+              <button type="button" class="button tonal small" data-copy="backup-key" data-done="Copied">Copy</button></dd>
+          </dl>
+          <p>Backups on Google Drive can't be read without the key. You can change the password after
+            signing in.</p>
+        </div>
+
+        <h2 data-target="vps">Server script</h2>
+        <h2 data-target="env" hidden>Settings (.env)</h2>
+        <pre class="terminal file"><code id="output"></code></pre>
+        <div class="actions">
+          <button type="button" class="button filled" data-copy="output" data-done="Copied">Copy</button>
+          <button type="button" class="button tonal" id="download" data-target="env" hidden>Download file</button>
+        </div>
+
+        <ol class="steps" data-target="vps">
+          <li><h3>Order a server</h3><p>Ubuntu 24.04, 2 vCPU and 2 GB of memory. In the
+            provider's panel, find the “Start-up script”, “User data” or “cloud-init” field and
+            paste the script into it.</p></li>
+          <li><h3>Point the domain</h3><p>Once the server has an IP, put it in the domain's A
+            record. In the provider's firewall open 80/tcp, 443/tcp and 443/udp; for calls also
+            7881/tcp, 7882/udp, 3478/udp and 30000–30049/udp.</p></li>
+          <li><h3>Sign in</h3><p>After 5–10 minutes open https://your-domain (without a domain,
+            http://server-IP:8080) and sign in as teacher with the password above. The set-up
+            wizard takes it from there.</p></li>
+        </ol>
+        <ol class="steps" data-target="env" hidden>
+          <li><h3>Get compose.yaml</h3><p><a
+            href="https://raw.githubusercontent.com/verhoturkin/teacher-box/main/compose.yaml"
+            download>Download it</a>: it describes the portal's containers.</p></li>
+          <li><h3>Create a project</h3><p>Synology: Container Manager → Project → Create, upload
+            compose.yaml and put the downloaded file next to it, named .env. Portainer: Stacks →
+            Add stack, paste compose.yaml into the Web editor and the settings into Environment
+            variables → Advanced mode.</p></li>
+          <li><h3>Sign in</h3><p>Open http://device-address:8080 (with a domain, through your
+            proxy or https://domain) and sign in as teacher with the password above.</p></li>
+        </ol>
+        <p>More detail and other ways to install: the <a
+          href="https://github.com/verhoturkin/teacher-box/wiki/Install" hreflang="ru">“Install” wiki page</a> (in Russian).</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p class="wordmark">Teacher Box</p>
+      <ul>
+        <li><a href="https://github.com/verhoturkin/teacher-box/wiki">Wiki</a></li>
+        <li><a href="https://github.com/verhoturkin/teacher-box/releases">Releases</a></li>
+        <li><a href="https://github.com/verhoturkin/teacher-box">Repository</a></li>
+      </ul>
+    </div>
+  </footer>
+</body>
+</html>

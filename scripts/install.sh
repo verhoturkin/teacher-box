@@ -24,6 +24,10 @@
 #   --no-pull          use the images already on this machine (checks before a release)
 #   --yes              do not ask
 #
+# Environment (for a run without questions, e.g. the VPS script from the site's settings generator):
+#   TEACHERBOX_IDENTITY_TEACHER_PASSWORD  the teacher's password (8-128 characters; empty: the portal makes one)
+#   TEACHERBOX_BACKUP_KEY                 the backup key (32 bytes in base64; empty: a new one)
+#
 set -euo pipefail
 
 REPO_URL="https://raw.githubusercontent.com/verhoturkin/teacher-box"
@@ -226,6 +230,11 @@ else
         done
     fi
     [ -z "$port" ] || valid_port "$port" || fail "--port: нужен порт (например 8080) или 127.0.0.1:ПОРТ"
+    # A password chosen in advance (the settings generator on the site); checked before .env is written.
+    teacher_password="${TEACHERBOX_IDENTITY_TEACHER_PASSWORD:-}"
+    if [ -n "$teacher_password" ] && { [ "${#teacher_password}" -lt 8 ] || [ "${#teacher_password}" -gt 128 ]; }; then
+        fail "TEACHERBOX_IDENTITY_TEACHER_PASSWORD: от 8 до 128 символов"
+    fi
     if [ -z "$calls" ]; then
         if confirm "Включить звонки в портале (нужны открытые UDP-порты)?" y; then calls=yes; else calls=no; fi
     fi
@@ -253,6 +262,7 @@ else
     fi
     [ -n "$profiles" ] && set_env "$env_file" COMPOSE_PROFILES "$profiles"
     [ -n "$version" ] && set_env "$env_file" TEACHERBOX_VERSION "$version"
+    [ -n "$teacher_password" ] && set_env "$env_file" TEACHERBOX_IDENTITY_TEACHER_PASSWORD "$teacher_password"
     say "Настройки записаны в $env_file (пароль учителя создаст портал при первом запуске; часовой пояс и остальное — мастер в портале)."
 fi
 
@@ -318,6 +328,8 @@ if [ -n "$password" ]; then
     say "Пароль: $password  (портал попросит сменить его после первого входа; сохраните его сейчас)"
 elif [ "$existing" = true ]; then
     say "Пароль: прежний."
+elif [ -n "$(get_env "$env_file" TEACHERBOX_IDENTITY_TEACHER_PASSWORD)" ]; then
+    say "Пароль: заданный при установке."
 else
     say "Пароль: в журнале — teacherbox logs backend | grep \"Teacher account\""
 fi
