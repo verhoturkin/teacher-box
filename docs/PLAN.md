@@ -230,7 +230,7 @@ container (no new npm dependency), scripts in `load/`.
 
 A faster CI without losing quality: the same coverage gates, lint rules and kinds of tests.
 
-- [ ] 480.1 Audit in `docs/test-audit.md` (temporary): time per step of `ci.yml` and
+- [x] 480.1 Audit in `docs/test-audit.md` (temporary): time per step of `ci.yml` and
   `./scripts/verify.sh` (the latest CI runs and a local run), the slowest test classes and specs,
   how many Spring contexts the backend tests start and why (different `@MockitoBean`, properties,
   profiles), duplicated cases between unit, integration and E2E, steps that run without need
