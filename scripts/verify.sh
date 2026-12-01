@@ -458,6 +458,11 @@ installer_dry_run() {
     for line in TEACHERBOX_DOMAIN=school.example.com TEACHERBOX_HTTP_PORT=127.0.0.1:8080 COMPOSE_PROFILES=; do
         grep -qx "$line" "$tmp/own/.env" || { echo "missing in the no-Caddy .env: $line"; return 1; }
     done
+    bash scripts/install.sh --yes --no-start --source "$ROOT" --dir "$tmp/own9" --bin "$tmp/bin"         --domain school.example.com --no-caddy --no-calls --port 9000 || return 1
+    grep -qx TEACHERBOX_HTTP_PORT=9000 "$tmp/own9/.env" || { echo "--port without Caddy was not kept"; return 1; }
+    if bash scripts/install.sh --yes --no-start --source "$ROOT" --dir "$tmp/bad" --bin "$tmp/bin" --port abc; then
+        echo "an invalid port was accepted"; return 1
+    fi
     # A second run keeps the settings.
     bash scripts/install.sh --yes --no-start --source "$ROOT" --dir "$tmp/opt" --bin "$tmp/bin" --no-calls || return 1
     grep -qx COMPOSE_PROFILES=https,calls "$env" || { echo ".env was rewritten"; return 1; }
