@@ -198,6 +198,19 @@ code {
   border: 1px solid var(--outline);
   color: var(--on-surface);
 }
+/* Standard icon button: 40px target, 24px icon */
+.gh {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 999px;
+  color: var(--on-surface-variant);
+  transition: background-color 150ms cubic-bezier(0.2, 0, 0, 1);
+}
+.gh:hover {
+  background: color-mix(in srgb, var(--on-surface) 8%, transparent);
+}
 @media (max-width: 719px) {
   .bar nav {
     display: none;
@@ -272,7 +285,7 @@ code {
   align-items: center;
   min-height: 56px; /* M3 medium button */
   padding: 0 1.5rem;
-  border-radius: 999px;
+  border-radius: 28px; /* half of 56px: from 999px the spring overshoots below 0 and corners flash square */
   font: 500 1rem/1.5rem var(--font); /* title medium */
   letter-spacing: 0.009375rem;
   text-decoration: none;

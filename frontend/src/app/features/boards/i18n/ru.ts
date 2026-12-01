@@ -1,7 +1,7 @@
 /** Texts of `boards` (ADR-0035). */
 export const ru = {
   kinds: {
-    EXCALIDRAW: 'Доска Excalidraw',
+    EXCALIDRAW: 'Доска портала',
     LINK: 'Внешняя доска',
   },
   backupKinds: {
@@ -113,7 +113,7 @@ export const ru = {
     emptyTitle: 'Досок пока нет',
     search: 'Название или ученик',
     emptyHint:
-      'Нажмите «Новая доска»: доска Excalidraw откроется прямо в портале, а внешнюю доску (например, Холст) можно добавить ссылкой.',
+      'Нажмите «Новая доска»: доска портала откроется прямо здесь, а внешнюю доску (например, Холст) можно добавить ссылкой.',
     studentBoards: 'Доски ученика',
     studentBoardsOf: (name: string) => `Доски ученика: ${name}`,
     groupBoards: 'Доски группы',
@@ -147,7 +147,7 @@ export const ru = {
     asText: 'Текстом',
     noStudentBoards: 'У учеников задания досок нет',
     noBoards2: 'Досок пока нет',
-    noExcalidraw: 'Досок Excalidraw пока нет',
+    noExcalidraw: 'Досок портала пока нет',
     createHint: 'Создайте доску в разделе «Доски».',
     openHint: 'Откройте доску ученикам задания или их группе в разделе «Доски».',
     pagesHint:

@@ -238,7 +238,7 @@ describe('ToBoardDialog', () => {
     backend.expectOne('/api/teacher/boards').flush([aLinkBoard()]);
     await fixture.whenStable();
 
-    expect(bodyText()).toContain('Досок Excalidraw пока нет');
+    expect(bodyText()).toContain('Досок портала пока нет');
     fixture.componentInstance.placePages(material);
     expect(open).not.toHaveBeenCalled();
   });

@@ -19,8 +19,9 @@
 
 [![The teacher's home page in Teacher Box](site/screens/en/home.png)](site/screens/en/home.png)
 
-Teacher Box is for one tutor and all of their students. Nobody can sign up off the street:
-students join from an invite link and see only their own things. Everything lives on your server
+Teacher Box pulls together what a tutor usually keeps in a spreadsheet, a few chats and a
+notebook. It belongs to one tutor: strangers can't sign up, and students join from your invite
+link and see only their own things. Everything lives on your server
 and is backed up every night. The interface is in English and Russian, chosen by each user. All
 names, contacts, lessons and payments in the screenshots are made up.
 
@@ -29,8 +30,8 @@ names, contacts, lessons and payments in the screenshots are made up.
 - **Students, groups and parents.** Send a student an invite link and they choose their own
   username and password. Parents get their own sign-in when you invite them and see their
   children's lessons, homework and payments. Each group can have its own lesson price.
-- **Today.** Your home page: today's lessons, work to mark and who owes you. Search students,
-  assignments, boards and textbooks with Ctrl+K.
+- **Today.** Your home page: open it in the morning and see today's lessons, work to mark and
+  who owes you. Ctrl+K searches students, assignments, boards and textbooks.
 - **Schedule.** One-off and repeating lessons, drag to reschedule, students' requests to move or
   cancel, reminders, a calendar feed (ICS) and Google Calendar sync.
 - **Payments.** Marking a lesson “Completed” or “Missed” charges for it. Every student's balance
@@ -38,15 +39,15 @@ names, contacts, lessons and payments in the screenshots are made up.
 - **Homework.** Markdown, files and videos; students answer in text, a photo, a file or a voice
   note. A marking queue, grades, “Return for revision”, self-marking quizzes, templates and
   courses, due-date reminders.
-- **Calls.** Built-in video calls with a room for each student and group, or a link to Telemost,
-  Zoom or anything else.
-- **Whiteboards and textbooks.** Excalidraw boards you draw on together with the student; one
+- **Calls.** Video calls built in: every student and group has a permanent room, so nobody hunts
+  for a link before the lesson. A link to Telemost, Zoom or anything else works too.
+- **Whiteboards and textbooks.** Built-in boards you draw on together with the student; one
   button puts an assignment on the board. Textbook pages go into homework and onto boards.
 - **Notifications.** Telegram, VK, MAX and browser notifications. From the bot you can mark a
   lesson, answer a request to reschedule or record a payment.
 - **AI assistant (optional).** Drafts of assignments, feedback and period summaries with Claude,
-  Gemini, DeepSeek, OpenRouter or any OpenAI-compatible service, a local model included. The
-  portal works just as well without it.
+  Gemini, DeepSeek, OpenRouter or any OpenAI-compatible service, a local model included. Don't
+  need it? Leave it off; the portal loses nothing.
 - **Student portal.** The next lesson with a “Join lesson” button, homework with due dates,
   balance, schedule and boards. On a phone it installs like an app.
 
@@ -95,7 +96,8 @@ server.
    when moving servers, otherwise press Enter). It saves the settings to `/opt/teacher-box/.env`
    and starts the portal.
 3. At the end it prints the address, the username `teacher`, the password and the **backup key**.
-   Keep the key in a password manager: without it the backups in Google Drive cannot be opened.
+   Put the key in a password manager right away: without it nobody, you included, can open the
+   backups in Google Drive.
    `sudo teacherbox backup-key` shows it again later.
 4. Open the address, sign in and follow the setup wizard.
 
@@ -114,8 +116,8 @@ sudo teacherbox update
 ```
 
 This fetches the latest `compose.yaml` and images and restarts the portal; your data and `.env`
-stay. Download a backup first. What's new is in [CHANGELOG.md](CHANGELOG.md) (in Russian). Coming
-from 0.x, 1.0.0 is a fresh install rather than an update.
+stay. Download a backup first, just in case. What's new is in [CHANGELOG.md](CHANGELOG.md) (in
+Russian). Coming from 0.x, 1.0.0 is a fresh install rather than an update.
 
 `sudo teacherbox uninstall` removes the portal from the server entirely: data, images and the
 command.

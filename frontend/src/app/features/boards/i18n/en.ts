@@ -3,7 +3,7 @@ import type { ru } from './ru';
 
 export const en: Translation<typeof ru> = {
   kinds: {
-    EXCALIDRAW: 'Excalidraw board',
+    EXCALIDRAW: 'Portal board',
     LINK: 'External board',
   },
   backupKinds: {
@@ -115,7 +115,7 @@ export const en: Translation<typeof ru> = {
     emptyTitle: 'No boards yet',
     search: 'Title or student',
     emptyHint:
-      'Choose “New board” to create an Excalidraw board in the portal or add a link to an external board, such as Holst.',
+      'Choose “New board” to create a board in the portal or add a link to an external board, such as Holst.',
     studentBoards: 'Student boards',
     studentBoardsOf: (name: string) => `Boards for ${name}`,
     groupBoards: 'Group boards',
@@ -149,7 +149,7 @@ export const en: Translation<typeof ru> = {
     asText: 'Text',
     noStudentBoards: 'No boards are shared with the students on this assignment',
     noBoards2: 'No boards yet',
-    noExcalidraw: 'No Excalidraw boards yet',
+    noExcalidraw: 'No portal boards yet',
     createHint: 'Create a board in “Boards”.',
     openHint: 'In Boards, share a board with the students on this assignment or their group.',
     pagesHint:

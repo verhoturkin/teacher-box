@@ -27,7 +27,7 @@ If your teacher uses an external video service, such as Telemost, the lesson lin
 Open “Materials” → “Boards” to see boards shared with you or your group. Search by title or filter by “All”, “In the portal” or “External”. The next \
 lesson card also links directly to its boards.
 
-An **Excalidraw board** opens in the portal. You and your teacher can draw together and see each other’s cursors. Changes are saved automatically. \
+A **portal board** opens full screen. You and your teacher can draw together and see each other’s cursors. Changes are saved automatically. \
 The status at the top shows “Saved”, “Saving…” or “Offline — reconnecting…”. Images appear as they load, so you can start drawing straight away.
 
 The board menu (☰) contains the theme, grid and mouse-wheel settings. Choose “Zoom” or “Scroll (touchpad)” to suit your device. Use “Back” to return \
