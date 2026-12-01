@@ -34,7 +34,14 @@ function style(page: Page, selector: string, property: string): Promise<string> 
 
 test('the teacher notifications are in the bell: the inbox and the messages; the messengers are in the settings', async ({
   page,
+  request,
 }) => {
+  // The panel counts students: this spec's shard may run before any other spec adds one.
+  const created = await request.post('/api/teacher/students', {
+    headers: { Authorization: `Bearer ${await teacherToken(request)}` },
+    data: { displayName: 'Мессенджеры Ученик', email: null, phone: null, note: null },
+  });
+  expect(created.ok()).toBe(true);
   await signIn(page);
   // 0.22.0: the bell's sheet has the tabs «Входящие» and «Отправленные» (235.1)
   await page
