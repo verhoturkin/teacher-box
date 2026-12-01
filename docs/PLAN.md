@@ -254,7 +254,7 @@ A faster CI without losing quality: the same coverage gates, lint rules and kind
 ### 482. Release 1.0.0
 
 - [x] 482.1 ADR of 1.x stability (above) — *simple*
-- [ ] 482.2 README up to date: every feature claim checked against the code, wiki and site of
+- [x] 482.2 README up to date: every feature claim checked against the code, wiki and site of
   1.0.0; an English `README.en.md` written for an English-speaking teacher from scratch, not a
   translation; a language switch at the top of both — *complex*
 - [ ] 482.3 Release by skill `release`: help, E2E, CHANGELOG summary of 1.0.0, version — *simple*
