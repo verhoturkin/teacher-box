@@ -91,3 +91,4 @@ same commit.
 | [0073](0073-lesson-summary-not-sent.md) | Lesson summaries are not sent; no next-lesson topic | active | [schedule](../modules/schedule.md) |
 | [0074](0074-retention.md) | Retention of read notices and old AI request rows | active | [notifications](../modules/notifications.md), [ai](../modules/ai.md) |
 | [0075](0075-backup-format-2.md) | Backup format 2: blobs by hash, checked backups, encrypted Drive copies | active | [platform](../modules/platform.md) |
+| [0076](0076-backup-checks-new-blobs.md) | A backup checks only the blobs of its new files; a restore checks all | active | [platform](../modules/platform.md) |

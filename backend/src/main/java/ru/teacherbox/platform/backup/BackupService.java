@@ -140,7 +140,7 @@ public class BackupService {
                 Files.deleteIfExists(partial);
                 throw e;
             }
-            Optional<String> damage = damage(partial, true);
+            Optional<String> damage = damage(partial, known.keySet(), true);
             Files.move(partial, target, StandardCopyOption.ATOMIC_MOVE);
             if (damage.isPresent()) {
                 throw markBroken(target, damage.get());
@@ -271,7 +271,7 @@ public class BackupService {
             } finally {
                 Files.deleteIfExists(partial);
             }
-            Optional<String> damage = damage(target, false);
+            Optional<String> damage = damage(target, Set.of(), false);
             if (damage.isPresent()) {
                 throw markBroken(target, damage.get());
             }
@@ -311,26 +311,31 @@ public class BackupService {
         if (Files.exists(marker(archive))) {
             throw new BusinessRuleException("backup.damaged", "The backup failed its check");
         }
-        Optional<String> damage = damage(archive, false);
+        Optional<String> damage = damage(archive, Set.of(), false);
         if (damage.isPresent()) {
             throw markBroken(archive, damage.get());
         }
     }
 
     /**
-     * Checks a copy against its {@value BackupArchive#CHECKSUMS} (ADR-0075 §3); a blob with a wrong hash is
-     * deleted, so that the next backup stores the file again.
+     * Checks a copy against its {@value BackupArchive#CHECKSUMS} (ADR-0075 §3, ADR-0076); a blob with a wrong
+     * hash is deleted, so that the next backup stores the file again.
      *
+     * @param trusted paths whose blobs are not read: after a backup, the ones the last copy listed (their blobs
+     *                were checked when stored); before a restore, none
      * @param runDump also run the dump into a throw-away database in {@code backups/.check/}
      * @return what is wrong; empty for a good copy
      */
-    private Optional<String> damage(Path archive, boolean runDump) {
+    private Optional<String> damage(Path archive, Set<String> trusted, boolean runDump) {
         try (ZipFile zip = new ZipFile(archive.toFile())) {
             Map<String, String> listed = BackupArchive.checksums(zip);
             if (!listed.containsKey(BackupArchive.DATABASE)) {
                 return Optional.of("No " + BackupArchive.DATABASE + " in " + BackupArchive.CHECKSUMS);
             }
             for (Map.Entry<String, String> entry : listed.entrySet()) {
+                if (trusted.contains(entry.getKey())) {
+                    continue;
+                }
                 MessageDigest digest = BackupArchive.sha256();
                 try (InputStream in = new DigestInputStream(
                         BackupArchive.open(zip, blobDir, entry.getKey(), entry.getValue()), digest)) {

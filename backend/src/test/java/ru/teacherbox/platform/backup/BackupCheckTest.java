@@ -100,6 +100,30 @@ class BackupCheckTest {
     }
 
     @Test
+    void aBackupChecksTheBlobsOfItsNewFiles() throws IOException {
+        backups.create();
+        Files.write(blob(hash(TEXTBOOK)), "порча!!!!".getBytes(StandardCharsets.UTF_8));
+        write("homework/c/copy.pdf", TEXTBOOK);
+
+        assertThatThrownBy(backups::create).isInstanceOfSatisfying(BusinessRuleException.class,
+                e -> assertThat(e.code()).isEqualTo("backup.damaged"));
+        assertThat(backups.list().getFirst().broken()).isTrue();
+    }
+
+    @Test
+    void aBackupTrustsTheBlobsOfTheLastCopyAndARestoreChecksThem() throws IOException {
+        backups.create();
+        byte[] damaged = PICTURE.clone();
+        damaged[0] = 0;
+        Files.write(blob(hash(PICTURE)), damaged);
+
+        String name = backups.create().name();
+        assertThat(backups.info(name).broken()).as("the old blob is not read again").isFalse();
+
+        assertDamaged(() -> backups.requireIntact(name), name);
+    }
+
+    @Test
     void aMissingBlobMarksTheCopy() throws IOException {
         String name = backups.create().name();
         Files.delete(blob(hash(PICTURE)));

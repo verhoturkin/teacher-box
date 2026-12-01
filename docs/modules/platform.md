@@ -6,7 +6,8 @@ module (it collects SPI beans). Schema `platform`. ADRs: [0002](../adr/0002-embe
 [0004](../adr/0004-delivery-variants.md), [0010](../adr/0010-administrator-and-diagnostics.md),
 [0014](../adr/0014-portal-settings-reset-and-restore.md), [0016](../adr/0016-admin-settings.md),
 [0037](../adr/0037-backups-in-google-drive.md),
-[0056](../adr/0056-teacher-settings-in-the-portal.md), [0075](../adr/0075-backup-format-2.md).
+[0056](../adr/0056-teacher-settings-in-the-portal.md), [0075](../adr/0075-backup-format-2.md),
+[0076](../adr/0076-backup-checks-new-blobs.md).
 Operations guide — [`docs/operations.md`](../operations.md) (Russian).
 
 **Outline** — read only the section you need (`grep -n '^##'`, then Read with offset/limit):
@@ -54,8 +55,10 @@ Operations guide — [`docs/operations.md`](../operations.md) (Russian).
   Backups older than `TEACHERBOX_BACKUP_KEEP_DAYS` (14) go after a new one; blobs no backup or
   waiting restore lists are collected. A new backup is refused with `backup.no-space` when free
   space is below the last archive plus the files not yet in the store. Each new backup is checked —
-  hashes, then `RUNSCRIPT` into a throw-away H2 in `backups/.check/`; `requireIntact` (restore) and
-  `adopt` (Drive) check the hashes; a failure writes `<name>.broken` (`BackupInfo.broken`: not
+  the hashes of the dump and of the files the last backup did not list (the others' blobs were
+  checked when stored; [ADR-0076](../adr/0076-backup-checks-new-blobs.md)), then `RUNSCRIPT` into a
+  throw-away H2 in `backups/.check/`; `requireIntact` (restore) and `adopt` (Drive) check every
+  hash; a failure writes `<name>.broken` (`BackupInfo.broken`: not
   uploaded, not restorable, `backup.damaged`), deletes a blob with a wrong hash and publishes
   `BackupBroken`. Download — the full form with `files/`. Restore via restart (check archive →
   backup current → put into `restore/` → exit → apply before the DB opens → module migrations;
