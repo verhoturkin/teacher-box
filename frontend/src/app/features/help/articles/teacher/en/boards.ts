@@ -7,7 +7,7 @@ export const boardsArticle: HelpArticleText = {
 Open “Materials” → “Boards” in the list on the left to see your boards. Search by title, student or group, pick “All”, “In the portal” or \
 “External” in the Filter menu, and change the sort order.
 
-- **Excalidraw boards** run in the portal, support live collaboration and save automatically.
+- **Portal boards** are built in, support live collaboration and save automatically.
 - **External boards**, such as [Holst](https://app.holst.so), are links to another service and open in a new tab.
 
 ## Board size
@@ -24,12 +24,12 @@ them from a board backup rather than undoing the old deletion.
 3. Select students and groups. Remove a selection chip to revoke that selection. All current group members can access a shared group board; students \
 who leave the group lose that access.
 
-Board cards show a preview, title, recipients and last update. Select a card to open it. Use its ⋮ menu to edit or delete it. Deleting an Excalidraw \
+Board cards show a preview, title, recipients and last update. Select a card to open it. Use its ⋮ menu to edit or delete it. Deleting a portal \
 board also deletes its content, images and board backups. Lesson cards link to the relevant student or group’s boards.
 
 ## Draw together
 
-An Excalidraw board opens full screen. Participants see each other’s drawings, cursors and names live. If two people edit the same shape, the latest \
+A portal board opens full screen. Participants see each other’s drawings, cursors and names live. If two people edit the same shape, the latest \
 change wins. Images load gradually so you can start drawing immediately.
 
 The top status shows “Saved”, “Saving…” or “Offline — reconnecting…”. If the live connection drops, the portal retries and checks for changes \
@@ -62,12 +62,12 @@ Restoring a backup saves the current board first, so you can restore it later. S
 Choose “Add to board” from an assignment, its editor or a submission review. Search for a board and choose “Text” for editable text or “Image” for a \
 fixed rendering, useful for formulae and tables. Assignments offer boards shared with their students or groups.
 
-Excalidraw boards open in a new tab with the material already added. An assignment is placed in a frame with its title and today’s date, followed by \
+Portal boards open in a new tab with the material already added. An assignment is placed in a frame with its title and today’s date, followed by \
 attached images and textbook pages. PDF and Word attachments remain on the assignment page.
 
 For external boards, the material is copied to the clipboard. Paste it with Ctrl+V, or Cmd+V on a Mac. Copying images requires HTTPS.
 
-You can also add [textbook pages](/teacher/help/textbooks) from Materials or an attached textbook. Pages are arranged in a framed row on an \
-Excalidraw board.
+You can also add [textbook pages](/teacher/help/textbooks) from Materials or an attached textbook. Pages are arranged in a framed row on a \
+portal board.
 `,
 };

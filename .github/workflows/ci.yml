@@ -31,7 +31,7 @@ jobs:
       - id: check
         run: ./scripts/release-version.sh
 
-  # Docs only (docs/**, *.md): the code jobs skip, docs and version still run. A release changes pom.xml
+  # Docs only (docs/**, site/**, *.md): the code jobs skip, docs and version still run. A release changes pom.xml
   # and package.json, so it never skips; a manual run, an unknown base or an empty diff counts as code.
   changes:
     name: Code changed
@@ -49,7 +49,7 @@ jobs:
         run: |
           code=true
           if [ "$EVENT" != workflow_dispatch ] && files="$(git diff --name-only "$BASE" HEAD)" &&
-            [ -n "$files" ] && ! grep -qvE '^docs/|\.md$' <<<"$files"; then
+            [ -n "$files" ] && ! grep -qvE '^(docs|site)/|\.md$' <<<"$files"; then
             code=false
           fi
           echo "code=$code" >>"$GITHUB_OUTPUT"

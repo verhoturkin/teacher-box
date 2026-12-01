@@ -41,7 +41,7 @@ Search by title or course, pick a type in the Filter menu and select a resource 
 
 - **Download:** save the original file.
 - **Edit:** change its type, title, course, Word page count and sharing, including students of a course.
-- **Add to board:** place PDF pages or an image on an Excalidraw board. Enter a range such as 12-14, up to 30 pages at once. Pages appear in a frame \
+- **Add to board:** place PDF pages or an image on a portal board. Enter a range such as 12-14, up to 30 pages at once. Pages appear in a frame \
 to the right of existing content; move the frame to move them together. Word documents cannot be added this way. From an assignment, only its \
 students’ boards are offered; from Textbooks, you can choose any board.
 - **Replace file:** upload a corrected version. PDF pages are counted again.

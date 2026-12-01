@@ -18,6 +18,27 @@ function promptSpelling(text: string): string {
   return text.replace(/(п|П)ромт/g, '$1ромпт');
 }
 
+/** Users see «доска портала» / “portal board”, not the editor's name (specific phrases first). */
+const PORTAL_BOARD: readonly (readonly [string, string])[] = [
+  ['**Доска Excalidraw** открывается прямо в портале', '**Доска портала** открывается'],
+  ['**Доска Excalidraw** — своя доска портала:', '**Доска портала** — своя доска:'],
+  ['Доска Excalidraw', 'Доска портала'],
+  ['доска Excalidraw', 'доска портала'],
+  ['доску Excalidraw', 'доску портала'],
+  ['доски Excalidraw', 'доски портала'],
+  ['Доски Excalidraw', 'Доски портала'],
+  ['An **Excalidraw board** opens in the portal.', 'A **portal board** opens full screen.'],
+  ['**Excalidraw boards** run in the portal,', '**Portal boards** are built in,'],
+  ['An Excalidraw board', 'A portal board'],
+  ['an Excalidraw board', 'a portal board'],
+  ['Deleting an Excalidraw', 'Deleting a portal'],
+  ['Excalidraw boards', 'Portal boards'],
+];
+
+function portalBoardName(text: string): string {
+  return PORTAL_BOARD.reduce((result, [before, after]) => result.replaceAll(before, after), text);
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
 }
@@ -1623,6 +1644,20 @@ describe('help articles after the split into one file per topic', () => {
     for (const [topic, reviewed] of Object.entries(expected)) {
       if (isRecord(reviewed) && typeof reviewed['body'] === 'string') {
         expected[topic] = { ...reviewed, body: promptSpelling(reviewed['body']) };
+      }
+    }
+    // users see «доска портала» / “portal board”, not «Excalidraw»
+    for (const [topic, reviewed] of Object.entries(expected)) {
+      if (
+        isRecord(reviewed) &&
+        typeof reviewed['body'] === 'string' &&
+        typeof reviewed['summary'] === 'string'
+      ) {
+        expected[topic] = {
+          ...reviewed,
+          summary: portalBoardName(reviewed['summary']),
+          body: portalBoardName(reviewed['body']),
+        };
       }
     }
     expect(texts).toEqual(expected);
