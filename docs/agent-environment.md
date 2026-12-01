@@ -50,6 +50,13 @@ commit: it skips a part stamped for exactly the index tree, runs it in place whe
 equals the index, else on a temporary export of the index (slower: `git add -p`, unstaged edits and
 untracked files cost a run). So stage everything, then run `verify.sh <part>` after the final edit.
 
+### CI (`.github/workflows/ci.yml`)
+
+The critical path of a code change is the E2E shards (image build + scenarios), then the frontend
+tests; a change of only `docs/**` or `*.md` runs just `version` and `docs`. Not worth it (480.1
+audit): merging Spring test contexts (about 15 s, off the critical path), one shared E2E image build
+(runner minutes, not wall time), Vitest `isolate: false` (no saving, 480.2).
+
 ## Local environment
 
 - Windows 11, PowerShell 5.1 (no `&&` — use `;` and `if ($?)`); Git Bash for `*.sh`; `mvnw.cmd`.

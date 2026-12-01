@@ -236,7 +236,7 @@ A faster CI without losing quality: the same coverage gates, lint rules and kind
   profiles), duplicated cases between unit, integration and E2E, steps that run without need
   (path filters, cache misses, image builds); a ranked list of changes with the expected saving —
   *complex*
-- [ ] 480.2 **B** **F** Do the changes the audit ranks worth it (shared contexts, merged or
+- [x] 480.2 **B** **F** Do the changes the audit ranks worth it (shared contexts, merged or
   dropped duplicates, parallel jobs, caches, path filters); the gates stay as they are; before and
   after times in the audit; the note is deleted once its findings are in the code — *complex*
 
