@@ -68,6 +68,13 @@ server {
             client_max_body_size 105m;
             proxy_pass ${BACKEND_SCHEME}://teacherbox-backend;
         }
+
+        # A backup, a restore (its BEFORE_RESTORE copy) and a reset (its copy) of a large instance take
+        # minutes: 105-120 s for a first backup on 2 CPU (load/report.md).
+        location ~ ^/api/(?:(?:teacher|admin)/backups|teacher/reset) {
+            proxy_read_timeout 15m;
+            proxy_pass ${BACKEND_SCHEME}://teacherbox-backend;
+        }
     }
 
     # Signalling of the built-in calls (ADR-0030): a WebSocket to LiveKit (profile "calls"). The name is

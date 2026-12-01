@@ -13,3 +13,4 @@ backend/data
 *.log
 docs
 .verify-logs
+load/results
