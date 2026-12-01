@@ -11,6 +11,8 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplicat
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.core.env.Environment;
+import jakarta.servlet.ServletRequest;
+import jakarta.servlet.ServletRequestWrapper;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.authorization.AuthorizationDecision;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -145,7 +147,7 @@ public class PlatformSecurityAutoConfiguration {
                         // teacherbox update asks for a backup from inside the container (BackupEndpoint).
                         .requestMatchers(HttpMethod.POST, "/actuator/backup")
                         .access((authentication, context) -> new AuthorizationDecision(
-                                isLoopback(context.getRequest().getRemoteAddr())))
+                                isLoopback(context.getRequest())))
                         .requestMatchers("/actuator/**").denyAll()
                         .anyRequest().permitAll())
                 .oauth2ResourceServer(resourceServer -> resourceServer
@@ -175,8 +177,14 @@ public class PlatformSecurityAutoConfiguration {
         };
     }
 
-    /** The connection's own address only: a name in X-Forwarded-For is never resolved. */
-    static boolean isLoopback(String address) {
-        return LOOPBACK.contains(address);
+    /**
+     * The connection's own address: forward-headers-strategy wraps the request to take the address from
+     * Forwarded / X-Forwarded-For, where nginx passes on whatever a client put first.
+     */
+    static boolean isLoopback(ServletRequest request) {
+        while (request instanceof ServletRequestWrapper wrapper) {
+            request = wrapper.getRequest();
+        }
+        return LOOPBACK.contains(request.getRemoteAddr());
     }
 }

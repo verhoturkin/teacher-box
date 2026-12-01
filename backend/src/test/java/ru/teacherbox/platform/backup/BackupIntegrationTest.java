@@ -114,6 +114,13 @@ class BackupIntegrationTest {
             request.setRemoteAddr("172.18.0.5");
             return request;
         })).hasStatus(HttpStatus.UNAUTHORIZED);
+        // forward-headers-strategy: framework takes the address from these headers; nginx passes them on.
+        for (String[] header : new String[][] {{"X-Forwarded-For", "127.0.0.1"}, {"Forwarded", "for=127.0.0.1"}}) {
+            assertThat(mvc.post().uri("/actuator/backup").header(header[0], header[1]).with(request -> {
+                request.setRemoteAddr("172.18.0.5");
+                return request;
+            })).hasStatus(HttpStatus.UNAUTHORIZED);
+        }
         assertThat(backups.list()).isEmpty();
 
         MvcTestResult created = mvc.post().uri("/actuator/backup").contentType(MediaType.APPLICATION_JSON).content("{}")
