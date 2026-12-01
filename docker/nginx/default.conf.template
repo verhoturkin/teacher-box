@@ -7,6 +7,20 @@ map $http_x_forwarded_proto $teacherbox_forwarded_proto {
     ""      $scheme;
 }
 
+# The client's address for the backend (sign-in rate limit, audit log) and LiveKit. Port 8080 is the published one:
+# its client is the connection itself, whatever X-Forwarded-For it sends. Port 8081 is never published, only a proxy
+# on the compose network reaches it (Caddy, profile "https"): its client is the last X-Forwarded-For address, the one
+# that proxy added.
+map $http_x_forwarded_for $teacherbox_proxied_client {
+    "~(?<teacherbox_last>[^,\s]+)\s*$" $teacherbox_last;
+    default                              $remote_addr;
+}
+
+map $server_port $teacherbox_client {
+    8081    $teacherbox_proxied_client;
+    default $remote_addr;
+}
+
 # The live channel of a board is a WebSocket (ADR-0029): pass the upgrade on, keep other requests plain.
 map $http_upgrade $teacherbox_connection {
     default upgrade;
@@ -23,6 +37,7 @@ upstream teacherbox-backend {
 
 server {
     listen 8080;
+    listen 8081;
     server_name _;
     server_tokens off;
 
@@ -46,8 +61,8 @@ server {
         proxy_pass ${BACKEND_SCHEME}://teacherbox-backend;
         proxy_http_version 1.1;
         proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Real-IP $teacherbox_client;
+        proxy_set_header X-Forwarded-For $teacherbox_client;
         proxy_set_header X-Forwarded-Proto $teacherbox_forwarded_proto;
         proxy_set_header X-Forwarded-Host $host;
         proxy_set_header Upgrade $http_upgrade;
@@ -86,7 +101,7 @@ server {
         proxy_pass $teacherbox_livekit;
         proxy_http_version 1.1;
         proxy_set_header Host $host;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-For $teacherbox_client;
         proxy_set_header X-Forwarded-Proto $teacherbox_forwarded_proto;
         proxy_set_header Upgrade $http_upgrade;
         proxy_set_header Connection $teacherbox_connection;

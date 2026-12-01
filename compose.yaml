@@ -71,7 +71,7 @@ services:
     image: caddy:2.11-alpine
     profiles: ["https"]
     restart: unless-stopped
-    command: ["caddy", "reverse-proxy", "--from", "${TEACHERBOX_DOMAIN:-localhost}", "--to", "frontend:8080"]
+    command: ["caddy", "reverse-proxy", "--from", "${TEACHERBOX_DOMAIN:-localhost}", "--to", "frontend:8081"]
     ports:
       - "80:80"
       - "443:443"

@@ -245,10 +245,9 @@ A faster CI without losing quality: the same coverage gates, lint rules and kind
 - [x] 481.1 `/security-review` of the branch and a pass over §4.3: every student-data endpoint
   checks the owner and has a guardian decision, `EndpointRolesTest` complete, no personal data in
   logs, the backup key never logged or shown — *complex*
-
-- [ ] 481.2 **D** The sign-in rate limit trusts only our own proxies: nginx takes the client
-  address from Caddy alone (`realip`, `set_real_ip_from` the compose network) and sends
-  `X-Forwarded-For $remote_addr` instead of appending the client's header; with and without
+- [x] 481.2 **D** The sign-in rate limit trusts only our own proxies: nginx takes the client
+  address from Caddy alone (Caddy goes to an unpublished port 8081, the published 8080 uses the
+  connection's address) and sends a single `X-Forwarded-For` instead of appending; with and without
   Caddy a forged `X-Forwarded-For` no longer resets `AuthRateLimitFilter`; checked on a
   Docker-in-Docker «server» both ways; test — *complex*
 
