@@ -30,8 +30,9 @@ services:
         condition: service_healthy
 
   frontend:
+    # Loopback only: known passwords and no auth rate limit must not face a network.
     ports: !override
-      - "${LOAD_PORT:-8092}:8080"
+      - "127.0.0.1:${LOAD_PORT:-8092}:8080"
 
   livekit:
     environment:

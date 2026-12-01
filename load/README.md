@@ -11,7 +11,7 @@ are run by hand before a release; `./scripts/verify.sh` does not run them.
   `reminders.js` and `backup.js` import the peak's VU functions from `peak.js` to run S1 alongside.
 - **`load/compose.load.yaml`** — an overlay on the production `compose.yaml` (images built from
   the commit under test with `compose.build.yaml`, profile `calls` on). Its own project
-  `teacher-box-load` (own data volume, frontend on port `LOAD_PORT`, 8092), so a developer's
+  `teacher-box-load` (own data volume, frontend on `127.0.0.1:LOAD_PORT`, 8092), so a developer's
   portal is never touched. It:
   - turns the auth rate limit off: `TEACHERBOX_SECURITY_AUTH_RATE_LIMIT_REQUESTS=0` (k6 logs in 200
     students from one IP; the default 30/min per IP would block the seed and the token refreshes);

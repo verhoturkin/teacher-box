@@ -242,7 +242,7 @@ A faster CI without losing quality: the same coverage gates, lint rules and kind
 
 ### 481. Security review
 
-- [ ] 481.1 `/security-review` of the branch and a pass over §4.3: every student-data endpoint
+- [x] 481.1 `/security-review` of the branch and a pass over §4.3: every student-data endpoint
   checks the owner and has a guardian decision, `EndpointRolesTest` complete, no personal data in
   logs, the backup key never logged or shown — *complex*
 
