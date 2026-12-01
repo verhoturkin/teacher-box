@@ -114,6 +114,8 @@ with everything staged. A failed step prints its log tail: read it, then grep
   deployment-only (`platform.settings.SettingsCatalog`) — skill `new-setting`.
 - Time in UTC (`Instant`); teacher time zone — `shared.time.InstanceTimeZone`, read per call.
   Money — `long` minor units + instance currency, never `double`.
+- 1.x stability ([ADR-0077](docs/adr/0077-stability-of-1x.md)): migrations only add (never edit a
+  released `V<n>`), backup format 2 stays readable, public `TEACHERBOX_*` names stay until 2.0.
 - An architecture change → a new ADR (row in `docs/adr/README.md`) and an update of the spec it
   changes.
 - 6.2 Backend — `backend/AGENTS.md`. 6.3 Frontend — `frontend/AGENTS.md`, `docs/design-system.md`;

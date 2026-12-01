@@ -253,7 +253,7 @@ A faster CI without losing quality: the same coverage gates, lint rules and kind
 
 ### 482. Release 1.0.0
 
-- [ ] 482.1 ADR of 1.x stability (above) — *simple*
+- [x] 482.1 ADR of 1.x stability (above) — *simple*
 - [ ] 482.2 Release by skill `release`: help, E2E, CHANGELOG summary of 1.0.0, version — *simple*
 
 ## Backlog
