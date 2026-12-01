@@ -1,4 +1,4 @@
-import { enterDateTime } from '../support/date-time';
+import { enterDateTime, openMonthOfDay } from '../support/date-time';
 import { closePicker } from '../support/session';
 import { type Browser, type Page, expect, test } from '@playwright/test';
 import { create } from '../support/create';
@@ -172,7 +172,8 @@ test('a lesson marked in the schedule is charged', async ({ page }) => {
     .getByRole('navigation', { name: 'Разделы' })
     .getByRole('link', { name: 'Оплаты' })
     .click();
-  // 0.25.0: the page is the month's journal; the lesson is a row of it
+  // 0.25.0: the page is the month's journal; the lesson is a row of it (yesterday: maybe last month)
+  await openMonthOfDay(page, -1);
   await expect(
     page.getByRole('listitem').filter({ hasText: `Занятие · ${STUDENT_NAME}` }),
   ).toContainText('1 500');

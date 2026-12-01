@@ -9,6 +9,15 @@ export function dayText(daysFromToday: number): string {
   return `${pad(date.getDate())}.${pad(date.getMonth() + 1)}.${String(date.getFullYear())}`;
 }
 
+/** The journal of «Оплаты» opens on this month: goes back one when that day is in the last month. */
+export async function openMonthOfDay(page: Page, daysFromToday: number): Promise<void> {
+  const day = new Date();
+  day.setDate(day.getDate() + daysFromToday);
+  if (day.getMonth() !== new Date().getMonth()) {
+    await page.getByRole('button', { name: 'Предыдущий месяц', exact: true }).click();
+  }
+}
+
 /**
  * Picks a day relative to today in the modal date picker of the date field `#id` (ADR-0067,
  * 430.1): «Выбрать дату», «Следующий месяц» until the day is shown, the day, «ОК». The day is
