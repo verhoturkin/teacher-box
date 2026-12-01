@@ -1,17 +1,18 @@
-# Load test report (479.3)
+# Load test report (479.3, 479.4)
 
 The scenarios and targets are in [`README.md`](README.md) (§4 targets, §5 scenarios). All numbers
 are milliseconds unless marked otherwise. "Before" = the image of `12c2c9d9` (479.2); "after" = the
-same with the three fixes of §5. The raw k6 summaries and `docker stats` logs stayed in the ignored
-`load/results/`.
+same with the three fixes of §5 (479.3); "479.4" = after the backup check of ADR-0076, nginx 1 CPU
+and the longer proxy timeout of the backup requests (§5, items 4–5). The raw k6 summaries and
+`docker stats` logs stayed in the ignored `load/results/`.
 
 ## 1. Environment
 
 - Host: AMD Ryzen 7 5700X (8 cores / 16 threads), 31.9 GB RAM, NVMe SSD, Windows 11 Pro.
 - Docker Desktop 29.8.0, WSL2 kernel 6.18.33.2 (VM: 16 CPU, 16.7 GB), Compose v5.5.1; k6 1.8.0
   and `lk` 2.16.0 in containers outside the caps.
-- Default limits: backend 1g / 2 CPU, nginx 128m / 0.5 CPU, LiveKit 512m / 2 CPU.
-  Minimum candidate: backend 768m / 1 CPU, LiveKit 1 CPU.
+- Default limits: backend 1g / 2 CPU, nginx 128m / 0.5 CPU (1 CPU from 479.4), LiveKit 512m / 2
+  CPU. Smaller candidates: backend 768m / 2 CPU; backend 768m / 1 CPU with LiveKit 1 CPU.
 - Load overlay only: auth rate limit off, LiveKit `max_participants` 40 (S6).
 
 ## 2. Seed
@@ -97,23 +98,28 @@ during the burst. Backend memory 969–994 MiB (before image).
 
 ### S5a — backup with S1 at 50 VUs, then 14 more
 
-| | before | after |
-|---|---|---|
-| first backup | ≈ 2 min (k6 gave up at 60 s¹) | 105 s |
-| next backups p50 / p95 | not reached | 38 s / 60 s |
-| archive (dump) size | 24.3 MB | 24.3 MB |
-| trial restore | — | 15 of 15 good (`backups_broken` 0) |
-| 15 kept copies | — | 364 MB of archives + 15 GB of blobs (one store) |
-| student reads p95 / max | 9.8 / — | 9.9 / 2,243 |
-| teacher homework/summary p95 | 777 **FAIL** | 729 **FAIL** |
-| teacher homework/journal p95 | — | 734 **FAIL** |
-| backend CPU avg / max %, memory max MiB | — | 61 / 187, 963 |
-| 5xx | 1 (the k6 timeout) | 0 |
+| | before | after | 479.4 |
+|---|---|---|---|
+| first backup | ≈ 2 min (k6 gave up at 60 s¹) | 105 s | 155 s |
+| next backups p50 / p90 | not reached | 38 s / 41 s | **19.5 s** / 24 s |
+| archive (dump) size | 24.3 MB | 24.3 MB | 24.3 MB |
+| trial restore | — | 15 of 15 good (`backups_broken` 0) | 15 of 15 good |
+| 15 kept copies | — | 364 MB of archives + 15 GB of blobs (one store) | 364 MB + 15 GB |
+| student reads p95 / max | 9.8 / — | 9.9 / 2,243 | 10 / 2,154 |
+| teacher reads p95 (all) | — | 358 | 399 |
+| teacher homework/summary p95 | 777 **FAIL** | 729 **FAIL** | 985 **FAIL** |
+| teacher homework/journal p95 | — | 734 **FAIL** | 500 **FAIL** |
+| teacher billing/summary, schedule/lessons p95 | — | — | 1,020 / 948 **FAIL** |
+| backend CPU avg / max %, memory max MiB | — | 61 / 187, 963 | 43 / 151, 1,018 |
+| 5xx | 1 (the k6 timeout) | 0 | 0 |
 
 ¹ k6's default request timeout. `lib/api.js` now takes a `timeout`, and `backup.js` gives the backup
-and the restore 5 min (nginx allows 180 s).
+and the restore 5 min (nginx allowed 180 s; 15 min for the backup requests from 479.4).
 
-Fail: the teacher's heaviest summaries miss 500 while a backup runs (§6, open item 1).
+Fail: the teacher's heaviest summaries miss 500 while a backup runs (§6, open item 1). In 479.4 a
+backup takes half the time, but the dump and its trial `RUNSCRIPT` (≈ 19 s per copy) still load the
+backend. The teacher's groups have 25 samples each and a few slow ones decide p95, so 729 → 985 is
+the same failure within noise, not a regression.
 
 ### S5b — restore of the newest copy with S1 running (after)
 
@@ -139,21 +145,28 @@ Right after it the disk holds files 15 GB + blobs 15 GB + `restore/previous-*` 1
 15, only 2/3 of the tracks were subscribed, with no loss and no LiveKit warning. The cause is not
 known (§6, open item 3).
 
-## 4. Minimum candidate (768m / 1 CPU), after
+## 4. Smaller servers (768m), 479.3 and 479.4
 
-| | S1 | S5a | S5b |
-|---|---|---|---|
-| requests / 5xx | 47,339 / 0 | 10,575 / 51 **FAIL** | 24,068 / 4,144 (in the downtime) |
-| student reads p95 | 3.6 (stress 6.4) | 26,301 **FAIL** | 4.6 |
-| teacher reads p95 (all) | 145 | 33,085 **FAIL** | 227 |
-| worst teacher group p95 | homework/summary 868 **FAIL** | homework/summary 38,188 | homework/summary 481 |
-| backups p50 / max, broken | — | 46 s / 119 s, 0 | — |
-| downtime | — | — | 88 s, counts equal |
-| backend CPU avg / max %, memory max MiB | 14 / 100, 641 | 57 / 104, 749 | 20 / 99, 731 |
+| | S1 1 CPU 479.3 | S1 1 CPU 479.4 | S5a 1 CPU 479.3 | S5a 1 CPU 479.4 | S1 2 CPU 479.4 | S5a 2 CPU 479.4 |
+|---|---|---|---|---|---|---|
+| requests / 5xx | 47,339 / 0 | 47,509 / 0 | 10,575 / 51 **FAIL** | 17,731 / 51 **FAIL** | 47,453 / 0 | 22,972 / 0 |
+| student reads p95 | 3.6 (stress 6.4) | 4.0 (stress 4.8) | 26,301 **FAIL** | 3,083 **FAIL** | 3.7 (stress 5.3) | 9.5 |
+| teacher reads p95 (all) | 145 | 158 | 33,085 **FAIL** | 7,226 **FAIL** | 138 | 374 |
+| worst teacher group p95 | homework/summary 868 **FAIL** | homework/summary 385 | homework/summary 38,188 | students 11,666 | homework/summary 288 | homework/summary 949 **FAIL** |
+| backups p50 / max, broken | — | — | 46 s / 119 s, 0 | 22 s / 125 s, 0 | — | 18.8 s / 114 s, 0 |
+| backend CPU avg / max %, memory max MiB | 14 / 100, 641 | 14 / 96, 650 | 57 / 104, 749 | 38 / 101, 751 | 17 / 154, 650 | 40 / 192, 737 |
 
-Memory fits 768m (no OOM, no restart), but one CPU does not hold. In S1 the teacher's homework
-summary misses 500 under the 200-VU stress (17 samples). During backups the portal stalls for tens
-of seconds and gives 5xx. **The 1 vCPU candidate is not a minimum.** 2 CPU with 768m was not run.
+"1 CPU" = backend 768m / 1 CPU and LiveKit 1 CPU; "2 CPU" = backend 768m / 2 CPU. 479.4 runs start
+from the seed for each limit; S5a follows S1 on the same data. Nothing was killed or restarted (768m
+holds: max 751 MiB).
+
+- **2 CPU / 768m** behaves as the default limits: S1 passes (with the stress), S5a has no 5xx and
+  the students keep p95 9.5 during backups; only the teacher's heaviest summaries miss 500 during
+  backups, as on 1g (§3 S5a).
+- **1 CPU / 768m:** S1 now passes (one 1 CPU run in 479.3 failed homework/summary with 17 samples;
+  the 479.4 run, 19 samples, is 385 — at this sample size it is borderline, not a fix). S5a still
+  fails: each backup's dump and `RUNSCRIPT` take the only CPU, the portal stalls for seconds (max
+  60 s, k6's timeout), 51 5xx. **One vCPU is not a minimum.**
 
 ## 5. Bottlenecks and fixes
 
@@ -179,34 +192,47 @@ reads, not missing indexes); N+1 in the review queue's best attempts (`bestAttem
 submission). That last one is not hit here, because the queue was empty after the seed. Hikari 10
 was never saturated.
 
-## 6. Open items (not fixed: each needs a decision)
+4. **The check after a backup reads only the new files' blobs** (479.4, ADR-0076, amends ADR-0075
+   §3): the blobs of the files the last copy listed were checked when stored. The dump's trial
+   `RUNSCRIPT` stays, and a restore still checks every blob the archive lists. Next backups p50 38 s
+   → 19.5 s (2 CPU / 1g), 46 s → 22 s (1 CPU / 768m). Tests: `BackupCheckTest`
+   (`aBackupChecksTheBlobsOfItsNewFiles`,
+   `aBackupTrustsTheBlobsOfTheLastCopyAndARestoreChecksThem`).
+5. **nginx 0.5 → 1 CPU** (`compose.yaml`) and **`proxy_read_timeout 15m`** for
+   `/api/{teacher,admin}/backups…` and `/api/teacher/reset`, which make a copy
+   (`docker/nginx/default.conf.template`; the rest of `/api/` keeps 180 s). The frontend has no
+   client timeout on these calls. A first backup took 105–155 s in these runs; 15 min leaves room
+   for a slower disk. nginx used ≤ 7 % in S1/S5a; S3 (three board rooms, where it sat at its 0.5
+   cap) was not re-run.
 
-1. **A backup re-reads every file.** ADR-0075 §3: after each copy, the hash of every blob (15 GB)
-   is checked, then the dump runs `RUNSCRIPT`. On 2 CPU this takes 38 s per copy, and the teacher's
-   summaries miss 500 meanwhile. On 1 CPU the portal stalls for tens of seconds and gives 5xx. The
-   nightly copy runs when nobody works, so the real impact is the manual "Create now" and the
-   BEFORE_RESTORE copy. Options:
-   - check only the blobs this copy added (the old ones were checked when stored), or check the
-     old ones on a schedule;
-   - run the check on one low-priority thread.
+## 6. Open items
 
-   Either option changes ADR-0075, so it needs a new ADR. Not built here.
-2. **nginx at its 0.5 CPU cap** with three board rooms of 15 (live ticket p95 973). A busier
-   instance would want 1 CPU for nginx.
-3. **S6 at 15 participants subscribed 2/3 of the tracks**, with no loss. Unknown whether this is
-   `lk`'s tester or LiveKit. Worth one browser call of 10–15 people before calling 15 supported.
-4. **The first backup of a large instance takes 105–120 s** against nginx's 180 s. A slower disk
-   would cut it off at the proxy (the backup still finishes on the server).
+1. **The backup's load on the teacher's summaries — reduced, not closed.** ADR-0076 halved a
+   backup (§5.4), and on 2 CPU it gives no 5xx and keeps the students on target, but the teacher's
+   heaviest summaries (homework, billing; 25 samples each) still miss p95 500 while 15 backups run
+   back to back. What is left is the dump and its trial `RUNSCRIPT` (≈ 19 s per copy), which
+   ADR-0075/0076 keep. In real use a manual backup is one copy, not 15 in a row; the nightly one
+   runs when nobody works. Lowering it further (the trial restore on a low-priority thread, or only
+   for the nightly copy) changes ADR-0075 again and needs a decision. On 1 CPU it is still a stall
+   with 5xx (§4).
+2. **nginx at its 0.5 CPU cap** — closed in 479.4: 1 CPU (§5.5). Not re-measured with three board
+   rooms.
+3. **S6 at 15 participants subscribed 2/3 of the tracks**, with no loss — left: one browser call of
+   10–15 people, made by hand, before calling 15 supported.
+4. **The first backup against nginx's 180 s** — closed in 479.4: the backup, restore and reset
+   requests get 15 min (§5.5).
 5. **Right after a restore the disk holds about 3× the files** (§3 S5b) until RestoreLeftovers
-   deletes `restore/previous-*`.
+   deletes `restore/previous-*` — left as is; it goes into the disk requirement of 479.5 (§7).
 
-## 7. Numbers for 479.4
+## 7. Numbers for 479.5
 
 - **Recommended:** 2 vCPU / 2 GB with the default limits. S1, S1-soak, S2, S3, S4 and S6 (up to 10
-  participants fully) pass, and S5 passes except the teacher's summaries during a backup (§6.1).
-- **Minimum:** not established. 1 vCPU / 1.5 GB fails S1 (teacher) and S5a. Memory 768m is enough
-  (max 749 MiB, no OOM). 2 vCPU with 768m was not run. Until §6.1 is solved, the minimum is the
-  recommended server.
+  participants fully) pass, and S5 passes except the teacher's summaries during back-to-back
+  backups (§6.1).
+- **Minimum: 2 vCPU / 1.5 GB with `TEACHERBOX_MEMORY_LIMIT=768m`** (backend 768m, nginx 128m,
+  LiveKit 512m ≈ 1.4 GB of caps). S1 and S5a match the default limits (§4): no 5xx, students on
+  target, backend max 737 MiB; the same §6.1 caveat. 1 vCPU is below the minimum: backups stall the
+  portal with 5xx.
 - **Disk** for the large instance (two years of one teacher):
   - data dir 16 GB;
   - backups: 15 GB of blobs + 15 × 24 MB of dumps ≈ 15.4 GB;

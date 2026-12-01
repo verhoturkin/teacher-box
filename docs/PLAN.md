@@ -217,7 +217,7 @@ container (no new npm dependency), scripts in `load/`.
   and size, the size of 15 kept copies, restore downtime), linked from the PR; fix the bottlenecks
   found (indexes, N+1, pool and heap sizes, the uncached LiveKit calls poll) with tests —
   *complex*
-- [ ] 479.4 **B** Close the open items of `load/report.md` §6: a new ADR amending ADR-0075 — after a
+- [x] 479.4 **B** Close the open items of `load/report.md` §6: a new ADR amending ADR-0075 — after a
   backup check only the blobs this copy added (stored ones were checked when written), the full
   check stays before a restore; the backup and restore requests outlive nginx's 180 s; nginx 1 CPU;
   re-run S5a on the default limits and S1/S5a on 2 CPU / 768m and 1 CPU / 768m, update the report
