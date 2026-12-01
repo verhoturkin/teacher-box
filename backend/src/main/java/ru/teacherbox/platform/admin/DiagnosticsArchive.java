@@ -30,7 +30,7 @@ public class DiagnosticsArchive {
 
     private static final List<String> PREFIXES = List.of("teacherbox.", "TEACHERBOX_", "logging.", "LOGGING_",
             "server.", "spring.datasource.url", "management.");
-    private static final Pattern SECRET = Pattern.compile("password|secret|token|credential|api[-_.]?key|private",
+    private static final Pattern SECRET = Pattern.compile("password|secret|token|credential|api[-_.]?key|backup[-_.]?key|private",
             Pattern.CASE_INSENSITIVE);
 
     private final ConfigurableEnvironment environment;

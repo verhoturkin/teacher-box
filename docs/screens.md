@@ -1,11 +1,10 @@
 # Screens
 
-How each screen is put together and why: route and files, parts, non-obvious transitions and states,
-the sketch board it follows. Labels, icons, sizes and colours are in the templates, the dictionaries
+How each screen is put together and why: route and files, parts, non-obvious transitions and states.
+Labels, icons, sizes and colours are in the templates, the dictionaries
 (`features/<m>/i18n/`) and [`design-system.md`](design-system.md) (§ below point there); module
 behaviour is in `docs/modules/<m>.md`. Marks: **M3** — published by Material 3, *ours* — a portal
-decision. A change to a screen updates its page in the same commit. Boards: `docs/sketches/`
-(excluded from searches: `rg --no-ignore`).
+decision. A change to a screen updates its page in the same commit.
 
 Shared loading feedback follows [design-system §12](design-system.md#12-states-and-feedback):
 all standalone loading indicators wait 200 ms, cancel on completion and hold a static shape under

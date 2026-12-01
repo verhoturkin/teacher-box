@@ -1,0 +1,121 @@
+# Overlay of compose.yaml for the load tests (load/README.md): a project of its own (its own data volume,
+# never a developer's portal), known passwords, no auth rate limit, the Telegram mock with web push, k6 and
+# the LiveKit load tester. Only the frontend is published (port LOAD_PORT); k6 works inside the network.
+name: teacher-box-load
+
+services:
+  backend:
+    env_file: !reset []
+    environment:
+      TEACHERBOX_IDENTITY_TEACHER_PASSWORD: ${LOAD_TEACHER_PASSWORD:-load-teacher-pass}
+      TEACHERBOX_IDENTITY_ADMIN_PASSWORD: ${LOAD_ADMIN_PASSWORD:-load-admin-pass}
+      # k6 signs in 200 students from one address; 0 turns the limit off.
+      TEACHERBOX_SECURITY_AUTH_RATE_LIMIT_REQUESTS: "0"
+      TEACHERBOX_NOTIFICATIONS_TELEGRAM_API_URL: http://telegram:8099
+      # Backups are started by the scripts.
+      TEACHERBOX_BACKUP_CRON: "-"
+      TEACHERBOX_MEETINGS_LIVEKIT_API_URL: http://livekit:7880
+      TEACHERBOX_MEETINGS_LIVEKIT_API_KEY: load
+      TEACHERBOX_MEETINGS_LIVEKIT_API_SECRET: load-livekit-secret-0123456789abcdef
+      # Web push needs https: the JVM trusts the mock's self-signed certificate (and nothing else).
+      JAVA_TOOL_OPTIONS: >-
+        -XX:MaxRAMPercentage=50 -XX:+ExitOnOutOfMemoryError
+        -Djavax.net.ssl.trustStore=/tls/trust.p12 -Djavax.net.ssl.trustStorePassword=load-tls
+    volumes:
+      - load-tls:/tls:ro
+    depends_on:
+      tls:
+        condition: service_completed_successfully
+      telegram:
+        condition: service_healthy
+
+  frontend:
+    # Loopback only: known passwords and no auth rate limit must not face a network.
+    ports: !override
+      - "127.0.0.1:${LOAD_PORT:-8092}:8080"
+
+  livekit:
+    environment:
+      LIVEKIT_KEYS: "load: load-livekit-secret-0123456789abcdef"
+      LIVEKIT_RTC_USE_EXTERNAL_IP: "false"
+      NODE_IP: 127.0.0.1
+      # compose.yaml's config with max_participants 40: an `lk` tester only publishes or only
+      # subscribes, so a call of 15 takes 30 participants (a browser takes one).
+      LIVEKIT_CONFIG: |
+        port: 7880
+        log_level: info
+        rtc:
+          udp_port: 7882
+          tcp_port: 7881
+        turn:
+          enabled: true
+          udp_port: 3478
+          relay_range_start: 30000
+          relay_range_end: 30049
+        room:
+          auto_create: true
+          empty_timeout: 300
+          departure_timeout: 20
+          max_participants: 40
+
+  # A self-signed certificate for the mock's https port (web push endpoints must be https), made once
+  # with the keytool of the backend image.
+  tls:
+    image: ghcr.io/verhoturkin/teacher-box-backend:${TEACHERBOX_VERSION:-latest}
+    user: "0"
+    entrypoint: ["sh", "-c"]
+    command:
+      - >-
+        test -f /tls/trust.p12 ||
+        (keytool -genkeypair -alias push -keyalg EC -groupname secp256r1 -dname CN=telegram
+        -ext SAN=dns:telegram -validity 3650 -storetype PKCS12 -keystore /tls/push.p12 -storepass load-tls
+        && keytool -exportcert -alias push -keystore /tls/push.p12 -storepass load-tls -file /tls/push.crt
+        && keytool -importcert -noprompt -alias push -file /tls/push.crt -storetype PKCS12
+        -keystore /tls/trust.p12 -storepass load-tls)
+    volumes:
+      - load-tls:/tls
+
+  # Telegram Bot API on 8099 and web push endpoints (/push/<n>) on https 8443.
+  telegram:
+    image: node:22-alpine
+    command: ["node", "/mock/server.mjs"]
+    environment:
+      PUSH_PFX: /tls/push.p12
+      PUSH_PFX_PASSWORD: load-tls
+    volumes:
+      - ./e2e/telegram-mock:/mock:ro
+      - load-tls:/tls:ro
+    depends_on:
+      tls:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8099/health"]
+      interval: 2s
+      timeout: 2s
+      retries: 15
+
+  k6:
+    image: grafana/k6:1.8.0
+    profiles: ["load"]
+    user: "0"
+    entrypoint: ["sh", "-c", "mkdir -p /load/results && exec k6 \"$$@\"", "k6"]
+    working_dir: /load
+    environment:
+      BASE_URL: http://frontend:8080
+      MOCK_URL: http://telegram:8099
+      LOAD_TEACHER_PASSWORD: ${LOAD_TEACHER_PASSWORD:-load-teacher-pass}
+      LOAD_PASSWORD: ${LOAD_PASSWORD:-load-student-pass}
+    volumes:
+      - ./load:/load
+
+  # S6: docker compose ... run --rm lk load-test --room load --duration 2m ... (load/README.md §6)
+  lk:
+    image: livekit/livekit-cli:v2.16.0
+    profiles: ["load"]
+    environment:
+      LIVEKIT_URL: http://livekit:7880
+      LIVEKIT_API_KEY: load
+      LIVEKIT_API_SECRET: load-livekit-secret-0123456789abcdef
+
+volumes:
+  load-tls:

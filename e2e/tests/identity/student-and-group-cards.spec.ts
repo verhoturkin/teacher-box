@@ -116,15 +116,6 @@ test('a payment is recorded from the card header and shows on Оплаты', asy
   await expect(history.first()).toContainText('+2 500 ₽');
 });
 
-test('the old address of a student’s payments opens the Оплаты tab', async ({ page }) => {
-  await signIn(page);
-  await page.goto(`/teacher/billing/students/${studentId}`);
-  await expect(page).toHaveURL(
-    (url) => url.pathname === `/teacher/students/${studentId}` && url.search === '?tab=payments',
-  );
-  await expect(page.getByRole('tab', { name: 'Оплаты' })).toHaveAttribute('aria-selected', 'true');
-});
-
 test('a group has its own card with the members', async ({ page }) => {
   await signIn(page);
   await page.goto('/teacher/students');

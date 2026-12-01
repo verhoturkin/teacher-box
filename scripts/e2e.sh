@@ -4,7 +4,7 @@
 #   ./scripts/e2e.sh                 # build, start, test, remove the instance and its data
 #   E2E_KEEP=1 ./scripts/e2e.sh      # keep the instance running afterwards
 #   E2E_BROWSER_CHANNEL=chrome ./scripts/e2e.sh   # use the installed Chrome
-#   ./scripts/e2e.sh --project=chromium --shard=2/3   # one slice of the suites on one instance
+#   ./scripts/e2e.sh --project=chromium --shard=2/4   # one slice of the suites on one instance (CI: 4)
 #   E2E_SHARDS=3 ./scripts/e2e.sh    # 3 slices of the suites + the operations project, each on its
 #                                    # own instance, all in parallel (4 instances, logs in e2e/test-results)
 #

@@ -11,8 +11,8 @@ import org.springframework.core.env.SystemEnvironmentPropertySource;
 
 /**
  * On start puts the settings the administrator saved before everything else, the environment
- * included (ADR-0016). They take the variable names, so {@code TEACHERBOX_AI_MODEL} is
- * {@code teacherbox.ai.model} just as the variable of the same name.
+ * included (ADR-0016). They take the variable names, so {@code TEACHERBOX_AI_PROXY} is
+ * {@code teacherbox.ai.proxy} just as the variable of the same name.
  */
 public class AdminSettingsLoader implements ApplicationListener<ApplicationEnvironmentPreparedEvent>, Ordered {
 

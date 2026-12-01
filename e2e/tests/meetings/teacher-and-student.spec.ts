@@ -58,9 +58,8 @@ test.beforeAll(async ({ request }) => {
 test('the teacher and the student meet in the room of the student', async ({ browser }) => {
   const teacher = await (await browser.newContext()).newPage();
   await signIn(teacher, 'teacher', TEACHER_PASSWORD);
-  // 0.22.0: no «Звонки» section — its address leads to the category of the settings
-  await teacher.goto('/teacher/calls');
-  await expect(teacher).toHaveURL(/\/teacher\/settings\/lessons$/);
+  // 0.22.0: no «Звонки» section — the calls are a category of the settings
+  await teacher.goto('/teacher/settings/lessons');
   await expect(teacher.locator('#meetings')).toContainText('Включены — кнопка «Начать урок»');
 
   // the room's link opens the call over the teacher's pages

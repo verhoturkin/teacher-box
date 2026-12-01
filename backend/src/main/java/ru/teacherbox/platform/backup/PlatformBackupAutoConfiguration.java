@@ -27,10 +27,10 @@ import ru.teacherbox.platform.core.PlatformCoreAutoConfiguration;
 import ru.teacherbox.platform.core.PlatformProperties;
 import ru.teacherbox.platform.backup.drive.CloudBackupService;
 import ru.teacherbox.platform.backup.drive.DriveApi;
-import ru.teacherbox.platform.backup.drive.DriveClientImport;
 import ru.teacherbox.platform.backup.drive.DriveConnectionStore;
 import ru.teacherbox.platform.backup.drive.DriveIntegrationCheck;
 import ru.teacherbox.shared.backup.BackupExclusions;
+import ru.teacherbox.shared.error.BusinessRuleException;
 import ru.teacherbox.shared.http.OutboundHttp;
 import ru.teacherbox.shared.notice.NoticeRecipients;
 import ru.teacherbox.shared.settings.LiveProperties;
@@ -60,6 +60,11 @@ public class PlatformBackupAutoConfiguration {
         return new BackupService(jdbc, platform.dataDir(), new LiveProperties<>(environment, BackupProperties.class),
                 timeZone,
                 info == null ? null : info.getVersion(), clock, () -> exclusions.orderedStream().toList(), events);
+    }
+
+    @Bean
+    BackupEndpoint backupEndpoint(BackupService backups) {
+        return new BackupEndpoint(backups);
     }
 
     @Bean
@@ -108,11 +113,6 @@ public class PlatformBackupAutoConfiguration {
         return new DriveConnectionStore(platform.dataDir().resolve("google-drive.json"), json);
     }
 
-    @Bean
-    DriveClientImport driveClientImport(DriveConnectionStore store) {
-        return new DriveClientImport(store);
-    }
-
     /** The teacher comes from the identity module, through {@code shared} (ADR-0061). */
     @Bean
     BackupFailures backupFailures(ObjectProvider<NoticeRecipients> recipients, ApplicationEventPublisher events,
@@ -124,9 +124,10 @@ public class PlatformBackupAutoConfiguration {
 
     @Bean
     CloudBackupService cloudBackupService(DriveApi api, DriveConnectionStore store, BackupService backups,
-            Environment environment, Portal portal, Clock clock, BackupFailures failures) {
+            Environment environment, Portal portal, Clock clock, BackupFailures failures, BackupProperties properties) {
         return new CloudBackupService(api, store, backups, new LiveProperties<>(environment, BackupProperties.class),
-                portal, clock, failures, Executors.newSingleThreadExecutor(Thread.ofVirtual().name("google-drive").factory()));
+                portal, clock, failures, Executors.newSingleThreadExecutor(Thread.ofVirtual().name("google-drive").factory()),
+                properties.key());
     }
 
     @Bean
@@ -174,6 +175,12 @@ public class PlatformBackupAutoConfiguration {
         public void run() {
             try {
                 backups.create(BackupKind.SCHEDULED);
+            } catch (BusinessRuleException e) {
+                if (!"backup.damaged".equals(e.code())) {
+                    log.error("Scheduled backup failed", e);
+                    failures.backupFailed();
+                }
+                // backup.damaged: the copy is marked and the teacher notified (BackupBroken)
             } catch (RuntimeException e) {
                 log.error("Scheduled backup failed", e);
                 failures.backupFailed();

@@ -65,3 +65,22 @@ create table board_libraries (
     items      clob                     not null,
     updated_at timestamp with time zone not null
 );
+
+-- The preview picture of an Excalidraw board (PNG exported by the editor on save): one file of the boards
+-- namespace in FileStorage per board.
+create table board_previews (
+    board_id   uuid                     primary key references boards (id) on delete cascade,
+    file_key   varchar(36)              not null,
+    size       bigint                   not null,
+    updated_at timestamp with time zone not null
+);
+
+-- Compact deletion identities kept after pruning the full scene elements.
+create table board_deleted_elements (
+    board_id        uuid                     not null references boards (id) on delete cascade,
+    element_id      varchar(100)             not null,
+    element_version bigint                   not null,
+    deleted_at      timestamp with time zone not null,
+    retired         boolean                  not null,
+    primary key (board_id, element_id)
+);

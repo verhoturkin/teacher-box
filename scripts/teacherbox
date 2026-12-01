@@ -23,11 +23,14 @@ teacherbox — обслуживание портала Teacher Box ($TEACHERBOX_
   teacherbox status            контейнеры, их состояние и версия
   teacherbox logs [сервис]     журнал (backend, frontend, caddy, livekit), Ctrl+C — выход
   teacherbox start | stop | restart
-  teacherbox update            свежий compose.yaml и образы, перезапуск (данные остаются)
+  teacherbox update [--check]  показать работающую и последнюю версии; без --check — резервная копия,
+                               свежий compose.yaml и образы, перезапуск (данные остаются)
   teacherbox backups [каталог] скопировать резервные копии портала в каталог на сервере
+  teacherbox backup-key        показать ключ шифрования копий в Google Диске (храните его вне сервера)
   teacherbox config            открыть настройки (.env) в редакторе и применить их
   teacherbox reset [--yes]     удалить ВСЕ данные портала из Docker (база, файлы, копии, сертификаты)
                                и запустить его заново, как после новой установки; .env остаётся
+  teacherbox uninstall [--yes] удалить портал с сервера целиком: данные, образы, каталог и эту команду
   teacherbox version           версия портала
 EOF
 }
@@ -38,6 +41,10 @@ fetch() {
     else
         wget -qO "$2" "$1"
     fi
+}
+
+env_value() {
+    sed -n "s/^$1=//p" "$TEACHERBOX_DIR/.env" 2>/dev/null | tail -1
 }
 
 compose() {
@@ -51,16 +58,68 @@ version() {
     docker inspect --format '{{index .Config.Labels "org.opencontainers.image.version"}}' "$container"
 }
 
+# The newest release on GitHub without a "v" (empty when GitHub does not answer).
+latest_release() {
+    fetch "https://api.github.com/repos/verhoturkin/teacher-box/releases/latest" - 2>/dev/null |
+        sed -n 's/^ *"tag_name": *"v\{0,1\}\([^"]*\)".*/\1/p' | head -1 || true
+}
+
 update() {
+    local check=false current latest pinned previous backend healthy=false backup=""
+    [ "${1:-}" = --check ] && check=true
+    current="$(version)"
+    latest="$(latest_release)"
+    backend="$(compose ps -q backend 2>/dev/null || true)"
+    [ -n "$backend" ] && [ "$(docker inspect --format '{{.State.Health.Status}}' "$backend")" = healthy ] &&
+        healthy=true
+    say "Сейчас работает: $current"
+    if [ -n "$latest" ]; then
+        say "Последняя версия: $latest, что в ней нового — https://github.com/verhoturkin/teacher-box/releases/tag/v$latest"
+    else
+        say "Последняя версия: не удалось узнать (нет связи с GitHub)"
+    fi
+    pinned="$(env_value TEACHERBOX_VERSION)"
+    [ "$pinned" = latest ] && pinned=""
+    [ -z "$pinned" ] || say "В .env закреплена версия $pinned (TEACHERBOX_VERSION): обновление возьмёт её, а не последнюю."
+    # A portal that does not start is updated anyway: that is how it goes back to a working version.
+    if [ "$healthy" = true ] && [ "$current" = "${pinned:-$latest}" ]; then
+        if [ -n "$pinned" ]; then say "Она и работает, менять нечего."; else say "Это уже последняя версия, обновлять нечего."; fi
+        return 0
+    fi
+    if [ "$check" = true ]; then
+        say "Обновить: sudo teacherbox update"
+        return 0
+    fi
+    # Only a healthy portal can make a copy.
+    if [ "$healthy" = true ]; then
+        say "==> Резервная копия перед обновлением"
+        backup="$(compose exec -T backend wget -qO- --header 'Content-Type: application/json' --post-data '{}' \
+            http://127.0.0.1:8080/actuator/backup)" ||
+            fail "копия не создана, портал не обновлён: teacherbox logs backend"
+        backup="${backup//\"/}"
+        say "Копия $backup — на сервере, скачать: teacherbox backups"
+    else
+        say "Портал не работает — копию перед обновлением сделать нельзя."
+    fi
+    previous="${pinned:-$current}"
     say "==> Свежий compose.yaml ($TEACHERBOX_REF)"
     fetch "$REPO_URL/$TEACHERBOX_REF/compose.yaml" "$TEACHERBOX_DIR/compose.yaml.new"
     mv "$TEACHERBOX_DIR/compose.yaml.new" "$TEACHERBOX_DIR/compose.yaml"
     say "==> Новые образы"
     compose pull --quiet
     say "==> Перезапуск (миграции базы применяются при старте)"
-    compose up -d --remove-orphans --wait --wait-timeout 300
+    if ! compose up -d --remove-orphans --wait --wait-timeout 300; then
+        say "Портал не запустился, причина — в журнале: teacherbox logs backend"
+        case "$previous" in
+            [0-9]*) say "Вернуть версию $previous: впишите в $TEACHERBOX_DIR/.env строку TEACHERBOX_VERSION=$previous" ;;
+            *) say "Вернуть прежнюю версию: впишите в $TEACHERBOX_DIR/.env строку TEACHERBOX_VERSION=<версия>" ;;
+        esac
+        say "и выполните sudo teacherbox update. Не запустится и прежняя — восстановите ${backup:-копию перед обновлением}"
+        say "(вики «Резервные копии»)."
+        exit 1
+    fi
     docker image prune -f >/dev/null
-    say "Готово, версия $(version). Что изменилось — https://github.com/verhoturkin/teacher-box/blob/main/CHANGELOG.md"
+    say "Готово, версия $(version)."
     # The command itself last: the running copy stays open, the new one replaces it by a rename.
     local self
     self="$(command -v teacherbox || true)"
@@ -79,23 +138,23 @@ backups() {
     say "Резервные копии — в $target"
 }
 
-# reset: the containers, networks and volumes of the project go; the images, compose.yaml and .env stay.
-reset() {
-    local assume_yes=false answer project volumes
-    [ "${1:-}" = --yes ] && assume_yes=true
-    if [ "$assume_yes" = false ]; then
-        say "Будут удалены ВСЕ данные портала в Docker: база, файлы, резервные копии на сервере, настройки"
-        say "из интерфейса, сертификаты HTTPS. Учителю создастся новый пароль. Отменить это нельзя."
-        say "Сначала сохраните копии: teacherbox backups"
-        printf 'Чтобы продолжить, введите УДАЛИТЬ: '
-        IFS= read -r answer </dev/tty || answer=""
-        [ "$answer" = "УДАЛИТЬ" ] || fail "отменено"
-    fi
+# Asks to type УДАЛИТЬ unless the first argument is --yes.
+confirm_delete() {
+    local answer
+    [ "${1:-}" = --yes ] && return 0
+    printf 'Чтобы продолжить, введите УДАЛИТЬ: '
+    IFS= read -r answer </dev/tty || answer=""
+    [ "$answer" = "УДАЛИТЬ" ] || fail "отменено"
+}
+
+# The containers, networks and volumes of the project go (extra arguments go to "compose down").
+remove_project() {
+    local project volumes
     # The name compose itself uses (COMPOSE_PROJECT_NAME and .env included).
     project="$(compose config 2>/dev/null | sed -n 's/^name: *//p' | head -1)"
     [ -n "$project" ] || fail "не удалось прочитать конфигурацию: docker compose config"
     say "==> Остановка и удаление контейнеров и томов"
-    compose down --volumes --remove-orphans
+    compose --profile '*' down --volumes --remove-orphans "$@"
     # What "down" leaves: containers of profiles turned off since, volumes of an older compose.yaml.
     local label="label=com.docker.compose.project=$project" leftovers
     leftovers="$(docker ps -aq --filter "$label")"
@@ -107,10 +166,21 @@ reset() {
     leftovers="$(docker network ls -q --filter "$label")"
     # shellcheck disable=SC2086
     [ -z "$leftovers" ] || docker network rm $leftovers >/dev/null
+}
+
+# reset: the images, compose.yaml and .env stay.
+reset() {
+    if [ "${1:-}" != --yes ]; then
+        say "Будут удалены ВСЕ данные портала в Docker: база, файлы, резервные копии на сервере, настройки"
+        say "из интерфейса, сертификаты HTTPS. Учителю создастся новый пароль. Отменить это нельзя."
+        say "Сначала сохраните копии: teacherbox backups"
+    fi
+    confirm_delete "$@"
+    remove_project
     say "==> Запуск с чистыми данными"
     compose up -d --remove-orphans --wait --wait-timeout 300 || fail "портал не запустился: teacherbox logs"
     local login password
-    login="$(sed -n 's/^TEACHERBOX_IDENTITY_TEACHER_LOGIN=//p' "$TEACHERBOX_DIR/.env" 2>/dev/null | tail -1)"
+    login="$(env_value TEACHERBOX_IDENTITY_TEACHER_LOGIN)"
     password="$(compose logs backend 2>/dev/null |
         sed -n 's/.*Teacher account created\. Login: [^ ]*  Password: \([^ ]*\).*/\1/p' | tail -1 || true)"
     say "Готово: портал как после новой установки."
@@ -120,6 +190,30 @@ reset() {
     else
         say "Пароль: в журнале — teacherbox logs backend | grep \"Teacher account\""
     fi
+}
+
+# uninstall: reset's removal plus the images, the install directory and this command; Docker stays.
+uninstall() {
+    [ "${1:-}" = --yes ] || {
+        say "Портал будет удалён с сервера целиком: контейнеры, база, файлы, резервные копии на сервере,"
+        say "сертификаты HTTPS, образы, каталог $TEACHERBOX_DIR (с .env) и команда teacherbox."
+        say "Docker останется. Отменить это нельзя."
+        say "Сначала сохраните копии: teacherbox backups"
+        say "и ключ шифрования копий в Google Диске: teacherbox backup-key (без него их не открыть): $(backup_key)"
+    }
+    confirm_delete "$@"
+    case "$TEACHERBOX_DIR" in "" | / | "$HOME") fail "странный каталог установки: '$TEACHERBOX_DIR'" ;; esac
+    say "==> Удаление контейнеров, томов, сетей и образов"
+    remove_project --rmi all
+    local self
+    self="$(command -v teacherbox || true)"
+    rm -rf "$TEACHERBOX_DIR"
+    [ -z "$self" ] || rm -f "$self"
+    say "Готово: Teacher Box удалён, Docker остался."
+}
+
+backup_key() {
+    env_value TEACHERBOX_BACKUP_KEY
 }
 
 config() {
@@ -146,10 +240,12 @@ case "$command" in
     start) compose up -d --remove-orphans ;;
     stop) compose stop ;;
     restart) compose restart ;;
-    update) update ;;
+    update) update "$@" ;;
     backups) backups "$@" ;;
+    backup-key) backup_key ;;
     config) config ;;
     reset) reset "$@" ;;
+    uninstall) uninstall "$@" ;;
     version) version ;;
     *)
         usage

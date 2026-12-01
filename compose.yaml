@@ -29,7 +29,8 @@ services:
       - teacherbox-data:/data
     # Lets the embedded database close cleanly on shutdown.
     stop_grace_period: 30s
-    # Memory for the JVM (it takes 75% of the limit, see JAVA_TOOL_OPTIONS in the Dockerfile).
+    # Memory for the JVM: half of the limit is heap (JAVA_TOOL_OPTIONS in the Dockerfile); the rest is the
+    # JVM's own memory (~270 MB) and the page cache of the database file (load/report.md).
     deploy:
       resources:
         limits:
@@ -56,7 +57,7 @@ services:
       resources:
         limits:
           memory: 128m
-          cpus: "0.5"
+          cpus: "1"
     logging:
       driver: json-file
       options:
@@ -70,7 +71,7 @@ services:
     image: caddy:2.11-alpine
     profiles: ["https"]
     restart: unless-stopped
-    command: ["caddy", "reverse-proxy", "--from", "${TEACHERBOX_DOMAIN:-localhost}", "--to", "frontend:8080"]
+    command: ["caddy", "reverse-proxy", "--from", "${TEACHERBOX_DOMAIN:-localhost}", "--to", "frontend:8081"]
     ports:
       - "80:80"
       - "443:443"

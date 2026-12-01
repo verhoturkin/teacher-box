@@ -7,7 +7,6 @@ import { routes } from './app.routes';
 import { AssignmentEditorPage } from '@features/homework';
 import { LessonPlanEditorPage } from '@features/textbooks';
 import { AuthService } from '@core/auth/auth.service';
-import { NotificationsSheetState } from '@core/notifications/notifications-sheet-state';
 import { AppTitleStrategy } from '@core/routing/app-title-strategy';
 import { authResponse } from '@testing/auth';
 import { CHILD_ID, familyChild, pendingRequest } from '@testing/family-fixtures';
@@ -64,19 +63,6 @@ describe('app routes', { timeout: 20_000 }, () => {
     backend.match(() => true);
   });
 
-  it('redirects the old administration pages to Состояние and Журнал (247.1)', async () => {
-    auth.acceptSession(authResponse('ADMIN'));
-    const backend = TestBed.inject(HttpTestingController);
-
-    await harness.navigateByUrl('/admin/events');
-    expect(TestBed.inject(Router).url).toBe('/admin/logs?view=events');
-    backend.match(() => true);
-
-    await harness.navigateByUrl('/admin/diagnostics');
-    expect(TestBed.inject(Router).url).toBe('/admin/status');
-    backend.match(() => true);
-  });
-
   it('keeps one page for an administration list and its sections, and opens the old settings addresses (247.2, 363.8)', async () => {
     auth.acceptSession(authResponse('ADMIN'));
     const backend = TestBed.inject(HttpTestingController);
@@ -87,11 +73,6 @@ describe('app routes', { timeout: 20_000 }, () => {
 
     await harness.navigateByUrl('/admin/integrations/ai/extra');
     expect(text()).toContain('не найден');
-    backend.match(() => true);
-
-    // the settings are one page of cards (363.8): an old section address opens it
-    await harness.navigateByUrl('/admin/settings/backups');
-    expect(TestBed.inject(Router).url).toBe('/admin/settings');
     backend.match(() => true);
   });
 
@@ -177,7 +158,6 @@ describe('app routes', { timeout: 20_000 }, () => {
   it('opens the card of a student or a group beside the same list (237.2)', async () => {
     auth.acceptSession(authResponse('TEACHER'));
     const backend = TestBed.inject(HttpTestingController);
-    const router = TestBed.inject(Router);
 
     await harness.navigateByUrl('/teacher/students/s-1');
     const page = harness.routeDebugElement?.componentInstance as unknown;
@@ -205,9 +185,6 @@ describe('app routes', { timeout: 20_000 }, () => {
     expect(harness.routeDebugElement?.componentInstance).toBe(page);
     expect(title()).toBe('Ученики — Teacher Box');
 
-    // the groups have no page of their own
-    await harness.navigateByUrl('/teacher/groups');
-    expect(router.url).toBe('/teacher/students');
     await harness.navigateByUrl('/teacher/students/s-1/more');
     expect(text()).toContain('Страница не найдена');
   });
@@ -267,12 +244,6 @@ describe('app routes', { timeout: 20_000 }, () => {
     await harness.navigateByUrl('/teacher/billing/report');
     backend.expectOne((request) => request.url === '/api/teacher/billing/reports/monthly');
     expect(title()).toBe('Отчёт за месяц — Teacher Box');
-
-    // the history of a student's payments is the Оплаты tab of the card (237.4)
-    await harness.navigateByUrl('/teacher/billing/students/s-1');
-    expect(TestBed.inject(Router).url).toBe('/teacher/students/s-1?tab=payments');
-    expect(title()).toBe('Ученики — Teacher Box');
-    backend.match(() => true);
 
     auth.acceptSession(authResponse('STUDENT'));
     let opened = harness.navigateByUrl('/cabinet/billing');
@@ -350,11 +321,6 @@ describe('app routes', { timeout: 20_000 }, () => {
     await harness.navigateByUrl('/teacher/homework');
     backend.expectOne('/api/teacher/homework/assignments');
     backend.expectOne('/api/teacher/homework/review-queue');
-    expect(title()).toBe('Задания — Teacher Box');
-
-    // the queue is the «На проверку» filter of the list
-    await harness.navigateByUrl('/teacher/homework/review');
-    expect(TestBed.inject(Router).url).toBe('/teacher/homework');
     expect(title()).toBe('Задания — Teacher Box');
 
     await harness.navigateByUrl('/teacher/homework/tasks/t-1');
@@ -534,77 +500,12 @@ describe('app routes', { timeout: 20_000 }, () => {
     backend.match(() => true);
   });
 
-  it('leads the teacher’s old account category of the settings to the account page', async () => {
-    auth.acceptSession(authResponse('TEACHER'));
-
-    await harness.navigateByUrl('/teacher/settings/account');
-
-    expect(TestBed.inject(Router).url).toBe('/teacher/account');
-    TestBed.inject(HttpTestingController).expectOne('/api/me');
-    expect(text()).toContain('Мой аккаунт');
-  });
-
-  it('leads the student’s notifications page to the home page with the bell’s sheet open', async () => {
-    auth.acceptSession(authResponse('STUDENT'));
-
-    await harness.navigateByUrl('/cabinet/notifications?from=bot');
-
-    await vi.waitFor(() => {
-      expect(TestBed.inject(Router).url).toBe('/cabinet?from=bot');
-    });
-    const sheet = TestBed.inject(NotificationsSheetState);
-    expect(sheet.open()).toBe(true);
-    expect(sheet.tab()).toBe('inbox');
-    TestBed.inject(HttpTestingController).match(() => true);
-  });
-
   it('opens the student’s account with the messengers and what to send', async () => {
     auth.acceptSession(authResponse('STUDENT'));
 
     await harness.navigateByUrl('/cabinet/account');
 
     expect(title()).toBe('Мой аккаунт — Teacher Box');
-    TestBed.inject(HttpTestingController).match(() => true);
-  });
-
-  it.each([
-    ['/teacher/notifications', '/teacher', 'inbox'],
-    ['/teacher/notifications?tab=inbox', '/teacher', 'inbox'],
-    ['/teacher/notifications?from=mail', '/teacher?from=mail', 'inbox'],
-  ])('leads %s to the home page with the bell’s sheet open: %s, %s', async (from, to, tab) => {
-    auth.acceptSession(authResponse('TEACHER'));
-
-    await harness.navigateByUrl(from);
-
-    await vi.waitFor(() => {
-      expect(TestBed.inject(Router).url).toBe(to);
-    });
-    const sheet = TestBed.inject(NotificationsSheetState);
-    expect(sheet.open()).toBe(true);
-    expect(sheet.tab()).toBe(tab);
-    TestBed.inject(HttpTestingController).match(() => true);
-  });
-
-  it.each([
-    ['/teacher/notifications?open=messengers', '/teacher/settings/messengers'],
-    ['/teacher/notifications?open=unknown,students', '/teacher/settings/messengers'],
-    ['/teacher/notifications?tab=preferences', '/teacher/settings/messengers'],
-  ])('leads the old links to the messengers into the settings: %s → %s', async (from, to) => {
-    auth.acceptSession(authResponse('TEACHER'));
-
-    await harness.navigateByUrl(from);
-
-    expect(TestBed.inject(Router).url).toBe(to);
-    TestBed.inject(HttpTestingController).match(() => true);
-  });
-
-  it('leads the AI assistant page to its category of the settings', async () => {
-    auth.acceptSession(authResponse('TEACHER'));
-
-    await harness.navigateByUrl('/teacher/ai');
-
-    expect(TestBed.inject(Router).url).toBe('/teacher/settings/ai');
-    expect(title()).toBe('ИИ-помощник — Настройки — Teacher Box');
     TestBed.inject(HttpTestingController).match(() => true);
   });
 
@@ -633,7 +534,6 @@ describe('app routes', { timeout: 20_000 }, () => {
     ['/teacher/settings/lessons', '/teacher/settings/lessons'],
     ['/teacher/settings/no-such-category', '/teacher/settings'],
     ['/teacher/settings/calls', '/teacher/settings/lessons'],
-    ['/teacher/calls', '/teacher/settings/lessons'],
     ['/teacher/settings/payments', '/teacher/settings/lessons'],
     ['/teacher/settings?open=ai', '/teacher/settings/ai'],
   ])('leads the old and unknown addresses of the settings: %s → %s', async (from, to) => {

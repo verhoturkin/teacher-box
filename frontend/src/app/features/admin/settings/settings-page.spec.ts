@@ -159,30 +159,6 @@ describe('SettingsPage', () => {
     });
   });
 
-  it('names the teacher’s variables that are still set', async () => {
-    await render(
-      adminSettings({
-        moved: [
-          {
-            name: 'TEACHERBOX_TIMEZONE',
-            group: 'Портал',
-            title: 'Часовой пояс',
-            source: 'ENVIRONMENT',
-          },
-          { name: 'TEACHERBOX_AI_MODEL', group: 'ИИ-помощник', title: 'Модель', source: 'ADMIN' },
-        ],
-      }),
-    );
-
-    const text = readableText(host);
-    expect(text).toContain('Перенесено в настройки учителя');
-    expect(text).toContain('TEACHERBOX_TIMEZONE — Портал: Часовой пояс');
-    expect(text).toContain(
-      'TEACHERBOX_AI_MODEL — ИИ-помощник: Модель (сохранено в config/settings.properties)',
-    );
-    expect(text).toContain('Удалите эти строки из .env');
-  });
-
   it('shows a backup schedule as a switch and a time, and writes the cron', async () => {
     await render();
     const backups = card('backups');

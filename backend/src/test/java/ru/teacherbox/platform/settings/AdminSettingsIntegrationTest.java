@@ -106,12 +106,8 @@ class AdminSettingsIntegrationTest {
                     .asArray().containsExactly("ADMIN");
             assertThat(json).extractingPath("$.settings[?(@.name == 'TEACHERBOX_HTTP_PORT')].access").asArray()
                     .containsExactly("DOCKER");
-            assertThat(json).extractingPath("$.settings[?(@.name == 'TEACHERBOX_HTTP_PORT')].owner").asArray()
-                    .containsExactly("ENV_ONLY");
             assertThat(json).extractingPath("$.settings[?(@.name == 'TEACHERBOX_SECURITY_JWT_SECRET')].access")
                     .asArray().containsExactly("ENV");
-            assertThat(json).extractingPath("$.settings[?(@.name == 'TEACHERBOX_SECURITY_JWT_SECRET')].owner")
-                    .asArray().containsExactly("ENV_ONLY");
             assertThat(json).extractingPath("$.settings[?(@.name == 'TEACHERBOX_AI_PROXY')].source").asArray()
                     .containsExactly("DEFAULT");
             assertThat(json).extractingPath("$.settings[?(@.name == 'TEACHERBOX_NOTIFICATIONS_MAX_ATTEMPTS')].live")
@@ -120,35 +116,6 @@ class AdminSettingsIntegrationTest {
                     .containsExactly(true);
         });
         assertThat(settings.getResponse().getContentAsString()).doesNotContain("sk-secret");
-        assertThat(settings).bodyJson().satisfies(json -> {
-            assertThat(json).extractingPath("$.settings[?(@.name == 'TEACHERBOX_TIMEZONE')]").asArray().isEmpty();
-            assertThat(json).extractingPath("$.settings[?(@.owner == 'TEACHER')]").asArray().isEmpty();
-        });
-    }
-
-    @Test
-    void theTeachersSettingsAreNotTheAdministrators() throws IOException {
-        assertThat(change("{\"password\":\"admin-password\",\"values\":{\"TEACHERBOX_AI_MODEL\":\"x\"}}"))
-                .hasStatus(HttpStatus.UNPROCESSABLE_CONTENT)
-                .bodyJson().extractingPath("$.code").isEqualTo("settings.teacher");
-        assertThat(mvc.get().uri("/api/admin/settings").with(TestUsers.admin(ADMIN))).hasStatusOk().bodyJson()
-                .extractingPath("$.moved[?(@.name == 'TEACHERBOX_AI_MODEL')]").asArray().isEmpty();
-
-        // a value saved here before the teacher's settings moved into the portal (ADR-0056)
-        new SettingsFile(platform.dataDir()).write(Map.of("TEACHERBOX_AI_MODEL", "claude-opus-5"));
-
-        MvcTestResult settings = mvc.get().uri("/api/admin/settings").with(TestUsers.admin(ADMIN)).exchange();
-        assertThat(settings).hasStatusOk().bodyJson().satisfies(json -> {
-            assertThat(json).extractingPath("$.moved[?(@.name == 'TEACHERBOX_AI_MODEL')].source").asArray()
-                    .containsExactly("ADMIN");
-            assertThat(json).extractingPath("$.moved[?(@.name == 'TEACHERBOX_AI_MODEL')].title").asArray()
-                    .containsExactly("Модель");
-        });
-        assertThat(settings.getResponse().getContentAsString()).doesNotContain("claude-opus-5");
-
-        // the administrator's change keeps it for the teacher's settings to import
-        change("{\"password\":\"admin-password\",\"values\":{\"TEACHERBOX_BACKUP_KEEP_DAYS\":\"9\"}}");
-        assertThat(new SettingsFile(platform.dataDir()).read()).containsEntry("TEACHERBOX_AI_MODEL", "claude-opus-5");
     }
 
     @Test

@@ -104,10 +104,9 @@
   `POST …/{id}/finish` and goes back; leaving saves what is left. A save during an autosave waits
   for it.
 - The rail's «Создать» (on Materials all three items of the section come first, the open tab's one on top) leads to `?tab=…&create=board|textbook|plan` (the form opens with the course of
-  `?course=`, if any); `/teacher/boards` and `/teacher/textbooks` redirect to `?tab=boards` and
-  `?tab=textbooks`.
+  `?course=`, if any).
 - **Student** (`/cabinet/materials`, `MyMaterialsPage`): the same feeds without actions
-  (`MyBoardsFeed`, `MyTextbooksFeed`); `/cabinet/boards` and `/cabinet/textbooks` redirect.
+  (`MyBoardsFeed`, `MyTextbooksFeed`).
 
 The full-screen board editor shows the teacher an inline warning below the header once the saved
 scene reaches 4 M of its 5 M character limit: make a backup from the menu and create a new board.

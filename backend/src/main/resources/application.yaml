@@ -6,8 +6,10 @@ spring:
       enabled: true
   datasource:
     # "async:" — the same files as "file:", but an interrupted thread does not close the database for everyone
-    # (with "file:" an interrupt during disk I/O closes its channel: «The database has been closed»)
-    url: jdbc:h2:async:${teacherbox.data-dir}/db/teacherbox;DB_CLOSE_ON_EXIT=FALSE;TRACE_LEVEL_FILE=0
+    # (with "file:" an interrupt during disk I/O closes its channel: «The database has been closed»).
+    # CACHE_SIZE (KB): with H2's 16 MB the students' reads of a large instance evict the pages of the
+    # teacher's summaries, which then read cold (p95 840 ms → 222 ms with 64 MB, load/report.md).
+    url: jdbc:h2:async:${teacherbox.data-dir}/db/teacherbox;DB_CLOSE_ON_EXIT=FALSE;TRACE_LEVEL_FILE=0;CACHE_SIZE=65536
     username: sa
     password: ""
   flyway:
@@ -59,7 +61,7 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info
+        include: health,info,backup
   endpoint:
     health:
       probes:

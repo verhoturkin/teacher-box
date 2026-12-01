@@ -30,3 +30,6 @@ frontend/.angular/
 
 # Output of scripts/verify.sh
 .verify-logs/
+
+# Load test output (load/README.md)
+load/results/

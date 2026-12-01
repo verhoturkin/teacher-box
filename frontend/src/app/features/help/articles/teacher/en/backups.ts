@@ -17,6 +17,9 @@ period. The default is two weeks; the administrator can change it. Older backups
 If the nightly backup fails, the portal sends you a notification in your inbox and messengers (topic “Students, calendar and backups”). Make a backup \
 by hand; if that fails too, contact the portal administrator — the reason is in their log.
 
+The portal checks every backup as soon as it is made. A backup that fails the check is marked “damaged”: it cannot be restored or sent to Google \
+Drive, and you get a notification — make a new one and delete the damaged one.
+
 ## Connect Google Drive
 
 Open “Settings” → “Data” → “Google Drive”. Set up a Google OAuth client once; the panel includes instructions and your redirect URL.

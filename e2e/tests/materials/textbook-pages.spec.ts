@@ -109,8 +109,8 @@ test('the teacher finds the textbook in «Учебники», its PDF pages are 
   page,
 }) => {
   await signIn(page);
-  // 0.26.0: «Учебники» are a tab of «Материалы»; the old address leads there
-  await page.goto('/teacher/textbooks');
+  // 0.26.0: «Учебники» are a tab of «Материалы»
+  await page.goto('/teacher/materials?tab=textbooks');
   const feed = page.locator('tb-textbooks-feed');
   const list = feed.getByRole('list', { name: 'Список учебников' });
   await expect(list.getByRole('listitem').filter({ hasText: TEXTBOOK })).toContainText(

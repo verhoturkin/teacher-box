@@ -112,6 +112,9 @@ const KIND_ICONS: Readonly<Record<BackupKind, string>> = {
                   <span class="tb-list__supporting">{{ details(backup) }}</span>
                 </div>
                 <div class="tb-list__trail tb-list__trail--icons">
+                  @if (backup.broken) {
+                    <p-tag severity="danger" icon="tb-i tb-i-warning" [value]="t.broken" />
+                  }
                   @if (inDrive(backup)) {
                     <p-tag [value]="t.inDrive" severity="info" />
                   }
@@ -127,19 +130,21 @@ const KIND_ICONS: Readonly<Record<BackupKind, string>> = {
                       (onClick)="download(backup)"
                     />
                   }
-                  <p-button
-                    icon="tb-i tb-i-more_vert"
-                    [text]="true"
-                    [rounded]="true"
-                    severity="secondary"
-                    [pTooltip]="t.actions(backup.name)"
-                    [ariaLabel]="t.actions(backup.name)"
-                    [tbAttributes]="{
-                      'aria-haspopup': 'menu',
-                      'aria-expanded': menuFor()?.name === backup.name ? 'true' : 'false',
-                    }"
-                    (onClick)="openMenu(backup, $event)"
-                  />
+                  @if (actionsOf(backup).length > 0) {
+                    <p-button
+                      icon="tb-i tb-i-more_vert"
+                      [text]="true"
+                      [rounded]="true"
+                      severity="secondary"
+                      [pTooltip]="t.actions(backup.name)"
+                      [ariaLabel]="t.actions(backup.name)"
+                      [tbAttributes]="{
+                        'aria-haspopup': 'menu',
+                        'aria-expanded': menuFor()?.name === backup.name ? 'true' : 'false',
+                      }"
+                      (onClick)="openMenu(backup, $event)"
+                    />
+                  }
                 </div>
               </li>
             }
@@ -293,17 +298,19 @@ export class BackupsCard implements OnInit {
     }
   }
 
-  private actionsOf(backup: BackupInfo): MenuItem[] {
-    const items: MenuItem[] = [
-      {
+  /** A broken copy (ADR-0075 §3) can only be deleted. */
+  protected actionsOf(backup: BackupInfo): MenuItem[] {
+    const items: MenuItem[] = [];
+    if (!backup.broken) {
+      items.push({
         label: T.backups.restore,
         icon: 'tb-i tb-i-history',
         command: () => {
           this.openRestore(backup);
         },
-      },
-    ];
-    if (this.drive.connected()) {
+      });
+    }
+    if (this.drive.connected() && !backup.broken) {
       items.push({
         label: T.backups.sendToDrive,
         icon: 'tb-i tb-i-cloud_upload',

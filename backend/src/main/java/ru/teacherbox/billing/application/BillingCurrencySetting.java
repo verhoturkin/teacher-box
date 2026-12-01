@@ -13,10 +13,9 @@ import ru.teacherbox.shared.error.BusinessRuleException;
 import ru.teacherbox.shared.error.ConflictException;
 
 /**
- * The instance currency in {@code billing.settings.currency} (ADR-0056); not set: {@link #DEFAULT}. The variable
- * {@code TEACHERBOX_BILLING_CURRENCY} is only imported once ({@link BillingSettingsImport}). Amounts are stored
- * without their currency, so it can be changed only while there is no charge and no payment. Kept in memory
- * between changes: every amount read uses it; a full reset forgets it, a restore restarts the portal.
+ * The instance currency in {@code billing.settings.currency} (ADR-0056); not set: {@link #DEFAULT}. Amounts are
+ * stored without their currency, so it can be changed only while there is no charge and no payment. Kept in
+ * memory between changes: every amount read uses it; a full reset forgets it, a restore restarts the portal.
  */
 @Service
 public class BillingCurrencySetting {

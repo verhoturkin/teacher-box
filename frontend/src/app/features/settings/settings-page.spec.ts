@@ -21,6 +21,7 @@ const BACKUP: BackupInfo = {
   createdAt: '2026-09-25T00:30:00Z',
   kind: 'SCHEDULED',
   version: '1.3.0',
+  broken: false,
 };
 
 const STATUS: NotificationsStatus = {

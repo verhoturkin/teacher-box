@@ -181,6 +181,7 @@ export const en: Translation<typeof ru> = {
     restore: 'Restore…',
     download: 'Download',
     deleteItem: 'Delete…',
+    broken: 'damaged',
     inDrive: 'in Drive',
     sendToDrive: 'Send to Google Drive',
     sending: (name: string) => `Uploading backup ${name} to Google Drive`,

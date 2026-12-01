@@ -231,13 +231,18 @@ export const ru = {
       // platform
       'backup.not-found': 'Резервная копия не найдена',
       'backup.damaged': 'Копия повреждена: её нельзя восстановить',
+      'backup.older-version': 'Эта копия сделана порталом до версии 1.0.0, её нельзя восстановить',
       'backup.newer-version': 'Копия сделана более новой версией портала. Сначала обновите портал',
       'backup.exists': 'Эта копия уже есть на сервере',
       'backup.no-space':
-        'Копия не создана: на диске меньше свободного места, чем занимает последняя копия. Освободите место или удалите старые копии',
+        'Копия не создана: на диске меньше свободного места, чем нужно новой копии. Освободите место или удалите старые копии',
       'backup.google-not-connected': 'Google Диск не подключён',
       'backup.google-client-missing': 'Сначала укажите Client ID и Client secret',
       'backup.google-origin-invalid': 'Не удалось определить адрес портала',
+      'backup.no-key':
+        'Копии уходят в Google Диск только зашифрованными: задайте TEACHERBOX_BACKUP_KEY в .env и перезапустите портал',
+      'backup.wrong-key':
+        'Копия зашифрована другим ключом: укажите в TEACHERBOX_BACKUP_KEY тот, с которым её выгрузили',
       'portal.logo-invalid': 'Логотип должен быть картинкой PNG, JPEG, WebP или SVG',
       'portal.logo-too-large': 'Логотип больше 1 МБ',
       'portal.accent-invalid': 'Такого цвета нет',

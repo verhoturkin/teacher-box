@@ -52,7 +52,7 @@ instructions.
 
 The AI settings show your model, tokens used this month and remaining allowance. Recent requests show the result, time, model, token count and any \
 error. The latest ten appear first; choose “Show more” for other requests this month. Once the monthly allowance is exhausted, AI actions become \
-unavailable until the next month.
+unavailable until the next month. The request list is kept for 12 months; for older months only the totals remain.
 
 ## Connections and models
 

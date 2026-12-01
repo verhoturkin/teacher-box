@@ -13,6 +13,11 @@ create table portal_settings (
     -- The own logo of the portal: a file in the storage namespace "platform".
     logo_key           varchar(200),
     logo_type          varchar(40),
+    -- Colour scheme and contrast of the portal (ADR-0015).
+    scheme             varchar(20)              not null default 'fidelity',
+    contrast           varchar(20)              not null default 'standard',
+    -- The teacher's time zone (ADR-0056), e.g. Europe/Moscow; empty: TEACHERBOX_TIMEZONE.
+    time_zone          varchar(60),
     constraint ck_portal_settings_single check (id = 1)
 );
 

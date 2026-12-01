@@ -16,7 +16,7 @@ const password = process.env.DEMO_PASSWORD ?? "readme-demo-pass";
 const state = JSON.parse(
   await readFile("/tmp/teacherbox-readme-state.json", "utf8"),
 );
-const output = new URL("../docs/assets/readme/", import.meta.url).pathname;
+const output = new URL("../site/screens/", import.meta.url).pathname;
 const mediaDirectory = await mkdtemp(join(tmpdir(), "teacherbox-call-media-"));
 const browsers = [];
 const errors = [];

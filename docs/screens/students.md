@@ -2,8 +2,7 @@
 
 `features/students/` (`StudentsPage`, `StudentCard`, `GroupCard`): list-detail of one route,
 `/teacher/students[/:studentId]` and `/teacher/groups/:groupId`; «Ученики» stays active on both
-(`NavItem.alsoActive`). Tags follow the canvas «Ученики — эскизы» (boards `Main`, `States`,
-`PhoneTags`; not copied to `docs/sketches/`) and settings board 16.
+(`NavItem.alsoActive`). Tags follow the canvas «Ученики — эскизы» .
 
 ## List
 
@@ -46,7 +45,6 @@
 
 ## Student tabs (`card-tabs.ts`, `CARD_TABS`, `?tab=`)
 
-`/teacher/billing/students/:studentId` redirects to `?tab=payments`.
 
 - **Lessons** (`schedule/teacher/student-lessons-tab.ts`): upcoming (`GET …/upcoming`) shows a
   series as one row with its rule and range, exceptions as rows of their own, and can expand to

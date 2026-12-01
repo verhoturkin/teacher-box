@@ -4,18 +4,14 @@ import static ru.teacherbox.platform.settings.SettingDefinition.Access.ACCOUNT;
 import static ru.teacherbox.platform.settings.SettingDefinition.Access.DOCKER;
 import static ru.teacherbox.platform.settings.SettingDefinition.Access.EDITABLE;
 import static ru.teacherbox.platform.settings.SettingDefinition.Access.ENV;
-import static ru.teacherbox.platform.settings.SettingKind.ADDRESS;
 import static ru.teacherbox.platform.settings.SettingKind.BOOLEAN;
 import static ru.teacherbox.platform.settings.SettingKind.CHOICE;
 import static ru.teacherbox.platform.settings.SettingKind.CRON;
-import static ru.teacherbox.platform.settings.SettingKind.CURRENCY;
 import static ru.teacherbox.platform.settings.SettingKind.DATA_SIZE;
 import static ru.teacherbox.platform.settings.SettingKind.DURATION;
-import static ru.teacherbox.platform.settings.SettingKind.DURATIONS;
 import static ru.teacherbox.platform.settings.SettingKind.NUMBER;
 import static ru.teacherbox.platform.settings.SettingKind.PROXY;
 import static ru.teacherbox.platform.settings.SettingKind.TEXT;
-import static ru.teacherbox.platform.settings.SettingKind.TIME_ZONE;
 import static ru.teacherbox.platform.settings.SettingKind.URL;
 
 import java.util.ArrayList;
@@ -24,33 +20,15 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import ru.teacherbox.platform.settings.SettingDefinition.Access;
-import ru.teacherbox.platform.settings.SettingDefinition.Owner;
 
 /**
  * Every variable the portal reads with its section and description (ADR-0016), in each language of the
- * interface (ADR-0036). The teacher's settings (ADR-0056) stay here so that an old value can be imported
- * and the administrator sees which variables are no longer theirs; the rest are {@code .env.example}.
+ * interface (ADR-0036). The teacher's settings (ADR-0056) are kept in the portal and are not variables.
  */
 public final class SettingsCatalog {
 
     /** No hint. */
     private static final Wording NONE = new Wording("", "");
-
-    /** The teacher's settings: they move into the portal (ADR-0056). */
-    static final Set<String> TEACHER = Set.of(
-            "TEACHERBOX_PUBLIC_URL", "TEACHERBOX_TIMEZONE",
-            "TEACHERBOX_BILLING_CURRENCY", "TEACHERBOX_BILLING_DEFAULT_LESSON_DURATION",
-            "TEACHERBOX_HOMEWORK_DUE_SOON_WINDOW",
-            "TEACHERBOX_SCHEDULE_DEFAULT_DURATION", "TEACHERBOX_SCHEDULE_HORIZON",
-            "TEACHERBOX_SCHEDULE_LATE_CANCELLATION", "TEACHERBOX_SCHEDULE_REMINDERS",
-            "TEACHERBOX_SCHEDULE_GOOGLE_CLIENT_ID", "TEACHERBOX_SCHEDULE_GOOGLE_CLIENT_SECRET",
-            "TEACHERBOX_NOTIFICATIONS_TELEGRAM_BOT_TOKEN", "TEACHERBOX_NOTIFICATIONS_VK_TOKEN",
-            "TEACHERBOX_NOTIFICATIONS_VK_GROUP_ID", "TEACHERBOX_NOTIFICATIONS_MAX_TOKEN",
-            "TEACHERBOX_AI_PROVIDER", "TEACHERBOX_AI_API_KEY", "TEACHERBOX_AI_MODEL", "TEACHERBOX_AI_BASE_URL",
-            "TEACHERBOX_AI_MONTHLY_TOKEN_LIMIT", "TEACHERBOX_AI_EFFORT", "TEACHERBOX_AI_FALLBACKS",
-            "TEACHERBOX_AI_MAX_TOKENS", "TEACHERBOX_AI_TIMEOUT",
-            "TEACHERBOX_IDENTITY_TEACHER_NAME",
-            "TEACHERBOX_BACKUP_GOOGLE_CLIENT_ID", "TEACHERBOX_BACKUP_GOOGLE_CLIENT_SECRET");
 
     /**
      * The administrator's settings that apply at once: their consumers read them through
@@ -100,28 +78,12 @@ public final class SettingsCatalog {
     private static List<SettingDefinition> build() {
         Builder b = new Builder();
 
-        b.group("portal", w("Портал", "Portal"))
-                .add("TEACHERBOX_PUBLIC_URL", w("Адрес портала", "Portal address"), ADDRESS,
-                        w("Теперь задаётся в «Настройки» → «Портал»; без него ссылки начинаются с https://<домен портала>.",
-                                "Now set in “Settings” → “Portal”. Until it is set, links start with https://<portal domain>."))
-                .add("TEACHERBOX_TIMEZONE", w("Часовой пояс учителя", "Teacher's time zone"), TIME_ZONE,
-                        w("По нему считаются даты занятий и отчёты за месяц, например Europe/Moscow.",
-                                "Time zone used for lesson dates and monthly reports, such as Europe/Moscow."));
-
-        b.group("billing", w("Оплаты", "Payments"))
-                .add("TEACHERBOX_BILLING_CURRENCY", w("Валюта", "Currency"), CURRENCY,
-                        w("Код ISO 4217, например RUB.", "ISO 4217 code, e.g. RUB."))
-                .add("TEACHERBOX_BILLING_DEFAULT_LESSON_DURATION",
-                        w("Длительность занятия, минут", "Lesson length, minutes"), NUMBER, NONE);
-
         b.group("homework", w("Домашние задания", "Homework"))
                 .add("TEACHERBOX_HOMEWORK_MAX_FILE_SIZE", w("Наибольший размер файла", "Maximum file size"), DATA_SIZE,
                         w("Например 20MB; больше 25MB сервер не примет.",
                                 "E.g. 20MB; the server accepts at most 25MB."))
                 .add("TEACHERBOX_HOMEWORK_MAX_FILES_PER_UPLOAD", w("Файлов за одну отправку", "Files per upload"),
                         NUMBER, NONE)
-                .add("TEACHERBOX_HOMEWORK_DUE_SOON_WINDOW", w("Напоминание о сроке сдачи за", "Homework reminder lead time"),
-                        DURATION, w("Например 24h.", "E.g. 24h."))
                 .add("TEACHERBOX_HOMEWORK_YOUTUBE_PROXY", w("Прокси для субтитров YouTube", "Proxy for YouTube captions"),
                         PROXY, w("Для субтитров видео в домашних заданиях и планах занятий. Из России YouTube "
                                 + "замедлен; пусто — напрямую.",
@@ -129,23 +91,6 @@ public final class SettingsCatalog {
                                         + "throttled in Russia. Leave blank to connect directly."));
 
         b.group("schedule", w("Расписание", "Schedule"))
-                .add("TEACHERBOX_SCHEDULE_DEFAULT_DURATION",
-                        w("Длительность занятия по умолчанию, минут", "Default lesson length, minutes"), NUMBER, NONE)
-                .add("TEACHERBOX_SCHEDULE_HORIZON",
-                        w("Регулярные занятия создаются вперёд на", "Recurring lesson scheduling window"), DURATION,
-                        w("Например 84d.", "E.g. 84d."))
-                .add("TEACHERBOX_SCHEDULE_LATE_CANCELLATION",
-                        w("Поздняя отмена — позже чем за", "Late cancellation window"), DURATION,
-                        w("Позднюю отмену учитель может засчитать как пропуск.",
-                                "The teacher can mark a late cancellation as a missed lesson."))
-                .add("TEACHERBOX_SCHEDULE_REMINDERS", w("Напоминания о занятии за", "Lesson reminder times"),
-                        DURATIONS, w("Через запятую, например 24h,1h; пусто — без напоминаний.",
-                                "Enter comma-separated durations, such as 24h,1h. Leave blank to disable reminders."))
-                .add("TEACHERBOX_SCHEDULE_GOOGLE_CLIENT_ID",
-                        w("Google: идентификатор клиента OAuth", "Google: OAuth client ID"), TEXT,
-                        w("Теперь вводится в «Настройках» учителя.", "Now entered in the teacher's Settings."))
-                .secret("TEACHERBOX_SCHEDULE_GOOGLE_CLIENT_SECRET",
-                        w("Google: секрет клиента OAuth", "Google: OAuth client secret"))
                 .add("TEACHERBOX_SCHEDULE_GOOGLE_PROXY", w("Google: прокси", "Google: proxy"), PROXY,
                         w("Если Google недоступен напрямую.", "If Google can't be reached directly."));
 
@@ -167,16 +112,11 @@ public final class SettingsCatalog {
                         w("Копии, сделанные учителем, не считаются.", "Backups created manually by the teacher don't count towards this limit."));
 
         b.group("notifications", w("Уведомления и боты", "Notifications and bots"))
-                .secret("TEACHERBOX_NOTIFICATIONS_TELEGRAM_BOT_TOKEN", w("Telegram: токен бота", "Telegram: bot token"))
                 .add("TEACHERBOX_NOTIFICATIONS_TELEGRAM_PROXY", w("Telegram: прокси", "Telegram: proxy"), PROXY,
                         w("Если Telegram заблокирован в сети сервера.", "Use a proxy if Telegram is blocked on the server's network."))
                 .add("TEACHERBOX_NOTIFICATIONS_TELEGRAM_API_URL", w("Telegram: адрес Bot API", "Telegram: Bot API address"),
                         URL, w("Свой сервер Bot API вместо api.telegram.org.",
                                 "Your own Bot API server instead of api.telegram.org."))
-                .secret("TEACHERBOX_NOTIFICATIONS_VK_TOKEN", w("ВКонтакте: токен сообщества", "VK: community token"))
-                .add("TEACHERBOX_NOTIFICATIONS_VK_GROUP_ID", w("ВКонтакте: номер сообщества", "VK: community ID"),
-                        NUMBER, w("Число из адреса club<номер>.", "Numeric ID from the community address, club<ID>."))
-                .secret("TEACHERBOX_NOTIFICATIONS_MAX_TOKEN", w("MAX: токен бота", "MAX: bot token"))
                 .add("TEACHERBOX_NOTIFICATIONS_MAX_ATTEMPTS", w("Попыток доставки сообщения", "Delivery attempts"),
                         NUMBER, NONE)
                 .add("TEACHERBOX_NOTIFICATIONS_LINK_CODE_TTL",
@@ -187,24 +127,11 @@ public final class SettingsCatalog {
                         TEXT, w("mailto:адрес или https-адрес; пусто — адрес портала.",
                                 "Enter a mailto: or HTTPS URL. Leave blank to use the portal URL."));
 
-        // the connections are the teacher's since ADR-0057; the rows stay for the import and the «moved» list
-        Wording moved = w("Теперь задаётся в «Настройки» → «ИИ-помощник».", "Now set in “Settings” → “AI assistant”.");
         b.group("ai", w("ИИ-помощник", "AI assistant"))
-                .add("TEACHERBOX_AI_PROVIDER", w("Сервис ИИ", "AI service"), TEXT, moved)
-                .secret("TEACHERBOX_AI_API_KEY", w("Ключ API", "API key"))
-                .add("TEACHERBOX_AI_MODEL", w("Модель", "Model"), TEXT, moved)
-                .add("TEACHERBOX_AI_BASE_URL", w("Адрес API", "API URL"), URL, moved)
-                .add("TEACHERBOX_AI_MONTHLY_TOKEN_LIMIT", w("Токенов в месяц", "Tokens per month"), NUMBER, moved)
                 .add("TEACHERBOX_AI_PROXY", w("Прокси по умолчанию", "Default proxy"), PROXY,
                         w("Для подключений ИИ без своего прокси: сервисы ИИ недоступны из России напрямую.",
                                 "Used by AI connections without their own proxy. AI services can't be reached "
-                                        + "from Russia directly."))
-                .add("TEACHERBOX_AI_EFFORT", w("Усилие (только Anthropic)", "Effort (Anthropic only)"), TEXT, moved)
-                .add("TEACHERBOX_AI_FALLBACKS",
-                        w("Запасная модель при отказе (только Anthropic)", "Use a fallback model on refusal (Anthropic only)"),
-                        BOOLEAN, moved)
-                .add("TEACHERBOX_AI_MAX_TOKENS", w("Токенов в ответе", "Maximum response tokens"), NUMBER, moved)
-                .add("TEACHERBOX_AI_TIMEOUT", w("Время ожидания ответа", "Response timeout"), DURATION, moved);
+                                        + "from Russia directly."));
 
         b.group("sessions", w("Сеансы и вход", "Sessions and sign-in"))
                 .add("TEACHERBOX_IDENTITY_ACCESS_TOKEN_TTL", w("Токен доступа действует", "Access token lifetime"),
@@ -238,12 +165,12 @@ public final class SettingsCatalog {
                 .env("TEACHERBOX_BACKUP_RESTART", w("Перезапуск после восстановления", "Restart after restore"),
                         BOOLEAN, w("true в Docker; false — перезапускать портал вручную.",
                                 "Use true in Docker. With false, restart the portal manually after restoring."))
-                .add("TEACHERBOX_BACKUP_GOOGLE_CLIENT_ID",
-                        w("Google Диск: идентификатор клиента OAuth", "Google Drive: OAuth client ID"), TEXT,
-                        w("Копии в Google Диске учителя. Теперь вводится в «Настройках» учителя.",
-                                "Backups in the teacher's Google Drive. Now entered in the teacher's Settings."))
-                .secret("TEACHERBOX_BACKUP_GOOGLE_CLIENT_SECRET",
-                        w("Google Диск: секрет клиента OAuth", "Google Drive: OAuth client secret"))
+                .envSecret("TEACHERBOX_BACKUP_KEY", w("Ключ шифрования копий в Google Диске",
+                        "Encryption key for Google Drive backups"),
+                        w("32 байта в base64 (openssl rand -base64 32). Без ключа копии в Диск не уходят; "
+                                + "потерянный ключ — потерянные копии в Диске.",
+                                "32 bytes in base64 (openssl rand -base64 32). Without it, nothing is sent to "
+                                        + "Google Drive; if you lose the key, you lose the backups there."))
                 .add("TEACHERBOX_BACKUP_GOOGLE_PROXY", w("Google Диск: прокси", "Google Drive: proxy"), PROXY,
                         w("Если Google недоступен напрямую.", "If Google can't be reached directly."))
                 .add("TEACHERBOX_BACKUP_GOOGLE_KEEP",
@@ -268,7 +195,6 @@ public final class SettingsCatalog {
         b.group("accounts", w("Учётные записи", "Accounts"))
                 .account("TEACHERBOX_IDENTITY_TEACHER_LOGIN", w("Логин учителя", "Teacher username"), false)
                 .account("TEACHERBOX_IDENTITY_TEACHER_PASSWORD", w("Пароль учителя", "Teacher's password"), true)
-                .add("TEACHERBOX_IDENTITY_TEACHER_NAME", w("Имя учителя", "Teacher's name"), TEXT, NONE)
                 .account("TEACHERBOX_IDENTITY_TEACHER_RESET_PASSWORD",
                         w("Сброс пароля учителя", "Teacher's password reset"), false)
                 .account("TEACHERBOX_IDENTITY_ADMIN_LOGIN", w("Логин администратора", "Administrator username"), false)
@@ -355,10 +281,8 @@ public final class SettingsCatalog {
 
         private Builder put(String name, Wording title, Wording hint, SettingKind kind, List<String> choices,
                 boolean secret, Access access) {
-            Owner owner = access != Access.EDITABLE ? Owner.ENV_ONLY
-                    : TEACHER.contains(name) ? Owner.TEACHER : Owner.ADMIN;
             settings.add(new SettingDefinition(name, section, group, title, hint, kind, choices, secret, access,
-                    owner, LIVE.contains(name)));
+                    LIVE.contains(name)));
             return this;
         }
     }

@@ -388,7 +388,7 @@ public class ScheduleService {
     }
 
     private List<UUID> requireMembers(UUID groupId) {
-        List<UUID> members = directory.currentGroup(groupId).memberIds();
+        List<UUID> members = directory.currentMembers(directory.currentGroup(groupId));
         if (members.isEmpty()) {
             throw new BusinessRuleException("schedule.group-empty", "Add students to the group first");
         }

@@ -16,6 +16,7 @@ const SCHEDULED: BackupInfo = {
   createdAt: '2026-09-25T00:30:00Z',
   kind: 'SCHEDULED',
   version: '1.3.0',
+  broken: false,
 };
 const BEFORE_RESET: BackupInfo = {
   ...SCHEDULED,
@@ -235,6 +236,24 @@ describe('BackupsCard', () => {
       drive.arrived.update((count) => count + 1);
       await fixture.whenStable();
       backend.expectOne(`/api/${area}/backups`).flush([SCHEDULED]);
+    },
+  );
+
+  it.each(['teacher', 'admin'] as const)(
+    'shows a broken copy as damaged and does not offer to restore it for %s',
+    async (area) => {
+      const broken = { ...SCHEDULED, broken: true };
+      const host = await render(area, [broken]);
+
+      expect(host.querySelector('li p-tag')?.textContent).toContain('повреждена');
+      if (area === 'admin') {
+        expect(() => buttonByText(host, `Действия: ${broken.name}`)).toThrow();
+        return;
+      }
+      buttonByText(host, `Действия: ${broken.name}`).click();
+      await fixture.whenStable();
+      expect(() => menuItemByText('Восстановить')).toThrow();
+      expect(menuItemByText('Удалить')).toBeTruthy();
     },
   );
 

@@ -234,14 +234,20 @@ export const en: Translation<typeof ru> = {
       // platform
       'backup.not-found': 'Backup not found',
       'backup.damaged': 'The backup is damaged: it cannot be restored',
+      'backup.older-version':
+        'This backup was made by a portal before 1.0.0 and cannot be restored',
       'backup.newer-version':
         'The backup was made by a newer version of the portal. Update the portal first',
       'backup.exists': 'This backup is already on the server',
       'backup.no-space':
-        'The backup was not created: there is less free disk space than the last backup takes up. Free up some space or delete old backups',
+        'The backup was not created: there is less free disk space than the new backup needs. Free up some space or delete old backups',
       'backup.google-not-connected': 'Google Drive is not connected',
       'backup.google-client-missing': 'Enter the Client ID and the Client secret first',
       'backup.google-origin-invalid': 'The portal address could not be determined',
+      'backup.no-key':
+        'Backups go to Google Drive only encrypted: set TEACHERBOX_BACKUP_KEY in .env and restart the portal',
+      'backup.wrong-key':
+        'The backup was encrypted with another key: set TEACHERBOX_BACKUP_KEY to the one it was uploaded with',
       'portal.logo-invalid': 'The logo must be a PNG, JPEG, WebP or SVG picture',
       'portal.logo-too-large': 'The logo is larger than 1 MB',
       'portal.accent-invalid': 'There is no such colour',

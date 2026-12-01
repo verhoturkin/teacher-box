@@ -54,7 +54,7 @@ RUN addgroup -S -g 10001 teacherbox \
 WORKDIR /app
 ENV TEACHERBOX_DATA_DIR=/data \
     TEACHERBOX_BACKUP_RESTART=true \
-    JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75 -XX:+ExitOnOutOfMemoryError"
+    JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=50 -XX:+ExitOnOutOfMemoryError"
 VOLUME ["/data"]
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=5s --start-period=90s --retries=3 \

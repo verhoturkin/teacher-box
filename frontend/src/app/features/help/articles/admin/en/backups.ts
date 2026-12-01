@@ -15,6 +15,8 @@ Retention is set in “Settings” → “Backups” → “Days to keep backups
 backups of every kind from both the server and Google Drive. Google Drive also keeps only the newest backups: “Backups to keep in Google Drive”, \
 with a default of 3.
 
+A backup that fails its check after it is made or before a restore is marked “damaged”: it cannot be restored, and the reason is in the log.
+
 ## Restore a backup
 
 1. Open the backup’s ⋮ menu and choose “Restore…”.
@@ -30,6 +32,6 @@ restoration runs the next time the portal starts.
 ## Portal address
 
 Find the public address in “Status” → “Portal address”. It is used for invitation links, bot messages, calendar subscriptions and Google and Yandex \
-callback URLs. If TEACHERBOX_PUBLIC_URL sets the address, it is read-only in the portal.
+callback URLs.
 `,
 };

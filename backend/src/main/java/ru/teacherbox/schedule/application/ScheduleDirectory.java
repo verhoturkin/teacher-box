@@ -91,8 +91,17 @@ public class ScheduleDirectory {
     public List<UUID> membersOf(UUID groupId) {
         return groups.findGroup(groupId)
                 .filter(group -> !group.archived())
-                .map(GroupSummary::memberIds)
+                .map(this::currentMembers)
                 .orElse(List.of());
+    }
+
+    /** The members of the group who can get lessons, in their order: a deactivated student stays a member. */
+    public List<UUID> currentMembers(GroupSummary group) {
+        Set<UUID> current = users.findStudents(group.memberIds()).stream()
+                .filter(StudentSummary::isCurrent)
+                .map(StudentSummary::id)
+                .collect(Collectors.toSet());
+        return group.memberIds().stream().filter(current::contains).toList();
     }
 
     public UUID teacherId() {

@@ -37,7 +37,7 @@ class PendingRestoreTest {
     @Test
     void nothingToRestore() {
         assertThat(PendingRestore.restore(dataDir, url(), "sa", "", NOW)).isEmpty();
-        assertThat(dataDir.resolve("restore")).doesNotExist();
+        assertThat(dataDir.resolve("restore")).as("ready for docker compose cp").isEmptyDirectory();
     }
 
     @Test
@@ -140,13 +140,65 @@ class PendingRestoreTest {
         try (ZipOutputStream zip = new ZipOutputStream(Files.newOutputStream(archive))) {
             zip.putNextEntry(new ZipEntry("files/"));
             zip.closeEntry();
+            StringBuilder checksums = new StringBuilder();
             for (Map.Entry<String, String> entry : entries.entrySet()) {
+                byte[] content = entry.getValue().getBytes(StandardCharsets.UTF_8);
                 zip.putNextEntry(new ZipEntry(entry.getKey()));
-                zip.write(entry.getValue().getBytes(StandardCharsets.UTF_8));
+                zip.write(content);
                 zip.closeEntry();
+                if (entry.getKey().startsWith(BackupArchive.FILES)) {
+                    checksums.append(sha256(content)).append("  ").append(entry.getKey()).append('\n');
+                }
             }
+            zip.putNextEntry(new ZipEntry(BackupArchive.CHECKSUMS));
+            zip.write(checksums.toString().getBytes(StandardCharsets.UTF_8));
+            zip.closeEntry();
         }
         return archive;
+    }
+
+    static String sha256(byte[] content) {
+        java.security.MessageDigest digest = BackupArchive.sha256();
+        digest.update(content);
+        return BackupArchive.hex(digest);
+    }
+
+    @Test
+    void takesAFileTheArchiveDoesNotHoldFromTheStore() throws Exception {
+        byte[] content = "из хранилища".getBytes(StandardCharsets.UTF_8);
+        Path blobs = Files.createDirectories(dataDir.resolve("backups/blobs"));
+        Files.write(blobs.resolve(sha256(content)), content);
+        storedArchive("teacherbox-20260925-033000-000.zip", sha256(content) + "  files/homework/b.txt\n");
+
+        assertThat(PendingRestore.restore(dataDir, url(), "sa", "", NOW)).isPresent();
+        assertThat(dataDir.resolve("files/homework/b.txt")).hasBinaryContent(content);
+    }
+
+    @Test
+    void aListedFileWithNoEntryAndNoBlobOrADamagedListFailsTheRestore() throws Exception {
+        storedArchive("teacherbox-20260925-033000-000.zip", "0".repeat(64) + "  files/gone.txt\n");
+
+        assertThat(PendingRestore.restore(dataDir, url(), "sa", "", NOW)).isEmpty();
+        assertThat(dataDir.resolve("restore").resolve(PendingRestore.RESULT)).content()
+                .contains("status=FAILED").contains("error=The backup is damaged");
+
+        storedArchive("teacherbox-20260925-033000-001.zip", "../evil  files/x\n");
+        assertThat(PendingRestore.restore(dataDir, url(), "sa", "", NOW)).isEmpty();
+        assertThat(dataDir.resolve("restore").resolve(PendingRestore.RESULT)).content()
+                .contains("error=Damaged line");
+    }
+
+    private void storedArchive(String name, String checksums) throws IOException {
+        Path archive = dataDir.resolve("restore").resolve(name);
+        Files.createDirectories(archive.getParent());
+        try (ZipOutputStream zip = new ZipOutputStream(Files.newOutputStream(archive))) {
+            zip.putNextEntry(new ZipEntry(BackupArchive.DATABASE));
+            zip.write(SCRIPT.getBytes(StandardCharsets.UTF_8));
+            zip.closeEntry();
+            zip.putNextEntry(new ZipEntry(BackupArchive.CHECKSUMS));
+            zip.write(checksums.getBytes(StandardCharsets.UTF_8));
+            zip.closeEntry();
+        }
     }
 
     private void execute(String sql) throws SQLException {

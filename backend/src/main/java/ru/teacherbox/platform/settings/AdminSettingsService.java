@@ -14,7 +14,6 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.ObjectProvider;
 import ru.teacherbox.platform.backup.Restarter;
 import ru.teacherbox.platform.settings.SettingDefinition.Access;
-import ru.teacherbox.platform.settings.SettingDefinition.Owner;
 import ru.teacherbox.shared.diagnostics.AuditLog;
 import ru.teacherbox.shared.error.BusinessRuleException;
 import ru.teacherbox.shared.i18n.Language;
@@ -25,7 +24,7 @@ import ru.teacherbox.shared.settings.SettingsChanged;
  * The administrator sees the settings of the portal and changes their own (ADR-0016, ADR-0056): the values
  * go to {@link SettingsFile} and are more important than {@code .env}. A {@link SettingDefinition#live()}
  * value is in force at once and announced by {@link SettingsChanged}; the rest apply after a restart. The
- * teacher's settings are not here: the administrator only sees which of their variables are still set.
+ * teacher's settings are not here: they are kept in the portal.
  */
 public class AdminSettingsService {
 
@@ -46,26 +45,16 @@ public class AdminSettingsService {
      *                 and for a cron that is not a daily one at a fixed time (the interface shows the cron)
      */
     public record SettingView(String name, String section, String group, String title, String hint, SettingKind kind,
-            List<String> choices, boolean secret, Access access, Owner owner, boolean live, Source source,
+            List<String> choices, boolean secret, Access access, boolean live, Source source,
             @Nullable String value, boolean set, @Nullable DailySchedule schedule) {
     }
 
     /**
-     * A teacher's setting whose variable is still set (ADR-0056): «Перенесено в настройки учителя». No
-     * value: it is the teacher's data.
-     *
-     * @param source {@link Source#ENVIRONMENT} or {@link Source#ADMIN} (saved here before ADR-0056)
-     */
-    public record MovedView(String name, String group, String title, Source source) {
-    }
-
-    /**
-     * @param moved          the teacher's settings whose variables are still set
      * @param restartEnabled the portal restarts by itself after a change
      * @param restartNeeded  saved values wait for a restart
      * @param startedAt      when the running portal started: a new value means it has restarted
      */
-    public record SettingsView(List<SettingView> settings, List<MovedView> moved, boolean restartEnabled,
+    public record SettingsView(List<SettingView> settings, boolean restartEnabled,
             boolean restartNeeded, Instant startedAt) {
     }
 
@@ -110,19 +99,8 @@ public class AdminSettingsService {
 
     public synchronized SettingsView view() {
         Map<String, String> saved = file.read();
-        List<SettingView> settings = SettingsCatalog.all().stream()
-                .filter(setting -> setting.owner() != Owner.TEACHER)
-                .map(setting -> view(setting, saved))
-                .toList();
-        Language language = Language.current();
-        List<MovedView> moved = SettingsCatalog.all().stream()
-                .filter(setting -> setting.owner() == Owner.TEACHER)
-                .filter(setting -> saved.containsKey(setting.name()) || environment.apply(setting.name()) != null)
-                .map(setting -> new MovedView(setting.name(), setting.group().in(language),
-                        setting.title().in(language),
-                        saved.containsKey(setting.name()) ? Source.ADMIN : Source.ENVIRONMENT))
-                .toList();
-        return new SettingsView(settings, moved, restartEnabled, !saved.equals(applied), startedAt);
+        List<SettingView> settings = SettingsCatalog.all().stream().map(setting -> view(setting, saved)).toList();
+        return new SettingsView(settings, restartEnabled, !saved.equals(applied), startedAt);
     }
 
     /**
@@ -142,9 +120,6 @@ public class AdminSettingsService {
             String name = entry.getKey();
             SettingDefinition setting = SettingsCatalog.find(name).orElseThrow(() -> new BusinessRuleException(
                     "settings.unknown", "Unknown setting " + name));
-            if (setting.owner() == Owner.TEACHER) {
-                throw new BusinessRuleException("settings.teacher", name + " is the teacher's setting");
-            }
             String value = entry.getValue();
             // a read-only one saved here before ADR-0056 may only be removed: then .env applies
             if (!setting.editable() && !(value == null && setting.stored())) {
@@ -206,7 +181,7 @@ public class AdminSettingsService {
         Language language = Language.current();
         return new SettingView(setting.name(), setting.section(), setting.group().in(language),
                 setting.title().in(language), setting.hint().in(language), setting.kind(),
-                setting.choices(), setting.secret(), setting.access(), setting.owner(), setting.live(), source,
+                setting.choices(), setting.secret(), setting.access(), setting.live(), source,
                 setting.secret() ? null : value, set, schedule(setting, set ? value : null));
     }
 

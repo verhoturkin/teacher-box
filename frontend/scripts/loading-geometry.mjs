@@ -1,8 +1,8 @@
-// Rebuild from the reviewed preview, without a runtime geometry dependency.
+// Rebuild from the reviewed geometry in loading-geometry/geometry.json, without a runtime geometry dependency.
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const root = new URL('../../', import.meta.url);
-const data = JSON.parse(readFileSync(new URL('docs/previews/loading-indicator/geometry.json', root)));
+const data = JSON.parse(readFileSync(new URL('frontend/scripts/loading-geometry/geometry.json', root)));
 const header = `// Generated from the reviewed preview geometry (material-shapes-ts 0.3.0, Apache-2.0).
 // See scripts/loading-geometry.mjs and public/licenses/material-shapes/NOTICE.
 type Coordinate = readonly [start: number, delta: number];

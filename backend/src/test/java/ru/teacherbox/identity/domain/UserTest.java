@@ -132,7 +132,7 @@ class UserTest {
         User user = activeStudent();
         user.recordFailedLogin(POLICY, NOW);
 
-        user.recordSuccessfulLogin(NOW.plusSeconds(5));
+        assertThat(user.recordSuccessfulLogin(NOW.plusSeconds(5))).isTrue();
 
         assertThat(user.failedLogins()).isZero();
         assertThat(user.lockedUntil()).isNull();
@@ -144,7 +144,7 @@ class UserTest {
         User user = activeStudent();
         Instant before = user.updatedAt();
 
-        user.recordSuccessfulLogin(NOW.plusSeconds(5));
+        assertThat(user.recordSuccessfulLogin(NOW.plusSeconds(5))).isFalse();
 
         assertThat(user.updatedAt()).isEqualTo(before);
     }

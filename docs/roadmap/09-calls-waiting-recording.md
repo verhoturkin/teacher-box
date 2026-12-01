@@ -1,15 +1,14 @@
-# 09. Calls: «ученик ждёт», history and recording
+# 09. Calls: history, moderation and recording
 
-Status: proposal. Size: L. ADR: yes — «Вебхуки LiveKit и запись уроков», amends ADR-0030.
+Status: «ученик ждёт» shipped (`CallCard.waiting`, a teacher notice); history, moderation and
+recording left. Size: L. ADR: yes — «Вебхуки LiveKit и запись уроков», amends ADR-0030.
 Covers the Backlog line «Calls after 0.8.0» except chat, PiP and noise suppression.
 
 ## Goal
 
-1. The teacher learns at once that a student entered the room (inbox, messenger, push from 07),
-   instead of polling `GET /api/teacher/meetings/calls` (`waiting` exists, but only on screen).
-2. Call history per student: when, how long, who was there — also a check for attendance marks.
-3. Teacher moderation: mute a participant, remove from the room.
-4. Optional recording of a lesson that the student can re-watch in «Материалы».
+1. Call history per student: when, how long, who was there — also a check for attendance marks.
+2. Teacher moderation: mute a participant, remove from the room.
+3. Optional recording of a lesson that the student can re-watch in «Материалы».
 
 ## Current state
 
@@ -20,17 +19,15 @@ Covers the Backlog line «Calls after 0.8.0» except chat, PiP and noise suppres
 
 ## Decisions for the teacher
 
-1. «Ученик ждёт» — after how long without the teacher (proposed: 30 s, so a teacher who is about to
-   join is not spammed); only within ±30 min of a scheduled lesson, or always?
-2. Recording: wanted at all? Consent: the student (and the parent, 05) must see «Идёт запись»; a
+1. Recording: wanted at all? Consent: the student (and the parent, 05) must see «Идёт запись»; a
    student under 18 — the teacher confirms they have consent. Retention (30 days?) and disk limit.
-3. Who starts recording — only the teacher, per lesson. Automatic recording — no.
-4. Transcript and AI summary of a recording — needs a speech-to-text provider (none in the `ai`
+2. Who starts recording — only the teacher, per lesson. Automatic recording — no.
+3. Transcript and AI summary of a recording — needs a speech-to-text provider (none in the `ai`
    SPI today). Phase 3 or never?
 
 ## Design
 
-### Webhooks and waiting
+### Webhooks and history
 
 - LiveKit config: `webhook: {api_key: <key>, urls: [http://backend:8080/api/public/meetings/
   livekit/webhook]}` in the inline config of `compose.yaml` (internal network only; nginx must not
@@ -42,10 +39,6 @@ Covers the Backlog line «Calls after 0.8.0» except chat, PiP and noise suppres
   (session_id, user_id, joined_at, left_at)`; a session starts with the first participant and
   ends with `room_finished`. Webhooks may be lost or reordered: reconcile with `ListParticipants`
   every minute while a session is open (`CallReconciler`).
-- Event `StudentWaiting(ownerId, studentIds, since)` in `meetings::api`, published by a timer when
-  a student is present, the teacher is not, and decision 1 holds; once per session.
-  `notifications` (`MeetingNotifications`): teacher inbox + messenger «Петя ждёт на уроке» with
-  «Подключиться» (`JoinLink`).
 - History REST: `GET /api/teacher/meetings/rooms/{ownerId}/sessions?before&limit`; the student's
   own `GET /api/me/meetings/sessions`.
 
@@ -72,10 +65,9 @@ Covers the Backlog line «Calls after 0.8.0» except chat, PiP and noise suppres
 
 - [ ] **A.1** (B, D) ADR; webhook endpoint with signature check, nginx deny, compose config;
   tests with a signed sample payload; `docs/operations.md`.
-- [ ] **A.2** (B) Sessions and presence, reconciler, `StudentWaiting` timer, notifications texts;
+- [ ] **A.2** (B) Sessions and presence, reconciler;
   tests with a fake `CallServer` and a fixed `Clock`.
 - [ ] **A.3** (F) Call history block on the student card «Занятия» tab and the lesson card;
-  «Ученик ждёт» banner on Today with «Подключиться».
 - [ ] **B.1** (B, F) Moderation endpoints + tile menu; role tests (student 403).
 - [ ] **C.1** (D) Egress + Redis in compose under a profile, installer prompt («Запись уроков?»),
   resource notes; `docker compose config` check in `verify.sh docker`.

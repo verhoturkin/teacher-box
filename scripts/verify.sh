@@ -8,7 +8,7 @@
 #   scripts/verify.sh docker     # compose files are valid (images build, nginx config checks if the daemon is up)
 #                                # + the installer checks
 #   scripts/verify.sh installer  # shellcheck of the scripts, a dry run of install.sh (ADR-0032)
-#   scripts/verify.sh e2e        # the E2E tests compile (running them: scripts/e2e.sh)
+#   scripts/verify.sh e2e        # the E2E tests compile and are formatted (running them: scripts/e2e.sh)
 #   scripts/verify.sh docs       # wiki links are valid, agent configs are in sync, the stamp test
 #   scripts/verify.sh fresh <part>  # exit 0 if <part> passed on exactly the current working tree
 #   scripts/verify.sh staged <part> # the pre-commit check of <part>: on exactly the content of the commit
@@ -443,8 +443,10 @@ installer_dry_run() {
         COMPOSE_PROFILES=https,calls; do
         grep -qx "$line" "$env" || { echo "missing in .env: $line"; return 1; }
     done
-    ! grep -q '^TEACHERBOX_TIMEZONE=' "$env" || { echo "the installer must not set the time zone"; return 1; }
     grep -Eqx 'TEACHERBOX_MEETINGS_LIVEKIT_API_SECRET=[A-Za-z0-9]{48}' "$env" || { echo "no LiveKit secret"; return 1; }
+    grep -Eqx 'TEACHERBOX_BACKUP_KEY=[A-Za-z0-9+/]{43}=' "$env" || { echo "no backup key"; return 1; }
+    [ "$(TEACHERBOX_DIR="$tmp/opt" bash "$tmp/bin/teacherbox" backup-key)" = "$(sed -n 's/^TEACHERBOX_BACKUP_KEY=//p' "$env")" ] ||
+        { echo "backup-key differs from .env"; return 1; }
     # The domain (the default portal address) reaches the backend; Caddy and LiveKit are in the configuration.
     docker compose --project-directory "$tmp/opt" -f "$tmp/opt/compose.yaml" config >"$tmp/config.yaml" || return 1
     for line in "TEACHERBOX_DOMAIN: school.example.com" "image: caddy:" "image: livekit/"; do
@@ -454,6 +456,17 @@ installer_dry_run() {
     # A second run keeps the settings.
     bash scripts/install.sh --yes --no-start --source "$ROOT" --dir "$tmp/opt" --bin "$tmp/bin" --no-calls || return 1
     grep -qx COMPOSE_PROFILES=https,calls "$env" || { echo ".env was rewritten"; return 1; }
+    # An existing .env without the key gets one; an invalid key is refused, a valid one is kept.
+    sed -i '/^TEACHERBOX_BACKUP_KEY=/d' "$env"
+    bash scripts/install.sh --yes --no-start --source "$ROOT" --dir "$tmp/opt" --bin "$tmp/bin" || return 1
+    grep -Eqx 'TEACHERBOX_BACKUP_KEY=[A-Za-z0-9+/]{43}=' "$env" || { echo "no key added to the old .env"; return 1; }
+    sed -i '/^TEACHERBOX_BACKUP_KEY=/d' "$env"
+    if TEACHERBOX_BACKUP_KEY=abc bash scripts/install.sh --yes --no-start --source "$ROOT" --dir "$tmp/opt" --bin "$tmp/bin"; then
+        echo "an invalid key was accepted"; return 1
+    fi
+    key="$(head -c 32 /dev/urandom | base64)"
+    TEACHERBOX_BACKUP_KEY="$key" bash scripts/install.sh --yes --no-start --source "$ROOT" --dir "$tmp/opt" --bin "$tmp/bin" || return 1
+    grep -qx "TEACHERBOX_BACKUP_KEY=$key" "$env" || { echo "the pasted key was not kept"; return 1; }
 }
 
 verify_installer() {
@@ -471,6 +484,9 @@ verify_e2e() {
     step "e2e"
     npm_install e2e "$ROOT/e2e"
     run e2e-typecheck "$ROOT/e2e" npm run typecheck
+    # The Prettier check of e2e/ is the frontend's format:check, so a change under e2e/ alone runs it too.
+    npm_install frontend "$ROOT/frontend"
+    run e2e-format "$ROOT/frontend" npm run format:check
 }
 
 verify_docs() {

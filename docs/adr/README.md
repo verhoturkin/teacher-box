@@ -1,89 +1,95 @@
 # Architecture Decision Records
 
-ADRs are the **history of decisions** (context → decision → consequences), written in Russian and not
-rewritten afterwards. Current rules live in the specs; read an ADR only to learn *why* something is so.
+ADRs are the **history of decisions** (context → decision → consequences), written in Russian and
+not rewritten afterwards. Current rules live in the specs; read an ADR only to learn *why*.
 
-- Architecture and conventions — [`AGENTS.md`](../../AGENTS.md), [`backend/AGENTS.md`](../../backend/AGENTS.md),
-  [`frontend/AGENTS.md`](../../frontend/AGENTS.md).
-- UI — [`docs/design-system.md`](../design-system.md) (consolidates ADR-0015, 0017–0027, 0044–0046, 0050).
+- Architecture and conventions — [`AGENTS.md`](../../AGENTS.md),
+  [`backend/AGENTS.md`](../../backend/AGENTS.md), [`frontend/AGENTS.md`](../../frontend/AGENTS.md).
+- UI — [`docs/design-system.md`](../design-system.md) (consolidates ADR-0015, 0017–0027, 0044–0046,
+  0050).
 - Modules — [`docs/modules/`](../modules).
 
-A new ADR: next number, `NNNN-short-name.md`, sections «Контекст», «Решение», «Последствия», header with
-«Статус», «Дата» and «Уточняет» / «Заменяет». Add a row below and update the spec it changes in the same
-commit.
+A new ADR: next number, `NNNN-short-name.md`, sections «Контекст», «Решение», «Последствия», header
+with «Статус», «Дата» and «Уточняет» / «Заменяет». Add a row below (status `active`, and mark the
+ADRs it changes `amended by NNNN` or `superseded by NNNN`) and update the spec it changes in the
+same commit.
 
 | ADR | Decision | Status | Spec |
 |---|---|---|---|
 | [0001](0001-modular-monolith.md) | Modular monolith on Spring Modulith | active | AGENTS.md §4 |
 | [0002](0002-embedded-database.md) | H2 file mode, schema per module | active | AGENTS.md §4.2, backend |
-| [0003](0003-authentication.md) | Invites, JWT, refresh-token rotation | active | [identity](../modules/identity.md) |
-| [0004](0004-delivery-variants.md) | Two Docker Compose variants (split, single) | active (single removed — 0031) | README |
-| [0005](0005-notifications.md) | Notifications: inbox + outbox + channel adapters | active | [notifications](../modules/notifications.md) |
-| [0006](0006-ai-integration.md) | AI module with provider-agnostic SPI; Gemini, OpenRouter, DeepSeek | active | [ai](../modules/ai.md) |
-| [0007](0007-frontend-stack-licensing.md) | Angular 21 LTS + PrimeNG 21 (MIT), version caps | active | frontend |
-| [0008](0008-schedule.md) | Schedule, series, requests, reminders, ICS, Google Calendar, off-time | active | [schedule](../modules/schedule.md) |
+| [0003](0003-authentication.md) | Invites, JWT, refresh-token rotation | amended by 0069 | [identity](../modules/identity.md) |
+| [0004](0004-delivery-variants.md) | Two Docker Compose variants (split, single) | amended by 0031 | README |
+| [0005](0005-notifications.md) | Notifications: inbox + outbox + channel adapters | amended by 0061 | [notifications](../modules/notifications.md) |
+| [0006](0006-ai-integration.md) | AI module behind a provider-agnostic SPI | amended by 0057, 0074 | [ai](../modules/ai.md) |
+| [0007](0007-frontend-stack-licensing.md) | Angular 21 + PrimeNG 21 (MIT), version caps | active | frontend |
+| [0008](0008-schedule.md) | Schedule: series, requests, reminders, ICS, Google Calendar, off-time | active | [schedule](../modules/schedule.md) |
 | [0009](0009-external-integrations.md) | Outbound proxy, integration settings | active | backend |
 | [0010](0010-administrator-and-diagnostics.md) | ADMIN role, logs, request id, diagnostics | active | [platform](../modules/platform.md) |
 | [0011](0011-groups-and-group-lessons.md) | Student groups and group lessons | active | identity, schedule, billing |
-| [0012](0012-meetings-and-boards.md) | Telemost rooms; Холст boards | boards part superseded by 0028, Telemost part by 0030 | [meetings](../modules/meetings.md), [boards](../modules/boards.md) |
+| [0012](0012-meetings-and-boards.md) | Telemost rooms; Холст boards | superseded by 0028, 0030 | — |
 | [0013](0013-bot-dialogs.md) | Messenger bot dialogs (`ChatAction` SPI) | active | [notifications](../modules/notifications.md) |
-| [0014](0014-portal-settings-reset-and-restore.md) | Portal name/URL, first-run setup, restore, full reset | active | [platform](../modules/platform.md) |
-| [0015](0015-design-system-and-mobile.md) | Tokens, themes, portal colour, mobile, logo | partly superseded; phone full-screen dialogs amended by 0050 | design-system |
-| [0016](0016-admin-settings.md) | Admin settings UI (`SettingsCatalog`) | active | [platform](../modules/platform.md) |
-| [0017](0017-material-design-3.md) | Material Design 3 on PrimeNG | partly superseded by 0019, 0023, 0027 | design-system |
-| [0018](0018-component-rules.md) | One look per component type | refined by 0019–0026 | design-system |
-| [0019](0019-material-3-expressive.md) | M3 Expressive; button colour = meaning | refined by 0022, 0023, 0025, 0026, 0044, 0046; button colours superseded by 0045 | design-system |
-| [0020](0020-lists-in-cards.md) | Segmented lists in cards | active (corners refined by 0044) | design-system |
-| [0021](0021-single-column.md) | One column; steady buttons; word wrapping | active, refined by 0048 (one column inside a pane from expanded) | design-system |
+| [0014](0014-portal-settings-reset-and-restore.md) | Portal name / URL, first-run setup, restore, full reset | amended by 0056, 0075 | [platform](../modules/platform.md) |
+| [0015](0015-design-system-and-mobile.md) | Tokens, themes, portal colour, mobile, logo | amended by 0050 | design-system |
+| [0016](0016-admin-settings.md) | Admin settings UI (`SettingsCatalog`) | amended by 0056 | [platform](../modules/platform.md) |
+| [0017](0017-material-design-3.md) | Material Design 3 on PrimeNG | amended by 0019, 0023, 0027 | design-system |
+| [0018](0018-component-rules.md) | One look per component type | amended by 0019–0026 | design-system |
+| [0019](0019-material-3-expressive.md) | M3 Expressive; button colour = meaning | amended by 0022, 0023, 0025, 0026, 0044, 0045, 0046 | design-system |
+| [0020](0020-lists-in-cards.md) | Segmented lists in cards | amended by 0044 | design-system |
+| [0021](0021-single-column.md) | One column; steady buttons; word wrapping | amended by 0048 | design-system |
 | [0022](0022-expressive-fields-menus-sheets.md) | Fields, menus, split button, bottom sheet | active | design-system |
-| [0023](0023-status-colors-and-contrast.md) | Status colours, warning role, contrast | colour computation superseded by 0034 | design-system |
-| [0024](0024-accessibility.md) | Accessibility | active; initial focus of dialogs amended by 0050 | design-system |
+| [0023](0023-status-colors-and-contrast.md) | Status colours, warning role, contrast | amended by 0034 | design-system |
+| [0024](0024-accessibility.md) | Accessibility | amended by 0050 | design-system |
 | [0025](0025-page-states.md) | Page states: loading, error, empty, feedback | active | design-system |
-| [0026](0026-decision-buttons-and-dialogs.md) | Decision buttons and dialogs | partly superseded by 0045 (green decision and safe confirmation); widths, phone, lesson dialog and focus amended by 0050 | design-system |
-| [0027](0027-bottom-navigation.md) | Bottom bar: four sections and «Ещё» | active, refined by 0048 («Ещё» → ☰) | design-system |
-| [0028](0028-excalidraw-boards.md) | Excalidraw boards: kinds, members, scenes, backups, React island | active (real time — 0029) | [boards](../modules/boards.md) |
+| [0026](0026-decision-buttons-and-dialogs.md) | Decision buttons and dialogs | amended by 0045, 0050 | design-system |
+| [0027](0027-bottom-navigation.md) | Bottom bar: four sections and «Ещё» | amended by 0048 | design-system |
+| [0028](0028-excalidraw-boards.md) | Excalidraw boards: kinds, members, scenes, backups, React island | active | [boards](../modules/boards.md) |
 | [0029](0029-live-boards.md) | Live boards: WebSocket with a one-time ticket, relayed cursors and elements | active | [boards](../modules/boards.md) |
-| [0030](0030-livekit-calls.md) | Built-in video calls on LiveKit: own server, rooms `tb-<ownerId>`, tokens, link precedence | active; backend libraries changed by 0060 | [meetings](../modules/meetings.md) |
-| [0031](0031-split-variant-only.md) | Only the split variant: single container, `bundle-frontend` and backend SPA serving removed | active | README, [operations](../operations.md) |
-| [0032](0032-ready-images-and-installer.md) | Ready GHCR images (amd64/arm64), `compose.yaml` without the repository, Caddy profile, `install.sh` and `teacherbox` | active | README, [operations](../operations.md) |
-| [0033](0033-textbooks.md) | Textbooks: module `textbooks`, PDF pages rendered by PDFBox, `homework` → `textbooks::api`, pages on a board in a frame | active | [textbooks](../modules/textbooks.md) |
-| [0034](0034-md3-colors-from-material-color-utilities.md) | MD3 colours from `@material/material-color-utilities`: Fidelity scheme (spec 2025) from the portal colour, custom success/warning | active | design-system |
-| [0035](0035-interface-languages.md) | Interface languages: TypeScript dictionaries per module checked by the compiler, language per device, switching reloads the page | active | design-system |
-| [0036](0036-server-texts-in-the-users-language.md) | Server texts in the user's language: the language kept in the account, `Accept-Language` for answers, Java dictionaries as enums checked by the compiler | active | [identity](../modules/identity.md), [notifications](../modules/notifications.md), design-system |
-| [0037](0037-backups-in-google-drive.md) | Backups in Google Drive (`drive.file`, connection in the data directory, upload of scheduled and manual backups); `shared.backup.BackupExclusions` — the portal backup keeps only the current board; the Drive keeps the last `TEACHERBOX_BACKUP_GOOGLE_KEEP` copies (3 by default, 395.2) | active | [platform](../modules/platform.md), [boards](../modules/boards.md) |
-| [0038](0038-files-sent-to-the-bot.md) | Files sent to the bot: `ChatAction.takesFiles` / `received`, adapters download on demand, type by the first bytes; payment receipts in `billing` (`pending_receipts` for the bot) | active | [billing](../modules/billing.md), [notifications](../modules/notifications.md) |
-| [0039](0039-ai-reads-homework-sources.md) | AI reads the sources of homework: `ai` may depend on `textbooks::api` and `homework::api` (`AssignmentFiles`); the frontend sends IDs, PDF pages go as `document` blocks (Anthropic) or rendered PNG (OpenAI-compatible); limits 5 sources, 20 pages, 20 MB | active | [ai](../modules/ai.md), [homework](../modules/homework.md) |
-| [0040](0040-interactive-homework.md) | Interactive homework: HTML stored as is, served by a 5-minute HMAC link with its own CSP (`sandbox allow-scripts`, nothing external, `frame-ancestors 'self'`), shown in a sandboxed frame; a bridge script reports height and `teacherbox.result(...)` | superseded by 0041 | [homework](../modules/homework.md) |
-| [0041](0041-homework-without-kinds-board-link.md) | Homework without kinds (written only; the interactive page, «Готово» and kinds of prompts removed); an assignment remembers its board (`board_id`, `PUT …/board`), the student sees «Перейти на доску» only for a board of theirs | active | [homework](../modules/homework.md), [ai](../modules/ai.md), [boards](../modules/boards.md) |
-| [0042](0042-ai-reads-picked-files.md) | AI reads files picked for a new assignment: `POST homework-draft` also as multipart (`brief` + `files`), `DraftSources.Upload` with the same types and limits; nothing is stored | active | [ai](../modules/ai.md) |
-| [0043](0043-editable-system-prompts.md) | Editable system prompts of the AI assistant: `ai.system_prompts` keeps the teacher's texts (homework and review drafts), the resources are the defaults; `GET/PUT/DELETE /api/teacher/ai/system-prompts` | active | [ai](../modules/ai.md) |
-| [0044](0044-m3-expressive-alignment-2026-10.md) | M3 Expressive alignment, October 2026: emphasized type up to 700, nested corners (`inner = outer − padding`), dialogs on surface-container-high, active navigation label secondary + Bold; flexible navigation bar in 0.16.3 | active | design-system |
-| [0045](0045-button-accent-and-medium-size.md) | Buttons: one accent — filled primary, tonal secondary, red only for destruction, green/amber only for statuses; size M (56 px) only for the hero «Начать урок» (0.17.1) | active | design-system |
-| [0046](0046-material-symbols-rounded.md) | Material Symbols Rounded instead of primeicons: a subset font of the used glyphs (`npm run icons`, 29 KB instead of 5.4 MB), code points not ligatures, 24/20/18 px, filled active section, grade −25 in the dark theme | active | design-system |
-| [0047](0047-video-links-and-transcripts.md) | Video in homework by link only (YouTube, Rutube, VK Video players; other links open in a tab), up to 5 per assignment with a `[m:ss]` transcript; YouTube captions fetched by the server (InnerTube), .srt / .vtt by the browser; the AI reads transcripts as `text/plain` sources | active | [homework](../modules/homework.md), [ai](../modules/ai.md) |
-| [0048](0048-panes-and-task-navigation.md) | Panes and task navigation: M3 breakpoints 600 / 840 / 1200 / 1600, panes from expanded (fixed 360 / 412 + flexible + side sheet), one column inside a pane; sections are tasks (Сегодня · Расписание · Ученики · Задания · Материалы · Оплаты), one home per function, one «Создать» at the top of the rail; phone — five destinations and ☰ instead of «Ещё» | active | design-system, [redesign](../archive/redesign-2026-10/README.md) |
-| [0049](0049-lesson-owned-repetition.md) | Lesson-owned repetition, immutable occurrence boundaries, protected exceptions and phase-preserving migration | active | [schedule](../modules/schedule.md) |
-| [0050](0050-one-dialog-model.md) | One dialog model: kinds `alert` / `form` / `sheet` chosen by content (basic dialog, full-screen on compact, bottom sheet), `<tb-dialog>`, `dialogSubmit()`, `Confirm`, filled fields everywhere, connected button groups only for toggles | active | design-system |
-| [0051](0051-install-and-web-push.md) | Installable portal and web push: Angular service worker caching only the app shell (never `/api`), `no-cache` on `ngsw.json`; Web Push + VAPID + RFC 8291 encryption on JDK crypto, VAPID keys in `notifications.webpush_keys` (private key never leaves the store, included in backups), push as a delivery channel next to messengers | active | [notifications](../modules/notifications.md), design-system |
-| [0052](0052-auto-checked-quizzes.md) | Auto-checked questions are part of an assignment (not a new kind): six types checked by the backend from structured data with stable option ids, reveal rule and attempts per assignment, best attempt counts, score suggested into the grade; the key never reaches the student before the reveal rule allows | active | [homework](../modules/homework.md), [ai](../modules/ai.md) |
-| [0053](0053-lesson-title-and-topic.md) | Lesson title and topic: the old `topic` column becomes `title` (repeats with the series), a new per-lesson `topic` (never copied by a series); an empty title shows the student's or the group's name; a saved next-lesson plan fills only an empty topic of the next planned lesson of the same student or group | partly superseded by 0073 (next-lesson plan removed) | [schedule](../modules/schedule.md) |
-| [0054](0054-incomplete-questions-in-drafts.md) | A draft assignment keeps questions as typed (`QuestionDraft`, same columns and JSON, possibly incomplete); only what cannot be stored is refused at once; the type rules run when the assignment is given out — 422 `homework.quiz-incomplete` with `questions [{number, code}]` | active | [homework](../modules/homework.md) |
-| [0055](0055-student-tags.md) | Student tags live in `identity` (teacher-only: never in `/api/me`, admin, bots or `identity::api`); one value per tag per student; `ai` gets no dependency on `identity` — the frontend sends the recipients' AI tags with each draft request, like the lesson summary | active | [identity](../modules/identity.md), [ai](../modules/ai.md) |
-| [0056](0056-teacher-settings-in-the-portal.md) | Teacher settings live in the portal, not in `.env` (amends 0014, 0016): `SettingDefinition.owner` `TEACHER` / `ADMIN` / `ENV_ONLY`; teacher settings are rows in the owning module's schema, `.env` read for them only once to import an old value; administrator settings keep `.env` > interface > default, those marked `live` apply at once (`SettingsChanged`, `LiveProperties`) | active | [platform](../modules/platform.md) |
-| [0057](0057-several-ai-providers.md) | Several AI providers (amends 0006, 0056): `ai.providers` / `ai.models` / `ai.settings` (one default model, one monthly limit), `ai.requests.model_id`; `LlmClients.forModel` builds clients per provider through `LlmAdapter` beans, cached and rebuilt when the provider, the model or the proxy in force changes; the provider's proxy, else the live `TEACHERBOX_AI_PROXY`; the `AI_*` variables imported once as the first provider and its default model | active | [ai](../modules/ai.md) |
-| [0058](0058-frontend-feature-directions.md) | Frontend feature directions: one table in `frontend/eslint.config.js` — base (`help`, `identity`), business (base plus listed pairs, by screen embedding, not a copy of the backend table), composition (`account`, `admin`, `home`, `materials`, `settings`, `students`: import any, imported by none); ESLint checks the direction, `import-cycles.mjs` fails on a cycle between features; a page takes data of a higher feature as a route input | active | [frontend/AGENTS.md](../../frontend/AGENTS.md) |
-| [0059](0059-design-gallery.md) | Design gallery `/gallery` of development builds only (`dev-routes.ts` replaced by an empty `dev-routes.prod.ts` in production, no route and no chunk): real components and tokens, one sample = one file of ≤ 80 lines under `features/gallery/`, literal English captions, imports only `core/` and `shared/` | active | design-system |
-| [0060](0060-livekit-without-server-sdk.md) | LiveKit without the server SDK (changes 0030): the access token is an HS256 JWT signed with Nimbus (`video` grant), the room service is Twirp with JSON bodies through `OutboundHttp`; `livekit-server`, `okhttp-jvm` and the `okhttp-bom` import removed, the Anthropic client takes its own OkHttp 4.12; tests compare with what the SDK produced (fixtures) | active | [meetings](../modules/meetings.md) |
-| [0061](0061-modules-write-their-notifications.md) | Modules write their own notifications (refines 0005, 0036): `shared.notice.NoticeRequested` — recipient, kind, texts in every language, link, bot subject, room — published by the owning module in the transaction of the change (`<module>/notices`, a synchronous listener of its own events); `notifications` listens, picks the recipient's language and keeps the inbox, preferences and delivery; the notice id makes a redelivery notify once; `notifications` depends on `shared` and `identity::api` only; `platform` takes the teacher from `shared.notice.NoticeRecipients` (395.1) | active | [notifications](../modules/notifications.md) |
-| [0062](0062-native-runners-for-images.md) | Release images per platform on a runner of that architecture (amends 0032): job `image` — matrix image × arch (`ubuntu-latest`, `ubuntu-24.04-arm`), no QEMU, push by digest, `gha` cache scope per image and arch; job `publish` joins the digests with `docker buildx imagetools create` under the release tags and checks both architectures | active | `.github/workflows/ci.yml` |
-| [0063](0063-release-from-main.md) | A release is a merge to `main` of a new version (refines 0032, 0062): job `version` (`scripts/release-version.sh`) checks one SemVer in backend, frontend and the lockfile and a CHANGELOG section for an untagged version on every run; on `main` a new version publishes the images, then CI tags the commit and creates the GitHub release, then the wiki; no tag push, no `tags` trigger, `main` runs never cancelled | active | `.github/workflows/ci.yml`, skill `release` |
-| [0064](0064-board-deletion-retention.md) | Server-observed 30-day scene tombstone retention; compact deletion identities prevent offline resurrection, explicit restore can revive them | active | [boards](../modules/boards.md) |
-| [0065](0065-primeng-css-layer.md) | PrimeNG's CSS in `@layer primeng` (`cssLayer`, order `base, primeng` in `app.config.ts` and `styles/_layers.scss`): our global and component styles stay unlayered and win at any specificity; element defaults (`a`) in `@layer base` under PrimeNG; `!important` only against inline styles and for reduced motion, `::ng-deep` only into another template's DOM (400.1) | active | [design-system](../design-system.md) |
-| [0066](0066-transition-choreography.md) | Transition choreography per M3 transition patterns (refines 0044): transitions run on M3's legacy easing and duration — `--tb-easing-{standard-accelerate,standard-decelerate,emphasized-decelerate}`, `--tb-duration-{short1,short2,short4,medium4}` — not on springs; clean fades: the outgoing part fades out, then the incoming one fades in (top level short 1 + short 2, forward and backward short 2 + short 4); the slide of forward and backward is medium 4 on emphasized decelerate, clipped to the panes' frame over a static pane surface; reduced motion keeps the fades; pages — top level is fades only (on a phone too), forward and backward adds a 30 dp slide, one route with other segments moves by depth on one pane and fades only the detail pane beside the list, the bars show only their live new state (412.1–412.3); later substeps add coplanar panes and list rows | active | [design-system](../design-system.md) |
-| [0067](0067-date-time-pickers.md) | Date and time fields on M3 pickers: typed entry in every field with our parser (several formats, no masks, formatted on Enter or blur); `tb-date-field` — the M3 modal date picker on every size, the shell of the time picker (430.1; was docked from medium and full screen on compact), the day grid stays PrimeNG `p-datepicker [inline]` under our M3 header (month and year menu buttons with arrows, our month and year lists replace the grid); `tb-time-field` + own modal `tb-time-picker` (dial and input views, 24 h); a date with a time is two fields in one row; fields don't convert time zones (425.1) | active | [design-system](../design-system.md) |
-| [0068](0068-page-rhythm.md) | Page rhythm: sources in the order **M3E** → **M3** → ours; the **M3** nested units `--tb-space-half` / `-1-5` / `-2-5` (2 / 6 / 10 px); semantic tokens `--tb-margin` (16 compact / 24 wider, **M3**), `--tb-gap-section` 24, `--tb-gap-header` 16, `--tb-gap-title` 12, `--tb-top-gap` 8 (ours); padding and gap on the parent, not margins of children; a component keeps its own M3E / M3 tokens (441.1) | active | [design-system](../design-system.md) |
-| [0069](0069-guardians.md) | Parents (guardians, amends 0003): role `GUARDIAN` (UI «Родитель»), `identity.guardianships` (a parent → several children, a student → at most two parents); the teacher invites a parent from the student card or links an existing one; unlinking the last child deactivates the parent; a deactivated child is hidden; access model A — read-only `/api/guardian/students/{studentId}/<module>/**` guarded by `shared.security.GuardianAccess` and calling the student's own services, no «acting as» on `/api/me/**` (451.1) | active | [identity](../modules/identity.md) |
-| [0070](0070-dark-text-grade.md) | Dark-theme text grade −25 (changes item 6 of 0044): Google Sans loads its GRAD axis (`grad.css`, +18 KB for Latin + Cyrillic, +35 %), `:root.tb-dark` sets `GRAD -25` on text as on icons; no optical-size axis (17–18 only); Google Sans Flex has no Cyrillic | active | design-system |
-| [0071](0071-courses-lesson-plans-and-bank.md) | Courses, lesson plans and the bank (amends 0033, 0047): courses and plans live in `textbooks`; `courses` (name unique ignoring case) from the free-text `textbooks.course`, one current course per student and per group, a textbook shared with «Ученики курса» (`member_type COURSE`), `textbooks::api.Courses` and `CourseDeleted`; the lesson is the hub — `schedule` keeps `lessons.plan_id` and `lesson_assignments` and depends on `textbooks::api`, `homework::api`; the bank keeps originals (`bank`, `source_id`), using one always makes a copy (460.1) | active | [textbooks](../modules/textbooks.md), [homework](../modules/homework.md) |
-| [0072](0072-ai-reads-the-period-journal.md) | The AI reads the period journal (amends 0039): `schedule::api.LessonJournal` and `homework::api.HomeworkJournal` — a student's lessons (outcome per student, group lessons included) and tasks of the days `[from, to]` in the teacher's time zone; `ai` → `schedule::api`; the report endpoints of roadmap 02 stage B on them; feature `PERIOD_SUMMARY`, `POST /api/teacher/ai/period-summary` — the server gathers lessons, their plans and homework (≤ 6 months; budgets 1000 / 500 characters, 60 lessons, 60 tasks), the draft is neither stored nor sent; teacher only (465.1) | active | [ai](../modules/ai.md), [schedule](../modules/schedule.md), [homework](../modules/homework.md) |
-| [0073](0073-lesson-summary-not-sent.md) | Lesson summaries are not sent; no next-lesson topic (supersedes the next-plan part of 0053 and the sending of summaries): `lessons.next_plan` and `nextPlan` of the lesson views, history and `JournalLesson` dropped, the next lesson's empty topic is no longer filled; `POST .../summary/share`, `LessonSummaryShared`, `LESSON_SUMMARY` notices and the «Итоги урока» switch removed, old data deleted by migrations; `updateSummary` takes `{summary}`; AI prompt `lesson-context.v2`; the summary is one self-saving card (469.3) | active | [schedule](../modules/schedule.md), [notifications](../modules/notifications.md) |
+| [0030](0030-livekit-calls.md) | Built-in video calls on own LiveKit, rooms `tb-<ownerId>` | amended by 0060 | [meetings](../modules/meetings.md) |
+| [0031](0031-split-variant-only.md) | Only the split variant; backend no longer serves the SPA | active | README, [operations](../operations.md) |
+| [0032](0032-ready-images-and-installer.md) | Ready GHCR images (amd64 / arm64), `compose.yaml`, Caddy, `install.sh` | amended by 0062, 0063 | README, [operations](../operations.md) |
+| [0033](0033-textbooks.md) | Textbooks module; PDF pages by PDFBox for homework and boards | amended by 0071 | [textbooks](../modules/textbooks.md) |
+| [0034](0034-md3-colors-from-material-color-utilities.md) | MD3 colours from `material-color-utilities` (Fidelity from the portal colour) | active | design-system |
+| [0035](0035-interface-languages.md) | Interface languages: typed TS dictionaries per module, language per device | active | design-system |
+| [0036](0036-server-texts-in-the-users-language.md) | Server texts in the account's language; Java dictionary enums | amended by 0061 | [identity](../modules/identity.md), [notifications](../modules/notifications.md) |
+| [0037](0037-backups-in-google-drive.md) | Backups in Google Drive (`drive.file`); `BackupExclusions` | amended by 0075 | [platform](../modules/platform.md), [boards](../modules/boards.md) |
+| [0038](0038-files-sent-to-the-bot.md) | Files sent to the bot; payment receipts in `billing` | active | [billing](../modules/billing.md), [notifications](../modules/notifications.md) |
+| [0039](0039-ai-reads-homework-sources.md) | AI reads homework sources via `textbooks::api`, `homework::api` | amended by 0072 | [ai](../modules/ai.md) |
+| [0040](0040-interactive-homework.md) | Interactive HTML homework in a sandboxed frame | superseded by 0041 | — |
+| [0041](0041-homework-without-kinds-board-link.md) | Homework without kinds; an assignment remembers its board | active | [homework](../modules/homework.md) |
+| [0042](0042-ai-reads-picked-files.md) | AI reads files picked for an unsaved assignment (multipart) | active | [ai](../modules/ai.md) |
+| [0043](0043-editable-system-prompts.md) | Editable system prompts of the AI assistant | active | [ai](../modules/ai.md) |
+| [0044](0044-m3-expressive-alignment-2026-10.md) | M3 Expressive alignment: emphasized type, nested corners, dialog surface | amended by 0066, 0070 | design-system |
+| [0045](0045-button-accent-and-medium-size.md) | Buttons: one accent; size M only for «Начать урок» | active | design-system |
+| [0046](0046-material-symbols-rounded.md) | Material Symbols Rounded as a subset font | active | design-system |
+| [0047](0047-video-links-and-transcripts.md) | Video by link with `[m:ss]` transcripts; YouTube captions by the server | amended by 0071 | [homework](../modules/homework.md), [textbooks](../modules/textbooks.md) |
+| [0048](0048-panes-and-task-navigation.md) | Panes from expanded; task-based sections; phone ☰ instead of «Ещё» | active | design-system |
+| [0049](0049-lesson-owned-repetition.md) | Lesson-owned repetition with immutable occurrence boundaries | active | [schedule](../modules/schedule.md) |
+| [0050](0050-one-dialog-model.md) | One dialog model: `alert` / `form` / `sheet`, `<tb-dialog>` | active | design-system |
+| [0051](0051-install-and-web-push.md) | Installable portal (service worker) and web push (VAPID) | active | [notifications](../modules/notifications.md) |
+| [0052](0052-auto-checked-quizzes.md) | Auto-checked questions inside an assignment | active | [homework](../modules/homework.md) |
+| [0053](0053-lesson-title-and-topic.md) | Lesson title (repeats) and per-lesson topic | amended by 0073 | [schedule](../modules/schedule.md) |
+| [0054](0054-incomplete-questions-in-drafts.md) | Drafts keep incomplete questions; rules run on giving out | active | [homework](../modules/homework.md) |
+| [0055](0055-student-tags.md) | Teacher-only student tags in `identity`; the frontend passes AI tags | active | [identity](../modules/identity.md) |
+| [0056](0056-teacher-settings-in-the-portal.md) | Teacher settings in the portal; live administrator settings | amended by 0057 | [platform](../modules/platform.md) |
+| [0057](0057-several-ai-providers.md) | Several AI providers and models, one default and one limit | active | [ai](../modules/ai.md) |
+| [0058](0058-frontend-feature-directions.md) | Frontend feature directions: base / business / composition | active | [frontend/AGENTS.md](../../frontend/AGENTS.md) |
+| [0059](0059-design-gallery.md) | Design gallery `/gallery` in development builds only | active | design-system |
+| [0060](0060-livekit-without-server-sdk.md) | LiveKit without the server SDK: Nimbus JWT, Twirp over `OutboundHttp` | active | [meetings](../modules/meetings.md) |
+| [0061](0061-modules-write-their-notifications.md) | Modules write their notices (`NoticeRequested`); `notifications` delivers | active | [notifications](../modules/notifications.md) |
+| [0062](0062-native-runners-for-images.md) | Release images built on native runners per architecture | amended by 0063 | `.github/workflows/ci.yml` |
+| [0063](0063-release-from-main.md) | A release is a merge of a new version to `main` | active | `.github/workflows/ci.yml`, skill `release` |
+| [0064](0064-board-deletion-retention.md) | 30-day server-observed tombstones; no offline resurrection | active | [boards](../modules/boards.md) |
+| [0065](0065-primeng-css-layer.md) | PrimeNG CSS in `@layer primeng`; our styles unlayered | active | design-system |
+| [0066](0066-transition-choreography.md) | Transitions on M3 easing and durations: fades, slides by depth | active | design-system |
+| [0067](0067-date-time-pickers.md) | Date and time fields on M3 pickers with typed entry | active | design-system |
+| [0068](0068-page-rhythm.md) | Page rhythm: spacing tokens, padding and gap on the parent | active | design-system |
+| [0069](0069-guardians.md) | Parents: role `GUARDIAN`, read-only `/api/guardian/**` | active | [identity](../modules/identity.md) |
+| [0070](0070-dark-text-grade.md) | Dark-theme text grade −25 | active | design-system |
+| [0071](0071-courses-lesson-plans-and-bank.md) | Courses, lesson plans and the bank; the lesson is the hub | active | [textbooks](../modules/textbooks.md), [schedule](../modules/schedule.md) |
+| [0072](0072-ai-reads-the-period-journal.md) | AI period summary from the lesson and homework journals | active | [ai](../modules/ai.md) |
+| [0073](0073-lesson-summary-not-sent.md) | Lesson summaries are not sent; no next-lesson topic | active | [schedule](../modules/schedule.md) |
+| [0074](0074-retention.md) | Retention of read notices and old AI request rows | active | [notifications](../modules/notifications.md), [ai](../modules/ai.md) |
+| [0075](0075-backup-format-2.md) | Backup format 2: blobs by hash, checked backups, encrypted Drive copies | active | [platform](../modules/platform.md) |
+| [0076](0076-backup-checks-new-blobs.md) | A backup checks only the blobs of its new files; a restore checks all | active | [platform](../modules/platform.md) |
+| [0077](0077-stability-of-1x.md) | What 1.x keeps stable: upgrades, backup format 2, `TEACHERBOX_*` variables | active | [platform](../modules/platform.md) |

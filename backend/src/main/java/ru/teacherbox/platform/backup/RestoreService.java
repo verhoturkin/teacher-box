@@ -69,6 +69,7 @@ public class RestoreService {
         confirm(userId, password);
         Path archive = backups.file(name);
         check(archive);
+        backups.requireIntact(name);
         BackupInfo safety = backups.create(BackupKind.BEFORE_RESTORE);
         try {
             Files.createDirectories(restoreDir);
@@ -113,6 +114,10 @@ public class RestoreService {
             format = Integer.parseInt(manifest.getProperty(BackupArchive.FORMAT_KEY, "1").strip());
         } catch (NumberFormatException e) {
             throw new BusinessRuleException("backup.damaged", "The backup has an unknown format");
+        }
+        if (format < BackupArchive.FORMAT) {
+            throw new BusinessRuleException("backup.older-version",
+                    "The backup was made by a portal before 1.0.0 and cannot be restored");
         }
         if (format > BackupArchive.FORMAT) {
             throw new BusinessRuleException("backup.newer-version", "The backup was made by a newer portal");

@@ -11,6 +11,7 @@ import java.io.UncheckedIOException;
 import java.io.IOException;
 import java.time.Duration;
 import org.junit.jupiter.api.Test;
+import ru.teacherbox.shared.error.BusinessRuleException;
 
 class ScheduledBackupTest {
 
@@ -31,8 +32,23 @@ class ScheduledBackupTest {
     }
 
     @Test
+    void aBrokenCopyIsNotReportedTwice() {
+        BackupService backups = mock(BackupService.class);
+        BackupFailures failures = mock(BackupFailures.class);
+        when(backups.create(BackupKind.SCHEDULED)).thenThrow(new BusinessRuleException("backup.damaged", "check"))
+                .thenThrow(new BusinessRuleException("backup.no-space", "full"));
+        PlatformBackupAutoConfiguration.ScheduledBackup job =
+                new PlatformBackupAutoConfiguration.ScheduledBackup(backups, failures);
+
+        job.run();
+        verify(failures, never()).backupFailed();
+        job.run();
+        verify(failures).backupFailed();
+    }
+
+    @Test
     void keepsBackupsForADayAtLeast() {
-        assertThat(new BackupProperties("-", 0, false, null).retention()).isEqualTo(Duration.ofDays(1));
-        assertThat(new BackupProperties("-", 9, false, null).retention()).isEqualTo(Duration.ofDays(9));
+        assertThat(new BackupProperties("-", 0, false, null, null).retention()).isEqualTo(Duration.ofDays(1));
+        assertThat(new BackupProperties("-", 9, false, null, null).retention()).isEqualTo(Duration.ofDays(9));
     }
 }

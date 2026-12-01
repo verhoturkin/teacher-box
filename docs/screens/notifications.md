@@ -18,5 +18,4 @@ so `core/` imports no feature.
   computer and a swipe on a phone (no tick there). Sent: a line of explanation with the new-message
   dialog, then the sent messages.
 - **Addresses:** `?notifications=inbox|sent` opens the sheet on any page and is dropped
-  (`replaceUrl`); `/teacher/notifications` and `/cabinet/notifications` redirect to the home page
-  with `?notifications=inbox`.
+  (`replaceUrl`).

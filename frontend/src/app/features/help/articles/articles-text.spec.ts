@@ -71,7 +71,11 @@ const BACKUPS: Readonly<Record<string, readonly (readonly [string, string])[]>> 
       'более старые портал удаляет после создания новой.\n',
       'более старые портал удаляет после создания новой.\n\nЕсли ночная копия не получилась, портал пришлёт ' +
         'уведомление во «Входящие» и в мессенджеры (тема «Ученики, календарь и копии»). Создайте копию вручную; ' +
-        'если и она не создаётся, напишите администратору портала — причина в его журнале.\n',
+        'если и она не создаётся, напишите администратору портала — причина в его журнале.\n\n' +
+        // 475.3: backups are checked
+        'Каждую копию портал проверяет сразу после создания. Копия, которая не прошла проверку, отмечена ' +
+        '«повреждена»: восстановить её и отправить в Google Диск нельзя, о ней придёт уведомление — создайте ' +
+        'новую и удалите повреждённую.\n',
     ],
     [
       'и ошибку, если не ушла.\n',
@@ -87,7 +91,10 @@ const BACKUPS: Readonly<Record<string, readonly (readonly [string, string])[]>> 
       'Older backups are removed after a new one is created.\n',
       'Older backups are removed after a new one is created.\n\nIf the nightly backup fails, the portal sends ' +
         'you a notification in your inbox and messengers (topic “Students, calendar and backups”). Make a ' +
-        'backup by hand; if that fails too, contact the portal administrator — the reason is in their log.\n',
+        'backup by hand; if that fails too, contact the portal administrator — the reason is in their log.\n\n' +
+        'The portal checks every backup as soon as it is made. A backup that fails the check is marked ' +
+        '“damaged”: it cannot be restored or sent to Google Drive, and you get a notification — make a new ' +
+        'one and delete the damaged one.\n',
     ],
     [
       'The Drive panel shows the latest upload and any error.\n',
@@ -104,15 +111,22 @@ const BACKUPS: Readonly<Record<string, readonly (readonly [string, string])[]>> 
     [
       'на сервере и в Google Диске.\n',
       'на сервере и в Google Диске. В Google Диске, кроме того, остаются только последние копии — ' +
-        '«Сколько копий хранить в Google Диске» (по умолчанию 3).\n',
+        '«Сколько копий хранить в Google Диске» (по умолчанию 3).\n\n' +
+        'Копия, которая не прошла проверку после создания или перед восстановлением, отмечена «повреждена»: ' +
+        'восстановить её нельзя, причина — в журнале.\n',
     ],
+    // 473.1: the variable is no longer read
+    [' Если адрес задан переменной TEACHERBOX_PUBLIC_URL, в портале он только показывается.', ''],
   ],
   'admin.en': [
     [
       'from both the server and Google Drive.\n',
       'from both the server and Google Drive. Google Drive also keeps only the newest backups: ' +
-        '“Backups to keep in Google Drive”, with a default of 3.\n',
+        '“Backups to keep in Google Drive”, with a default of 3.\n\n' +
+        'A backup that fails its check after it is made or before a restore is marked “damaged”: it cannot ' +
+        'be restored, and the reason is in the log.\n',
     ],
+    [' If TEACHERBOX_PUBLIC_URL sets the address, it is read-only in the portal.', ''],
   ],
 };
 
@@ -402,7 +416,14 @@ const TAP_ROW: Readonly<Record<string, readonly (readonly [string, string, strin
       'notifications',
       'проведите по нему пальцем влево или вправо.',
       'проведите по нему пальцем влево или вправо. Нажатие на само уведомление открывает связанную ' +
-        'страницу (занятие, задание) и закрывает окно; уведомление без ссылки просто читается.',
+        'страницу (занятие, задание) и закрывает окно; уведомление без ссылки просто читается. ' +
+        'Прочитанные уведомления удаляются через год.',
+    ],
+    [
+      'ai',
+      'до следующего месяца.',
+      'до следующего месяца. Список запросов хранится 12 месяцев; за более старые месяцы остаются ' +
+        'только итоги.',
     ],
   ],
   'teacher.en': [
@@ -410,7 +431,14 @@ const TAP_ROW: Readonly<Record<string, readonly (readonly [string, string, strin
       'notifications',
       'swipe an item left or right to mark it as read.',
       'swipe an item left or right to mark it as read. Tapping a notification opens the page it is ' +
-        'about (a lesson, a task) and closes the panel; a notification with no link is just for reading.',
+        'about (a lesson, a task) and closes the panel; a notification with no link is just for reading. ' +
+        'Read notifications are deleted after a year.',
+    ],
+    [
+      'ai',
+      'unavailable until the next month.',
+      'unavailable until the next month. The request list is kept for 12 months; for older months ' +
+        'only the totals remain.',
     ],
   ],
 };
@@ -994,6 +1022,24 @@ const CHECK_062: Readonly<Record<string, readonly (readonly [string, string, str
 
 /** «Что прошли» in the lesson card: the toggle, the autosave, nothing sent (469.2–469.3): [topic, baseline, now]. */
 /** 471.5: the teacher's account has a page of its own and left the settings. */
+/** 473.1: the import of old variables and its «moved» list are gone: [topic, baseline, now]. */
+const NO_IMPORT: Readonly<Record<string, readonly (readonly [string, string, string])[]>> = {
+  'admin.ru': [
+    [
+      'settings',
+      '## Перенесено в настройки учителя\n\nЧасовой пояс, валюта, правила занятий, адрес портала, боты и подключения Google теперь задаёт учитель в своих «Настройках». Если в .env остались их переменные, портал перечисляет их вверху страницы: значения уже перенесены, строки можно удалить из .env.\n\n',
+      '',
+    ],
+  ],
+  'admin.en': [
+    [
+      'settings',
+      '## Moved to the teacher’s settings\n\nThe time zone, currency, lesson rules, portal address, bots and Google connections are now set by the teacher in their own “Settings”. If .env still contains their variables, the page lists them at the top. Their values have already been moved, so you can delete those lines from .env.\n\n',
+      '',
+    ],
+  ],
+};
+
 const OWN_ACCOUNT: Readonly<Record<string, readonly (readonly [string, string, string])[]>> = {
   'teacher.ru': [
     [
@@ -1559,6 +1605,7 @@ describe('help articles after the split into one file per topic', () => {
       ...(SUMMARY_CARD[name] ?? []),
       ...(SCHEDULE_TABS[name] ?? []),
       ...(OWN_ACCOUNT[name] ?? []),
+      ...(NO_IMPORT[name] ?? []),
     ]) {
       // several reviews of one topic apply in turn
       const reviewed = expected[topic];

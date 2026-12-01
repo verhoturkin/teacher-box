@@ -22,7 +22,7 @@ The caller gives you the plan substep (e.g. `209.3`) and what changed. If needed
 
 - Language: English for PLAN.md, design-system.md, docs/modules; Russian for ADRs and docs/glossary.md
   (UI wording must match the glossary).
-- Read only the sections you edit (Grep with context, `offset`/`limit`); never read `docs/archive/`.
+- Read only the sections you edit (Grep with context, `offset`/`limit`).
 - Files are UTF-8 without BOM, LF.
 - Don't invent behaviour: document only what the diff or the caller states. If something is unclear, leave it and say so.
 

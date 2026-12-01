@@ -14,10 +14,10 @@ import { filter } from 'rxjs';
 export type NotificationsTab = 'inbox' | 'sent';
 
 /**
- * The query parameter that opens the notifications sheet over any page: `?notifications=inbox|sent` (old
- * links to the notifications page lead to the home page with it, redesign spec §10.3).
+ * The query parameter that opens the notifications sheet over any page: `?notifications=inbox|sent`
+ * (redesign spec §10.3).
  */
-export const NOTIFICATIONS_PARAM = 'notifications';
+const NOTIFICATIONS_PARAM = 'notifications';
 
 /**
  * Loads the content of the notifications sheet (the tabs of the notifications feature). The application

@@ -6,7 +6,6 @@ import java.io.UncheckedIOException;
 import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -33,10 +32,16 @@ public class DriveApi {
     /** Files the app created or the user opened with it. */
     public static final String SCOPE = "https://www.googleapis.com/auth/drive.file";
     static final String FOLDER_TYPE = "application/vnd.google-apps.folder";
-    private static final String ZIP = "application/zip";
+    /** Archives and blobs are encrypted (ADR-0075 §4): opaque bytes for the Drive. */
+    private static final String BINARY = "application/octet-stream";
 
     /** A file in the portal's folder. */
     public record DriveFile(String id, String name, long size, @Nullable Instant createdAt) {
+    }
+
+    /** Takes the content of a downloaded file. */
+    public interface Receiver {
+        void accept(InputStream content) throws IOException;
     }
 
     private final GoogleOAuth oauth;
@@ -92,11 +97,24 @@ public class DriveApi {
 
     /** @return id of the new folder */
     public String createFolder(String accessToken, String name) {
+        return createFolder(accessToken, Map.of("name", name, "mimeType", FOLDER_TYPE));
+    }
+
+    /** The folder {@code name} inside {@code parentId}; made if there is none. */
+    public String subfolder(String accessToken, String parentId, String name) {
+        List<DriveFile> found = files(accessToken, parents(parentId) + " and mimeType = '" + FOLDER_TYPE
+                + "' and name = '" + quote(name) + "'");
+        return found.isEmpty()
+                ? createFolder(accessToken, Map.of("name", name, "mimeType", FOLDER_TYPE, "parents", List.of(parentId)))
+                : found.getFirst().id();
+    }
+
+    private String createFolder(String accessToken, Map<String, Object> metadata) {
         JsonNode created = oauth.call("create folder", () -> api.post()
                 .uri("/files?fields=id")
                 .header(HttpHeaders.AUTHORIZATION, GoogleOAuth.bearer(accessToken))
                 .contentType(MediaType.APPLICATION_JSON)
-                .body(Map.of("name", name, "mimeType", FOLDER_TYPE))
+                .body(metadata)
                 .retrieve()
                 .body(JsonNode.class));
         String id = created == null ? "" : created.path("id").asString("");
@@ -125,8 +143,12 @@ public class DriveApi {
         }
     }
 
-    /** The zip files in the folder, newest name first. */
+    /** The files in the folder (not the folders), newest name first. */
     public List<DriveFile> list(String accessToken, String folderId) {
+        return files(accessToken, parents(folderId) + " and mimeType != '" + FOLDER_TYPE + "'");
+    }
+
+    private List<DriveFile> files(String accessToken, String query) {
         List<DriveFile> found = new ArrayList<>();
         String pageToken = null;
         do {
@@ -142,8 +164,8 @@ public class DriveApi {
                             uri.queryParam("pageToken", "{pageToken}");
                         }
                         return uri.build(token == null
-                                ? Map.of("q", query(folderId))
-                                : Map.of("q", query(folderId), "pageToken", token));
+                                ? Map.of("q", query)
+                                : Map.of("q", query, "pageToken", token));
                     })
                     .header(HttpHeaders.AUTHORIZATION, GoogleOAuth.bearer(accessToken))
                     .retrieve()
@@ -163,7 +185,7 @@ public class DriveApi {
     }
 
     /**
-     * Uploads a zip file into the folder: a resumable upload session, then the whole file in one request,
+     * Uploads a file into the folder under its file name: a resumable upload session, then the whole file in one request,
      * streamed from the disk.
      *
      * @return id of the new file
@@ -173,11 +195,11 @@ public class DriveApi {
         URI session = oauth.call("start upload", () -> files.post()
                 .uri(uploadUrl + "/files?uploadType=resumable&fields=id")
                 .header(HttpHeaders.AUTHORIZATION, GoogleOAuth.bearer(accessToken))
-                .header("X-Upload-Content-Type", ZIP)
+                .header("X-Upload-Content-Type", BINARY)
                 .header("X-Upload-Content-Length", Long.toString(size))
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(Map.of("name", file.getFileName().toString(), "parents", List.of(folderId),
-                        "mimeType", ZIP))
+                        "mimeType", BINARY))
                 .retrieve()
                 .toBodilessEntity()
                 .getHeaders()
@@ -188,7 +210,7 @@ public class DriveApi {
         JsonNode uploaded = oauth.call("upload", () -> files.put()
                 .uri(session)
                 .header(HttpHeaders.AUTHORIZATION, GoogleOAuth.bearer(accessToken))
-                .contentType(MediaType.parseMediaType(ZIP))
+                .contentType(MediaType.APPLICATION_OCTET_STREAM)
                 .contentLength(size)
                 .body(new FileSystemResource(file))
                 .retrieve()
@@ -200,8 +222,8 @@ public class DriveApi {
         return id;
     }
 
-    /** Streams the file's content into {@code target}. */
-    public void download(String accessToken, String fileId, Path target) {
+    /** Streams the file's content into {@code receiver}. */
+    public void download(String accessToken, String fileId, Receiver receiver) {
         oauth.call("download", () -> files.get()
                 .uri(apiUrl + "/files/{id}?alt=media", fileId)
                 .header(HttpHeaders.AUTHORIZATION, GoogleOAuth.bearer(accessToken))
@@ -211,8 +233,8 @@ public class DriveApi {
                         throw oauth.failure("download", status,
                                 GoogleOAuth.describe(body(response.getBody()), response.getStatusText()));
                     }
-                    Files.copy(response.getBody(), target, StandardCopyOption.REPLACE_EXISTING);
-                    return target;
+                    receiver.accept(response.getBody());
+                    return fileId;
                 }));
     }
 
@@ -233,9 +255,12 @@ public class DriveApi {
         }
     }
 
-    private static String query(String folderId) {
-        return "'" + folderId.replace("\\", "\\\\").replace("'", "\\'") + "' in parents and trashed = false"
-                + " and mimeType = '" + ZIP + "'";
+    private static String parents(String folderId) {
+        return "'" + quote(folderId) + "' in parents and trashed = false";
+    }
+
+    private static String quote(String value) {
+        return value.replace("\\", "\\\\").replace("'", "\\'");
     }
 
     private static long size(Path file) {

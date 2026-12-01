@@ -1,6 +1,7 @@
 import { startSession, closePicker } from '../support/session';
 import { type APIRequestContext, type Page, expect, test } from '@playwright/test';
 import { create } from '../support/create';
+import { openMonthOfDay } from '../support/date-time';
 import { laterThisWeek } from '../support/this-week';
 
 /**
@@ -240,7 +241,8 @@ test('a group lesson is charged at the price of the group', async ({ page, reque
     .getByRole('navigation', { name: 'Разделы' })
     .getByRole('link', { name: 'Оплаты' })
     .click();
-  // 0.25.0: the journal of the month lists the charges and absences
+  // 0.25.0: the journal of the month lists the charges and absences (yesterday: maybe last month)
+  await openMonthOfDay(page, -1);
   await expect(page.getByRole('listitem').filter({ hasText: `Занятие · ${ANNA}` })).toContainText(
     '800',
   );
@@ -274,7 +276,7 @@ test('a Telemost room and a board reach the student', async ({ page, browser, re
   await expect(room.getByRole('link', { name: /telemost/ })).toBeVisible();
 
   // 0.7.3: the students page links no boards; a board for Anna is made on «Доски»
-  await page.goto('/teacher/boards');
+  await page.goto('/teacher/materials?tab=boards');
   await create(page, 'Доска');
   const dialog = page.getByRole('dialog', { name: 'Новая доска' });
   await dialog.getByText('Внешняя доска', { exact: true }).click();
@@ -293,7 +295,7 @@ test('a Telemost room and a board reach the student', async ({ page, browser, re
   await signIn(student, ANNA_LOGIN, ANNA_PASSWORD);
   await expect(student).toHaveURL(/\/cabinet$/);
   // the boards are in «Материалы» (0.26.0), not on the home page
-  await student.goto('/cabinet/boards');
+  await student.goto('/cabinet/materials?tab=boards');
   await expect(student.getByRole('link', { name: /Алгебра/ })).toHaveAttribute(
     'href',
     'https://app.holst.so/board/e2e',

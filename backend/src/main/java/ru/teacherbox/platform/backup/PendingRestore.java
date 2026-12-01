@@ -15,11 +15,12 @@ import java.sql.SQLException;
 import java.time.Instant;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Properties;
 import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
-import java.util.zip.ZipInputStream;
+import java.util.zip.ZipFile;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -93,8 +94,7 @@ public class PendingRestore implements ApplicationListener<ApplicationEnvironmen
             Path applied = restoreDir.resolve("applied");
             Files.createDirectories(applied);
             Files.move(file, applied.resolve(name), StandardCopyOption.REPLACE_EXISTING);
-            // its age in applied/ counts from the restore (RestoreLeftovers), not from the backup
-            Files.setLastModifiedTime(applied.resolve(name), FileTime.from(now));
+            ageFromRestore(applied.resolve(name), now);
             writeResult(restoreDir, true, name, now, null);
             log.warn("Backup {} restored; the previous data is kept in {}", name, previous);
             return Optional.of(applied.resolve(name));
@@ -103,11 +103,21 @@ public class PendingRestore implements ApplicationListener<ApplicationEnvironmen
         }
     }
 
-    private static Optional<Path> pendingArchive(Path restoreDir) {
-        if (!Files.isDirectory(restoreDir)) {
-            return Optional.empty();
+    /**
+     * Its age in {@code applied/} counts from the restore ({@link RestoreLeftovers}), not from the backup. An archive
+     * put in by {@code docker compose cp} belongs to root, and only the owner may set the time: then it stays.
+     */
+    private static void ageFromRestore(Path archive, Instant now) {
+        try {
+            Files.setLastModifiedTime(archive, FileTime.from(now));
+        } catch (IOException e) {
+            log.info("The restored archive keeps its own time: {}", e.getMessage());
         }
-        try (Stream<Path> files = Files.list(restoreDir)) {
+    }
+
+    private static Optional<Path> pendingArchive(Path restoreDir) {
+        // made at every start, so that "docker compose cp <archive> backend:/data/restore/" finds it
+        try (Stream<Path> files = Files.list(Files.createDirectories(restoreDir))) {
             List<Path> archives = files
                     .filter(file -> Files.isRegularFile(file) && file.getFileName().toString().endsWith(".zip"))
                     .sorted(Comparator.comparing((Path file) -> file.getFileName().toString()).reversed())
@@ -121,30 +131,32 @@ public class PendingRestore implements ApplicationListener<ApplicationEnvironmen
         }
     }
 
+    /** Every file the archive lists comes from its entry or, in a copy of the server, from the store. */
     private static void extract(Path archive, Path dataDir, String url, String user, String password)
             throws IOException, SQLException {
         Path files = dataDir.resolve("files");
+        Path blobs = dataDir.resolve("backups").resolve("blobs");
         Path script = Files.createTempFile("teacherbox-restore", ".sql");
-        boolean hasDatabase = false;
         try {
-            try (ZipInputStream zip = new ZipInputStream(Files.newInputStream(archive))) {
-                for (ZipEntry entry = zip.getNextEntry(); entry != null; entry = zip.getNextEntry()) {
-                    if (entry.isDirectory()) {
+            try (ZipFile zip = new ZipFile(archive.toFile())) {
+                ZipEntry database = zip.getEntry(BackupArchive.DATABASE);
+                if (database == null) {
+                    throw new IllegalStateException("The archive has no " + BackupArchive.DATABASE);
+                }
+                try (InputStream in = zip.getInputStream(database)) {
+                    copy(in, script);
+                }
+                for (Map.Entry<String, String> file : BackupArchive.checksums(zip).entrySet()) {
+                    if (!file.getKey().startsWith(BackupArchive.FILES)) {
                         continue;
                     }
-                    if (entry.getName().equals(BackupArchive.DATABASE)) {
-                        Files.copy(zip, script, StandardCopyOption.REPLACE_EXISTING);
-                        hasDatabase = true;
-                    } else if (entry.getName().startsWith(BackupArchive.FILES)) {
-                        Path target = BackupArchive.safeResolve(files,
-                                entry.getName().substring(BackupArchive.FILES.length()));
-                        Files.createDirectories(target.getParent());
-                        copy(zip, target);
+                    Path target = BackupArchive.safeResolve(files,
+                            file.getKey().substring(BackupArchive.FILES.length()));
+                    Files.createDirectories(target.getParent());
+                    try (InputStream in = BackupArchive.open(zip, blobs, file.getKey(), file.getValue())) {
+                        copy(in, target);
                     }
                 }
-            }
-            if (!hasDatabase) {
-                throw new IllegalStateException("The archive has no " + BackupArchive.DATABASE);
             }
             try (Connection connection = DriverManager.getConnection(url, user, password);
                     PreparedStatement statement = connection.prepareStatement("RUNSCRIPT FROM ?")) {
@@ -157,7 +169,7 @@ public class PendingRestore implements ApplicationListener<ApplicationEnvironmen
     }
 
     /** The error in a few words for the interface: the log has the rest. */
-    private static String reason(Exception e) {
+    static String reason(Exception e) {
         String message = e.getMessage();
         String text = message == null || message.isBlank() ? e.getClass().getSimpleName() : message;
         return text.length() > 300 ? text.substring(0, 300) : text;
@@ -194,7 +206,7 @@ public class PendingRestore implements ApplicationListener<ApplicationEnvironmen
         }
     }
 
-    private static void deleteTree(@Nullable Path root) throws IOException {
+    static void deleteTree(@Nullable Path root) throws IOException {
         if (root == null || !Files.exists(root)) {
             return;
         }

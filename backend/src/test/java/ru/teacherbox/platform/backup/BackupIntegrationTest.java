@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.jayway.jsonpath.JsonPath;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -91,12 +92,42 @@ class BackupIntegrationTest {
                 .hasHeader("Cache-Control", "no-store");
 
         Map<String, String> entries = unzip(download.getResponse().getContentAsByteArray());
-        assertThat(entries.get(BackupArchive.MANIFEST)).contains("format=1").contains("kind=MANUAL")
+        assertThat(entries.get(BackupArchive.MANIFEST)).contains("format=2").contains("kind=MANUAL")
                 .contains("version=");
         assertThat(entries.get(BackupArchive.DATABASE))
                 .contains("CREATE SCHEMA IF NOT EXISTS \"IDENTITY\"")
                 .contains("\"flyway_schema_history\"");
-        assertThat(entries.get("files/homework/ab/material.txt")).isEqualTo("условие");
+        assertThat(entries.get("files/homework/ab/material.txt")).as("the download is the full form")
+                .isEqualTo("условие");
+        assertThat(entries.get(BackupArchive.CHECKSUMS))
+                .contains(PendingRestoreTest.sha256(entries.get(BackupArchive.DATABASE).getBytes(StandardCharsets.UTF_8))
+                        + "  " + BackupArchive.DATABASE)
+                .contains(PendingRestoreTest.sha256("условие".getBytes(StandardCharsets.UTF_8))
+                        + "  files/homework/ab/material.txt");
+        assertThat(unzipFile(backups.file(name))).as("the copy on the server holds no files")
+                .doesNotContainKey("files/homework/ab/material.txt");
+    }
+
+    @Test
+    void teacherboxUpdateAsksForABackupFromInsideTheContainerOnly() throws IOException {
+        assertThat(mvc.post().uri("/actuator/backup").with(request -> {
+            request.setRemoteAddr("172.18.0.5");
+            return request;
+        })).hasStatus(HttpStatus.UNAUTHORIZED);
+        // forward-headers-strategy: framework takes the address from these headers; nginx passes them on.
+        for (String[] header : new String[][] {{"X-Forwarded-For", "127.0.0.1"}, {"Forwarded", "for=127.0.0.1"}}) {
+            assertThat(mvc.post().uri("/actuator/backup").header(header[0], header[1]).with(request -> {
+                request.setRemoteAddr("172.18.0.5");
+                return request;
+            })).hasStatus(HttpStatus.UNAUTHORIZED);
+        }
+        assertThat(backups.list()).isEmpty();
+
+        MvcTestResult created = mvc.post().uri("/actuator/backup").contentType(MediaType.APPLICATION_JSON).content("{}")
+                .exchange();
+        assertThat(created).hasStatusOk();
+        assertThat(created.getResponse().getContentAsString()).contains(backups.list().getFirst().name());
+        assertThat(backups.list().getFirst().kind()).isEqualTo(BackupKind.MANUAL);
     }
 
     @Test
@@ -122,29 +153,19 @@ class BackupIntegrationTest {
     void refusesABackupWhenTheFreeSpaceIsBelowTheLastOne() throws IOException {
         BackupService.BackupInfo last = backups.create();
         BackupService tight = new BackupService(jdbc, platform.dataDir(),
-                () -> new BackupProperties("-", 3, false, new BackupProperties.Google(null, "a", "o", "p", "u", 3)),
+                () -> new BackupProperties("-", 3, false, new BackupProperties.Google(null, "a", "o", "p", "u", 3), null),
                 new InstanceTimeZone(ZoneOffset.UTC), null, Clock.systemUTC(), List::of, event -> { },
                 directory -> last.size() - 1);
 
         assertThatThrownBy(() -> tight.create(BackupKind.SCHEDULED))
                 .isInstanceOfSatisfying(BusinessRuleException.class, e -> {
                     assertThat(e.code()).isEqualTo("backup.no-space");
-                    assertThat(e.getMessage()).contains("the last backup has " + last.size());
+                    assertThat(e.getMessage()).contains((last.size() - 1) + " bytes free");
                 });
         assertThat(backups.list()).extracting(BackupService.BackupInfo::name).containsExactly(last.name());
         try (Stream<Path> files = Files.list(platform.dataDir().resolve("backups"))) {
             assertThat(files.map(file -> file.getFileName().toString())).noneMatch(name -> name.endsWith(".part"));
         }
-    }
-
-    @Test
-    void theFirstBackupNeedsNoComparison() {
-        BackupService tight = new BackupService(jdbc, platform.dataDir(),
-                () -> new BackupProperties("-", 3, false, new BackupProperties.Google(null, "a", "o", "p", "u", 3)),
-                new InstanceTimeZone(ZoneOffset.UTC), null, Clock.systemUTC(), List::of, event -> { },
-                directory -> 0);
-
-        assertThat(tight.create(BackupKind.MANUAL).size()).isPositive();
     }
 
     @Test
@@ -191,8 +212,7 @@ class BackupIntegrationTest {
     @Test
     void backupIsRestoredIntoAFreshDatabase(@TempDir Path target) throws IOException, SQLException {
         Path archive = platform.dataDir().resolve("backups").resolve(backups.create().name());
-        Files.createDirectories(target.resolve("restore"));
-        Files.copy(archive, target.resolve("restore").resolve(archive.getFileName()));
+        download(archive, target);
         String url = "jdbc:h2:file:" + target.resolve("db/teacherbox").toAbsolutePath();
 
         assertThat(PendingRestore.restore(target, url, "sa", "", Instant.now())).isPresent();
@@ -211,8 +231,7 @@ class BackupIntegrationTest {
         String[] keys = jdbc.sql("select public_key, private_key from notifications.webpush_keys")
                 .query((rs, rowNum) -> new String[] {rs.getString(1), rs.getString(2)}).single();
         Path archive = platform.dataDir().resolve("backups").resolve(backups.create().name());
-        Files.createDirectories(target.resolve("restore"));
-        Files.copy(archive, target.resolve("restore").resolve(archive.getFileName()));
+        download(archive, target);
         String url = "jdbc:h2:file:" + target.resolve("db/teacherbox").toAbsolutePath();
 
         assertThat(PendingRestore.restore(target, url, "sa", "", Instant.now())).isPresent();
@@ -245,8 +264,7 @@ class BackupIntegrationTest {
         assertThat(mvc.post().uri("/api/teacher/boards/" + board + "/backups").with(TestUsers.teacher(TEACHER)))
                 .hasStatus(HttpStatus.CREATED);
         Path archive = platform.dataDir().resolve("backups").resolve(backups.create().name());
-        Files.createDirectories(target.resolve("restore"));
-        Files.copy(archive, target.resolve("restore").resolve(archive.getFileName()));
+        download(archive, target);
         String url = "jdbc:h2:file:" + target.resolve("db/teacherbox").toAbsolutePath();
 
         assertThat(PendingRestore.restore(target, url, "sa", "", Instant.now())).isPresent();
@@ -266,6 +284,18 @@ class BackupIntegrationTest {
             assertThat(target.resolve("files/boards").resolve(rows.getString(4)))
                     .as("an image no scene uses stays out").doesNotExist();
         }
+    }
+
+    /** A download put into {@code restore/} of an empty instance: no store there. */
+    private void download(Path archive, Path target) throws IOException {
+        Files.createDirectories(target.resolve("restore"));
+        try (OutputStream out = Files.newOutputStream(target.resolve("restore").resolve(archive.getFileName()))) {
+            backups.writeFull(archive.getFileName().toString(), out);
+        }
+    }
+
+    private static Map<String, String> unzipFile(Path archive) throws IOException {
+        return unzip(Files.readAllBytes(archive));
     }
 
     private static Map<String, String> unzip(byte[] bytes) throws IOException {

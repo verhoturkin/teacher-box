@@ -5,6 +5,7 @@
  * Requires e2e/npm ci, JDK 25 backend, and Chromium (CHROMIUM_PATH overrides its location).
  * Set DEMO_CAPTURE_ONLY=1 to recapture the already seeded instance.
  * DEMO_SCREENS=home,schedule limits page captures (the review and board are always refreshed).
+ * DEMO_LANG=en captures the English interface into site/screens/en/ (seed first in Russian).
  */
 import {
   chromium,
@@ -21,7 +22,26 @@ if (!["localhost", "127.0.0.1"].includes(new URL(baseURL).hostname)) {
   );
 }
 const password = process.env.DEMO_PASSWORD ?? "readme-demo-pass";
-const out = fileURLToPath(new URL("../docs/assets/readme/", import.meta.url));
+const en = process.env.DEMO_LANG === "en";
+const out = fileURLToPath(
+  new URL(`../site/screens/${en ? "en/" : ""}`, import.meta.url),
+);
+// The interface labels the capture clicks, from the frontend's own dictionaries.
+const ui = en
+  ? {
+      notifications: "Notifications",
+      quiz: /^(Start the quiz|Continue the quiz)$/,
+      question: /^Question 1(?:,|$)/,
+      reviewAll: "Review them all",
+      comment: "Comment",
+    }
+  : {
+      notifications: "Уведомления",
+      quiz: /^(Начать тест|Продолжить тест)$/,
+      question: /^Вопрос 1(?:,|$)/,
+      reviewAll: "Проверить все подряд",
+      comment: "Комментарий",
+    };
 const statePath = join(tmpdir(), "teacherbox-readme-state.json");
 const defaultBrowser =
   process.platform === "win32"
@@ -39,6 +59,13 @@ const context = await browser.newContext({
   colorScheme: "light",
   reducedMotion: "reduce",
 });
+// Every context: the interface language is a device setting (frontend core/i18n/language.ts).
+const language = (ctx) =>
+  ctx.addInitScript(
+    (code) => localStorage.setItem("tb.language", code),
+    en ? "en" : "ru",
+  );
+await language(context);
 const page = await context.newPage();
 const errors = [];
 page.on("pageerror", (error) => errors.push(error.message));
@@ -640,13 +667,13 @@ try {
     await expect(target.locator("h1").first()).toBeVisible();
     if (route.includes("notifications="))
       await expect(
-        target.getByRole("dialog", { name: "Уведомления", exact: true }),
+        target.getByRole("dialog", { name: ui.notifications, exact: true }),
       ).toBeVisible();
     if (name === "cabinet-quiz") {
       await target
-        .getByRole("button", { name: /^(Начать тест|Продолжить тест)$/ })
+        .getByRole("button", { name: ui.quiz })
         .click();
-      await target.getByRole("button", { name: /^Вопрос 1(?:,|$)/ }).click();
+      await target.getByRole("button", { name: ui.question }).click();
       await target.getByRole("radio", { name: "2 и 3", exact: true }).check();
     }
     await target.screenshot({
@@ -663,10 +690,10 @@ try {
   await capture("homework", "/teacher/homework");
   await capture("assignment", `/teacher/homework/${state.assignments[0].id}`);
   await page.goto("/teacher/homework");
-  await page.getByRole("button", { name: "Проверить все подряд" }).click();
+  await page.getByRole("button", { name: ui.reviewAll }).click();
   await page.waitForLoadState("networkidle");
   await page
-    .getByRole("textbox", { name: "Комментарий", exact: true })
+    .getByRole("textbox", { name: ui.comment, exact: true })
     .fill(
       "Верное решение! Корни проверены подстановкой. В задаче со звёздочкой попробуй применить теорему Виета — обсудим на занятии.",
     );
@@ -708,6 +735,7 @@ try {
     colorScheme: "light",
     reducedMotion: "reduce",
   });
+  await language(guardianContext);
   await login(guardianContext, "demo-guardian-1");
   const guardianPage = await guardianContext.newPage();
   guardianPage.on("pageerror", (error) => errors.push(error.message));
@@ -721,6 +749,7 @@ try {
     colorScheme: "light",
     reducedMotion: "reduce",
   });
+  await language(adminContext);
   await login(adminContext, "admin");
   const adminPage = await adminContext.newPage();
   adminPage.on("pageerror", (error) => errors.push(error.message));
@@ -734,6 +763,7 @@ try {
     colorScheme: "light",
     reducedMotion: "reduce",
   });
+  await language(studentContext);
   await login(studentContext, "demo-student-1");
   const studentPage = await studentContext.newPage();
   studentPage.on("pageerror", (error) => errors.push(error.message));

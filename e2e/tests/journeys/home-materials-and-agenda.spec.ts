@@ -145,8 +145,7 @@ test('the student’s boards are cards of Materials, a tap on a card opens the b
   page,
 }) => {
   await signIn(page, LOGIN, PASSWORD, PHONE);
-  await page.goto('/cabinet/boards');
-  await expect(page).toHaveURL(/\/cabinet\/materials\?tab=boards$/);
+  await page.goto('/cabinet/materials?tab=boards');
   const cards = page.getByRole('list', { name: 'Список досок' });
   await expect(cards).toContainText(LINK_BOARD);
   const card = cards.locator('li', { hasText: BOARD });
@@ -165,7 +164,8 @@ test('notifications have no icons, a swipe on a phone marks one read', async ({ 
   const row = unread.filter({ hasText: HOMEWORK });
   // the notification of the task comes from an event: wait for it, opening the bell's sheet again (0.22.0)
   await expect(async () => {
-    await page.goto('/cabinet/notifications');
+    await page.goto('/cabinet');
+    await page.locator('tb-notification-bell').getByRole('button').click();
     await expect(row).toBeVisible({ timeout: 2_000 });
   }).toPass();
   await expect(page.locator('tb-notification-list .tb-list__lead')).toHaveCount(0);
@@ -204,7 +204,7 @@ test('the teacher’s boards are cards, a tap anywhere on a card opens the board
 }) => {
   await signIn(page, 'teacher', TEACHER_PASSWORD);
   // 0.26.0: «Материалы» — one feed of cards; the title link covers the card
-  await page.goto('/teacher/boards');
+  await page.goto('/teacher/materials?tab=boards');
   const feed = page.getByRole('list', { name: 'Список досок' });
   await expect(feed).toContainText(BOARD);
   await expect(feed).toContainText(LINK_BOARD);

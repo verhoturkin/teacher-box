@@ -11,7 +11,7 @@ import org.jspecify.annotations.Nullable;
  *
  * @param groupId    the group of a group series, {@code null} for a series with one student
  * @param studentIds students of the series (the current members of the group)
- * @param replaced   {@code true} if the series continues with new settings ({@link SeriesScheduled} follows)
+ * @param replaced   {@code true} if the series continues with new settings
  */
 public record LessonRepeatStopped(@Nullable UUID lessonId, @Nullable UUID groupId, List<UUID> studentIds, LocalDate from,
         boolean replaced, Instant occurredAt) {

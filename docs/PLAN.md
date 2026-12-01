@@ -1,13 +1,13 @@
 # Teacher Box plan
 
-Active plan only, in English. Completed releases — [`archive/plans/`](archive/plans/README.md);
-don't read them unless the task needs history.
+Active plan only, in English. A finished release section is deleted at the release; git and the
+release tag keep it (`git show vX.Y.Z:docs/PLAN.md`).
 
 ## How to use
 
 - A release is a `## vX.Y.Z` section (or `## Next release` until the number is known): goals (2–5
   lines), new/changed ADRs, then stages.
-- Stages are numbered globally, continuing from the archive. Substeps: `85.1`, `85.2`, … Tags: **B**
+- Stages are numbered globally, continuing from the last release. Substeps: `85.1`, `85.2`, … Tags: **B**
   backend, **F** frontend, **D** docker/infra.
 - A substep names its entry points — files, classes, endpoints, routes
   (`schedule/teacher/lesson-details-dialog.ts`, `ScheduleService.cancel`) — so the work starts there
@@ -19,9 +19,8 @@ don't read them unless the task needs history.
 - Each substep ends with a green `./scripts/verify.sh` and a commit that also ticks its `[x]`.
 - Partly done? Tick it and note in italics what was dropped and where it went (Backlog or next
   release).
-- **Archiving** (skill `release`): in the release commit move the whole section to
-  `archive/plans/vX.Y.Z.md`, add a row to `archive/plans/README.md`, move unfinished items to
-  Backlog. This file keeps only unreleased work and the Backlog.
+- **Releasing** (skill `release`): in the release commit delete the whole section, moving
+  unfinished items to Backlog. This file keeps only unreleased work and the Backlog.
 
 ## Backlog
 
@@ -29,27 +28,12 @@ Feature proposals with detailed plans (progress report, packages, invoices, pare
 self-booking, calls, spaced repetition) — [`roadmap/`](roadmap/README.md); move one here as a
 release when the teacher picks it.
 
-Left from 0.62.4 (471): the e2e suite was only type-checked, not run.
+Left from 0.62.1 (468): a video with captions in one language was checked live only by the teacher.
 
-Left from 0.62.3 (470): the dialog and the courses menu were not checked live in the browser;
-`favicon.ico` and `apple-touch-icon.png` were drawn by a script from the glyph outline, the `.ico`
-was not opened in a browser tab.
-
-Left from 0.62.2 (469): the one autosaving «Что прошли» card was not checked live in the
-browser, and the e2e suite was only type-checked.
-
-Left from 0.62.1 (468): a video with captions in one language was checked live only by the
-teacher; «Мои запросы» of the plan's AI pane was not checked live (no AI on the dev instance).
-A deactivated student who stays a member of a group may come back into lessons a group series
-generates later (`ScheduleDirectory.membersOf` does not filter by access) — check and decide.
-
-Left from 0.62.0 (467.6): the AI side pane of the lesson-plan editor was not checked live; neither
-was the course saved from Профиль surviving a reload.
-
-Left from 0.57.0 (449.1): the student card actions (3 buttons, 371 px) overflow a 375 px phone;
-the schedule toolbar → calendar gap and the `.tb-ops` section margins are child margins, not the
-parent's gap; lesson rows, student-side cards with data and the teacher homework / Materials lists
-were measured only empty; «Позвать» and the tab ripple on touch were not checked live.
+Left from 0.57.0 (449.1): student-side cards with data and the teacher homework / Materials lists
+were measured only empty. Left from 472.1: «Позвать» was not checked live (it needs a teacher
+inside a LiveKit call, which the built-in browser has no camera for; the e2e call suites cover the
+call), and the tab ripple was checked with a mouse press only, not a real touch.
 
 Decided against on 2026-11-15 (don't propose again without a new reason): `no-store` of homework
 attachments stays (a shared computer must not keep files); one language of the dictionaries per

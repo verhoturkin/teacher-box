@@ -187,11 +187,6 @@ export const en: Translation<typeof ru> = {
     save: 'Save',
     restartNeeded: 'Some saved settings take effect after the portal restarts.',
     what: 'the settings',
-    moved: {
-      title: 'Moved to the teacher’s settings',
-      text: 'The portal no longer reads these variables. Their values were moved to the teacher’s settings during the update, so you can delete these lines from .env.',
-      savedHere: 'saved in config/settings.properties',
-    },
     cards: {
       files: 'Homework files',
       network: 'Network and proxies',
@@ -256,7 +251,6 @@ export const en: Translation<typeof ru> = {
     },
     placeholders: {
       DURATION: 'e.g. 15m, 24h, 7d',
-      DURATIONS: 'e.g. 24h,1h',
       DATA_SIZE: 'e.g. 20MB',
       CRON: 'e.g. 0 30 3 * * *',
       NUMBER: 'number',

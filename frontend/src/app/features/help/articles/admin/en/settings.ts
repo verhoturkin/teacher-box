@@ -28,11 +28,6 @@ the access token secret, logging and the restart after a restore. Passwords and 
 run sudo teacherbox config on the server: it opens .env, and the portal restarts with the new values once you save. If one of these settings was \
 saved in the portal earlier, choose “Remove saved value” to go back to the .env value.
 
-## Moved to the teacher’s settings
-
-The time zone, currency, lesson rules, portal address, bots and Google connections are now set by the teacher in their own “Settings”. If .env still \
-contains their variables, the page lists them at the top. Their values have already been moved, so you can delete those lines from .env.
-
 ## If the portal will not start
 
 A setting may be preventing startup. On the server, open config/settings.properties in the data directory, correct or remove the relevant entry, then \

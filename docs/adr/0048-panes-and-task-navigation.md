@@ -2,11 +2,11 @@
 
 - Статус: принято
 - Действующие правила: [docs/design-system.md](../design-system.md) — сводка решений; при расхождении верна она.
-  Спецификация редизайна (история) — [docs/archive/redesign-2026-10/README.md](../archive/redesign-2026-10/README.md)
+  Спецификация редизайна (история) — `docs/archive/redesign-2026-10/README.md`
 - Дата: 2026-10-19
 - Уточняет: [ADR-0021](0021-single-column.md) (одна колонка — теперь внутри панели, от expanded и шире),
   [ADR-0027](0027-bottom-navigation.md) («Ещё» на телефоне уходит)
-- Основание: разбор интерфейса 2026-10, [report.html#shell](../archive/redesign-2026-10/report.html#shell)
+- Основание: разбор интерфейса 2026-10, `docs/archive/redesign-2026-10/report.html#shell`
 
 ## Контекст
 

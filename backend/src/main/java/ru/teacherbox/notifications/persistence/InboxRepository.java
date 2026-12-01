@@ -107,4 +107,13 @@ public class InboxRepository {
         }
         return read ? " and read_at is not null" : " and read_at is null";
     }
+
+    /** Deletes the notices read before the cutoff together with their deliveries (the FK). */
+    public int deleteReadBefore(Instant cutoff) {
+        jdbc.sql("""
+                delete from notifications.deliveries where notification_id in (
+                    select id from notifications.inbox where read_at < :cutoff)
+                """).param("cutoff", cutoff).update();
+        return jdbc.sql("delete from notifications.inbox where read_at < :cutoff").param("cutoff", cutoff).update();
+    }
 }

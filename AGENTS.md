@@ -29,10 +29,9 @@ Vitest; Docker Compose, GHCR images.
 | UI texts, help, wiki | `docs/glossary.md`, `docs/writing.md` |
 | Why a decision was made | `docs/adr/README.md` → the ADR |
 | Release, new module, new env var | skills `release`, `new-module`, `new-setting` |
-| Redesign history, running the product | [`docs/agent-environment.md`](docs/agent-environment.md) |
+| Running the product | [`docs/agent-environment.md`](docs/agent-environment.md) |
 
-**Don't read unless needed:** `docs/archive/` (hidden by `.ignore`; find an item with
-`rg --no-ignore DA-081 docs/archive`), old `CHANGELOG.md` entries, whole ADRs when the spec answers.
+**Don't read unless needed:** whole ADRs when the spec answers.
 
 ## 3. Repository layout — [`docs/agent-environment.md`](docs/agent-environment.md)
 
@@ -111,10 +110,12 @@ with everything staged. A failed step prints its log tail: read it, then grep
 - Languages — `docs/writing.md`: code, commits, agent files, plan, developer docs — English; README,
   operations, glossary, ADRs, CHANGELOG, wiki — Russian; product copy and help — both together. A
   user-visible change edits its `docs/wiki/<Page>.md` in the same commit, never the GitHub wiki.
-- No secrets in the repo. A setting has an owner (teacher / administrator / deployment-only) in
-  `platform.settings.SettingsCatalog` — skill `new-setting`.
+- No secrets in the repo. A setting is the teacher's (in the portal), the administrator's or
+  deployment-only (`platform.settings.SettingsCatalog`) — skill `new-setting`.
 - Time in UTC (`Instant`); teacher time zone — `shared.time.InstanceTimeZone`, read per call.
   Money — `long` minor units + instance currency, never `double`.
+- 1.x stability ([ADR-0077](docs/adr/0077-stability-of-1x.md)): migrations only add (never edit a
+  released `V<n>`), backup format 2 stays readable, public `TEACHERBOX_*` names stay until 2.0.
 - An architecture change → a new ADR (row in `docs/adr/README.md`) and an update of the spec it
   changes.
 - 6.2 Backend — `backend/AGENTS.md`. 6.3 Frontend — `frontend/AGENTS.md`, `docs/design-system.md`;
@@ -135,7 +136,8 @@ lines/statements/functions ≥ 90 %, branches ≥ 80 %. Never lower gates or lin
 3. Conventional Commits: `feat(billing): record lesson payments`, `fix(identity): …`, `test`,
    `docs`, `build`, `chore`. Scope — module or `frontend`, `docker`, `platform`.
 4. One commit = one complete logical unit (usually a plan substep); tick its checkbox in
-   `docs/PLAN.md` in the same commit; archive the release per `docs/PLAN.md`.
+   `docs/PLAN.md` in the same commit; a finished release section is deleted from `docs/PLAN.md` at
+   the release (git and the tag keep it).
 
 ## 9. Definition of Done
 
@@ -160,7 +162,7 @@ lines/statements/functions ≥ 90 %, branches ≥ 80 %. Never lower gates or lin
 
 - Read only what §2 lists, and only the part you need. A big doc: `grep -n '^##' <file>` for the
   outline, then Read the section with offset/limit (`styles.scss`, `teacher-box-preset.ts`, help
-  articles, CHANGELOG, `docs/design-system.md`). Grep `docs/archive/` for an item, don't read it.
+  articles, `docs/design-system.md`).
 - Broad searches — a search sub-agent, take its conclusion; one doc edit or a checkbox — inline.
 - Targeted tests while iterating (§5). No `npm run format` for files a hook formats.
 - Browser checks only for UI changes: text tools first, one final screenshot.

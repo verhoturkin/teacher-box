@@ -66,10 +66,9 @@ test('the bell’s sheet shows the unread notifications: ✓ one, then «Про�
   page,
 }) => {
   await signIn(page);
-  // the old address of the page opens the sheet on the home page
   const openSheet = async (): Promise<void> => {
-    await page.goto('/cabinet/notifications');
-    await expect(page).toHaveURL(/\/cabinet$/);
+    await page.goto('/cabinet');
+    await page.locator('tb-notification-bell').getByRole('button').click();
   };
   await openSheet();
   const sheet = page.getByRole('dialog', { name: 'Уведомления' });
@@ -118,7 +117,8 @@ test('a tap on the row of a notification opens its page and marks it read', asyn
     .toBe(true);
 
   await signIn(page);
-  await page.goto('/cabinet/notifications');
+  await page.goto('/cabinet');
+  await page.locator('tb-notification-bell').getByRole('button').click();
   const sheet = page.getByRole('dialog', { name: 'Уведомления' });
   const unread = sheet.getByRole('list', { name: 'Непрочитанные', exact: true });
   await expect(unread).toContainText(TAPPED);
@@ -130,6 +130,8 @@ test('a tap on the row of a notification opens its page and marks it read', asyn
   await expect(page).toHaveURL(/\/cabinet\/homework\/[0-9a-f-]+$/);
   await expect(sheet).toHaveCount(0);
 
-  await page.goto('/cabinet/notifications');
+  await page.goto('/cabinet');
+
+  await page.locator('tb-notification-bell').getByRole('button').click();
   await expect(sheet.getByText('Новых уведомлений нет')).toBeVisible();
 });

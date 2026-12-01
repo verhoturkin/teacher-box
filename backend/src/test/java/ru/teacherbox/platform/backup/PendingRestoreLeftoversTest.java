@@ -82,8 +82,11 @@ class PendingRestoreLeftoversTest {
     @Test
     void runsAfterTheStartAndAFailureDoesNotStopIt() throws IOException {
         Path old = file("applied/a.zip", NOW.minus(Duration.ofDays(30)));
+        Path check = Files.createDirectories(dataDir.resolve("backups/.check"));
+        Files.writeString(check.resolve("check.mv.db"), "left by a crash");
         leftovers.onApplicationEvent(null);
         assertThat(old).doesNotExist();
+        assertThat(check).doesNotExist();
 
         RestoreLeftovers broken = new RestoreLeftovers(dataDir, () -> {
             throw new UncheckedIOException(new IOException("disk"));
@@ -92,7 +95,7 @@ class PendingRestoreLeftoversTest {
     }
 
     private BackupProperties properties() {
-        return new BackupProperties("-", keepDays, false, new BackupProperties.Google(null, "a", "o", "p", "u", 3));
+        return new BackupProperties("-", keepDays, false, new BackupProperties.Google(null, "a", "o", "p", "u", 3), null);
     }
 
     private Path previous(String name, Instant modified) throws IOException {

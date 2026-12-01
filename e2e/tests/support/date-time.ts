@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import { type Page, expect } from '@playwright/test';
 
 const pad = (value: number): string => String(value).padStart(2, '0');
 
@@ -7,6 +7,15 @@ export function dayText(daysFromToday: number): string {
   const date = new Date();
   date.setDate(date.getDate() + daysFromToday);
   return `${pad(date.getDate())}.${pad(date.getMonth() + 1)}.${String(date.getFullYear())}`;
+}
+
+/** The journal of «Оплаты» opens on this month: goes back one when that day is in the last month. */
+export async function openMonthOfDay(page: Page, daysFromToday: number): Promise<void> {
+  const day = new Date();
+  day.setDate(day.getDate() + daysFromToday);
+  if (day.getMonth() !== new Date().getMonth()) {
+    await page.getByRole('button', { name: 'Предыдущий месяц', exact: true }).click();
+  }
 }
 
 /**
@@ -30,8 +39,12 @@ export async function pickDay(page: Page, id: string, daysFromToday: number): Pr
   const day = picker.locator(
     `td:not(.p-datepicker-other-month) > .p-datepicker-day[data-date="${key}"]:not(.p-disabled)`,
   );
+  const month = picker.locator('td:not(.p-datepicker-other-month) > .p-datepicker-day').first();
   for (let pages = 0; pages < 12 && (await day.count()) === 0; pages++) {
+    const shown = await month.getAttribute('data-date');
     await picker.getByRole('button', { name: 'Следующий месяц (Page Down)' }).click();
+    // the grid is redrawn after the click: counting at once would skip the month of the day
+    await expect(month).not.toHaveAttribute('data-date', shown ?? '');
   }
   await day.click();
   await picker.getByRole('button', { name: 'ОК', exact: true }).click();

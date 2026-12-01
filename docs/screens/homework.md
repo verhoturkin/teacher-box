@@ -3,7 +3,7 @@
 `features/homework/teacher/`, one route: the list (`/teacher/homework`, `AssignmentsPage`), the
 assignment (`/:assignmentId`, `AssignmentPage`), the work (`/tasks/:taskId`, `TaskReviewPage`) and
 the editor (`/new`, `/:assignmentId/edit`, `AssignmentEditorPage`). Each is a full page with back;
-no list pane beside a detail. Boards: `docs/sketches/homework/` (titles in `canvas.json`). The
+no list pane beside a detail. The
 student's side is in [cabinet](cabinet.md#homework).
 
 ## Transitions (board 34)

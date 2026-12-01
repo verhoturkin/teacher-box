@@ -1,6 +1,6 @@
 # README screenshot gallery
 
-These are real Chromium screenshots of Teacher Box 0.62.3, in Russian, with fictional data.
+These are real Chromium screenshots of Teacher Box 1.0.0, in Russian, with fictional data.
 Desktop captures use 1440 × 1000; phone captures use 390 × 844. The browser uses light mode,
 Europe/Moscow time and reduced motion. Dates are relative to the capture day.
 
