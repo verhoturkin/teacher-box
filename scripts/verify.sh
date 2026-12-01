@@ -8,7 +8,7 @@
 #   scripts/verify.sh docker     # compose files are valid (images build, nginx config checks if the daemon is up)
 #                                # + the installer checks
 #   scripts/verify.sh installer  # shellcheck of the scripts, a dry run of install.sh (ADR-0032)
-#   scripts/verify.sh e2e        # the E2E tests compile (running them: scripts/e2e.sh)
+#   scripts/verify.sh e2e        # the E2E tests compile and are formatted (running them: scripts/e2e.sh)
 #   scripts/verify.sh docs       # wiki links are valid, agent configs are in sync, the stamp test
 #   scripts/verify.sh fresh <part>  # exit 0 if <part> passed on exactly the current working tree
 #   scripts/verify.sh staged <part> # the pre-commit check of <part>: on exactly the content of the commit
@@ -484,6 +484,9 @@ verify_e2e() {
     step "e2e"
     npm_install e2e "$ROOT/e2e"
     run e2e-typecheck "$ROOT/e2e" npm run typecheck
+    # The Prettier check of e2e/ is the frontend's format:check, so a change under e2e/ alone runs it too.
+    npm_install frontend "$ROOT/frontend"
+    run e2e-format "$ROOT/frontend" npm run format:check
 }
 
 verify_docs() {

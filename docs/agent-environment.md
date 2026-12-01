@@ -29,7 +29,7 @@ Deployment: Docker Compose — nginx + backend (ADR-0031), images in GHCR (ADR-0
 ```bash
 ./scripts/verify.sh                    # all checks (= pre-commit = CI); full logs in .verify-logs/
 ./scripts/verify.sh backend|frontend   # one part
-./scripts/verify.sh e2e                # the E2E tests compile
+./scripts/verify.sh e2e                # the E2E tests compile and are Prettier-formatted
 ./scripts/verify.sh docs               # wiki links, agent configs in sync, stamp test
 ./scripts/verify.sh docker             # compose files, image build, nginx config + installer
 ./scripts/verify.sh installer          # only shellcheck of scripts/ and the dry run of install.sh

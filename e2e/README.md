@@ -17,7 +17,7 @@ instances**, **Boundaries and setup**.
 From the repository root (Git Bash on Windows):
 
 ```bash
-./scripts/verify.sh e2e                      # TypeScript only
+./scripts/verify.sh e2e                      # TypeScript and Prettier only
 ./scripts/e2e.sh                            # all scenarios on a disposable instance
 ./scripts/e2e.sh tests/materials             # one functional area
 ./scripts/e2e.sh --project=operations --no-deps # only reset/restore/restart
@@ -26,7 +26,8 @@ E2E_SHARDS=3 ./scripts/e2e.sh               # 3 slices + operations, 4 instances
 ```
 
 `E2E_BROWSER_CHANNEL=chrome` uses installed Chrome; CI does too (the Chrome of `ubuntu-latest`), so
-it downloads no browser. CI runs the full browser suite; `verify.sh e2e` only checks types.
+it downloads no browser. CI runs the full browser suite; `verify.sh e2e` only checks types and
+formatting.
 
 ## Shards and instances
 
