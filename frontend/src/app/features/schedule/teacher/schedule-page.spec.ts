@@ -22,7 +22,6 @@ import { LessonDialog } from './lesson-dialog';
 import { OffTimeDialog } from './off-time-dialog';
 import { SchedulePage } from './schedule-page';
 import { testProviders, ConfirmHost } from '@testing/setup';
-import { toIsoDate } from '@shared/dates/iso-date';
 
 describe('SchedulePage', () => {
   let fixture: ComponentFixture<SchedulePage>;
@@ -45,6 +44,7 @@ describe('SchedulePage', () => {
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     // Boards of the lesson in its card (covered by the card's own tests).
     for (const request of backend.match((request) => request.url === '/api/teacher/boards')) {
       request.flush([]);
@@ -292,6 +292,9 @@ describe('SchedulePage', () => {
   });
 
   it('filters the calendar by a student or a group and goes to a day of the mini-month', async () => {
+    // mid-month: the week the calendar opens on starts in the month the mini-month shows
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 9, 7, 12));
     await render();
     const host = hostElement(fixture);
     const calendar = fixture.debugElement
@@ -318,9 +321,7 @@ describe('SchedulePage', () => {
     await fixture.whenStable();
     expect(calendar.lessons()).toHaveLength(1);
 
-    // a day of the month the mini-month shows: the current one
-    const today = new Date();
-    const day = toIsoDate(new Date(today.getFullYear(), today.getMonth(), 14));
+    const day = '2026-10-14';
     host.querySelector<HTMLButtonElement>(`tb-mini-month [data-date="${day}"]`)?.click();
     await fixture.whenStable();
     expect(calendar.focusDate()).toBe(day);
