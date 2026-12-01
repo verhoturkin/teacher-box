@@ -22,6 +22,18 @@ release tag keep it (`git show vX.Y.Z:docs/PLAN.md`).
 - **Releasing** (skill `release`): in the release commit delete the whole section, moving
   unfinished items to Backlog. This file keeps only unreleased work and the Backlog.
 
+## Next release
+
+Goals: install the portal without a terminal — a form on the project site writes the settings.
+
+### 483. Install from a web page (D)
+
+- [x] **483.1** *simple* — Settings generator on the site: `site/install.html`,
+  `site/en/install.html`, `site/install.js` (no network, secrets made in the browser) produce a VPS
+  user-data script for `scripts/install.sh` and a `.env` for NAS / Portainer; `install.sh` takes
+  the teacher password from `TEACHERBOX_IDENTITY_TEACHER_PASSWORD`; test
+  `scripts/site-install.test.mjs` in `verify.sh docs`; wiki `Install.md`, `site/README.md`.
+
 ## Backlog
 
 Feature proposals with detailed plans (progress report, packages, invoices, parents, quizzes,

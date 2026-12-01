@@ -19,7 +19,7 @@ while IFS= read -r file; do
         frontend/*) frontend=true ;;
         docker/* | compose.yaml | compose.*.yaml | .dockerignore | .env.example | scripts/install.sh | scripts/teacherbox | scripts/agent-setup.sh) docker=true ;;
         e2e/*) e2e=true ;;
-        *.md | scripts/check-wiki.sh | scripts/check-agents.sh | scripts/verify.sh | .claude/* | .agents/* | .codex/*) docs=true ;;
+        *.md | site/* | scripts/site-install.test.mjs | scripts/check-wiki.sh | scripts/check-agents.sh | scripts/verify.sh | .claude/* | .agents/* | .codex/*) docs=true ;;
     esac
     # Every script is shellchecked by the installer step of the docker part, whatever else it belongs to.
     case "$file" in

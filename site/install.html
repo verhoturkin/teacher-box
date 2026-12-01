@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Установка без командной строки — Teacher Box</title>
+  <meta name="description" content="Форма соберёт настройки портала прямо в браузере: скрипт для сервера в облаке или файл настроек для NAS и Portainer.">
+  <link rel="alternate" hreflang="ru" href="install.html">
+  <link rel="alternate" hreflang="en" href="en/install.html">
+  <link rel="stylesheet" href="site.css">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <script type="module" src="install.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Перейти к содержимому</a>
+  <header class="bar">
+    <div class="wrap">
+      <a class="brand" href="./">Teacher Box</a>
+      <nav aria-label="Разделы">
+        <a href="./#features">Возможности</a>
+        <a href="./#install">Установка</a>
+      </nav>
+      <a class="lang" href="en/install.html" hreflang="en" lang="en">English</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="generator">
+      <div class="wrap">
+        <p class="eyebrow">Установка</p>
+        <h1>Без командной строки</h1>
+        <p class="lead">Форма соберёт настройки портала прямо в этой вкладке. Пароль и ключ копий
+          создаются здесь и никуда не отправляются.</p>
+        <noscript><p class="note">Форме нужен JavaScript. Без него — <a
+          href="https://github.com/verhoturkin/teacher-box/wiki/Install">вики «Установка»</a>.</p></noscript>
+
+        <form id="generator" class="form">
+          <fieldset>
+            <legend>Куда ставите</legend>
+            <label class="choice"><input type="radio" name="target" value="vps" checked>
+              Сервер в облаке (VPS)</label>
+            <label class="choice"><input type="radio" name="target" value="env">
+              NAS, Portainer или свой компьютер с Docker</label>
+          </fieldset>
+
+          <div class="field">
+            <label for="domain">Домен портала</label>
+            <input id="domain" name="domain" type="text" inputmode="url" autocomplete="off"
+              spellcheck="false" placeholder="school.example.com" aria-describedby="domain-help domain-error">
+            <p id="domain-help" class="help">Необязательно. Без домена портал работает по HTTP на порту
+              8080: для пробы хватит, ученикам из интернета нужен HTTPS.</p>
+            <p id="domain-error" class="error" hidden>Это не домен: нужен адрес вроде
+              school.example.com.</p>
+          </div>
+
+          <fieldset>
+            <legend>Сертификат HTTPS</legend>
+            <label class="choice"><input type="radio" name="proxy" value="no" checked>
+              Портал получит его сам (встроенный Caddy)</label>
+            <label class="choice"><input type="radio" name="proxy" value="yes">
+              У меня свой прокси: nginx, Traefik, обратный прокси NAS</label>
+          </fieldset>
+
+          <label class="choice"><input type="checkbox" name="calls" checked>
+            Звонки в портале (нужны открытые UDP-порты)</label>
+        </form>
+
+        <div class="secrets">
+          <h2>Сохраните сейчас</h2>
+          <p>Положите в менеджер паролей: эта страница их не запомнит.</p>
+          <dl>
+            <dt>Логин</dt><dd><code>teacher</code></dd>
+            <dt>Пароль</dt><dd><code id="password"></code>
+              <button type="button" class="button tonal small" data-copy="password" data-done="Скопировано">Копировать</button></dd>
+            <dt>Ключ копий</dt><dd><code id="backup-key"></code>
+              <button type="button" class="button tonal small" data-copy="backup-key" data-done="Скопировано">Копировать</button></dd>
+          </dl>
+          <p>Без ключа копии в Google Диске не прочитать. Пароль после входа можно сменить.</p>
+        </div>
+
+        <h2 data-target="vps">Скрипт для сервера</h2>
+        <h2 data-target="env" hidden>Настройки (.env)</h2>
+        <pre class="terminal file"><code id="output"></code></pre>
+        <div class="actions">
+          <button type="button" class="button filled" data-copy="output" data-done="Скопировано">Копировать</button>
+          <button type="button" class="button tonal" id="download" data-target="env" hidden>Скачать файл</button>
+        </div>
+
+        <ol class="steps" data-target="vps">
+          <li><h3>Закажите сервер</h3><p>Ubuntu 24.04, 2 vCPU и 2 ГБ памяти. В панели
+            провайдера найдите поле «Скрипт инициализации», «User data» или «cloud-init» и
+            вставьте в него скрипт.</p></li>
+          <li><h3>Направьте домен</h3><p>Когда сервер получит IP, укажите его в A-записи домена.
+            Откройте в файрволе провайдера 80/tcp, 443/tcp и 443/udp; для звонков — 7881/tcp,
+            7882/udp, 3478/udp и 30000–30049/udp.</p></li>
+          <li><h3>Войдите</h3><p>Через 5–10 минут откройте https://ваш-домен (без домена —
+            http://IP-сервера:8080), войдите как teacher с паролем выше. Дальше проведёт мастер
+            настройки.</p></li>
+        </ol>
+        <ol class="steps" data-target="env" hidden>
+          <li><h3>Возьмите compose.yaml</h3><p><a
+            href="https://raw.githubusercontent.com/verhoturkin/teacher-box/main/compose.yaml"
+            download>Скачайте его</a> — он описывает контейнеры портала.</p></li>
+          <li><h3>Создайте проект</h3><p>Synology: Container Manager → «Проект» → «Создать»,
+            загрузите compose.yaml и положите рядом скачанный файл под именем .env. Portainer:
+            Stacks → Add stack, вставьте compose.yaml в Web editor, а настройки — в Environment
+            variables → Advanced mode.</p></li>
+          <li><h3>Войдите</h3><p>Откройте http://адрес-устройства:8080 (с доменом — через ваш
+            прокси или https://домен) и войдите как teacher с паролем выше.</p></li>
+        </ol>
+        <p>Подробнее и другие способы — <a
+          href="https://github.com/verhoturkin/teacher-box/wiki/Install">вики «Установка»</a>.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p class="wordmark">Teacher Box</p>
+      <ul>
+        <li><a href="https://github.com/verhoturkin/teacher-box/wiki">Вики</a></li>
+        <li><a href="https://github.com/verhoturkin/teacher-box/releases">Выпуски</a></li>
+        <li><a href="https://github.com/verhoturkin/teacher-box">Репозиторий</a></li>
+      </ul>
+    </div>
+  </footer>
+</body>
+</html>

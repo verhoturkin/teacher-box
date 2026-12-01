@@ -43,6 +43,7 @@
   --inverse-surface: #303038;
   --inverse-on-surface: #f2effb;
   --inverse-primary: #c0c1ff;
+  --error: #ba1a1a;
   --font: 'Google Sans Variable', system-ui, -apple-system, 'Segoe UI',
     'Helvetica Neue', Arial, sans-serif;
   --mono: ui-monospace, 'Cascadia Code', Consolas, monospace;
@@ -74,6 +75,7 @@
     --inverse-surface: #e4e1ed;
     --inverse-on-surface: #303038;
     --inverse-primary: #494bd6;
+    --error: #ffb4ab;
   }
 }
 @media (min-width: 600px) {
@@ -551,6 +553,135 @@ h3 {
 .terminal::before {
   content: '$ ';
   color: var(--inverse-primary);
+}
+
+/* Settings generator (install.html) */
+.generator h1 {
+  margin: 0 0 1.5rem;
+  font: 500 2.8125rem/3.25rem var(--font); /* display medium emphasized */
+}
+.generator h2 {
+  margin: 3rem 0 1rem;
+  font: 500 1.75rem/2.25rem var(--font); /* headline medium emphasized */
+}
+.generator [hidden] {
+  display: none;
+}
+.form {
+  display: grid;
+  gap: 1.5rem; /* ours */
+  max-width: 40rem;
+}
+.form fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.form legend,
+.field label {
+  margin-bottom: 0.5rem;
+  font: 500 1rem/1.5rem var(--font); /* title medium */
+}
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 48px; /* M3 minimum target */
+  font: 400 1rem/1.5rem var(--font); /* body large */
+}
+.choice input {
+  width: 18px; /* M3 checkbox / radio icon */
+  height: 18px;
+  margin: 0;
+  accent-color: var(--primary);
+}
+.choice:has(input:disabled) {
+  opacity: 0.38; /* M3 disabled content */
+}
+.field label {
+  display: block;
+}
+.field input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 56px; /* M3 outlined text field */
+  padding: 0 1rem;
+  border: 1px solid var(--outline);
+  border-radius: 4px; /* M3 extra small */
+  background: transparent;
+  color: var(--on-surface);
+  font: 400 1rem/1.5rem var(--font); /* body large */
+}
+.field input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: inset 0 0 0 1px var(--primary); /* 2px focused outline */
+}
+.field input[aria-invalid='true'] {
+  border-color: var(--error);
+  box-shadow: inset 0 0 0 1px var(--error);
+}
+.help,
+.error {
+  margin: 0.25rem 1rem 0; /* M3: 4dp above supporting text, 16dp side padding */
+  font: 400 0.75rem/1rem var(--font); /* body small */
+  color: var(--on-surface-variant);
+}
+.error {
+  color: var(--error);
+}
+.secrets {
+  margin-top: 3rem;
+  padding: 1.5rem;
+  max-width: 40rem;
+  border-radius: 28px; /* M3 extra large */
+  background: var(--surface-container);
+}
+.generator .secrets h2 {
+  margin-top: 0;
+}
+.secrets p {
+  margin: 0 0 1rem;
+  color: var(--on-surface-variant);
+}
+.secrets dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.75rem 1rem;
+  align-items: center;
+  margin: 0 0 1rem;
+}
+.secrets dt {
+  font: 500 0.875rem/1.25rem var(--font); /* label large */
+}
+.secrets dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin: 0;
+}
+.secrets code {
+  font: 500 1rem/1.5rem var(--mono);
+  word-break: break-all;
+}
+.button.small {
+  min-height: 40px; /* M3 small button */
+  padding: 0 1rem;
+  border: 0;
+  border-radius: 20px;
+  font: 500 0.875rem/1.25rem var(--font); /* label large */
+  cursor: pointer;
+}
+button.button {
+  border: 0;
+  cursor: pointer;
+}
+.terminal.file::before {
+  content: none;
+}
+.generator .steps {
+  margin-top: 3rem;
 }
 
 /* Footer */

@@ -18,6 +18,9 @@ services:
     env_file:
       - path: .env
         required: false
+      # Portainer writes the variables of a stack (its form) to stack.env.
+      - path: stack.env
+        required: false
     environment:
       TEACHERBOX_DATA_DIR: /data
       # The portal address (the teacher's setting, ADR-0056) defaults to https://<domain> when the domain is set.
