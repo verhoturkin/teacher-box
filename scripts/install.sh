@@ -12,7 +12,8 @@
 # Options (all optional; without a terminal or with --yes the defaults are used):
 #   --domain NAME      domain for HTTPS through the built-in Caddy (empty: plain HTTP on port 8080)
 #   --no-caddy         with a domain: no built-in Caddy, HTTPS is done by your own proxy (nginx, Traefik ...)
-#   --port PORT        host port of the portal (default 8080; with a domain only on 127.0.0.1)
+#   --port PORT        host port of the portal (default 8080; with Caddy only on 127.0.0.1; without Caddy
+#                      asked, default 127.0.0.1:8080)
 #   --calls | --no-calls   built-in calls (LiveKit), on by default
 #   --version TAG      image version (default latest)
 #   --dir DIR          installation directory (default /opt/teacher-box)
@@ -155,6 +156,7 @@ set_env() {
 }
 
 # valid_key <value>: 32 bytes in base64, as platform.backup.drive.BackupCipher expects.
+valid_port() { printf '%s' "$1" | grep -Eqx '([0-9]{1,3}(\.[0-9]{1,3}){3}:)?[0-9]{1,5}'; }
 valid_key() { [ "$(printf '%s' "$1" | base64 -d 2>/dev/null | wc -c)" -eq 32 ]; }
 
 # get_env <file> <name>: the value of an uncommented "NAME=" line.
@@ -216,6 +218,14 @@ else
             caddy=no
         fi
     fi
+    if [ "$caddy" = no ] && [ -z "$port" ]; then
+        while :; do
+            port="$(ask "Порт портала для вашего прокси (127.0.0.1:ПОРТ — только с этого сервера, ПОРТ — и снаружи)" "127.0.0.1:8080")"
+            valid_port "$port" && break
+            say "Нужен порт (например 8080) или 127.0.0.1:ПОРТ. Попробуйте ещё раз." >&2
+        done
+    fi
+    [ -z "$port" ] || valid_port "$port" || fail "--port: нужен порт (например 8080) или 127.0.0.1:ПОРТ"
     if [ -z "$calls" ]; then
         if confirm "Включить звонки в портале (нужны открытые UDP-порты)?" y; then calls=yes; else calls=no; fi
     fi
@@ -226,10 +236,11 @@ else
     if [ -n "$domain" ]; then
         set_env "$env_file" TEACHERBOX_DOMAIN "$domain"
         if [ "$caddy" = no ]; then
-            # Your proxy usually runs on this server; --port 8080 publishes the portal for a proxy elsewhere.
+            # Your proxy usually runs on this server; a bare port publishes the portal for a proxy elsewhere.
             set_env "$env_file" TEACHERBOX_HTTP_PORT "${port:-127.0.0.1:8080}"
         else
-            set_env "$env_file" TEACHERBOX_HTTP_PORT "127.0.0.1:${port:-8080}"
+            port="${port:-8080}"
+            set_env "$env_file" TEACHERBOX_HTTP_PORT "127.0.0.1:${port##*:}"
             profiles="https"
         fi
     elif [ -n "$port" ]; then
