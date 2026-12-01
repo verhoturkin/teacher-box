@@ -21,7 +21,7 @@ From the repository root (Git Bash on Windows):
 ./scripts/e2e.sh                            # all scenarios on a disposable instance
 ./scripts/e2e.sh tests/materials             # one functional area
 ./scripts/e2e.sh --project=operations --no-deps # only reset/restore/restart
-./scripts/e2e.sh --project=chromium --shard=2/3 # one slice of the suites (what a CI job runs)
+./scripts/e2e.sh --project=chromium --shard=2/4 # one slice of the suites (what a CI job runs)
 E2E_SHARDS=3 ./scripts/e2e.sh               # 3 slices + operations, 4 instances in parallel
 ```
 
@@ -41,8 +41,9 @@ images once, shifts the ports per instance and writes logs and artifacts to `e2e
 - `--shard` splits files (serial chains stay whole) and must go with `--project=chromium`:
   Playwright runs a dependency project in full in every shard.
 - `operations` runs on an instance of its own (`--project=operations --no-deps`), so its reset
-  touches nothing else. CI's `e2e` job is a matrix of three chromium shards plus operations; each
-  uploads a blob report and `e2e-report` merges them (artifact `playwright-report`).
+  touches nothing else. CI's `e2e` job is a matrix of four chromium shards plus operations; each
+  uploads a blob report and `e2e-report` merges them (artifact `playwright-report`). The jobs only
+  read the image layer cache: its one writer is `images`, so no job pays for the cache export.
 - Do not rely on the order of files between shards.
 
 ## Boundaries and setup

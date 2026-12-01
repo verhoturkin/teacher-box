@@ -31,6 +31,29 @@ jobs:
       - id: check
         run: ./scripts/release-version.sh
 
+  # Docs only (docs/**, *.md): the code jobs skip, docs and version still run. A release changes pom.xml
+  # and package.json, so it never skips; a manual run, an unknown base or an empty diff counts as code.
+  changes:
+    name: Code changed
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.diff.outputs.code }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - id: diff
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          code=true
+          if [ "$EVENT" != workflow_dispatch ] && files="$(git diff --name-only "$BASE" HEAD)" &&
+            [ -n "$files" ] && ! grep -qvE '^docs/|\.md$' <<<"$files"; then
+            code=false
+          fi
+          echo "code=$code" >>"$GITHUB_OUTPUT"
+
   docs:
     name: Docs (wiki links)
     runs-on: ubuntu-latest
@@ -42,6 +65,8 @@ jobs:
   backend:
     name: Backend (verify)
     runs-on: ubuntu-latest
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-java@v5
@@ -53,9 +78,12 @@ jobs:
         working-directory: backend
         run: ./mvnw -B clean verify
 
+  # Two jobs in parallel: the tests are the longest step, lint and build together take about as long.
   frontend:
-    name: Frontend (lint, test, build)
+    name: Frontend (lint, build)
     runs-on: ubuntu-latest
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -69,17 +97,35 @@ jobs:
       - name: Lint
         working-directory: frontend
         run: npm run lint
-      - name: Tests with coverage gates
-        working-directory: frontend
-        run: npm test
       - name: Production build
         working-directory: frontend
         run: npm run build
 
+  frontend-test:
+    name: Frontend (test)
+    runs-on: ubuntu-latest
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install (npm 11, ADR-0007)
+        working-directory: frontend
+        run: npx -y npm@11 ci
+      - name: Tests with coverage gates
+        working-directory: frontend
+        run: npm test
+
+  # Starts at once and is the one writer of the ci-* layer cache; the E2E jobs only read it.
   images:
     name: Docker images
     runs-on: ubuntu-latest
-    needs: [backend, frontend]
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     steps:
       - uses: actions/checkout@v5
       - uses: docker/setup-buildx-action@v4
@@ -124,7 +170,7 @@ jobs:
           docker run --rm -e BACKEND_URL=http://127.0.0.1:8080
           ghcr.io/verhoturkin/teacher-box-frontend:latest nginx -t
 
-  # Three slices of the browser suites plus the operations project (reset, restore, restart), each on
+  # Four slices of the browser suites plus the operations project (reset, restore, restart), each on
   # its own fresh instance with one worker: the tests share one instance's data and settings, so the
   # instances are what keeps them independent. Starts at once, without waiting for backend/frontend.
   # Playwright runs a dependency project in every shard, so "--shard" goes with --project=chromium and
@@ -133,13 +179,16 @@ jobs:
   e2e:
     name: E2E (${{ matrix.name }})
     runs-on: ubuntu-latest
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { name: 'chromium 1/3', id: shard-1, args: '--project=chromium --shard=1/3' }
-          - { name: 'chromium 2/3', id: shard-2, args: '--project=chromium --shard=2/3' }
-          - { name: 'chromium 3/3', id: shard-3, args: '--project=chromium --shard=3/3' }
+          - { name: 'chromium 1/4', id: shard-1, args: '--project=chromium --shard=1/4' }
+          - { name: 'chromium 2/4', id: shard-2, args: '--project=chromium --shard=2/4' }
+          - { name: 'chromium 3/4', id: shard-3, args: '--project=chromium --shard=3/4' }
+          - { name: 'chromium 4/4', id: shard-4, args: '--project=chromium --shard=4/4' }
           - { name: 'operations', id: operations, args: '--project=operations --no-deps' }
     steps:
       - uses: actions/checkout@v5
@@ -149,7 +198,7 @@ jobs:
           node-version: '24'
           cache: npm
           cache-dependency-path: e2e/package-lock.json
-      - name: Build the images (layer cache in GitHub Actions)
+      - name: Build the images (reads the layer cache of the images job)
         uses: docker/bake-action@v7
         with:
           files: |
@@ -158,9 +207,7 @@ jobs:
           load: true
           set: |
             backend.cache-from=type=gha,scope=ci-backend
-            backend.cache-to=type=gha,mode=max,scope=ci-backend,ignore-error=true
             frontend.cache-from=type=gha,scope=ci-frontend
-            frontend.cache-to=type=gha,mode=max,scope=ci-frontend,ignore-error=true
       - name: Install the E2E dependencies
         working-directory: e2e
         run: npx -y npm@11 ci
@@ -189,8 +236,8 @@ jobs:
   e2e-report:
     name: E2E report
     runs-on: ubuntu-latest
-    needs: e2e
-    if: ${{ !cancelled() }}
+    needs: [changes, e2e]
+    if: ${{ !cancelled() && needs.changes.outputs.code == 'true' }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -223,7 +270,7 @@ jobs:
     name: Build ${{ matrix.target }} image (${{ matrix.arch }})
     if: needs.version.outputs.release == 'true'
     runs-on: ${{ matrix.runner }}
-    needs: [version, backend, frontend, images, e2e]
+    needs: [version, backend, frontend, frontend-test, images, e2e]
     permissions:
       contents: read
       packages: write
