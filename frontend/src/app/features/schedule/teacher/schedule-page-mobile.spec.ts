@@ -113,6 +113,8 @@ describe('SchedulePage on a phone', () => {
 
     expect(host.querySelectorAll('.tb-agenda__day')).toHaveLength(7);
     expect(host.querySelector('.tb-agenda__day[aria-pressed="true"]')).not.toBeNull();
+    // the day of the week strip is named without the year (design-system §14)
+    expect(host.querySelector('.tb-agenda__day')?.getAttribute('aria-label')).not.toMatch(/\d{4}/);
     expect(host.querySelectorAll('.tb-agenda__dot--on')).toHaveLength(1);
     expect(readableText(host)).toContain('Иван Петров');
     expect(host.querySelector('.tb-calendar-title')).toBeNull();
