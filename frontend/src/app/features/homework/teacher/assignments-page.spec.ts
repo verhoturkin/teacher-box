@@ -620,7 +620,7 @@ describe('AssignmentsPage with a detail (a page of its own)', () => {
     await fixture.whenStable();
 
     expect(host.querySelector('tb-task-review-page')).not.toBeNull();
-    expect(host.querySelector('table, tb-search-field, tb-segment-group')).toBeNull();
+    expect(host.querySelector('table, tb-search-field')).toBeNull();
     expect(host.querySelector('a[aria-label="Назад"], .tb-page-header__back')).not.toBeNull();
   });
 
@@ -738,7 +738,7 @@ describe('AssignmentsPage with the review side sheet (from large)', () => {
   it('offers the grades 1–5 and «Без оценки», no quick phrases', async () => {
     const { host } = await render();
 
-    const labels = [...host.querySelectorAll('tb-filter-chips .tb-filter-chip')].map((chip) =>
+    const labels = [...host.querySelectorAll('tb-segment-group .tb-segment')].map((chip) =>
       chip.textContent.trim(),
     );
 
@@ -812,9 +812,9 @@ describe('AssignmentsPage with the review side sheet (from large)', () => {
     buttonByText(host, 'Вставить').click();
     await fixture.whenStable();
     expect(requireElement(host, '#sheet-comment', HTMLTextAreaElement).value).toBe('Почти верно');
-    expect(requireElement(host, '.tb-filter-chip--selected', HTMLElement).textContent.trim()).toBe(
-      '4',
-    );
+    expect(
+      requireElement(host, '.tb-segment[aria-pressed="true"]', HTMLElement).textContent.trim(),
+    ).toBe('4');
   });
 
   it('keeps the form when the AI draft fails', async () => {
