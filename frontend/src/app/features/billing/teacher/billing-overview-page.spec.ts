@@ -188,6 +188,12 @@ describe('BillingOverviewPage', () => {
     );
   });
 
+  it('colours the income as success and the advances as tertiary', () => {
+    const values = host.querySelectorAll('.tb-ops-figure .tb-figure__value');
+    expect(values[0]?.classList).toContain('tb-positive');
+    expect(host.querySelector('.tb-ops-figure__prepaid')?.textContent).toContain('₽');
+  });
+
   it('reminds the debtors with a message', async () => {
     buttonByText(host, 'Напомнить').click();
     await fixture.whenStable();

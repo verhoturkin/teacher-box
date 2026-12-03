@@ -225,7 +225,9 @@ const NUMBER = new Intl.NumberFormat(locale());
             <dl class="tb-ops-figures">
               <div class="tb-ops-figure">
                 <dt class="tb-figure__label">{{ t.income }}</dt>
-                <dd class="tb-figure__value">{{ summary.income | money: summary.currency }}</dd>
+                <dd class="tb-figure__value tb-positive">
+                  {{ summary.income | money: summary.currency }}
+                </dd>
                 <dd class="tb-ops-figure__note">{{ t.payments(paymentsCount()) }}</dd>
               </div>
               <div class="tb-ops-figure">
@@ -243,7 +245,7 @@ const NUMBER = new Intl.NumberFormat(locale());
               </div>
               <div class="tb-ops-figure">
                 <dt class="tb-figure__label">{{ t.prepaid }}</dt>
-                <dd class="tb-figure__value">
+                <dd class="tb-figure__value tb-ops-figure__prepaid">
                   {{ overview()?.totalPrepaid ?? 0 | money: summary.currency }}
                 </dd>
                 <dd class="tb-ops-figure__note">{{ t.students(prepaidStudents()) }}</dd>
@@ -445,6 +447,10 @@ const NUMBER = new Intl.NumberFormat(locale());
       dd {
         margin: 0;
       }
+    }
+
+    .tb-ops-figure__prepaid {
+      color: var(--p-md-tertiary);
     }
 
     .tb-ops-figure--debt:not(.tb-ops-figure--debt-none) {

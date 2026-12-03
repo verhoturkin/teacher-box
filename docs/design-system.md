@@ -203,7 +203,9 @@ Gallery: `/gallery/colour` — every role in both themes, severities, the colour
   the M3 error palette. No info role — info uses tertiary.
 - **Amounts (our decision).** Plus (payment, credit) — `tb-positive` (success); minus (a lesson
   charge) — plain on-surface; error (`tb-negative`) only for a debt: a negative balance, the
-  «Должники» amounts, the «Долг» figure. A charge is not an error; every ledger and list follows it.
+  «Должники» amounts, the «Долг» figure. A charge is not an error; every ledger and list follows it. Billing KPIs: «Поступило» — success,
+  «Авансы» — tertiary. The balance bar of the student's «Оплачено» card turns warning when the
+  advance covers one lesson or less.
 - **Status = severity = role.** The map status → severity lives in the module's `*-labels.ts`;
   tags, calendar and widgets take it from there:
 

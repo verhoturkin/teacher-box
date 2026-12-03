@@ -45,6 +45,17 @@ describe('MyBalanceWidget', () => {
     expect(readableText(hostElement(fixture))).toContain('12 занятий');
   });
 
+  it('warns on the bar at one lesson or less, not at two', async () => {
+    await render(myBillingSummary({ balance: 150_000 }));
+    const bar = (): Element | null => hostElement(fixture).querySelector('.tb-paid__bar');
+    expect(bar()?.classList).toContain('tb-paid__bar--low');
+    fixture.destroy();
+    TestBed.resetTestingModule();
+
+    await render(myBillingSummary({ balance: 300_000 }));
+    expect(bar()?.classList).not.toContain('tb-paid__bar--low');
+  });
+
   it('shows the debt without the lessons', async () => {
     await render(myBillingSummary({ balance: -150_000 }));
 

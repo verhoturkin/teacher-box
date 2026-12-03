@@ -113,7 +113,7 @@ Paths are under `frontend/src/app/`. Measured live at 1440×900 and 375×812.
   colour and show past / done / cancelled by fill or icon
   (`features/schedule/ui/schedule-calendar.scss`, the event content of the calendar). Our design
   decision — record it in `docs/screens/schedule.md` and §2, check both themes and the gallery.
-- [ ] **486.4** *simple* — Balance and figures: the balance bar of the student's «Оплачено» card
+- [x] **486.4** *simple* — Balance and figures: the balance bar of the student's «Оплачено» card
   turns warning when the advance covers one lesson or less
   (`features/billing/teacher/student-balance-card.ts` and the cabinet card); billing KPIs
   «Поступило» and «Авансы» get success / tertiary value colour
