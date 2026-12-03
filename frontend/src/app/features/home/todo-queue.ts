@@ -141,7 +141,7 @@ interface QueueCard {
                   />
                 </span>
               } @else {
-                <span class="tb-list__trail tb-queue__actions">
+                <span class="tb-list__trail">
                   @if (row.lessonId; as lessonId) {
                     <p-button
                       [label]="t.held"
@@ -285,14 +285,6 @@ interface QueueCard {
       border-radius: var(--tb-shape-full);
       background: var(--p-md-secondary-container);
       color: var(--p-md-on-secondary-container);
-    }
-
-    .tb-queue__actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--tb-space-1);
-      align-items: center;
-      justify-content: flex-end;
     }
 
     .tb-queue__setup {

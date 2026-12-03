@@ -770,8 +770,14 @@ the page rhythm of §7.
     trailing column; a list whose rows differ much in it (the students: a debt, a tag or nothing)
     takes `tb-list--own-trail`: each row has its own columns, and a row without `tb-list__trail`
     gives the width to the text.
-  - On a phone (list < 26 rem) row buttons go under the text, full tile width; an amount goes under
-    the text while its icon button stays on the right.
+  - **One place for row buttons** (`$row-buttons` in `styles/_lists.scss`; any button: `p-button`
+    or a link `a[pButton]`): on the right of a wide list; in a narrow one (the list < 26 rem — a
+    phone, a narrow card such as the queue of Today) under the text, from the title's start to the
+    tile's end, the lead keeping its column; buttons keep their own width, the first one at the
+    title. *Ours* (M3 has no stacked list item): 12 px between the text and the buttons
+    (ItemBetweenSpace), the tile's 10 / 16 px paddings. `tb-list__trail--inline` keeps one button
+    beside the text; an amount goes under the text while its icon button stays on the right. No
+    screen places row buttons its own way.
 - **Row interaction:** only rows that open or select as a whole have the hover state layer
   (`tb-list__link` — a title link whose `::before` covers the row, `tb-list__stretched` — a button
   over the row, `tb-list__item--link`); their extra controls (`⋮`) stay above it; static rows have

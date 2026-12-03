@@ -127,7 +127,10 @@ describe('StudentMessengersPanel', () => {
   it('keeps quiet when the link was not sent; on a phone the button is an icon', async () => {
     await render([silent], 390);
 
-    buttonByText(hostElement(fixture), 'Отправить ссылку: Пётр').click();
+    const send = buttonByText(hostElement(fixture), 'Отправить ссылку: Пётр');
+    // an icon button stays on the right of the row (design-system §10)
+    expect(send.closest('.tb-list__trail')?.classList).toContain('tb-list__trail--icons');
+    send.click();
     backend
       .expectOne('/api/teacher/notifications/remind-connect')
       .flush(null, { status: 500, statusText: 'Error' });

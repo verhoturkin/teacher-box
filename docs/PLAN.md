@@ -73,7 +73,7 @@ Paths are under `frontend/src/app/`. Measured live at 1440×900 and 375×812.
   4 px above its chips in `features/homework/teacher/review-sheet.ts` (fields use 8–12 px). Also
   `docs/wiki/AI-assistant.md:45` still says «у поля «Что прошли»» (the field is «Запись для
   учеников» since 484.4).
-- [ ] **485.2** *complex* — One rule for an action in a list row: on Today «Отметить» sits under
+- [x] **485.2** *complex* — One rule for an action in a list row: on Today «Отметить» sits under
   the text and starts at the icon column (52 px left of the title), while «Проверить» in the next
   card is on the right (`features/home/todo-queue.ts`); «Отправить ссылку» of
   `features/notifications/teacher/student-messengers-panel.ts` the same, 7 px under the avatar and

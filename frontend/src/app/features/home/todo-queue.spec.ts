@@ -106,6 +106,10 @@ describe('TodoQueue', () => {
     expect(buttonByText(host, 'Проведено')).toBeTruthy();
     const links = Array.from(host.querySelectorAll('a'), (a) => a.getAttribute('href'));
     expect(links).toEqual(['/teacher/schedule', '/teacher/homework/review']);
+    // both cards leave the place of their buttons to the shared list rule (design-system §10)
+    const trails = Array.from(host.querySelectorAll('.tb-queue > li > .tb-list__trail'));
+    expect(trails).toHaveLength(4);
+    expect(trails.every((trail) => trail.className === 'tb-list__trail')).toBe(true);
     expect(text()).not.toContain('Срочных дел нет');
   });
 
