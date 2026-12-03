@@ -199,6 +199,9 @@ Gallery: `/gallery/colour` — every role in both themes, severities, the colour
 - **Custom roles:** success and warning are M3 custom colours (`customColor`): Aura green 500 /
   amber 500 harmonized with the seed, tones 40 / 100 / 90 / 10 (dark 80 / 20 / 30 / 90). Error is
   the M3 error palette. No info role — info uses tertiary.
+- **Amounts (our decision).** Plus (payment, credit) — `tb-positive` (success); minus (a lesson
+  charge) — plain on-surface; error (`tb-negative`) only for a debt: a negative balance, the
+  «Должники» amounts, the «Долг» figure. A charge is not an error; every ledger and list follows it.
 - **Status = severity = role.** The map status → severity lives in the module's `*-labels.ts`;
   tags, calendar and widgets take it from there:
 

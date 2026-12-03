@@ -82,7 +82,7 @@ export const LEDGER_PAGE = 20;
                   </span>
                 </div>
                 <div class="tb-list__trail tb-list__trail--icons tb-list__trail--amount">
-                  <span class="tb-ledger__amount tb-list__amount tb-negative"
+                  <span class="tb-ledger__amount tb-list__amount"
                     >−{{ entry.lesson.price | money: ledger().currency }}</span
                   >
                   @if (editable() && entry.lesson.status !== 'CANCELLED') {

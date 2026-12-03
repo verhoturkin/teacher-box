@@ -93,7 +93,7 @@ Paths are under `frontend/src/app/`. Measured live at 1440×900 and 375×812.
   14/500, «Курс» and «Материалы» 16/700, «Задание» 16/400
   (`features/homework/teacher/editor/editor-header.ts`, `editor-extras.ts`, `editor-materials.ts`,
   `assignment-editor-page.ts`).
-- [ ] **485.6** *simple* — One colour rule for amounts: a lesson charge «−1 800 ₽» is on-surface on
+- [x] **485.6** *simple* — One colour rule for amounts: a lesson charge «−1 800 ₽» is on-surface on
   «Оплаты» and in the student card overview but red on the student card's «Оплаты» tab
   (`features/billing/teacher/student-payments-tab.ts`, `features/billing/ledger/ledger-list.ts`):
   plus — success, minus — on-surface, red only for a debt; write the rule in §2 / §10.
