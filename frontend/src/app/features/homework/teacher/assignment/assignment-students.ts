@@ -84,6 +84,7 @@ const GROUPS: readonly Omit<StudentGroup, 'tasks'>[] = [
               <div class="tb-list__trail tb-list__trail--icons">
                 @if (task.status === 'SUBMITTED') {
                   <p-button
+                    severity="secondary"
                     [label]="t.review"
                     [ariaLabel]="t.action(t.review, task.studentName)"
                     (onClick)="open.emit(task.taskId)"

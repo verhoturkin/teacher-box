@@ -80,7 +80,7 @@ Paths are under `frontend/src/app/`. Measured live at 1440×900 and 375×812.
   not full width although design-system §10 says row buttons go under the text full tile width on
   a narrow list. Decide in `tb-list` (`styles/` list rules) once: trailing on wide lists, under
   the text column and full width on narrow ones; update §10 and the gallery sample.
-- [ ] **485.3** *simple* — At most one filled button per page (§8): the assignment page has
+- [x] **485.3** *simple* — At most one filled button per page (§8): the assignment page has
   «Проверить 1 работу» in the header and «Проверить» in the row
   (`features/homework/teacher/assignment-page.ts`); the student's «Сдать» list on the cabinet home
   has four filled «Открыть» and the parent sees the same filled buttons for work they cannot hand

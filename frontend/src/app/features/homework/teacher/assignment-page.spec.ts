@@ -277,6 +277,7 @@ describe('AssignmentPage', () => {
       const open = host.querySelector('button[aria-label="Открыть: Борис"]');
 
       expect(review?.getAttribute('aria-label')).toBe('Проверить: Анна');
+      expect(review?.classList.contains('p-button-secondary')).toBe(true);
       expect(open?.getAttribute('aria-label')).toBe('Открыть: Борис');
       expect(host.querySelector('.tb-asg-tile__preview')?.textContent).toBe('Ответ: 12 и 7');
       fixture.destroy();

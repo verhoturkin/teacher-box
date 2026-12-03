@@ -1,7 +1,9 @@
 import { formatDate } from '@angular/common';
 import { HttpTestingController } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { signal } from '@angular/core';
 import { Router } from '@angular/router';
+import { API_SCOPE, ApiScope } from '@core/http/api-scope';
 import { buttonByText, hostElement, readableText } from '@testing/dom';
 import { myHomeworkSummary, myTask } from '@testing/homework-fixtures';
 import { testProviders } from '@testing/setup';
@@ -12,8 +14,25 @@ describe('MyDeadlinesWidget', () => {
   let fixture: ComponentFixture<MyDeadlinesWidget>;
   let backend: HttpTestingController;
 
-  async function render(summary: MyHomeworkSummary, tasks: MyTask[] | null = []): Promise<void> {
-    TestBed.configureTestingModule({ imports: [MyDeadlinesWidget], providers: testProviders() });
+  const parentScope: ApiScope = {
+    api: signal('/api/me').asReadonly(),
+    area: signal('/family/s-1').asReadonly(),
+    feed: '/api/me/schedule/feed',
+    readOnly: true,
+  };
+
+  async function render(
+    summary: MyHomeworkSummary,
+    tasks: MyTask[] | null = [],
+    scope?: ApiScope,
+  ): Promise<void> {
+    TestBed.configureTestingModule({
+      imports: [MyDeadlinesWidget],
+      providers: [
+        ...testProviders(),
+        ...(scope === undefined ? [] : [{ provide: API_SCOPE, useValue: scope }]),
+      ],
+    });
     backend = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(MyDeadlinesWidget);
     fixture.componentRef.setInput('summary', summary);
@@ -63,6 +82,29 @@ describe('MyDeadlinesWidget', () => {
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     buttonByText(hostElement(fixture), 'Исправить').click();
     expect(navigate).toHaveBeenCalledWith(['/cabinet/homework', 't-2']);
+  });
+
+  it('row actions are tonal', async () => {
+    await render(myHomeworkSummary({ open: 1, upcoming: [myTask({ title: 'Вчера' })] }));
+
+    const open = buttonByText(hostElement(fixture), 'Открыть');
+    expect(open.classList.contains('p-button-secondary')).toBe(true);
+  });
+
+  it('the parent has no button: the whole row opens', async () => {
+    await render(
+      myHomeworkSummary({ open: 1, upcoming: [myTask({ title: 'Вчера' })] }),
+      [],
+      parentScope,
+    );
+
+    const host = hostElement(fixture);
+    expect(host.querySelector('button.p-button-label')).toBeNull();
+    const row = host.querySelector<HTMLElement>('.tb-list__stretched button');
+    expect(row?.getAttribute('aria-label')).toBe('Открыть: Вчера');
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    row?.click();
+    expect(navigate).toHaveBeenCalledWith(['/family/s-1/homework', 't-1']);
   });
 
   it('shows the three latest reviewed tasks with their grades', async () => {

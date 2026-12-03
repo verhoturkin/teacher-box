@@ -62,11 +62,24 @@ const RECENT = 3;
                 </span>
               </div>
               <div class="tb-list__trail">
-                <p-button
-                  [label]="task.status === 'RETURNED' && !scope.readOnly ? t.fix : t.openTask"
-                  [severity]="task.status === 'RETURNED' ? 'secondary' : 'primary'"
-                  (onClick)="open(task)"
-                />
+                @if (scope.readOnly) {
+                  <!-- the parent cannot hand in: the whole row opens, no button -->
+                  <p-button
+                    class="tb-list__stretched"
+                    icon="tb-i tb-i-chevron_right"
+                    severity="secondary"
+                    [text]="true"
+                    [rounded]="true"
+                    [ariaLabel]="t.openTask + ': ' + task.title"
+                    (onClick)="open(task)"
+                  />
+                } @else {
+                  <p-button
+                    severity="secondary"
+                    [label]="task.status === 'RETURNED' ? t.fix : t.openTask"
+                    (onClick)="open(task)"
+                  />
+                }
               </div>
             </li>
           }
