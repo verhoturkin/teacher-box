@@ -44,7 +44,7 @@ Goals: fix the bugs and design-system drift found in the interface audit (2026-1
   «Ноябрь 2026 Г.» in `schedule/ui/mini-month.ts` (`.tb-mini-month__title` has
   `text-transform: capitalize`, upper-case only the first letter); the rail label «Администратор»
   breaks inside the word («Администрато / р», admin account item of the navigation rail).
-- [ ] **484.2** *simple* — Outlined textareas become filled `.tb-field` (design-system §9): «Что
+- [x] **484.2** *simple* — Outlined textareas become filled `.tb-field` (design-system §9): «Что
   прошли» of the lesson card (schedule) and «Комментарий» of the homework review pane.
 - [ ] **484.3** *complex* — Phone (375 px) deep link to `/teacher/students/:id` opens scrolled to
   the bottom of the page and stays blank until the user scrolls (seen twice); find the cause (scroll

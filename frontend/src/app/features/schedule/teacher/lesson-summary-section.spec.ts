@@ -88,6 +88,14 @@ describe('LessonSummarySection', () => {
     expect(document.body.querySelector('p-selectbutton')).toBeNull();
   });
 
+  it('draws the field as a standard field: label, textarea, hint', async () => {
+    await open(scheduledLesson());
+
+    const box = field('#lesson-summary-text').closest('.tb-field');
+    expect(box?.querySelector(':scope > label')?.textContent).toBe('Что прошли');
+    expect(box?.querySelector(':scope > small.tb-hint')?.textContent).toContain('Видно ученикам');
+  });
+
   it('shows the saved summary and writes nothing on its own', async () => {
     await open(scheduledLesson({ topic: 'Тема', summary: 'Было' }));
 

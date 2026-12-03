@@ -207,7 +207,7 @@ export interface NextWork {
           </div>
         }
 
-        <div class="tb-sheet__field">
+        <div class="tb-field">
           <label for="sheet-comment">{{ t.comment }}</label>
           <textarea pTextarea id="sheet-comment" formControlName="comment" rows="6"></textarea>
         </div>
@@ -398,7 +398,6 @@ export interface NextWork {
       gap: var(--tb-space-1);
     }
 
-    .tb-sheet__field label,
     .tb-sheet__label {
       color: var(--p-md-on-surface-variant);
       font: var(--tb-type-label-m);

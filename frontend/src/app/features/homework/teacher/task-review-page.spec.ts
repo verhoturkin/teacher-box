@@ -61,6 +61,13 @@ describe('TaskReviewPage', () => {
     expect(readableText(host)).toContain('Мой ответ');
   });
 
+  it('draws the comment as a standard field with its label', async () => {
+    const { host } = await render();
+
+    const box = requireElement(host, '#sheet-comment', HTMLTextAreaElement).closest('.tb-field');
+    expect(box?.querySelector(':scope > label')?.textContent).toBe('Комментарий');
+  });
+
   it('accepts a submission with a grade chip and a comment under the answer', async () => {
     const { fixture, host, backend, reviewed } = await render();
     expect(readableText(host.querySelector('.tb-sheet--inline')!)).toContain(
