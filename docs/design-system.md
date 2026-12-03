@@ -515,7 +515,9 @@ Gallery: `/gallery/frame`.
   `tb-figures`) lie under it, 12 px apart; the list group's outer corner is 16 px. The one container
   left is the filled `tb-hero`. *Exception* `tb-section-card` (the assignment editor): an M3
   outlined card — surface-container-lowest, 20 dp corners, 20 dp inside, the title (Title Medium
-  emphasized) 12 px under the top; the cards of a form stand 16 px apart.
+  emphasized, one style for `.p-card-title`, `tb-subtitle` and the field label that titles the card
+  — «Кому», «Задание»; a sub-title such as «Срок» stays Label Large) 12 px under the top; the
+  cards of a form stand 16 px apart.
 - **Header** `tb-page-header`: «Назад» icon button on nested pages (tooltip = destination); h1; «?»
   help if the section has an article; a detail line; actions on the title line (56 px), the main one
   last. On a phone a section page hides its title (kept for screen readers; the top bar names the

@@ -89,7 +89,7 @@ Paths are under `frontend/src/app/`. Measured live at 1440×900 and 375×812.
 - [x] **485.4** *simple* — The grade of `features/homework/teacher/review-sheet.ts` is filter chips
   («1–5» outlined, the selected «Без оценки» filled on its own row); make it a connected button
   group (§8: unselected tonal, selected primary) with «Без оценки» as a segment of the same group.
-- [ ] **485.5** *simple* — One title style for equal cards of the assignment editor: «Кому» is
+- [x] **485.5** *simple* — One title style for equal cards of the assignment editor: «Кому» is
   14/500, «Курс» and «Материалы» 16/700, «Задание» 16/400
   (`features/homework/teacher/editor/editor-header.ts`, `editor-extras.ts`, `editor-materials.ts`,
   `assignment-editor-page.ts`).
