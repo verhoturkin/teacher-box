@@ -25,6 +25,8 @@ export interface SearchEntry {
   readonly query?: Readonly<Record<string, string>>;
   /** More words that find the entry but are not shown (a login, an e-mail). */
   readonly keywords?: readonly string[];
+  /** A person: the avatar (photo, the student's colour key) stands in for the group's icon. */
+  readonly avatar?: { readonly photo: string | null; readonly label: string | null };
 }
 
 /** The entries of one group: the application reads them from the lists the teacher's API already serves. */

@@ -107,6 +107,22 @@ describe('GlobalSearchView', () => {
     );
   });
 
+  it("shows a student's avatar in the student's colour instead of the group icon", async () => {
+    const host = await render(false, (group) =>
+      of(
+        group === 'students'
+          ? [{ ...entry('students', 's1', 'Анна Иванова'), avatar: { photo: null, label: 'blue' } }]
+          : [entry('groups', 'g1', 'Группа Анны')],
+      ),
+    );
+    await type(host, 'анн');
+
+    const options = host.querySelectorAll('[role="option"]');
+    expect(options[0]?.querySelector('tb-avatar')?.getAttribute('data-tb-label')).toBe('blue');
+    expect(options[1]?.querySelector('tb-avatar')).toBeNull();
+    expect(options[1]?.querySelector('.tb-search__option-icon')).not.toBeNull();
+  });
+
   it('moves the active result with ↓ and ↑ (round) and opens it with Enter', async () => {
     const host = await render();
     await type(host, 'анн');

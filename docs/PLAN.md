@@ -105,7 +105,7 @@ Paths are under `frontend/src/app/`. Measured live at 1440×900 and 375×812.
   error-container, AI — tertiary; an overdue assignment gets a «Просрочено» danger tag instead of
   «Выдано» + plain text (`features/homework/teacher/assignments-page.ts`, the student card
   overview, `features/billing/ledger/ledger-list.ts`). Update §2 / §10.
-- [ ] **486.2** *simple* — The student's colour on every avatar the teacher sees: Today's lessons
+- [x] **486.2** *simple* — The student's colour on every avatar the teacher sees: Today's lessons
   (`features/home/today-lessons.ts`) and the global search (`core/search/global-search-view.ts`)
   show the neutral avatar while billing, students and schedule use `TeacherColors`.
 - [ ] **486.3** *complex* — Calendar events: ten saturated fills next to each other read as a

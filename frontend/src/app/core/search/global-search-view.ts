@@ -16,6 +16,7 @@ import {
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { CORE_T } from '@core/i18n/texts';
+import { Avatar } from '@shared/ui/avatar';
 import { GlobalSearch, SearchGroup } from './search';
 
 const T = CORE_T.search;
@@ -50,7 +51,7 @@ function shortcutHint(): string {
  */
 @Component({
   selector: 'tb-global-search',
-  imports: [RouterLink],
+  imports: [RouterLink, Avatar],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '[class.tb-search--full]': 'full()',
@@ -154,10 +155,19 @@ function shortcutHint(): string {
                           (click)="picked()"
                           (mousemove)="active.set(item.index)"
                         >
-                          <i
-                            class="tb-i {{ group.icon }} tb-search__option-icon"
-                            aria-hidden="true"
-                          ></i>
+                          @if (item.entry.avatar; as avatar) {
+                            <tb-avatar
+                              class="tb-search__option-avatar"
+                              [attr.data-tb-label]="avatar.label"
+                              [name]="item.entry.title"
+                              [photo]="avatar.photo"
+                            />
+                          } @else {
+                            <i
+                              class="tb-i {{ group.icon }} tb-search__option-icon"
+                              aria-hidden="true"
+                            ></i>
+                          }
                           <span class="tb-search__option-text">
                             <span class="tb-search__option-title">{{ item.entry.title }}</span>
                             @if (item.entry.subtitle; as subtitle) {

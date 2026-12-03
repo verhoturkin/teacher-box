@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
+import { TeacherColors } from '@features/identity/parts';
 import { ListRow } from '@shared/ui/list-row';
 import { Card } from 'primeng/card';
 import { locale } from '@core/i18n/language';
@@ -49,6 +50,7 @@ const TIME = new Intl.DateTimeFormat(locale(), { hour: '2-digit', minute: '2-dig
                 <tb-avatar
                   class="tb-today-hero__avatar"
                   size="4rem"
+                  [attr.data-tb-label]="colors.ownerLabel(lesson.studentId, lesson.groupId)"
                   [name]="with(lesson)"
                   [photo]="lesson.studentAvatar"
                 />
@@ -110,7 +112,11 @@ const TIME = new Intl.DateTimeFormat(locale(), { hour: '2-digit', minute: '2-dig
                   <span class="tb-today-lesson__end">{{ t.until(clockTime(lesson.endsAt)) }}</span>
                 </div>
                 <div class="tb-today-lesson__who">
-                  <tb-avatar [name]="with(lesson)" [photo]="lesson.studentAvatar" />
+                  <tb-avatar
+                    [attr.data-tb-label]="colors.ownerLabel(lesson.studentId, lesson.groupId)"
+                    [name]="with(lesson)"
+                    [photo]="lesson.studentAvatar"
+                  />
                   <div class="tb-list__text">
                     <strong>{{ with(lesson) }}</strong>
                     @if (lesson.title !== null) {
@@ -146,7 +152,11 @@ const TIME = new Intl.DateTimeFormat(locale(), { hour: '2-digit', minute: '2-dig
                 <time class="tb-today-lesson__time" [attr.datetime]="lesson.startsAt">{{
                   clockTime(lesson.startsAt)
                 }}</time>
-                <tb-avatar [name]="with(lesson)" [photo]="lesson.studentAvatar" />
+                <tb-avatar
+                  [attr.data-tb-label]="colors.ownerLabel(lesson.studentId, lesson.groupId)"
+                  [name]="with(lesson)"
+                  [photo]="lesson.studentAvatar"
+                />
                 <span class="tb-list__title">{{ with(lesson) }}</span>
                 @if (lesson.status !== 'SCHEDULED') {
                   <span
@@ -235,7 +245,7 @@ const TIME = new Intl.DateTimeFormat(locale(), { hour: '2-digit', minute: '2-dig
       overflow-wrap: anywhere;
     }
 
-    .tb-today-lesson--next tb-avatar {
+    .tb-today-lesson--next tb-avatar:not([data-tb-label]) {
       background: var(--p-md-surface);
     }
 
@@ -321,6 +331,9 @@ const TIME = new Intl.DateTimeFormat(locale(), { hour: '2-digit', minute: '2-dig
 
     .tb-today-hero__avatar {
       grid-area: avatar;
+    }
+
+    .tb-today-hero__avatar:not([data-tb-label]) {
       background: var(--p-md-surface);
     }
 
@@ -435,6 +448,7 @@ export class TodayLessons {
     }
   });
   protected readonly with = lessonWith;
+  protected readonly colors = inject(TeacherColors);
 
   /** The owner of the portal's own room of the lesson; `null` for an external link (presence unknown). */
   protected portalRoom(lesson: ScheduledLesson): string | null {

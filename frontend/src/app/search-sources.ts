@@ -1,6 +1,7 @@
 import { Injector, inject } from '@angular/core';
 import { map } from 'rxjs';
 import { quietContext } from '@core/http/api-error.interceptor';
+import { labelKey } from '@core/theme/label-colors';
 import { SearchEntry, SearchSource } from '@core/search/search';
 
 const MATERIALS = ['/teacher/materials'];
@@ -38,6 +39,10 @@ export async function searchSources(): Promise<readonly SearchSource[]> {
                 group: 'students',
                 title: student.displayName,
                 subtitle: student.email ?? student.login,
+                avatar: {
+                  photo: student.avatar,
+                  label: student.color === null ? null : labelKey(student.color),
+                },
                 link: ['/teacher/students', student.id],
                 keywords: [student.login, student.email, student.phone].filter(
                   (word): word is string => !!word,
