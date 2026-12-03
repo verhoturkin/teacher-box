@@ -37,6 +37,7 @@ import { NOTIFICATIONS_SHEET_CONTENT } from '@core/notifications/notifications-s
 import { Portal } from '@core/portal/portal';
 import { SEARCH_SOURCES } from '@core/search/search';
 import { AppTitleStrategy } from '@core/routing/app-title-strategy';
+import { scrollPages } from '@core/routing/page-scroll';
 import { startPageTransition } from '@core/routing/page-transitions';
 import { TeacherBoxPreset } from '@core/theme/teacher-box-preset';
 import { SystemBars } from '@core/theme/system-bars';
@@ -74,6 +75,7 @@ export const appConfig: ApplicationConfig = {
       enabled: !isDevMode(),
       registrationStrategy: 'registerWhenStable:30000',
     }),
+    provideAppInitializer(scrollPages),
     provideAppInitializer(() => inject(AuthService).restore()),
     provideAppInitializer(() => inject(Portal).load()),
     provideAppInitializer(() => {

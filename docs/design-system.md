@@ -452,9 +452,10 @@ Gallery: `/gallery/frame`.
   (standard side sheet ≤ 400 dp). Every pane, side sheets too, is one tone with the same lists. A
   pane is a `surface` sheet with 28 dp corners, 24 dp inner padding (16 on compact); M3 spacers and
   margins between and around panes. From expanded panes stand side by side and each scrolls on its
-  own; below they follow one another and the window scrolls. Focus order = template order = visual
-  order; `label` makes a pane a named region. The shell drops its content padding for a page of
-  panes.
+  own; below they follow one another and the window scrolls: a new page (path or detail query) opens
+  at the top, «Back» returns to the place, a tab or a filter in the query keeps it
+  (`core/routing/page-scroll.ts`). Focus order = template order = visual order; `label` makes a
+  pane a named region. The shell drops its content padding for a page of panes.
 - **Drag handle** (`shared/ui/pane-handle.ts`, M3 drag handle): `tb-pane kind="fixed"` or
   `kind="sheet"` with `resizeKey="<page>"` gets a handle in the spacer on its flexible side while
   the panes stand side by side (none in `single`); a resizable sheet drops its 400 dp cap (360 dp
