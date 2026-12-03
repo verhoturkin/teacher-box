@@ -1,6 +1,6 @@
 ---
 name: release
-description: Finish a Teacher Box release — help articles, E2E spec, CHANGELOG, version bump, plan archiving. Use for the last stage of a release in docs/PLAN.md ("Выпуск X.Y.Z" / "Release X.Y.Z") or when asked to cut a version.
+description: Finish a Teacher Box release — help articles, screenshots of the site and README, E2E spec, CHANGELOG, version bump, plan archiving. Use for the last stage of a release in docs/PLAN.md ("Выпуск X.Y.Z" / "Release X.Y.Z") or when asked to cut a version.
 ---
 
 # Release X.Y.Z
@@ -18,6 +18,13 @@ Do it as the last stage of the release section in `docs/PLAN.md`, in one commit
      (step 7).
    - README only if the basics or its links change (it stays slim and links the wiki); `docs/operations.md` if
      operations changed.
+   - **Screenshots** — every release recaptures `site/screens/` (the site, `README.md` and
+     `README.en.md` all show these files) so they show the released interface: on a fresh, empty
+     local instance run `node scripts/readme-screenshots.mjs` (Russian, seeds the demo), then
+     `DEMO_LANG=en DEMO_CAPTURE_ONLY=1 node scripts/readme-screenshots.mjs` (`screens/en/`); how —
+     the script header and `site/README.md`. Look at every new image before committing (no empty
+     state, no half-finished animation, no error toast); a screen the README or the site lists but
+     the script does not take is noted in the reply.
 2. **E2E** — extend the relevant functional suites under `e2e/tests/` (see `e2e/README.md`), reusing
    `tests/support` helpers. Keep cross-module journeys intact and reset/restore/restart in `operations/`;
    do not create version-specific specs. Compile check: `./scripts/verify.sh e2e`;
