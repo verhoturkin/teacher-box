@@ -51,8 +51,10 @@ const GROUPS: readonly Omit<StudentGroup, 'tasks'>[] = [
           [id]="'tb-asg-group-' + group.key"
         >
           <i class="tb-i {{ group.icon }}" aria-hidden="true"></i>
-          {{ group.label }}
-          <span class="tb-asg-group__count">· {{ group.tasks.length }}</span>
+          <span
+            >{{ group.label }}
+            <span class="tb-asg-group__count">· {{ group.tasks.length }}</span></span
+          >
         </h3>
         <ul class="tb-list tb-list--clamp tb-list--own-trail">
           @for (task of group.tasks; track task.taskId) {

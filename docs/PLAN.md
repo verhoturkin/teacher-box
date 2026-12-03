@@ -60,7 +60,7 @@ Goals: fix the bugs and design-system drift found in the interface audit (2026-1
 
 Paths are under `frontend/src/app/`. Measured live at 1440×900 and 375×812.
 
-- [ ] **485.1** *simple* — Spacing: calendar events have 3 px side / 2 px top padding and almost
+- [x] **485.1** *simple* — Spacing: calendar events have 3 px side / 2 px top padding and almost
   no gap to their column (`features/schedule/ui/schedule-calendar.scss`), give them M3-sized
   inner padding and a gap; the «Декабрь» card of Today has its title at the card edge and its
   figures 16 px further in (`features/home/week-figures.ts`,

@@ -395,7 +395,7 @@ export interface NextWork {
     .tb-sheet__field {
       display: flex;
       flex-direction: column;
-      gap: var(--tb-space-1);
+      gap: var(--tb-space-2);
     }
 
     .tb-sheet__label {

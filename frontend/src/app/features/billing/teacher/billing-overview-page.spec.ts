@@ -116,6 +116,12 @@ describe('BillingOverviewPage', () => {
     return Array.from(host.querySelectorAll('.tb-ops__list > li')).map((row) => readableText(row));
   }
 
+  it('keeps the title and its « · student» in one flex item, so the dot has equal spaces', () => {
+    const title = host.querySelector('.tb-ops__list .tb-list__title');
+    expect(title?.children).toHaveLength(1);
+    expect(title?.firstElementChild?.querySelector('.tb-ops__who')?.textContent).toBe(' · Иван');
+  });
+
   it('shows the four figures of the month', () => {
     expect(text()).toContain('Поступило 42 000 ₽ 1 оплата');
     expect(text()).toContain('Начислено за занятия 15 000 ₽ 1 занятие');

@@ -537,8 +537,12 @@ Gallery: `/gallery/frame`.
   under the FAB, start-aligned.
 - **Key figures** `tb-figures`: one tonal block (`--tb-list-item`, corner 16), two columns, each a
   `tb-figure__label` (Label Small, sentence case) over `tb-figure__value` (Headline Small);
-  `tb-figure--wide` spans both. Name — value pairs: `tb-stats` / `tb-stat` (name left, number right,
-  details below).
+  `tb-figure--wide` spans both. Ours (not in M3): the card's title is indented by the block's 16 px
+  padding, so it starts where the figures' text does. Name — value pairs: `tb-stats` / `tb-stat`
+  (name left, number right, details below). Ours: a « · » separator stays inside one text node of one
+  flex item (never a span of its own beside the text in a `tb-list__title`, whose flex gap would make
+  it 8 px on one side only); a lesson card of the calendar has 8 px at the sides, 4 px above and below
+  and 4 px of air to its column.
 - **Hero** `tb-hero` — the filled primary-container card of the nearest lesson, the portal's one
   hero moment; it carries only on-primary-container (links underlined). Layout:
   [`screens.md`](screens.md#nearest-lesson-hero).

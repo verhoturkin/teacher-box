@@ -310,8 +310,10 @@ const NUMBER = new Intl.NumberFormat(locale());
                         [routerLink]="['/teacher/students', operation.studentId]"
                         [queryParams]="paymentsTab"
                         class="tb-list__title tb-list__link"
-                        >{{ title(operation)
-                        }}<span class="tb-ops__who"> · {{ operation.studentName }}</span></a
+                        ><span
+                          >{{ title(operation)
+                          }}<span class="tb-ops__who"> · {{ operation.studentName }}</span></span
+                        ></a
                       >
                       <span class="tb-list__supporting"
                         ><span class="tb-ops__who-compact">{{ operation.studentName }} · </span

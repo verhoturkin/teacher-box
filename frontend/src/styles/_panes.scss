@@ -13,6 +13,11 @@
   background: var(--tb-list-item);
 }
 
+/* Ours: the title of a card with figures starts where the figures' text does (the block's 16 px padding) */
+.p-card:has(.tb-figures) .p-card-title {
+  padding-inline: var(--tb-space-4);
+}
+
 .tb-figure {
   display: flex;
   flex-direction: column;
