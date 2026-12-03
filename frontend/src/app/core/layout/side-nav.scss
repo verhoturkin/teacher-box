@@ -241,6 +241,9 @@
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
     line-clamp: 2;
+    /* wraps between words only; a word wider than the rail is cut with an ellipsis, the full name is the aria-label */
+    overflow-wrap: normal;
+    text-overflow: ellipsis;
     hyphens: manual;
   }
 }

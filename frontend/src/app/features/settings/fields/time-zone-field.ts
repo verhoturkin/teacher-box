@@ -3,7 +3,7 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { Select } from 'primeng/select';
 import { T } from '../i18n/texts';
 import { Option, deviceZone, zoneOptions } from '../lesson-options';
-import { controlValue } from './control-value';
+import { controlValue } from '@shared/forms/control-value';
 
 /**
  * The time zone of the portal (Settings › Занятия and the first setup): the device's zone first, a note when

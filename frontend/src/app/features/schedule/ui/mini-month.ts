@@ -87,7 +87,6 @@ interface MiniDay {
       flex: 1;
       font: var(--tb-type-title-s);
       letter-spacing: var(--tb-tracking-title-s);
-      text-transform: capitalize;
     }
 
     .tb-mini-month__grid {
@@ -168,9 +167,11 @@ export class MiniMonth {
     return new Date(day.getFullYear(), day.getMonth(), 1);
   });
 
-  protected readonly title = computed(() =>
-    this.month().toLocaleDateString(locale(), { month: 'long', year: 'numeric' }),
-  );
+  /** The first letter is upper-case, not every word: «Ноябрь 2026 г.» keeps its «г.». */
+  protected readonly title = computed(() => {
+    const text = this.month().toLocaleDateString(locale(), { month: 'long', year: 'numeric' });
+    return text.charAt(0).toUpperCase() + text.slice(1);
+  });
 
   protected readonly weekdays = computed(() => {
     const monday = new Date(2024, 0, 1);

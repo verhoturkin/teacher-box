@@ -34,6 +34,22 @@ Goals: install the portal without a terminal — a form on the project site writ
   the teacher password from `TEACHERBOX_IDENTITY_TEACHER_PASSWORD`; test
   `scripts/site-install.test.mjs` in `verify.sh docs`; wiki `Install.md`, `site/README.md`.
 
+### 484. Interface audit fixes (F)
+
+Goals: fix the bugs and design-system drift found in the interface audit (2026-12-03).
+
+- [x] **484.1** *simple* — Three display bugs: the label of a prefilled `tb-portal-name-field`
+  lies over its value on setup step 1 (`settings/fields/portal-name-field.ts`, filled by
+  `portalForm.reset` in `settings/setup/setup-page.ts` `showPortal`; the field has no `p-filled`);
+  «Ноябрь 2026 Г.» in `schedule/ui/mini-month.ts` (`.tb-mini-month__title` has
+  `text-transform: capitalize`, upper-case only the first letter); the rail label «Администратор»
+  breaks inside the word («Администрато / р», admin account item of the navigation rail).
+- [ ] **484.2** *simple* — Outlined textareas become filled `.tb-field` (design-system §9): «Что
+  прошли» of the lesson card (schedule) and «Комментарий» of the homework review pane.
+- [ ] **484.3** *complex* — Phone (375 px) deep link to `/teacher/students/:id` opens scrolled to
+  the bottom of the page and stays blank until the user scrolls (seen twice); find the cause (scroll
+  restoration, view transition, the list pane of `tb-panes--single`) and fix it.
+
 ## Backlog
 
 Feature proposals with detailed plans (progress report, packages, invoices, parents, quizzes,
