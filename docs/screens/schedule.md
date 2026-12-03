@@ -11,8 +11,14 @@ requests and off time. Owner filter chips stay on one row; the rest go to a «mo
   `styles.scss`. `fillHeight` stretches rows and month weeks to the pane, never below their content:
   a low screen scrolls the pane; a phone is unchanged. Day headers are not buttons, so today has no
   circle.
-- **Lesson states** (`styles.scss`): status containers; a marked lesson of a coloured student adds a
-  stripe of the colour; `tb-lesson--unmarked` and `tb-lesson--request` are outlines; busy and off
+- **Lesson states** (`schedule-calendar.scss`; our decision, not in M3): planned — primary container
+  (a group: tertiary); for the teacher a coloured student's or group's planned lesson takes the calm
+  tinted surface of the colour (`--tb-label-surface`, its on-surface text ≥ 4.5:1 in both themes),
+  never the saturated container. Every coloured lesson card has a 4 dp stripe of the colour at its
+  start; in the month the row's dot is the colour. Past statuses by fill and icon before the title:
+  conducted — neutral surface container high with ✓ (`check`), missed — error container with
+  `person_off`, cancelled — surface container highest, struck through, with `event_busy`.
+  `tb-lesson--unmarked` (solid error) and `tb-lesson--request` (dashed) are outlines; busy and off
   time are hatched, and touching periods merge into one block with both captions.
 - **Drag to move** waits for confirm on the dropped card; only confirm saves.
 - **Lesson form** (`lesson-dialog.ts`): weekly repeat 1–4 with an optional end; edits ask «only this

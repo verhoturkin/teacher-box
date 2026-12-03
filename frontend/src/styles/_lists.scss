@@ -442,6 +442,9 @@ p-button.tb-list__stretched .p-button {
     --tb-label: var(--p-md-label-#{$label});
     --tb-label-container: var(--p-md-label-#{$label}-container);
     --tb-on-label-container: var(--p-md-on-label-#{$label}-container);
+    /* the calm tinted surface of the colour (calendar events, schedule-calendar.scss) */
+    --tb-label-surface: var(--p-md-label-#{$label}-surface-container-high);
+    --tb-on-label-surface: var(--p-md-on-label-#{$label}-surface);
   }
 }
 

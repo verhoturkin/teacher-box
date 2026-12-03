@@ -108,7 +108,7 @@ Paths are under `frontend/src/app/`. Measured live at 1440×900 and 375×812.
 - [x] **486.2** *simple* — The student's colour on every avatar the teacher sees: Today's lessons
   (`features/home/today-lessons.ts`) and the global search (`core/search/global-search-view.ts`)
   show the neutral avatar while billing, students and schedule use `TeacherColors`.
-- [ ] **486.3** *complex* — Calendar events: ten saturated fills next to each other read as a
+- [x] **486.3** *complex* — Calendar events: ten saturated fills next to each other read as a
   rainbow and hide the status; use the label container fill with a 4 dp stripe of the student's
   colour and show past / done / cancelled by fill or icon
   (`features/schedule/ui/schedule-calendar.scss`, the event content of the calendar). Our design

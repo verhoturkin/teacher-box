@@ -235,15 +235,19 @@ Gallery: `/gallery/colour` — every role in both themes, severities, the colour
   reference colours (Tailwind 500, red 600; hues about 30° apart), each giving `label-<c>`,
   `on-label-<c>`, `label-<c>-container`, `on-label-<c>-container` of both themes from its Fidelity
   scheme, plus its surface containers lowest / low / high and on-surface(-variant)
-  (`--p-md-label-<c>-surface-*`; no `--tb-*` alias while nothing reads them). Not harmonized with
+  (`--p-md-label-<c>-surface-*`). Not harmonized with
   the portal colour; on-roles moved along the hue to 4.5:1; containers at least ΔE×100 10 apart and
   the colour role 3:1 on list and dialog surfaces (`label-colors.spec.ts`). `data-tb-label="<c>"`
-  (or `tb-label--<c>`) brings `--tb-label`, `--tb-label-container`, `--tb-on-label-container`.
+  (or `tb-label--<c>`) brings `--tb-label`, `--tb-label-container`, `--tb-on-label-container`
+  and the calm `--tb-label-surface` (surface container high) / `--tb-on-label-surface`.
   Teacher only, looked up by id (`TeacherColors`): avatars and group icons take the label container
   and its on-role, a photo keeps its image with a 2 px colour ring; chips of member multiselects
   take the container (`tbChipColors`); rows keep the neutral surface. Dialogs pick the colour in a
-  select «Цвет» with a 20 px swatch («Без цвета» — an outlined empty circle). The calendar use is in
-  [`screens.md`](screens.md#schedule-teacher).
+  select «Цвет» with a 20 px swatch («Без цвета» — an outlined empty circle). Calendar events (our
+  decision, not in M3: M3 has no calendar event) never take the saturated container — ten of them
+  side by side read as a rainbow and hide the status: a planned lesson takes `--tb-label-surface`,
+  every lesson card a 4 dp stripe of `--tb-label`, a month row a dot of it; details in
+  [`screens/schedule.md`](screens/schedule.md).
 - **System bars** (`core/theme/system-bars.ts`): `<meta name="theme-color">` carries the top bar's
   colour for the status bar — light surface-container, dark surface (on a phone page of panes:
   `surface`). The manifest's `theme_color` and `background_color` are the bottom bar's
