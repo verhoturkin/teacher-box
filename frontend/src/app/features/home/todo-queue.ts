@@ -254,7 +254,13 @@ interface QueueCard {
     :host {
       display: flex;
       flex-direction: column;
-      gap: var(--tb-space-4);
+      gap: var(--tb-gap-section);
+    }
+
+    /* the dialog hosts are empty in the flow: out of it, so they add no gap after the last section */
+    :host > tb-dialog,
+    :host > tb-attendance-dialog {
+      position: absolute;
     }
 
     /* M3 large badge: error, Label Small, 16 dp high; ours: it stands after the title of the section */
