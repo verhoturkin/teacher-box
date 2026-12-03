@@ -60,9 +60,9 @@ interface Step {
 interface Row {
   readonly key: string;
   readonly kind: 'lesson' | 'request' | 'review';
-  /** What is to do («Проверьте работу»), the name stays in the detail. */
+  /** Who and what: «Вера Орлова · ОГЭ: задание 20», a lesson — its group or student. */
   readonly title: string;
-  /** Who and what: «Вера Орлова · ОГЭ: задание 20». */
+  /** When: the hand-in time or the lesson start; a request — who asked. */
   readonly detail: string;
   readonly icon: string;
   readonly link: string;
@@ -372,8 +372,8 @@ export class TodoQueue implements OnInit {
     this.lessons().map((lesson) => ({
       key: `lesson-${lesson.id}`,
       kind: 'lesson',
-      title: T.queue.lessonTitle,
-      detail: `${lessonWith(lesson)} · ${formatLessonStart(lesson.startsAt)}`,
+      title: lessonWith(lesson),
+      detail: formatLessonStart(lesson.startsAt),
       icon: 'tb-i-fact_check',
       link: '/teacher/schedule',
       ...(lesson.groupId === null ? { lessonId: lesson.id } : { groupLesson: lesson }),
@@ -395,8 +395,8 @@ export class TodoQueue implements OnInit {
     this.reviews().map((item) => ({
       key: `review-${item.taskId}-${item.assignmentId}`,
       kind: 'review',
-      title: T.queue.reviewTitle,
-      detail: `${item.studentName} · ${item.title}`,
+      title: `${item.studentName} · ${item.title}`,
+      detail: item.submittedAt === null ? '' : formatLessonStart(item.submittedAt),
       icon: 'tb-i-rate_review',
       link: '/teacher/homework/review',
     })),

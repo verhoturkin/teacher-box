@@ -161,10 +161,7 @@ test('a lesson marked in the schedule is charged', async ({ page }) => {
 
   // 0.24.0: the lesson waits for a mark in the queue of Today
   await page.goto('/teacher');
-  const row = page
-    .locator('ul.tb-queue li')
-    .filter({ hasText: STUDENT_NAME })
-    .filter({ hasText: 'Отметьте занятие' });
+  const row = page.locator('ul.tb-queue li').filter({ hasText: STUDENT_NAME });
   await row.getByRole('button', { name: 'Проведено' }).click();
   await expect(row).toHaveCount(0);
 

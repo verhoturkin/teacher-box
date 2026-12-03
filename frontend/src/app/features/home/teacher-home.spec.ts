@@ -81,7 +81,6 @@ describe('TeacherHome', () => {
     // two cards of the queue; the debts are only in the month card
     expect(text).toContain('Отметить занятия');
     expect(text).toContain('Проверить работы');
-    expect(text).toContain('Проверьте работу');
     expect(text).toContain('Поступило 3 000 ₽');
     expect(text).toContain('Долг 1 500 ₽');
     expect(text).not.toContain('Пётр');

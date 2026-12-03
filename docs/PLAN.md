@@ -121,7 +121,7 @@ Paths are under `frontend/src/app/`. Measured live at 1440×900 and 375×812.
 
 ### 487. Audit: usability (F)
 
-- [ ] **487.1** *simple* — Today's «Проверить работы» rows all start «Проверьте работу»: the title
+- [x] **487.1** *simple* — Today's «Проверить работы» rows all start «Проверьте работу»: the title
   becomes «student · assignment», the supporting line the hand-in time
   (`features/home/todo-queue.ts`, `features/home/i18n/`); the same for «Отметьте занятие» (title —
   group or student, supporting — date and time).

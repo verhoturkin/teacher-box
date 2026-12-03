@@ -101,7 +101,6 @@ describe('TodoQueue', () => {
     expect(reviews?.title).toContain('Проверить работы');
     expect(reviews?.badge).toBe('Проверить работы: 1');
     expect(reviews?.rows).toEqual([expect.stringContaining('Анна · Дроби')]);
-    expect(reviews?.rows[0]).toContain('Проверьте работу');
     const host = hostElement(fixture);
     expect(buttonByText(host, 'Проведено')).toBeTruthy();
     const links = Array.from(host.querySelectorAll('a'), (a) => a.getAttribute('href'));
