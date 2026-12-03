@@ -760,9 +760,10 @@ export class BillingOverviewPage implements OnInit {
 
   protected readonly bars = computed<WeekBar[]>(() => {
     const summary = this.summary();
-    const weeks = summary?.weeks ?? [];
-    const top = Math.max(0, ...weeks.map((week) => week.income));
     const today = toIsoDate(new Date());
+    // weeks after today are not drawn (0 ₽ would read as «no income»); a past month is whole
+    const weeks = (summary?.weeks ?? []).filter((week) => week.from <= today);
+    const top = Math.max(0, ...weeks.map((week) => week.income));
     return weeks.map((week) => this.bar(week, top, today, summary?.currency ?? 'RUB'));
   });
 

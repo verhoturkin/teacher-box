@@ -1,4 +1,4 @@
-import { HttpRequest } from '@angular/common/http';
+﻿import { HttpRequest } from '@angular/common/http';
 import { HttpTestingController } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
@@ -98,6 +98,8 @@ describe('BillingOverviewPage', () => {
     });
     backend = TestBed.inject(HttpTestingController);
     vi.spyOn(TestBed.inject(MessageService), 'add');
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(`${MONTH}-28T12:00:00`)); // every week of the month has started
     fixture = TestBed.createComponent(BillingOverviewPage);
     host = hostElement(fixture);
     await flushPage(fixture);
@@ -106,6 +108,7 @@ describe('BillingOverviewPage', () => {
   afterEach(() => {
     backend.verify();
     fixture.destroy();
+    vi.useRealTimers();
   });
 
   function text(): string {
@@ -186,6 +189,51 @@ describe('BillingOverviewPage', () => {
     expect(requireElement(host, '.tb-ops__all', HTMLAnchorElement).getAttribute('href')).toBe(
       '/teacher/students',
     );
+  });
+
+  it('draws the weeks up to the current one only, a past month whole', async () => {
+    expect(host.querySelectorAll('.tb-ops__week')).toHaveLength(2); // the past month above: whole
+
+    requireElement(host, '[aria-label="Предыдущий месяц"]', HTMLButtonElement).click();
+    const past = backend.expectOne(
+      (request) =>
+        request.url === '/api/teacher/billing/summary' && request.params.get('month') !== MONTH,
+    );
+    const pastMonth = past.request.params.get('month') ?? '';
+    past.flush(
+      billingSummary({
+        month: pastMonth,
+        weeks: [
+          { from: `${pastMonth}-01`, to: `${pastMonth}-04`, income: 0, charged: 0 },
+          { from: `${pastMonth}-05`, to: `${pastMonth}-11`, income: 0, charged: 0 },
+          { from: `${pastMonth}-12`, to: `${pastMonth}-18`, income: 0, charged: 0 },
+        ],
+      }),
+    );
+    backend
+      .expectOne(matching('/api/teacher/billing/operations', { month: pastMonth }))
+      .flush(operations([], pastMonth));
+    await fixture.whenStable();
+    expect(host.querySelectorAll('.tb-ops__week')).toHaveLength(3);
+
+    vi.setSystemTime(new Date(`${MONTH}-08T12:00:00`)); // inside the second week
+    requireElement(host, '[aria-label="Следующий месяц"]', HTMLButtonElement).click();
+    backend.expectOne(matching('/api/teacher/billing/summary', { month: MONTH })).flush(
+      billingSummary({
+        month: MONTH,
+        weeks: [
+          { from: `${MONTH}-01`, to: `${MONTH}-04`, income: 1_200_000, charged: 0 },
+          { from: `${MONTH}-05`, to: `${MONTH}-11`, income: 0, charged: 0 },
+          { from: `${MONTH}-12`, to: `${MONTH}-18`, income: 0, charged: 0 },
+        ],
+      }),
+    );
+    backend
+      .expectOne(matching('/api/teacher/billing/operations', { month: MONTH }))
+      .flush(operations([], MONTH));
+    await fixture.whenStable();
+
+    expect(host.querySelectorAll('.tb-ops__week')).toHaveLength(2);
   });
 
   it('colours the income as success and the advances as tertiary', () => {

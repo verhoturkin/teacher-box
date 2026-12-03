@@ -130,7 +130,7 @@ Paths are under `frontend/src/app/`. Measured live at 1440×900 and 375×812.
   card shows the student or group under its title; the placeholder «Например: разобрали Past
   Simple…» of the lesson notes becomes subject-neutral
   (`schedule/teacher/lesson-summary-section.ts`).
-- [ ] **487.3** *simple* — «По неделям» of billing draws future weeks as 0 ₽
+- [x] **487.3** *simple* — «По неделям» of billing draws future weeks as 0 ₽
   (`features/billing/teacher/billing-overview-page.ts`): show only weeks up to today in the
   current month.
 - [ ] **487.4** *simple* — Global search (`core/search/global-search-view.ts`): highlight the
