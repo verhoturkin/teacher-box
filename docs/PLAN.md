@@ -100,7 +100,7 @@ Paths are under `frontend/src/app/`. Measured live at 1440×900 and 375×812.
 
 ### 486. Audit: colour accents (F)
 
-- [ ] **486.1** *simple* — Leading icons by meaning instead of one secondary tone (`tb-list__lead`):
+- [x] **486.1** *simple* — Leading icons by meaning instead of one secondary tone (`tb-list__lead`):
   payment — success-container, lesson — secondary, waiting review — warning, overdue —
   error-container, AI — tertiary; an overdue assignment gets a «Просрочено» danger tag instead of
   «Выдано» + plain text (`features/homework/teacher/assignments-page.ts`, the student card

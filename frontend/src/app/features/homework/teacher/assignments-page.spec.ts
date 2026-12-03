@@ -224,7 +224,8 @@ describe('AssignmentsPage', () => {
 
       const overdue = row('a-over');
       expect(overdue.querySelector('td:nth-child(3)')?.classList).toContain('tb-error');
-      expect(readableText(overdue)).toContain('Принято 1 из 2');
+      expect(readableText(overdue)).toContain('Просрочено');
+      expect(overdue.querySelector('.tb-list__lead--error')).not.toBeNull();
       expect(overdue.querySelector('.tb-hw__material')).toBeNull();
 
       expect(readableText(row('a-later'))).toContain('А и ещё 2');

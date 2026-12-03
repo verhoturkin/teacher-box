@@ -83,7 +83,7 @@ function notBlank(control: AbstractControl<string>): ValidationErrors | null {
         <ul class="tb-list">
           @for (prompt of prompts(); track prompt.feature) {
             <li>
-              <span class="tb-list__lead" aria-hidden="true"
+              <span class="tb-list__lead tb-list__lead--tertiary" aria-hidden="true"
                 ><i class="tb-i" [class]="icons[prompt.feature]"></i
               ></span>
               <div class="tb-list__text">

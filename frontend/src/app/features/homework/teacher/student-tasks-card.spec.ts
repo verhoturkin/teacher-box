@@ -47,9 +47,16 @@ describe('StudentTasksCard', () => {
     const date = (iso: string): string => formatDate(iso, 'dd.MM.yyyy', 'en-US');
     expect(rows()).toEqual([
       `Квадратные уравнения до ${date('2026-09-10T15:00:00Z')} На проверке`,
-      `Дроби до ${date('2026-10-20T15:00:00Z')} · Просрочено Выдано`,
+      `Дроби до ${date('2026-10-20T15:00:00Z')} Просрочено`,
       `Неравенства до ${date('2026-10-24T15:00:00Z')} Выдано`,
       'Проценты без срока На доработке',
+    ]);
+    const leads = Array.from(hostElement(fixture).querySelectorAll('.tb-list__lead'));
+    expect(leads.map((lead) => lead.className.replace('tb-list__lead', '').trim())).toEqual([
+      'tb-list__lead--warning',
+      'tb-list__lead--error',
+      '',
+      '',
     ]);
     expect(hostElement(fixture).querySelector('a')?.getAttribute('href')).toBe(
       '/teacher/homework/tasks/review',

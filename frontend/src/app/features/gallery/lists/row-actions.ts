@@ -29,7 +29,7 @@ import { ButtonModule } from 'primeng/button';
           </div>
         </li>
         <li>
-          <span class="tb-list__lead" aria-hidden="true"
+          <span class="tb-list__lead tb-list__lead--warning" aria-hidden="true"
             ><i class="tb-i tb-i-rate_review"></i
           ></span>
           <div class="tb-list__text">

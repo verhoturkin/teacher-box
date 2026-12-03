@@ -521,6 +521,18 @@ p-button.tb-list__stretched .p-button {
   color: var(--p-md-on-primary-container);
 }
 
+/*
+ * The lead by meaning (our decision on top of M3 list leading elements): the default secondary tone is a
+ * lesson or a neutral row; payment — success, waiting for review — warning, overdue — error, AI — tertiary.
+ * Each container pairs with its `on-` role.
+ */
+@each $meaning in 'success', 'warning', 'error', 'tertiary' {
+  .tb-list__lead--#{$meaning} {
+    background: var(--p-md-#{$meaning}-container);
+    color: var(--p-md-on-#{$meaning}-container);
+  }
+}
+
 .tb-list__text {
   display: flex;
   grid-area: text;

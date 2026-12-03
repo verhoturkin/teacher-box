@@ -149,7 +149,7 @@ interface UsagePart {
               <ul class="tb-list" [attr.aria-label]="t.recent(monthName(report.month))">
                 @for (row of recent(); track $index) {
                   <li>
-                    <span class="tb-list__lead" aria-hidden="true"
+                    <span class="tb-list__lead tb-list__lead--tertiary" aria-hidden="true"
                       ><i [class]="featureIcons[row.feature]"></i
                     ></span>
                     <div class="tb-list__text">

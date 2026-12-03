@@ -17,7 +17,7 @@ export const TASK_STATUS_SEVERITIES: Readonly<
 /** The badge of an assignment in the list: its progress as a whole. */
 export interface AssignmentProgress {
   readonly label: string;
-  readonly severity: 'secondary' | 'warn' | 'success' | null;
+  readonly severity: 'secondary' | 'warn' | 'success' | 'danger' | null;
 }
 
 /**

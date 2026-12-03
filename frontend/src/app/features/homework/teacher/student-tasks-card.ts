@@ -52,7 +52,8 @@ export function byUrgency(a: MyTask, b: MyTask): number {
               <li tbListRow>
                 <span
                   class="tb-list__lead"
-                  [class.tb-list__lead--accent]="task.overdue"
+                  [class.tb-list__lead--error]="task.overdue"
+                  [class.tb-list__lead--warning]="!task.overdue && task.status === 'SUBMITTED'"
                   aria-hidden="true"
                   ><i class="tb-i tb-i-assignment"></i
                 ></span>
@@ -68,16 +69,17 @@ export function byUrgency(a: MyTask, b: MyTask): number {
                     } @else {
                       {{ noDueDate }}
                     }
-                    @if (task.overdue) {
-                      · {{ overdue }}
-                    }
                   </span>
                 </div>
                 <div class="tb-list__trail">
-                  <p-tag
-                    [value]="statusLabels[task.status]"
-                    [severity]="statusSeverities[task.status]"
-                  />
+                  @if (task.overdue) {
+                    <p-tag [value]="overdue" severity="danger" />
+                  } @else {
+                    <p-tag
+                      [value]="statusLabels[task.status]"
+                      [severity]="statusSeverities[task.status]"
+                    />
+                  }
                 </div>
               </li>
             }

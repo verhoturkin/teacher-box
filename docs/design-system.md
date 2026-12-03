@@ -173,6 +173,8 @@ Gallery: `/gallery/tokens` (shape, spacing, elevation with their values), `/gall
 
 Gallery: `/gallery/colour` — every role in both themes, severities, the colours of students.
 
+- **List leads by meaning** — payment success, waiting review warning, overdue error, AI tertiary,
+  lesson secondary: §10.
 - **Only roles `--p-md-*`** in styles. Never `--p-surface-N`, `--p-<colour>-N` palettes, Aura tokens
   (`--p-primary-color`, `--p-text-*`, `--p-content-*`, `--p-highlight-*`) or opacity for dimming:
   muted text is on-surface-variant; 38 % only for disabled controls.
@@ -765,7 +767,11 @@ the page rhythm of §7.
     photo cut to a circle, otherwise initials; `size` 1.5rem only in a chip, 2rem in a dense journal
     row, 40 px by default; the account photo is a picture, not an avatar), an icon for things. A
     list whose icon only decorates takes `tb-list--no-phone-lead` (on a phone the icon goes); lists
-    of people keep avatars; `tb-list--no-lead` has no icon at all.
+    of people keep avatars; `tb-list--no-lead` has no icon at all. Our decision: the icon takes
+    its container by meaning — `tb-list__lead--success` payment, `--warning` waiting for review,
+    `--error` overdue, `--tertiary` AI; a lesson and a neutral row keep the secondary one. A student
+    or group colour (`data-tb-label`) wins. An overdue assignment shows a «Просрочено» danger tag in
+    place of «Выдано».
   - `tb-list__text` — `tb-list__title` (Body Large) + `tb-list__supporting` (Body Medium,
     on-surface-variant). The list panes of «Ученики» and «Задания» and the editor's «Материалы» take
     `tb-list--clamp`: at most two lines of each, cut with an ellipsis, the full text in the detail

@@ -294,7 +294,7 @@ const NUMBER = new Intl.NumberFormat(locale());
                     <span class="tb-ops__lead">
                       <span
                         class="tb-list__lead"
-                        [class.tb-ops__lead--payment]="operation.kind === 'PAYMENT'"
+                        [class.tb-list__lead--success]="operation.kind === 'PAYMENT'"
                         aria-hidden="true"
                         ><i [class]="icon(operation)"></i
                       ></span>
@@ -525,11 +525,6 @@ const NUMBER = new Intl.NumberFormat(locale());
       grid-area: lead;
       align-items: center;
       gap: var(--tb-space-3);
-    }
-
-    .tb-ops__lead--payment {
-      background: color-mix(in srgb, var(--p-md-success) 18%, var(--p-md-surface));
-      color: var(--p-md-success);
     }
 
     .tb-ops__amount {
