@@ -237,6 +237,7 @@ export const en: Translation<typeof ru> = {
   lessonSummary: {
     title: 'Summary',
     covered: 'What we covered',
+    text: 'Note for students',
     coveredHint: 'Visible to students attending this lesson. Saved automatically.',
     coveredPlaceholder: 'For example: went through the past simple, exercises 1–4.',
     savedAt: (time: string) => `saved · ${time}`,

@@ -73,17 +73,17 @@ test('the teacher writes a summary: it saves itself, the student sees it in the 
   await expect(card.getByRole('button', { name: 'Отправить ученику' })).toHaveCount(0);
   await expect(card.getByLabel('Тема следующего занятия')).toHaveCount(0);
   await expect(card.getByLabel('Заметка для себя')).toHaveCount(0);
-  await card.getByLabel('Что прошли').fill(COVERED);
+  await card.getByLabel('Запись для учеников').fill(COVERED);
   await expect(card.getByText(/сохранено · /)).toBeVisible();
 
   // the card stays open with the summary; opened again from the calendar it still has it
-  await expect(card.getByLabel('Что прошли')).toHaveValue(COVERED);
+  await expect(card.getByLabel('Запись для учеников')).toHaveValue(COVERED);
   await page.reload();
   await page.getByRole('tab', { name: 'Вид: Месяц', exact: true }).click();
   await page.locator('.tb-lesson', { hasText: NAME }).first().click();
-  await expect(page.getByRole('dialog', { name: NAME }).getByLabel('Что прошли')).toHaveValue(
-    COVERED,
-  );
+  await expect(
+    page.getByRole('dialog', { name: NAME }).getByLabel('Запись для учеников'),
+  ).toHaveValue(COVERED);
 
   // the student: the history has it, the inbox has no «Итоги урока»
   const mine = await bearer(request, `sum-${RUN}`, STUDENT_PASSWORD);

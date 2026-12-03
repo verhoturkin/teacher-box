@@ -239,6 +239,7 @@ export const ru = {
   lessonSummary: {
     title: 'Итоги',
     covered: 'Что прошли',
+    text: 'Запись для учеников',
     coveredHint: 'Видно ученикам этого занятия, сохраняется само.',
     coveredPlaceholder: 'Например: разобрали Past Simple, упражнения 1–4.',
     savedAt: (time: string) => `сохранено · ${time}`,

@@ -48,8 +48,9 @@ edit, «⋮» or marks.
   section headings.
 - **Summary** (`lesson-summary-section.ts`, 469.3): only for a started, not cancelled lesson (an
   individual lesson marked missed has none), edited in place. One `tb-list` card like «Итог» and
-  «ДЗ»: the row «Что прошли» (icon `summarize`, supporting «сохранено · HH:mm») opens the field,
-  visible to the lesson's students; the field has a placeholder, not the topic. It saves itself
+  «ДЗ»: the row «Что прошли» (icon `summarize`, supporting «сохранено · HH:mm») opens the field
+  «Запись для учеников» (not the row's words again), visible to the lesson's students; the field has
+  a placeholder, not the topic. It saves itself
   1.5 s after typing stops and at once when the card closes (`EditorAutosave`); no «Сохранить»,
   no send, no «next topic»: the students read it in their history, nothing is pushed. The AI draft
   uses the topic, the teacher's words and the titles of the lesson's linked assignments

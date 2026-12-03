@@ -994,6 +994,10 @@ Gallery: `/gallery/states`.
   named by their title; focus **returns** to the opener after a dialog, sheet or menu
   (`core/a11y/focus-return.ts`, `shared/ui/dialog/focus-return.ts`); after a failed login to the
   password field.
+- **A new page** whose focus was lost (the clicked «Войти» left with its page) puts it on its
+  `<main>` without scrolling and without a ring (`core/routing/page-focus.ts`); a focus the page or
+  the user keeps stays. PrimeNG 21 marks every `p-button` `autofocus`, so without it the browser
+  focuses the first button and scrolls to it.
 - «×» of dialogs, sheets and toasts — a 40×40 button «Закрыть». PrimeNG and FullCalendar service
   labels in Russian. Progress bars — `tbProgressLabel`.
 - Links inside text are underlined; navigation, button-links, row title links (`tb-link`) and menu

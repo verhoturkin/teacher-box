@@ -92,7 +92,7 @@ describe('LessonSummarySection', () => {
     await open(scheduledLesson());
 
     const box = field('#lesson-summary-text').closest('.tb-field');
-    expect(box?.querySelector(':scope > label')?.textContent).toBe('Что прошли');
+    expect(box?.querySelector(':scope > label')?.textContent).toBe('Запись для учеников');
     expect(box?.querySelector(':scope > small.tb-hint')?.textContent).toContain('Видно ученикам');
   });
 
@@ -172,6 +172,7 @@ describe('LessonSummarySection', () => {
 
       await mode('Не всё по плану');
       expect(field('#lesson-summary-text').value).toBe('');
+      expect(field('#lesson-summary-text').labels[0]?.textContent).toBe('Что прошло не по плану');
       expect(bodyText()).toContain('Ученики увидят «Прошли по плану» и эти отличия');
       await type('#lesson-summary-text', 'Не успели упр. 5');
       fixture.destroy();

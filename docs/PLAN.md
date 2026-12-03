@@ -49,6 +49,12 @@ Goals: fix the bugs and design-system drift found in the interface audit (2026-1
 - [x] **484.3** *complex* — Phone (375 px) deep link to `/teacher/students/:id` opens scrolled to
   the bottom of the page and stays blank until the user scrolls (seen twice); find the cause (scroll
   restoration, view transition, the list pane of `tb-panes--single`) and fix it.
+- [x] **484.4** *complex* — After sign-in the admin «Состояние» (`/admin/status`) opens with its
+  pane (`div.tb-pane__scroll`) scrolled about 260 px down: the focus lands on the help «?» of
+  «Адрес портала» in the right column (`aria-label` «Справка: Резервные копии и адрес портала»)
+  instead of the page start; find who moves the focus on navigation (`core/routing`, `core/a11y`,
+  the admin status page) and fix it for every page. Also the lesson card shows «Что прошли» twice
+  (section title and the field label of `schedule/teacher/lesson-summary-section.ts`).
 
 ## Backlog
 

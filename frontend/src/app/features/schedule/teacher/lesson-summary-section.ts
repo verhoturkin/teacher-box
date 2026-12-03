@@ -111,7 +111,7 @@ import { T } from '../i18n/texts';
             </div>
           }
           <div class="tb-field">
-            <label for="lesson-summary-text">{{ t.covered }}</label>
+            <label for="lesson-summary-text">{{ byPlan() ? t.offPlan : t.text }}</label>
             <textarea
               pTextarea
               id="lesson-summary-text"
