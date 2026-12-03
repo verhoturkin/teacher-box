@@ -97,6 +97,7 @@ describe('StudentLessonsCard', () => {
 
     expect(hostElement(fixture).querySelectorAll('li')).toHaveLength(3);
     expect(readableText(hostElement(fixture))).toContain('Ещё запланировано: 2');
+    expect(hostElement(fixture).querySelector('p a')?.getAttribute('href')).toBe('/?tab=lessons');
   });
 
   it('says when nothing is planned and reads again on a new revision', async () => {

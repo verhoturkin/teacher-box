@@ -9,6 +9,7 @@ import {
   untracked,
 } from '@angular/core';
 import { ListRow } from '@shared/ui/list-row';
+import { RouterLink } from '@angular/router';
 import { Card } from 'primeng/card';
 import { locale } from '@core/i18n/language';
 import { toIsoDate } from '@shared/dates/iso-date';
@@ -35,7 +36,7 @@ const TIME = new Intl.DateTimeFormat(locale(), { hour: '2-digit', minute: '2-dig
  */
 @Component({
   selector: 'tb-student-lessons-card',
-  imports: [ListRow, Card, EmptyState, LoadStateView],
+  imports: [ListRow, RouterLink, Card, EmptyState, LoadStateView],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <p-card [header]="t.title">
@@ -57,7 +58,15 @@ const TIME = new Intl.DateTimeFormat(locale(), { hour: '2-digit', minute: '2-dig
             }
           </ul>
           @if (more() > 0) {
-            <p class="tb-muted tb-student-lessons__more">{{ t.more(more()) }}</p>
+            <p class="tb-student-lessons__more">
+              <a
+                class="tb-link"
+                [routerLink]="[]"
+                [queryParams]="{ tab: 'lessons' }"
+                queryParamsHandling="merge"
+                >{{ t.more(more()) }}</a
+              >
+            </p>
           }
         }
       </tb-load-state>

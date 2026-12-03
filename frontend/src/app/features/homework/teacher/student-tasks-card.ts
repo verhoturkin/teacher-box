@@ -85,7 +85,15 @@ export function byUrgency(a: MyTask, b: MyTask): number {
             }
           </ul>
           @if (more() > 0) {
-            <p class="tb-muted tb-student-tasks__more">{{ t.more(more()) }}</p>
+            <p class="tb-student-tasks__more">
+              <a
+                class="tb-link"
+                [routerLink]="[]"
+                [queryParams]="{ tab: 'homework' }"
+                queryParamsHandling="merge"
+                >{{ t.more(more()) }}</a
+              >
+            </p>
           }
         }
       </tb-load-state>

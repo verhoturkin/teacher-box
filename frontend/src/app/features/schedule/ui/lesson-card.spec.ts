@@ -88,6 +88,12 @@ describe('LessonCard', () => {
     expect(root.querySelector('p-selectbutton')).toBeNull();
   });
 
+  it('names the student under a lesson with its own title, to the teacher only', async () => {
+    const titled = scheduledLesson({ title: 'Контрольная', studentName: 'Аня' });
+    expect((await show(titled)).textContent).toContain('Аня');
+    expect((await show(titled, { role: 'student' })).textContent).not.toContain('Аня');
+  });
+
   it('shows the boards of the student as chips', async () => {
     fixture.componentRef.setInput('lesson', scheduledLesson());
     await fixture.whenStable();

@@ -72,6 +72,7 @@ describe('StudentTasksCard', () => {
 
     expect(rows()).toHaveLength(5);
     expect(readableText(hostElement(fixture))).toContain('Ещё открытых: 2');
+    expect(hostElement(fixture).querySelector('p a')?.getAttribute('href')).toBe('/?tab=homework');
   });
 
   it('says when nothing is open', async () => {

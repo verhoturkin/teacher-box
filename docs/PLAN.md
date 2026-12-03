@@ -125,7 +125,7 @@ Paths are under `frontend/src/app/`. Measured live at 1440×900 and 375×812.
   becomes «student · assignment», the supporting line the hand-in time
   (`features/home/todo-queue.ts`, `features/home/i18n/`); the same for «Отметьте занятие» (title —
   group or student, supporting — date and time).
-- [ ] **487.2** *simple* — «Ещё запланировано: N» and «Ещё открытых: N» of the student card become
+- [x] **487.2** *simple* — «Ещё запланировано: N» and «Ещё открытых: N» of the student card become
   links to their tab (`features/students/student-card.ts`, `features/schedule/i18n/`); the lesson
   card shows the student or group under its title; the placeholder «Например: разобрали Past
   Simple…» of the lesson notes becomes subject-neutral
