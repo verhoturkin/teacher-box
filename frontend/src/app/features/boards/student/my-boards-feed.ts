@@ -1,5 +1,5 @@
-import { DatePipe } from '@angular/common';
 import { ListRow } from '@shared/ui/list-row';
+import { dayLabel } from '@shared/dates/day-label';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -27,7 +27,6 @@ import { T } from '../i18n/texts';
 @Component({
   selector: 'tb-my-boards-feed',
   imports: [ListRow, MaterialCard, EmptyState, LoadStateView],
-  providers: [DatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <tb-load-state [state]="state" [what]="t.what" [compact]="limit() > 0" (retry)="load()">
@@ -65,7 +64,6 @@ export class MyBoardsFeed implements OnInit {
   protected readonly k = T.cards;
   private readonly m = T.myList;
   private readonly api = inject(BoardsApi);
-  private readonly date = inject(DatePipe);
 
   /** The search text of the page. */
   readonly query = input('');
@@ -118,15 +116,13 @@ export class MyBoardsFeed implements OnInit {
     return boardServiceTag(board.url);
   }
 
-  /** «группа «ОГЭ» · 02.10»: whose group the board is open to and when it changed. */
+  /** «группа «ОГЭ» · пт, 2 окт.»: whose group the board is open to and when it changed. */
   protected details(board: MyBoard): string {
     const names = board.groupNames.join('», «');
     const groups =
       board.groupNames.length === 0
         ? null
         : `${board.groupNames.length > 1 ? this.m.groups : this.m.group} «${names}»`;
-    return [groups, this.date.transform(board.updatedAt, 'dd.MM')]
-      .filter((part) => part !== null)
-      .join(' · ');
+    return [groups, dayLabel(board.updatedAt)].filter((part) => part !== null).join(' · ');
   }
 }

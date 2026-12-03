@@ -1,5 +1,6 @@
 import { PaneHeader } from '@shared/ui/panes';
-import { DatePipe, NgTemplateOutlet } from '@angular/common';
+import { dayLabel, dayTime } from '@shared/dates/day-label';
+import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -60,7 +61,6 @@ import { QuizSection } from './quiz-section';
   imports: [
     PaneHeader,
     VideoList,
-    DatePipe,
     ReactiveFormsModule,
     Button,
     Message,
@@ -97,7 +97,7 @@ import { QuizSection } from './quiz-section';
             <span meta [class.tb-negative]="task.overdue">
               {{
                 task.assignment.dueAt
-                  ? t.submitUntil((task.assignment.dueAt | date: 'dd.MM.yyyy HH:mm') ?? '') +
+                  ? t.submitUntil(dayTime(task.assignment.dueAt)) +
                     (open(task) ? ' — ' + dueIn(task.assignment.dueAt) : '')
                   : t.noDueDate
               }}
@@ -124,9 +124,7 @@ import { QuizSection } from './quiz-section';
                   <span class="tb-task__grade-value">{{ task.grade }}</span>
                 }
                 @if (task.reviewedAt) {
-                  <span class="tb-task__small">{{
-                    t.reviewed((task.reviewedAt | date: 'dd.MM.yyyy, HH:mm') ?? '')
-                  }}</span>
+                  <span class="tb-task__small">{{ t.reviewed(dayTime(task.reviewedAt)) }}</span>
                 }
               </div>
               @if (task.teacherComment) {
@@ -146,9 +144,7 @@ import { QuizSection } from './quiz-section';
                 <p class="tb-pre">{{ task.teacherComment }}</p>
               }
               @if (task.reviewedAt) {
-                <span class="tb-task__small">{{
-                  t.reviewed((task.reviewedAt | date: 'dd.MM.yyyy, HH:mm') ?? '')
-                }}</span>
+                <span class="tb-task__small">{{ t.reviewed(dayTime(task.reviewedAt)) }}</span>
               }
             </div>
           }
@@ -198,9 +194,7 @@ import { QuizSection } from './quiz-section';
             >
               <div class="tb-task__answer-head">
                 <h2 class="tb-task__answer-title">{{ t.attempt(task.submissions.length) }}</h2>
-                <span class="tb-task__muted">{{
-                  t.submitted((last.submittedAt | date: 'dd.MM.yyyy') ?? '')
-                }}</span>
+                <span class="tb-task__muted">{{ t.submitted(dayLabel(last.submittedAt)) }}</span>
               </div>
               @if (last.text) {
                 <p class="tb-pre tb-task__muted">{{ last.text }}</p>
@@ -533,6 +527,8 @@ import { QuizSection } from './quiz-section';
   `,
 })
 export class MyTaskPage {
+  protected readonly dayLabel = dayLabel;
+  protected readonly dayTime = dayTime;
   protected readonly t = T.myTask;
   protected readonly tv = T.videos;
   private readonly api = inject(HomeworkApi);

@@ -1,9 +1,8 @@
 import { PaneHeader } from '@shared/ui/panes';
-import { DatePipe } from '@angular/common';
+import { dayTime } from '@shared/dates/day-label';
 import {
   ChangeDetectionStrategy,
   Component,
-  LOCALE_ID,
   inject,
   effect,
   input,
@@ -42,7 +41,6 @@ import { NextWork, ReviewSheet } from './review-sheet';
   selector: 'tb-task-review-page',
   imports: [
     PaneHeader,
-    DatePipe,
     ButtonDirective,
     ButtonIcon,
     ButtonLabel,
@@ -184,7 +182,7 @@ import { NextWork, ReviewSheet } from './review-sheet';
           <section>
             <h2 class="tb-task__label">{{ t.yourComment }}</h2>
             <p class="tb-pre">{{ task.teacherComment }}</p>
-            <small class="tb-muted">{{ task.reviewedAt | date: 'dd.MM.yyyy HH:mm' }}</small>
+            <small class="tb-muted">{{ dayTime(task.reviewedAt) }}</small>
           </section>
         }
       </div>
@@ -295,12 +293,12 @@ import { NextWork, ReviewSheet } from './review-sheet';
   `,
 })
 export class TaskReviewPage {
+  protected readonly dayTime = dayTime;
   protected readonly t = T.review;
   private readonly api = inject(HomeworkApi);
   protected readonly audio = (attachmentId: string) => this.api.teacherFile(attachmentId);
   private readonly fileSaver = inject(FileSaver);
   protected readonly mobile = injectMobile();
-  private readonly dates = new DatePipe(inject(LOCALE_ID));
   protected readonly materials = inject(MaterialOpener);
 
   /** Route parameter. */
@@ -398,12 +396,12 @@ export class TaskReviewPage {
     const submitted = task.submissions[0]?.submittedAt ?? task.submittedAt;
     const due = task.assignment.dueAt;
     if (submitted) {
-      parts.push(handedIn(submitted, Date.now(), this.dates));
+      parts.push(handedIn(submitted, Date.now()));
       if (due !== null) {
         parts.push(submitted > due ? this.t.late : this.t.onTime);
       }
     } else if (due !== null) {
-      parts.push(this.t.due(this.dates.transform(due, 'dd.MM.yyyy HH:mm') ?? ''));
+      parts.push(this.t.due(dayTime(due)));
     }
     return parts.join(' · ');
   }

@@ -1,5 +1,5 @@
-import { DatePipe } from '@angular/common';
 import { ListRow } from '@shared/ui/list-row';
+import { dayLabel } from '@shared/dates/day-label';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -54,7 +54,7 @@ function inOrder(a: MyTask, b: MyTask): number {
  */
 @Component({
   selector: 'tb-student-tasks-tab',
-  imports: [ListRow, Button, Card, DatePipe, EmptyState, LoadStateView, RouterLink, Tag],
+  imports: [ListRow, Button, Card, EmptyState, LoadStateView, RouterLink, Tag],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <p-card [header]="t.title">
@@ -84,14 +84,14 @@ function inOrder(a: MyTask, b: MyTask): number {
                     }
                     @if (task.status === 'ACCEPTED') {
                       @if (task.reviewedAt !== null) {
-                        {{ t.reviewed((task.reviewedAt | date: 'dd.MM.yyyy') ?? '') }}
+                        {{ t.reviewed(dayLabel(task.reviewedAt)) }}
                       }
                       @if (task.grade !== null) {
                         · {{ grade(task.grade) }}
                       }
                     } @else {
                       @if (task.dueAt !== null) {
-                        {{ t.until((task.dueAt | date: 'dd.MM.yyyy') ?? '') }}
+                        {{ t.until(dayLabel(task.dueAt)) }}
                       } @else {
                         {{ noDueDate }}
                       }
@@ -120,6 +120,7 @@ function inOrder(a: MyTask, b: MyTask): number {
   `,
 })
 export class StudentTasksTab {
+  protected readonly dayLabel = dayLabel;
   protected readonly t = T.tasksTab;
   protected readonly overdue = T.overdue;
   protected readonly noDueDate = T.noDueDate;

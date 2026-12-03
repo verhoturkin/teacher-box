@@ -72,8 +72,6 @@ export const ru = {
     sent: 'Учитель получит ваш запрос',
   },
   clock: {
-    today: 'Сегодня',
-    tomorrow: 'Завтра',
     live: 'Идёт сейчас',
     in: (minutes: number) => `через ${String(minutes)} мин`,
     left: (minutes: number) => `ещё ${String(minutes)} мин`,

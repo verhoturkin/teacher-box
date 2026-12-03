@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -9,6 +8,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
+import { dayTime } from '@shared/dates/day-label';
 import {
   FormsModule,
   NonNullableFormBuilder,
@@ -67,7 +67,6 @@ type InviteKind = 'NEW' | 'EXISTING';
     TbDialog,
     Tooltip,
   ],
-  providers: [DatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let row = student();
@@ -239,7 +238,6 @@ export class StudentGuardiansCard {
   private readonly api = inject(IdentityApi);
   private readonly snackbar = inject(Snackbar);
   private readonly confirm = inject(Confirm);
-  private readonly date = inject(DatePipe);
 
   readonly student = input.required<Student>();
 
@@ -300,8 +298,7 @@ export class StudentGuardiansCard {
       return this.t.deactivated;
     }
     const invite = guardian.pendingInvite;
-    const until =
-      invite === null ? '' : (this.date.transform(invite.expiresAt, 'dd.MM.yyyy') ?? '');
+    const until = invite === null ? '' : dayTime(invite.expiresAt);
     if (guardian.status === 'INVITED') {
       return invite === null ? this.t.invitedNoLink : this.t.invited(until);
     }

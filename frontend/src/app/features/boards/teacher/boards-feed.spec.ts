@@ -52,7 +52,7 @@ describe('BoardsFeed', () => {
     expect(external?.getAttribute('target')).toBe('_blank');
     expect(host.querySelector('.tb-material-card__tag')?.textContent).toContain('Холст');
     expect(host.textContent).toContain('группа «ОГЭ»');
-    expect(host.textContent).toContain('Мария · 02.10');
+    expect(host.textContent).toContain('Мария · пт, 2 окт.');
     expect(fixture.componentInstance.total()).toBe(2);
   });
 

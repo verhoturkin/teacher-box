@@ -86,7 +86,7 @@ describe('CalendarFeedPanel', () => {
 
   it('shows an existing link without the address and can disable it', async () => {
     const host = await render(calendarFeed({ enabled: true, createdAt: '2026-10-01T10:00:00Z' }));
-    expect(readableText(host)).toContain('Ссылка создана 01.10.2026');
+    expect(readableText(host)).toContain('Ссылка создана чт, 1 окт.');
     expect(readableText(host)).toContain('Новая ссылка');
 
     buttonByText(host, 'Отключить').click();

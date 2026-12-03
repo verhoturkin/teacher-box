@@ -8,13 +8,14 @@ import {
   signal,
   untracked,
 } from '@angular/core';
+import { dayLabel } from '@shared/dates/day-label';
 import { ListRow } from '@shared/ui/list-row';
 import { forkJoin } from 'rxjs';
 import { Button } from 'primeng/button';
 import { Card } from 'primeng/card';
 import { Tag } from 'primeng/tag';
 import { locale } from '@core/i18n/language';
-import { fromIsoDate, toIsoDate } from '@shared/dates/iso-date';
+import { toIsoDate } from '@shared/dates/iso-date';
 import { EmptyState } from '@shared/ui/empty-state';
 import { LoadState } from '@shared/ui/load-state';
 import { LoadStateView } from '@shared/ui/load-state-view';
@@ -65,7 +66,6 @@ interface GroupedRow {
   readonly tag: Tone | null;
 }
 
-const DAY_MONTH = new Intl.DateTimeFormat(locale(), { day: 'numeric', month: 'long' });
 const LIST = new Intl.ListFormat(locale(), { type: 'conjunction' });
 /** «вт», «Tue»: as the weekday reads inside a sentence (5 January 2026 is a Monday). */
 const DAY_IN_TEXT = new Intl.DateTimeFormat(locale(), { weekday: 'short' });
@@ -296,7 +296,7 @@ export class StudentLessonsTab {
     });
   }
 
-  /** «Каждый вт и чт, 15:00 · 60 мин» over «Английский · с 3 ноября · до 25 декабря · ещё 12». */
+  /** «Каждый вт и чт, 15:00 · 60 мин» over «Английский · с вт, 3 нояб. · до пт, 25 дек. · ещё 12». */
   private seriesRow(series: UpcomingSeries): GroupedRow {
     const days = WEEKDAYS.flatMap((day, index) =>
       series.weekdays.includes(day.value) ? [DAY_IN_TEXT.format(new Date(2026, 0, 5 + index))] : [],
@@ -315,8 +315,8 @@ export class StudentLessonsTab {
           ? null
           : lessonWith({ groupId: series.groupId, groupName: series.groupName, studentName: null }),
         series.title,
-        this.t.since(DAY_MONTH.format(fromIsoDate(series.since))),
-        series.endsOn === null ? null : this.t.until(DAY_MONTH.format(fromIsoDate(series.endsOn))),
+        this.t.since(dayLabel(series.since)),
+        series.endsOn === null ? null : this.t.until(dayLabel(series.endsOn)),
         series.remaining === null ? null : this.t.left(series.remaining),
       ]
         .filter((part) => part !== null)

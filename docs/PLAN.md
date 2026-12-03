@@ -136,7 +136,7 @@ Paths are under `frontend/src/app/`. Measured live at 1440×900 and 375×812.
 - [x] **487.4** *simple* — Global search (`core/search/global-search-view.ts`): highlight the
   match, no e-mail as the student's supporting text (class / group instead), a taller result panel
   before it scrolls.
-- [ ] **487.5** *complex* — One date style: «30.11.2026 14:36», «сдано сегодня, 14:36», «пн,
+- [x] **487.5** *complex* — One date style: «30.11.2026 14:36», «сдано сегодня, 14:36», «пн,
   30.11», «нояб. 2026 г. – дек. 2026 г.» side by side; relative «сегодня / завтра / пт, 4 дек.»
   in lists and «30 нояб. – 6 дек.» for a week range, through `shared/dates`; update §14.
 

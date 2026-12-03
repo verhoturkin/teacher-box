@@ -1,4 +1,4 @@
-import { formatDate } from '@angular/common';
+import { dayTime } from '@shared/dates/day-label';
 import { HttpTestingController } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
@@ -74,7 +74,7 @@ describe('MyDeadlinesWidget', () => {
 
     const text = readableText(hostElement(fixture));
     // Deadlines are shown in the time zone of the browser.
-    const due = formatDate('2026-09-10T15:00:00Z', 'dd.MM.yyyy HH:mm', 'en-US');
+    const due = dayTime('2026-09-10T15:00:00Z');
     expect(text).toContain(`Вчера до ${due} · Просрочено Открыть`);
     expect(text).toContain(`Доработать до ${due} Исправить`);
     expect(text).toContain('Когда-нибудь без срока');

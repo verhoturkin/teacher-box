@@ -1,6 +1,6 @@
 import { Clipboard } from '@angular/cdk/clipboard';
+import { dayTime } from '@shared/dates/day-label';
 import { ListRow } from '@shared/ui/list-row';
-import { DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -58,7 +58,6 @@ export const DRIVE_RESULTS: Readonly<Record<string, { severity: Severity; text: 
   selector: 'tb-drive-panel',
   imports: [
     ListRow,
-    DatePipe,
     ReactiveFormsModule,
     Button,
     Card,
@@ -114,10 +113,7 @@ export const DRIVE_RESULTS: Readonly<Record<string, { severity: Severity; text: 
           }
           @if (status.lastUploadAt !== null && status.lastUploadName !== null) {
             <small class="tb-muted">{{
-              t.lastUpload(
-                (status.lastUploadAt | date: 'dd.MM.yyyy HH:mm') ?? '',
-                status.lastUploadName
-              )
+              t.lastUpload(dayTime(status.lastUploadAt), status.lastUploadName)
             }}</small>
           }
           @if (status.lastError !== null) {
@@ -320,6 +316,7 @@ export const DRIVE_RESULTS: Readonly<Record<string, { severity: Severity; text: 
   `,
 })
 export class DrivePanel implements OnInit {
+  protected readonly dayTime = dayTime;
   readonly area = input<BackupsArea>('teacher');
   protected readonly c = SHARED_T.common;
   protected readonly t = T.drive;

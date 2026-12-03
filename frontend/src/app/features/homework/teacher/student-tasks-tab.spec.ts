@@ -1,4 +1,4 @@
-import { formatDate } from '@angular/common';
+import { dayLabel } from '@shared/dates/day-label';
 import { HttpTestingController } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { buttonByText, hostElement, readableText } from '@testing/dom';
@@ -28,7 +28,7 @@ describe('StudentTasksTab', () => {
   }
 
   function day(iso: string): string {
-    return formatDate(iso, 'dd.MM.yyyy', 'en-US');
+    return dayLabel(iso);
   }
 
   afterEach(() => {

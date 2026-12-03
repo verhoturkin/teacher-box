@@ -79,8 +79,6 @@ export const ru = {
     data: 'Данные',
     dataSummary: 'Копии, Google Диск, сброс',
     noBackups: 'Копий пока нет',
-    backupToday: (time: string) => `Копия сегодня в ${time}`,
-    backupYesterday: (time: string) => `Копия вчера в ${time}`,
     backupOn: (date: string) => `Копия ${date}`,
   },
   portal: {

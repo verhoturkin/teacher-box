@@ -1,5 +1,5 @@
-import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input, model } from '@angular/core';
+import { dayTime } from '@shared/dates/day-label';
 import { CopyField } from '@shared/ui/copy-field';
 import { Portal } from '@core/portal/portal';
 import { openedOnce } from '@shared/ui/dialog/opened-once';
@@ -11,7 +11,7 @@ import { SHARED_T } from '@shared/i18n/texts';
 /** Shows an invitation link for the teacher to send to a student or a parent. */
 @Component({
   selector: 'tb-invite-link-dialog',
-  imports: [DatePipe, TbDialog, CopyField],
+  imports: [TbDialog, CopyField],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (built()) {
@@ -19,7 +19,7 @@ import { SHARED_T } from '@shared/i18n/texts';
         @if (invite(); as invite) {
           <p>
             {{ explanation() }}
-            {{ t.validUntil((invite.expiresAt | date: 'dd.MM.yyyy HH:mm') ?? '') }}
+            {{ t.validUntil(dayTime(invite.expiresAt)) }}
           </p>
           <div class="tb-field">
             <label for="invite-link">{{ t.link }}</label>
@@ -36,6 +36,7 @@ import { SHARED_T } from '@shared/i18n/texts';
   `,
 })
 export class InviteLinkDialog {
+  protected readonly dayTime = dayTime;
   protected readonly c = SHARED_T.common;
   protected readonly t = T.inviteLink;
   private readonly portal = inject(Portal);

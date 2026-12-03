@@ -156,7 +156,7 @@ describe('TaskReviewPage as a detail pane', () => {
 
     expect(host.querySelector('h1')?.textContent).toBe('Анна');
     expect(readableText(host.querySelector('.tb-task__meta')!)).toMatch(
-      /^Дроби · сдано 05\.09 \d\d:\d\d · вовремя$/,
+      /^Дроби · сдано сб, 5 сент\., \d\d:\d\d · вовремя$/,
     );
     expect(host.querySelector('.tb-page-header__back')).toBeNull();
     expect(host.querySelector('tb-review-sheet')).toBeNull();
@@ -182,7 +182,7 @@ describe('TaskReviewPage as a detail pane', () => {
       submittedAt: null,
     });
     expect(readableText(waiting.host.querySelector('.tb-task__meta')!)).toMatch(
-      /^Дроби · срок 10\.09\.2026 \d\d:\d\d Выдано$/,
+      /^Дроби · срок чт, 10 сент\., \d\d:\d\d Выдано$/,
     );
   });
 

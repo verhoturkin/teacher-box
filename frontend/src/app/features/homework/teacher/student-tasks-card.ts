@@ -1,5 +1,5 @@
-import { DatePipe } from '@angular/common';
 import { ListRow } from '@shared/ui/list-row';
+import { dayLabel } from '@shared/dates/day-label';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -39,7 +39,7 @@ export function byUrgency(a: MyTask, b: MyTask): number {
  */
 @Component({
   selector: 'tb-student-tasks-card',
-  imports: [ListRow, Card, DatePipe, EmptyState, LoadStateView, RouterLink, Tag],
+  imports: [ListRow, Card, EmptyState, LoadStateView, RouterLink, Tag],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <p-card [header]="t.title">
@@ -65,7 +65,7 @@ export function byUrgency(a: MyTask, b: MyTask): number {
                   >
                   <span class="tb-list__supporting">
                     @if (task.dueAt !== null) {
-                      {{ t.until((task.dueAt | date: 'dd.MM.yyyy') ?? '') }}
+                      {{ t.until(dayLabel(task.dueAt)) }}
                     } @else {
                       {{ noDueDate }}
                     }
@@ -106,6 +106,7 @@ export function byUrgency(a: MyTask, b: MyTask): number {
   `,
 })
 export class StudentTasksCard {
+  protected readonly dayLabel = dayLabel;
   protected readonly t = T.studentTasks;
   protected readonly overdue = T.overdue;
   protected readonly noDueDate = T.noDueDate;

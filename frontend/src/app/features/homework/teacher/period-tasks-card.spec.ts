@@ -1,4 +1,4 @@
-import { formatDate } from '@angular/common';
+import { dayLabel } from '@shared/dates/day-label';
 import { HttpTestingController, TestRequest } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { hostElement, readableText } from '@testing/dom';
@@ -28,7 +28,7 @@ describe('PeriodTasksCard', () => {
     return readableText(hostElement(fixture));
   }
 
-  const day = (iso: string): string => formatDate(iso, 'dd.MM', 'en-US');
+  const day = (iso: string): string => dayLabel(iso);
 
   afterEach(() => {
     fixture.destroy();

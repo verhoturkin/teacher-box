@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -9,6 +8,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
+import { dayLabel } from '@shared/dates/day-label';
 import { Card } from 'primeng/card';
 import { MoneyPipe } from '@shared/money/money.pipe';
 import { LoadState } from '@shared/ui/load-state';
@@ -28,7 +28,7 @@ const SHOWN = 3;
  */
 @Component({
   selector: 'tb-student-balance-card',
-  imports: [BalanceAmount, Card, DatePipe, LoadStateView, MoneyPipe],
+  imports: [BalanceAmount, Card, LoadStateView, MoneyPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <p-card [header]="t.title">
@@ -55,7 +55,7 @@ const SHOWN = 3;
                     <span class="tb-list__title">{{
                       entry.kind === 'payment' ? t.payment : t.lesson
                     }}</span>
-                    <span class="tb-list__supporting">{{ entry.date | date: 'dd.MM.yyyy' }}</span>
+                    <span class="tb-list__supporting">{{ dayLabel(entry.date) }}</span>
                   </div>
                   <div class="tb-list__trail">
                     @if (entry.kind === 'payment') {
@@ -81,6 +81,7 @@ const SHOWN = 3;
   `,
 })
 export class StudentBalanceCard {
+  protected readonly dayLabel = dayLabel;
   protected readonly t = T.studentBalance;
   private readonly api = inject(BillingApi);
 

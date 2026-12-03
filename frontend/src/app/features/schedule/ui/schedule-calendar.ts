@@ -37,6 +37,7 @@ import ruLocale from 'fullcalendar/locales/ru';
 import { injectMobile } from '@core/layout/mobile';
 import { labelKey } from '@core/theme/label-colors';
 import { TeacherColors } from '@features/identity/parts';
+import { dateRange } from '@shared/dates/day-label';
 import { toIsoDate } from '@shared/dates/iso-date';
 import { BusyTime, OffTimePeriod, ScheduledLesson } from '../data-access/schedule.models';
 import { Language, language } from '@core/i18n/language';
@@ -316,6 +317,8 @@ export class ScheduleCalendar {
         // the weeks of the month are as high as their lessons (not as the width says: the default aspect
         // ratio makes a wide month taller than the screen); `fillHeight` stretches them
         dayGrid: { aspectRatio: 10 },
+        // «30 нояб. – 6 дек.» as every period of the portal (design system §14)
+        week: { titleFormat: weekTitle },
         timeGrid: {
           dayHeaderContent: (info) => dayHeaderNodes(info.date, info.text),
           nowIndicatorLineClass: 'tb-cal-now-line',
@@ -491,6 +494,22 @@ export class ScheduleCalendar {
     }
     return request + (lesson.title ?? C.lesson);
   }
+}
+
+/** A calendar day of FullCalendar's title (the end is already the last day of the week). */
+interface TitleDay {
+  readonly year: number;
+  readonly month: number;
+  readonly day: number;
+}
+
+/** The title of a week: its days as a range. */
+export function weekTitle(info: {
+  readonly start: TitleDay;
+  readonly end?: TitleDay | null;
+}): string {
+  const day = (date: TitleDay): Date => new Date(date.year, date.month, date.day);
+  return dateRange(day(info.start), day(info.end ?? info.start));
 }
 
 /** The week and day header as in Google Calendar: the weekday over a large day number. */

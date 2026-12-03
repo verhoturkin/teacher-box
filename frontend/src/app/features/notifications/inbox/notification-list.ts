@@ -1,5 +1,5 @@
-import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { dayTime } from '@shared/dates/day-label';
 import { Button } from 'primeng/button';
 import { Tooltip } from 'primeng/tooltip';
 import { injectMobile } from '@core/layout/mobile';
@@ -15,7 +15,7 @@ import { T } from '../i18n/texts';
  */
 @Component({
   selector: 'tb-notification-list',
-  imports: [DatePipe, Button, ListRow, Swipe, Tooltip],
+  imports: [Button, ListRow, Swipe, Tooltip],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ul class="tb-list tb-list--no-lead tb-notifications" [attr.aria-label]="label()">
@@ -43,7 +43,7 @@ import { T } from '../i18n/texts';
             @if (item.body !== null) {
               <span class="tb-list__supporting tb-notification__body">{{ item.body }}</span>
             }
-            <span class="tb-list__supporting">{{ item.createdAt | date: 'dd.MM.yyyy HH:mm' }}</span>
+            <span class="tb-list__supporting">{{ dayTime(item.createdAt) }}</span>
           </div>
           <div class="tb-list__trail">
             <!-- a phone: a swipe marks it read, no tick -->
@@ -110,6 +110,7 @@ import { T } from '../i18n/texts';
   `,
 })
 export class NotificationList {
+  protected readonly dayTime = dayTime;
   protected readonly t = T.list;
   readonly items = input.required<readonly NotificationItem[]>();
   readonly label = input.required<string>();

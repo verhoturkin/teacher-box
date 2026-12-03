@@ -3,7 +3,6 @@ import { at, groupLesson, scheduledLesson } from '@testing/schedule-fixtures';
 import { RosterData, RosterFilter, filterRows, isOff, lessonWhen, rosterRows } from './roster';
 
 const NOW = new Date(2026, 9, 20, 12).getTime();
-const WORDS = { today: 'сегодня', tomorrow: 'завтра' };
 
 const MARIA = aStudent({ id: 'm', displayName: 'Мария' });
 const BORIS = aStudent({ id: 'b', displayName: 'Борис', status: 'INVITED' });
@@ -117,9 +116,8 @@ describe('roster', () => {
   });
 
   it('says shortly when a lesson is', () => {
-    expect(lessonWhen(at(2026, 10, 20, 16), NOW, WORDS)).toBe('сегодня 16:00');
-    expect(lessonWhen(at(2026, 10, 21, 9, 30), NOW, WORDS)).toBe('завтра 09:30');
-    expect(lessonWhen(at(2026, 10, 22, 17), NOW, WORDS)).toBe('чт 17:00');
-    expect(lessonWhen(at(2026, 10, 30, 17), NOW, WORDS)).toBe('30.10 17:00');
+    expect(lessonWhen(at(2026, 10, 20, 16), NOW)).toBe('сегодня, 16:00');
+    expect(lessonWhen(at(2026, 10, 21, 9, 30), NOW)).toBe('завтра, 09:30');
+    expect(lessonWhen(at(2026, 10, 22, 17), NOW)).toBe('чт, 22 окт., 17:00');
   });
 });

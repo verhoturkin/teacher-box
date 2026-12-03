@@ -135,7 +135,7 @@ describe('BillingOverviewPage', () => {
   it('lists the operations of the month', () => {
     expect(journal()).toHaveLength(3);
     expect(journal()[0]).toContain('Занятие · Иван');
-    expect(journal()[0]).toContain('19.09 · Дроби');
+    expect(journal()[0]).toContain('сб, 19 сент. · Дроби');
     expect(journal()[0]).toContain('−1 500 ₽');
     expect(journal()[1]).toContain('Оплата · Мария');
     expect(journal()[1]).toContain('+6 000 ₽');
@@ -181,7 +181,7 @@ describe('BillingOverviewPage', () => {
   it('shows debtors, the prepaid running out and the weekly bars', () => {
     const pane = text();
 
-    expect(pane).toContain('Иван 2 занятия · последнее 12.09 -3 000 ₽');
+    expect(pane).toContain('Иван 2 занятия · последнее сб, 12 сент. −3 000 ₽');
     expect(pane).toContain('Мария хватит на 1 занятие 1 500 ₽');
     expect(pane).not.toContain('хватит на 6');
     expect(host.querySelectorAll('.tb-ops__week')).toHaveLength(2);

@@ -18,7 +18,7 @@ import { AiApi } from './data-access/ai-api';
 import { AiFeature, AiRequestLog, AiRequestStatus, UsageReport } from './data-access/ai.models';
 import { AiConnectionsCard } from './ai-connections-card';
 import { AiSetup } from './ai-setup';
-import { dayTime } from '@shared/dates/iso-date';
+import { dayTime } from '@shared/dates/day-label';
 import { EmptyState } from '@shared/ui/empty-state';
 import { T } from './i18n/texts';
 import { PromptLibraryCard } from './prompt-library-card';

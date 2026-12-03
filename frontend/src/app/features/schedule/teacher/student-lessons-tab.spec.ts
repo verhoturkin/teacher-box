@@ -1,3 +1,4 @@
+import { dayLabel } from '@shared/dates/day-label';
 import { HttpTestingController, TestRequest } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { buttonByText, hostElement, readableText } from '@testing/dom';
@@ -12,7 +13,6 @@ import {
   UpcomingSeries,
 } from '../data-access/schedule.models';
 import { formatLessonStart, formatLessonTime } from '../schedule-labels';
-import { fromIsoDate } from '@shared/dates/iso-date';
 import { StudentLessonsTab } from './student-lessons-tab';
 
 const HOUR = 3_600_000;
@@ -215,8 +215,7 @@ describe('StudentLessonsTab', () => {
       ],
     });
 
-    const day = (iso: string): string =>
-      fromIsoDate(iso).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
+    const day = (iso: string): string => dayLabel(iso);
     expect(rows('Предстоящие')).toEqual([
       `${formatLessonTime(single.startsAt, single.endsAt)} Пробное`,
       `Каждый вт и чт, 15:00 · 60 мин Английский · с ${day('2026-11-03')} · до ${day('2026-12-25')} · ещё 12`,

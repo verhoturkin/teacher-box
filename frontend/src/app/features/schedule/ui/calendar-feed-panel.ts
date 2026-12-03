@@ -1,5 +1,5 @@
 import { API_SCOPE } from '@core/http/api-scope';
-import { DatePipe } from '@angular/common';
+import { dayLabel } from '@shared/dates/day-label';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -25,7 +25,7 @@ import { T } from '../i18n/texts';
  */
 @Component({
   selector: 'tb-calendar-feed-panel',
-  imports: [DatePipe, Button, Card, CopyField, LoadStateView],
+  imports: [Button, Card, CopyField, LoadStateView],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <p-card [header]="t.title" styleClass="tb-section-card">
@@ -52,7 +52,7 @@ import { T } from '../i18n/texts';
             </ul>
             <small class="tb-muted">{{ t.refresh }}</small>
           } @else if (feed.enabled) {
-            <p class="tb-muted">{{ t.created((feed.createdAt | date: 'dd.MM.yyyy') ?? '') }}</p>
+            <p class="tb-muted">{{ t.created(dayLabel(feed.createdAt)) }}</p>
           } @else {
             <p class="tb-muted">{{ family ? t.familyAbout : t.about }}</p>
           }
@@ -90,6 +90,7 @@ import { T } from '../i18n/texts';
   `,
 })
 export class CalendarFeedPanel implements OnInit {
+  protected readonly dayLabel = dayLabel;
   protected readonly t = T.feed;
   /** The parent's link: the lessons of all the children (ADR-0069). */
   protected readonly family = inject(API_SCOPE).readOnly;

@@ -1509,6 +1509,20 @@ const SCHEDULE_TABS: Readonly<Record<string, readonly (readonly [string, string,
   ],
 };
 
+/** One date style (487.5): [topic, baseline, now] of the homework article. */
+const ONE_DATE_STYLE: Readonly<Record<string, readonly (readonly [string, string, string])[]>> = {
+  'teacher.ru': [
+    ['homework', '«Отправлено на доработку 28.10»', '«Отправлено на доработку ср, 28 окт.»'],
+  ],
+  'teacher.en': [
+    [
+      'homework',
+      '“Handed in today at 09:12”, “Accepted yesterday · grade 4”, “Sent back for revision on 28.10”',
+      '“Handed in today, 09:12”, “Accepted yesterday · grade 4”, “Sent back for revision Wed 28 Oct”',
+    ],
+  ],
+};
+
 const EDITIONS: readonly (readonly [string, Texts])[] = [
   ['teacher.ru', TEACHER_RU],
   ['teacher.en', TEACHER_EN],
@@ -1627,6 +1641,7 @@ describe('help articles after the split into one file per topic', () => {
       ...(SCHEDULE_TABS[name] ?? []),
       ...(OWN_ACCOUNT[name] ?? []),
       ...(NO_IMPORT[name] ?? []),
+      ...(ONE_DATE_STYLE[name] ?? []),
     ]) {
       // several reviews of one topic apply in turn
       const reviewed = expected[topic];

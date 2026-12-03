@@ -1,4 +1,4 @@
-import { formatDate } from '@angular/common';
+import { dayLabel } from '@shared/dates/day-label';
 import { HttpTestingController } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { hostElement, readableText } from '@testing/dom';
@@ -44,7 +44,7 @@ describe('StudentTasksCard', () => {
       }),
     ]);
 
-    const date = (iso: string): string => formatDate(iso, 'dd.MM.yyyy', 'en-US');
+    const date = (iso: string): string => dayLabel(iso);
     expect(rows()).toEqual([
       `Квадратные уравнения до ${date('2026-09-10T15:00:00Z')} На проверке`,
       `Дроби до ${date('2026-10-20T15:00:00Z')} Просрочено`,

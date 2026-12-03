@@ -1,13 +1,7 @@
-import { DatePipe, NgTemplateOutlet } from '@angular/common';
+import { NgTemplateOutlet } from '@angular/common';
+import { dayTime } from '@shared/dates/day-label';
 import { ListRow } from '@shared/ui/list-row';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  LOCALE_ID,
-  inject,
-  input,
-  output,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Button } from 'primeng/button';
 import { TableModule } from 'primeng/table';
@@ -396,7 +390,6 @@ export interface RowMenu {
 export class AssignmentsTable {
   protected readonly t = T.list;
   protected readonly materialLabel = materialLabel;
-  private readonly dates = new DatePipe(inject(LOCALE_ID));
 
   readonly sections = input.required<readonly Section[]>();
   /** The same rows for the table: a heading line before the rows of each group. */
@@ -457,7 +450,7 @@ export class AssignmentsTable {
     return this.dueOf(assignment.dueAt, false);
   }
 
-  /** «Анна и ещё 3 · до 12.10 18:00»: a card of a phone. */
+  /** «Анна и ещё 3 · до пн, 12 окт., 18:00»: a card of a phone. */
   protected details(assignment: AssignmentSummary): string {
     return `${this.whomOf(assignment)} · ${this.dueOf(assignment.dueAt, true)}`;
   }
@@ -466,9 +459,7 @@ export class AssignmentsTable {
     if (dueAt === null) {
       return T.noDueDate;
     }
-    const year = (moment: string | number): string | null => this.dates.transform(moment, 'yyyy');
-    const format = year(dueAt) === year(this.now()) ? 'dd.MM HH:mm' : 'dd.MM.yyyy HH:mm';
-    const text = this.dates.transform(dueAt, format) ?? '';
+    const text = dayTime(dueAt, false, new Date(this.now()));
     return prefixed ? this.t.until(text) : text;
   }
 }

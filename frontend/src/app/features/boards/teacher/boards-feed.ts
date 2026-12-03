@@ -1,5 +1,5 @@
-import { DatePipe } from '@angular/common';
 import { ListRow } from '@shared/ui/list-row';
+import { dayLabel } from '@shared/dates/day-label';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -58,7 +58,6 @@ function found(boards: readonly Board[], text: string): readonly Board[] {
     BoardDialog,
     BoardBackupsDialog,
   ],
-  providers: [DatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <tb-load-state [state]="state" [what]="t.what" (retry)="load()">
@@ -118,7 +117,6 @@ export class BoardsFeed {
   protected readonly k = T.cards;
   private readonly api = inject(BoardsApi);
   private readonly confirm = inject(Confirm);
-  private readonly date = inject(DatePipe);
 
   /** The search text of the page. */
   readonly query = input('');
@@ -168,11 +166,9 @@ export class BoardsFeed {
       });
   }
 
-  /** «Мария, группа «ОГЭ» · 01.09.2026»: whom the board is open to and when it changed. */
+  /** «Мария, группа «ОГЭ» · вт, 1 сент.»: whom the board is open to and when it changed. */
   protected details(board: Board): string {
-    return [boardMembersText(board), this.date.transform(board.updatedAt, 'dd.MM') ?? ''].join(
-      ' · ',
-    );
+    return [boardMembersText(board), dayLabel(board.updatedAt)].join(' · ');
   }
 
   protected route(boardId: string): string {

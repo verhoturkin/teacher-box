@@ -72,8 +72,6 @@ export const en: Translation<typeof ru> = {
     sent: 'Request sent to your teacher',
   },
   clock: {
-    today: 'Today',
-    tomorrow: 'Tomorrow',
     live: 'Now',
     in: (minutes: number) => `in ${String(minutes)} min`,
     left: (minutes: number) => `${String(minutes)} min left`,

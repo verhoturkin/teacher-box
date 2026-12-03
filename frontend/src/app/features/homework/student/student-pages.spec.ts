@@ -335,7 +335,7 @@ describe('MyTaskPage', () => {
     const { fixture, host, backend } = await render(
       taskDetails({ status: 'ASSIGNED', submissions: [] }),
     );
-    expect(readableText(host)).toContain('Сдать до 10.09.2026');
+    expect(readableText(host)).toContain('Сдать до чт, 10 сент., ');
     expect(readableText(host)).toContain('Мой ответ');
     expect(host.querySelector('.tb-markdown strong')?.textContent).toBe('№1-5');
 

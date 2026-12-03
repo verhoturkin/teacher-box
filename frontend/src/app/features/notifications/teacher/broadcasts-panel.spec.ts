@@ -1,4 +1,4 @@
-import { formatDate } from '@angular/common';
+import { dayTime } from '@shared/dates/day-label';
 import { HttpTestingController } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NewMessageState } from '@core/notifications/new-message';
@@ -43,7 +43,7 @@ describe('BroadcastsPanel', () => {
 
     const text = readableText(hostElement(fixture));
     // The date is shown in the browser's time zone.
-    const sent = formatDate('2026-09-24T10:00:00Z', 'dd.MM.yyyy HH:mm', 'en-US');
+    const sent = dayTime('2026-09-24T10:00:00Z');
     expect(text).toContain(`Каникулы Занятий не будет до 10 января ${sent} · получателей: 3`);
     expect(text).toContain('Без текста');
   });

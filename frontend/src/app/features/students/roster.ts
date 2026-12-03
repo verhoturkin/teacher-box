@@ -1,4 +1,4 @@
-import { locale } from '@core/i18n/language';
+import { dayTime } from '@shared/dates/day-label';
 import type { ScheduledLesson } from '@features/schedule/parts';
 import { Student, StudentGroup } from '@features/identity/parts';
 
@@ -138,38 +138,7 @@ export function filterRows(
   );
 }
 
-const DAY_MS = 86_400_000;
-
-function midnight(date: Date): number {
-  return new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
-}
-
-/** The words of {@link lessonWhen}. */
-export interface WhenWords {
-  readonly today: string;
-  readonly tomorrow: string;
-}
-
-/**
- * When a lesson is, short for a row: «сегодня 16:00», «завтра 16:00», within a week «вт 17:00», later
- * «23.10 17:00» (the browser's time zone).
- */
-export function lessonWhen(startsAt: string, now: number, words: WhenWords): string {
-  const start = new Date(startsAt);
-  const time = new Intl.DateTimeFormat(locale(), { hour: '2-digit', minute: '2-digit' }).format(
-    start,
-  );
-  // rounded: a day with a DST change is 23 or 25 hours long
-  const days = Math.round((midnight(start) - midnight(new Date(now))) / DAY_MS);
-  if (days <= 0) {
-    return `${words.today} ${time}`;
-  }
-  if (days === 1) {
-    return `${words.tomorrow} ${time}`;
-  }
-  const day =
-    days < 7
-      ? new Intl.DateTimeFormat(locale(), { weekday: 'short' }).format(start)
-      : new Intl.DateTimeFormat(locale(), { day: '2-digit', month: '2-digit' }).format(start);
-  return `${day} ${time}`;
+/** When a lesson is, short for a row: «сегодня, 16:00», «завтра, 16:00», «вт, 23 окт., 17:00». */
+export function lessonWhen(startsAt: string, now: number): string {
+  return dayTime(startsAt, false, new Date(now));
 }

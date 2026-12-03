@@ -1,5 +1,5 @@
-import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { dayTime } from '@shared/dates/day-label';
 import { Observable } from 'rxjs';
 import { Attachment, Submission } from '../data-access/homework.models';
 import { AttachmentList } from './attachment-list';
@@ -9,14 +9,14 @@ import { T } from '../i18n/texts';
 /** All attempts of a student, newest first. The answer text is shown as plain text. */
 @Component({
   selector: 'tb-submission-list',
-  imports: [EmptyState, DatePipe, AttachmentList],
+  imports: [EmptyState, AttachmentList],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @for (submission of submissions(); track submission.id; let first = $first) {
       <article class="tb-submission" [class.tb-submission--old]="!first">
         <header class="tb-muted">
           {{ first ? t.lastAnswer : t.previousAnswer }} ·
-          {{ submission.submittedAt | date: 'dd.MM.yyyy HH:mm' }}
+          {{ dayTime(submission.submittedAt) }}
         </header>
         @if (submission.text) {
           <p class="tb-pre">{{ submission.text }}</p>
@@ -33,6 +33,7 @@ import { T } from '../i18n/texts';
   `,
 })
 export class SubmissionList {
+  protected readonly dayTime = dayTime;
   protected readonly t = T.ui;
   readonly submissions = input.required<readonly Submission[]>();
   readonly download = output<Attachment>();

@@ -1,8 +1,6 @@
-import { DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
-  LOCALE_ID,
   computed,
   inject,
   input,
@@ -10,6 +8,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { dateRange, dayLabel } from '@shared/dates/day-label';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { switchMap } from 'rxjs';
@@ -400,7 +399,6 @@ export class JournalView {
   /** Medium and a phone (sketches 35, 20): icon cells with the grade, no «За неделю» column. */
   protected readonly tablet = computed(() => this.size() === 'medium' || this.size() === 'compact');
   private readonly api = inject(HomeworkApi);
-  private readonly locale = inject(LOCALE_ID);
 
   /** The student or the group whose rows are shown (an id); `null` — everybody who has a task. */
   readonly who = input<string | null>(null);
@@ -415,11 +413,8 @@ export class JournalView {
   private readonly reloads = signal(0);
   protected readonly weekFrom = computed(() => this.week());
   protected readonly weekTo = computed(() => addDays(this.week(), WEEK_DAYS - 1));
-  /** «27 октября — 2 ноября». */
-  protected readonly range = computed(() => {
-    const day = (date: Date): string => new DatePipe(this.locale).transform(date, 'd MMMM') ?? '';
-    return this.t.range(day(this.weekFrom()), day(this.weekTo()));
-  });
+  /** «27 окт. – 2 нояб.». */
+  protected readonly range = computed(() => dateRange(this.weekFrom(), this.weekTo()));
   /** The assignment whose «Выдать ещё» is open and who has it already. */
   protected readonly target = signal<{ id: string; assigned: string[] } | null>(null);
   private readonly assignMore = viewChild.required<AssignMoreDialog>('assignMore');
@@ -458,7 +453,7 @@ export class JournalView {
   }
 
   protected dueOf(column: JournalColumn): string {
-    return new DatePipe(this.locale).transform(column.dueAt, 'EEE dd.MM') ?? '';
+    return dayLabel(column.dueAt);
   }
 
   /** Medium cells show the grade of an accepted work and nothing else (the label is read aloud). */

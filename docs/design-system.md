@@ -1056,8 +1056,20 @@ Gallery: `/gallery/states`.
 - **Language switch** — in «Мой аккаунт» → «Оформление» under the theme: a connected button
   group, each language in its own name, the chosen one `aria-pressed`; on the sign-in and
   invitation pages the `tb-language-picker` row under the card. Switching reloads the page.
-- Numbers, money and dates use the language's locale (`locale()`: `ru-RU`, `en-GB`); fixed formats
-  `dd.MM.yyyy` / `HH:mm` in both languages.
+- Numbers, money and dates use the language's locale (`locale()`: `ru-RU`, `en-GB`); `Intl` gives
+  the month and weekday forms. Money goes through `formatMoney` / `| money`, a negative amount
+  with the real minus «−9 000 ₽», never a hyphen.
+- **Dates — one style** (`shared/dates/day-label.ts`; our decision, M3 publishes no date format):
+  - a day in a list, a card or a status line — `dayLabel`: «сегодня», «завтра», «вчера», else
+    «пт, 4 дек.» / «Fri 4 Dec»; a moment — `dayTime`: «сегодня, 14:36», «пт, 4 дек., 18:00»;
+  - a period (a week, a report) — `dateRange`: «30 нояб. – 6 дек.», «1–7 дек.»;
+  - the year shows only when it is not the current one: «5 дек. 2025 г.»,
+    «28 дек. 2026 г. – 3 янв. 2027 г.»;
+  - records keep the fixed `dd.MM.yyyy` (`HH:mm`): the ledger, receipts, the monthly report, board
+    backups and the administrator's journals — a row there is read as a document, next to others;
+  - a month — `monthLabel` («сентябрь 2026 г.»); a date field shows `formatDate` (`17.08.2026`).
+  The browser's time zone, as the rest of the interface; no `DatePipe` or own `Intl` formatter in
+  a feature for these.
 - **Server texts** ([ADR-0036](adr/0036-server-texts-in-the-users-language.md)): every `/api`
   request carries `Accept-Language` (`core/i18n/language.interceptor.ts`); a language chosen on the
   device is saved to the account after sign-in, and notifications, bot messages and calendars use

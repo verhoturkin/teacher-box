@@ -96,7 +96,7 @@ describe('MyMaterialsPage', () => {
     expect(cards[0]?.querySelector('a')?.getAttribute('href')).toBe('/cabinet/boards/board-1');
     expect(cards[1]?.querySelector('a')?.getAttribute('href')).toBe('https://app.holst.so/board/2');
     expect(cards[1]?.textContent).toContain('группы «ОГЭ», «ЕГЭ»');
-    expect(cards[2]?.textContent).toContain('группа «ОГЭ» · 02.10');
+    expect(cards[2]?.textContent).toContain('группа «ОГЭ» · пт, 2 окт.');
   });
 
   it('filters the boards by chip and by search', async () => {

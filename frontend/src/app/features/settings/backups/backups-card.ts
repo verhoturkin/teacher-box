@@ -23,7 +23,7 @@ import { FileSaver } from '@shared/files/file-saver';
 import { formatFileSize } from '@shared/files/file-size';
 import { HelpButton } from '@features/help/parts';
 import type { HelpTopic } from '@features/help/parts';
-import { dayTime } from '@shared/dates/iso-date';
+import { dayTime } from '@shared/dates/day-label';
 import { ButtonAttributes } from '@shared/ui/button-attributes';
 import { BackupInfo, BackupKind } from '../data-access/settings.models';
 import { BackupsApi, BackupsArea } from './backups-api';
@@ -95,7 +95,7 @@ const KIND_ICONS: Readonly<Record<BackupKind, string>> = {
           <tb-empty-state icon="tb-i-database" [title]="t.empty" />
         } @else {
           <p-message severity="info" icon="tb-i tb-i-verified" styleClass="tb-form-message">
-            <strong>{{ t.latest(when(backups()[0]?.createdAt ?? '')) }}</strong>
+            <strong>{{ t.latest(when(backups()[0]?.createdAt ?? null)) }}</strong>
             {{ t.about }}
             @if (isAdmin()) {
               {{ t.teacherOnly }}

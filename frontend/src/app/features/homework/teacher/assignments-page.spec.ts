@@ -135,7 +135,7 @@ describe('AssignmentsPage', () => {
       expect(cards).toHaveLength(3);
       expect(cards[0]).toMatch(/Анна сдано сегодня, \d\d:\d\d Дроби Тест 8 из 10 Проверить$/);
       expect(cards[1]).toMatch(/Борис сдано вчера, \d\d:\d\d С опозданием Дроби Проверить$/);
-      expect(cards[2]).toMatch(/Вера сдано 05\.09 \d\d:\d\d Дроби Проверить$/);
+      expect(cards[2]).toMatch(/Вера сдано сб, 5 сент\., \d\d:\d\d Дроби Проверить$/);
       expect(host.querySelectorAll('.tb-hw__card tb-avatar img')).toHaveLength(1);
     });
 
@@ -216,7 +216,7 @@ describe('AssignmentsPage', () => {
         ),
       ).toEqual(['Учебники: 1', 'Файлы: 2', 'Вопросы: 5', 'Доска']);
       expect(readableText(week)).toContain('Анна, Борис');
-      expect(readableText(week)).toMatch(/04\.09 \d\d:\d\d/);
+      expect(readableText(week)).toMatch(/пт, 4 сент\., \d\d:\d\d/);
       expect(week.querySelector('.tb-error')).toBeNull();
       expect(week.querySelector('.tb-hw__bar')?.getAttribute('aria-label')).toBe('1 из 2');
       expect(readableText(week)).toContain('На проверке: 1');
@@ -543,7 +543,7 @@ describe('AssignmentsPage', () => {
       ]);
       const cards = [...host.querySelectorAll('.tb-list > li')].map((row) => readableText(row));
       expect(cards[0]).toContain('Давнее');
-      expect(cards[0]).toMatch(/Илья · до 01\.09 \d\d:\d\d/);
+      expect(cards[0]).toMatch(/Илья · до (вчера|вт, 1 сент\.), \d\d:\d\d/);
       expect(cards[0]).toContain('1 из 2');
       expect(cards[1]).toContain('На проверке: 1');
 

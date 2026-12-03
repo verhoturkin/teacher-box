@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -8,6 +7,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
+import { dateRange } from '@shared/dates/day-label';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -74,7 +74,6 @@ export function periodProblem(period: Period): 'endBeforeStart' | 'tooLong' | nu
     Button,
     Card,
     DateField,
-    DatePipe,
     EmptyState,
     HelpButton,
     LoadStateView,
@@ -126,13 +125,7 @@ export function periodProblem(period: Period): 'endBeforeStart' | 'tooLong' | nu
         <tb-load-state [state]="state" [what]="t.what" (retry)="load()">
           @if (student(); as current) {
             <h1 class="tb-print-only tb-summary__print-title">
-              {{
-                t.printTitle(
-                  current.displayName,
-                  (period().from | date: 'dd.MM.yyyy') ?? '',
-                  (period().to | date: 'dd.MM.yyyy') ?? ''
-                )
-              }}
+              {{ t.printTitle(current.displayName, dateRange(period().from, period().to)) }}
             </h1>
             @if (problem(); as problem) {
               <p-message severity="error" styleClass="tb-form-message">{{ t[problem] }}</p-message>
@@ -194,6 +187,7 @@ export function periodProblem(period: Period): 'endBeforeStart' | 'tooLong' | nu
   `,
 })
 export class StudentSummaryPage implements OnInit {
+  protected readonly dateRange = dateRange;
   protected readonly t = T.summary;
   private readonly identity = inject(IdentityApi);
   private readonly router = inject(Router);

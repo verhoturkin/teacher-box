@@ -12,6 +12,7 @@ import { Button } from 'primeng/button';
 import { TeacherColors } from '@features/identity/parts';
 import { Avatar } from '@shared/ui/avatar';
 import { fromIsoDate, toIsoDate } from '@shared/dates/iso-date';
+import { fullDate } from '@shared/dates/typed-date';
 import { LessonOutcome, ScheduledLesson } from '../data-access/schedule.models';
 import { WEEKDAYS, formatLessonTime, lessonWith } from '../schedule-labels';
 import { T } from '../i18n/texts';
@@ -331,11 +332,7 @@ export class ScheduleAgenda {
         iso,
         weekday: WEEKDAYS[index]?.short ?? '',
         date: date.getDate(),
-        label: date.toLocaleDateString(undefined, {
-          weekday: 'long',
-          day: 'numeric',
-          month: 'long',
-        }),
+        label: fullDate(date),
         today: iso === this.today,
         selected: iso === this.day(),
         marked: this.daysWithLessons().has(iso),

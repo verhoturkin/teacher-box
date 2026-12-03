@@ -1,5 +1,5 @@
-import { DatePipe } from '@angular/common';
 import { ListRow } from '@shared/ui/list-row';
+import { dayTime } from '@shared/dates/day-label';
 import { ChangeDetectionStrategy, Component, effect, inject, signal } from '@angular/core';
 import { Button } from 'primeng/button';
 import { Card } from 'primeng/card';
@@ -15,7 +15,7 @@ import { T } from '../i18n/texts';
  */
 @Component({
   selector: 'tb-broadcasts-panel',
-  imports: [ListRow, DatePipe, Button, Card, EmptyState],
+  imports: [ListRow, Button, Card, EmptyState],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <p-card>
@@ -42,7 +42,7 @@ import { T } from '../i18n/texts';
                     <span class="tb-list__supporting tb-broadcast__body">{{ item.body }}</span>
                   }
                   <span class="tb-list__supporting">
-                    {{ item.createdAt | date: 'dd.MM.yyyy HH:mm' }} ·
+                    {{ dayTime(item.createdAt) }} ·
                     {{ t.recipients(item.recipients) }}
                   </span>
                 </div>
@@ -82,6 +82,7 @@ import { T } from '../i18n/texts';
   `,
 })
 export class BroadcastsPanel {
+  protected readonly dayTime = dayTime;
   protected readonly t = T.broadcasts;
   private readonly api = inject(NotificationsApi);
   private readonly newMessage = inject(NewMessageState);

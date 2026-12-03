@@ -11,6 +11,7 @@ import {
 } from './data-access/schedule.models';
 import { T } from './i18n/texts';
 import { locale } from '@core/i18n/language';
+import { dayLabel, dayTime } from '@shared/dates/day-label';
 
 /**
  * A status is a role (ADR-0023): `null` — the primary container (the default of `p-tag`: planned),
@@ -63,21 +64,14 @@ export const WEEKDAYS: readonly WeekdayOption[] = (
   label: T.weekdays[index] ?? value,
 }));
 
-const DAY_TIME = new Intl.DateTimeFormat(locale(), {
-  weekday: 'short',
-  day: '2-digit',
-  month: '2-digit',
-  hour: '2-digit',
-  minute: '2-digit',
-});
 const TIME = new Intl.DateTimeFormat(locale(), { hour: '2-digit', minute: '2-digit' });
 
-/** «чт, 01.10, 18:00» in the browser's time zone. */
+/** «сегодня, 18:00», «чт, 1 окт., 18:00» in the browser's time zone. */
 export function formatLessonStart(iso: string): string {
-  return DAY_TIME.format(new Date(iso));
+  return dayTime(iso);
 }
 
-/** «чт, 01.10, 18:00–19:00». */
+/** «чт, 1 окт., 18:00–19:00». */
 export function formatLessonTime(startsAt: string, endsAt: string): string {
   return `${formatLessonStart(startsAt)}–${TIME.format(new Date(endsAt))}`;
 }
@@ -88,15 +82,9 @@ export function formatWeekly(weekdays: readonly Weekday[], startTime: string): s
   return T.weekly(days.join(', '), startTime.slice(0, 5));
 }
 
-const DATE = new Intl.DateTimeFormat(locale(), {
-  day: '2-digit',
-  month: '2-digit',
-  year: 'numeric',
-});
-
 /**
- * When the teacher does not work: «пн, 05.10, 13:00–14:00», «пн, 05.10, 00:00 – пт, 09.10, 00:00»
- * or «Пн, Ср 13:00–14:00, с 05.10.2026 по 30.10.2026».
+ * When the teacher does not work: «пн, 5 окт., 13:00–14:00», «пн, 5 окт., 00:00 – пт, 9 окт., 00:00»
+ * or «Пн, Ср 13:00–14:00, с пн, 5 окт. по пт, 30 окт.».
  */
 export function formatOffTime(offTime: OffTime): string {
   if (offTime.kind === 'ONCE') {
@@ -112,9 +100,9 @@ export function formatOffTime(offTime: OffTime): string {
   const time = `${(offTime.startTime ?? '').slice(0, 5)}–${(offTime.endTime ?? '').slice(0, 5)}`;
   const since =
     offTime.startsOn !== null && fromIsoDate(offTime.startsOn) > new Date()
-      ? T.since(DATE.format(fromIsoDate(offTime.startsOn)))
+      ? T.since(dayLabel(offTime.startsOn))
       : '';
-  const until = offTime.endsOn === null ? '' : T.until(DATE.format(fromIsoDate(offTime.endsOn)));
+  const until = offTime.endsOn === null ? '' : T.until(dayLabel(offTime.endsOn));
   const dates = [since, until].filter((part) => part !== '').join(' ');
   return `${days.join(', ')} ${time}${dates === '' ? '' : `, ${dates}`}`;
 }

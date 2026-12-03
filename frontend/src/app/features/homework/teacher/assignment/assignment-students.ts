@@ -1,14 +1,5 @@
-import { DatePipe } from '@angular/common';
 import { ListRow } from '@shared/ui/list-row';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  LOCALE_ID,
-  computed,
-  inject,
-  input,
-  output,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { Button, ButtonDirective, ButtonLabel } from 'primeng/button';
 import { TeacherColors } from '@features/identity/parts';
 import { Avatar } from '@shared/ui/avatar';
@@ -158,7 +149,7 @@ const GROUPS: readonly Omit<StudentGroup, 'tasks'>[] = [
 export class AssignmentGroups {
   protected readonly t = T.page;
   protected readonly colors = inject(TeacherColors);
-  protected readonly lines = new TaskLines(new DatePipe(inject(LOCALE_ID)));
+  protected readonly lines = new TaskLines();
 
   readonly tasks = input.required<readonly TaskSummary[]>();
   readonly dueAt = input.required<string | null>();
@@ -345,7 +336,7 @@ export class AssignmentGroups {
 export class AssignmentTiles {
   protected readonly t = T.page;
   protected readonly colors = inject(TeacherColors);
-  protected readonly lines = new TaskLines(new DatePipe(inject(LOCALE_ID)));
+  protected readonly lines = new TaskLines();
 
   readonly tasks = input.required<readonly TaskSummary[]>();
   readonly dueAt = input.required<string | null>();

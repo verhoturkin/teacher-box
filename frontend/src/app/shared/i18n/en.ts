@@ -7,6 +7,7 @@ export const en: Translation<typeof ru> = {
     cancel: 'Cancel',
     today: 'today',
     yesterday: 'yesterday',
+    tomorrow: 'tomorrow',
     close: 'Close',
     save: 'Save',
     delete: 'Delete',

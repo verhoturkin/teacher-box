@@ -17,7 +17,7 @@ import {
 } from '@angular/forms';
 import { Message } from 'primeng/message';
 import { Select } from 'primeng/select';
-import { dayTime } from '@shared/dates/iso-date';
+import { dayTime } from '@shared/dates/day-label';
 import { Password } from 'primeng/password';
 import { AuthService } from '@core/auth/auth.service';
 import { describeError } from '@core/http/error-messages';

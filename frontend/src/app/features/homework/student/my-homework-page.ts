@@ -1,9 +1,8 @@
-import { DatePipe } from '@angular/common';
 import { ListRow } from '@shared/ui/list-row';
+import { dayLabel } from '@shared/dates/day-label';
 import {
   ChangeDetectionStrategy,
   Component,
-  LOCALE_ID,
   OnInit,
   computed,
   inject,
@@ -207,7 +206,6 @@ export class MyHomeworkPage implements OnInit {
   protected readonly scope = inject(API_SCOPE);
   /** `/cabinet/homework` or, in the family cabinet, `/family/<id>/homework`. */
   protected readonly list = computed(() => `${this.scope.area()}/homework`);
-  private readonly dates = new DatePipe(inject(LOCALE_ID));
 
   /** Route parameter: the task open beside the list. */
   readonly taskId = input<string>();
@@ -301,9 +299,7 @@ export class MyHomeworkPage implements OnInit {
       return this.t.graded(task.grade);
     }
     if (task.status === 'SUBMITTED' || task.status === 'ACCEPTED') {
-      return this.t.submitted(
-        this.dates.transform(task.reviewedAt ?? task.assignedAt, 'dd.MM.yyyy') ?? '',
-      );
+      return this.t.submitted(dayLabel(task.reviewedAt ?? task.assignedAt));
     }
     return task.dueAt === null ? T.noDueDate : dueIn(task.dueAt);
   }

@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -8,6 +7,7 @@ import {
   input,
   signal,
 } from '@angular/core';
+import { dayTime } from '@shared/dates/day-label';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Button } from 'primeng/button';
@@ -46,7 +46,6 @@ type InviteState =
   selector: 'tb-invite-page',
   imports: [
     ReactiveFormsModule,
-    DatePipe,
     Button,
     Card,
     InputText,
@@ -96,7 +95,7 @@ type InviteState =
                   {{ t.resetBefore }} <strong>{{ invite.login }}</strong
                   >{{ t.resetAfter }}
                 }
-                {{ t.validUntil((invite.expiresAt | date: 'dd.MM.yyyy HH:mm') ?? '') }}
+                {{ t.validUntil(dayTime(invite.expiresAt)) }}
               </p>
               @if (children(); as children) {
                 <div class="tb-invite-guardian">
@@ -208,6 +207,7 @@ type InviteState =
   `,
 })
 export class InvitePage implements OnInit {
+  protected readonly dayTime = dayTime;
   protected readonly t = T.invite;
   private readonly api = inject(IdentityApi);
   protected readonly auth = inject(AuthService);

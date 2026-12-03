@@ -170,7 +170,7 @@ describe('SettingsPage', () => {
     expect(list).toContain('Ученики Теги: уровень, класс, формат');
     expect(list).toContain('Мессенджеры Telegram работает 2');
     expect(list).toContain('ИИ-помощник Подключён · 0 % лимита');
-    expect(list).toContain('Данные Копия 25 сентября');
+    expect(list).toContain('Данные Копия пт, 25 сент., ');
     expect(host.querySelector('nav p-tag')?.textContent.trim()).toBe('2');
     const links = Array.from(host.querySelectorAll('nav a')).map((link) =>
       link.getAttribute('href'),
@@ -304,8 +304,8 @@ describe('SettingsPage', () => {
     buttonByText(host, 'Показать').click();
     await fixture.whenStable();
     text = readableText(host);
-    expect(text).toMatch(/Мария · Telegram 24 сентября, \d\d:\d\d · бот заблокирован/);
-    expect(text).toMatch(/Вы · MAX 24 сентября, \d\d:\d\d/);
+    expect(text).toMatch(/Мария · Telegram [Чч]т, 24 сент\., \d\d:\d\d · бот заблокирован/);
+    expect(text).toMatch(/Вы · MAX [Чч]т, 24 сент\., \d\d:\d\d/);
     buttonByText(host, 'Скрыть').click();
     await fixture.whenStable();
     expect(readableText(host)).not.toContain('403: Forbidden');

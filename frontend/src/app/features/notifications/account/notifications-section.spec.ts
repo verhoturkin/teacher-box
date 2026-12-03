@@ -167,10 +167,10 @@ describe('NotificationsSection', () => {
         devices: [THIS_DEVICE, OTHER],
       });
 
-      expect(text()).toContain('Telegram @maria, с 20.09.2026 · на паузе');
+      expect(text()).toContain('Telegram @maria, с вс, 20 сент. · на паузе');
       expect(text()).toContain('ВКонтакте Не подключён');
       expect(text()).toContain('Это устройство Chrome · Windows');
-      expect(text()).toContain('Устройство Включено 28.10.2026 · уведомления не доходят');
+      expect(text()).toContain('Устройство Включено ср, 28 окт. · уведомления не доходят');
       expect(toggle('notify-channel-TELEGRAM').checked).toBe(false);
       expect(toggle('notify-this-device').checked).toBe(true);
       // a student who connected a messenger is not asked again
