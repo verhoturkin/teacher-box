@@ -7,6 +7,7 @@ import {
   SearchEntry,
   SearchGroup,
   SearchSource,
+  highlight,
   normalize,
   searchEntries,
 } from './search';
@@ -158,5 +159,28 @@ describe('GlobalSearch', () => {
     const none = setup();
     await none.refresh();
     expect(none.results()).toEqual([]);
+  });
+});
+
+describe('highlight', () => {
+  it('marks the found part, ignoring case and «ё»', () => {
+    expect(highlight('Анна Ёлкина', 'ЕЛК')).toEqual([
+      { text: 'Анна ', match: false },
+      { text: 'Ёлк', match: true },
+      { text: 'ина', match: false },
+    ]);
+  });
+
+  it('marks every word of the query and merges touching marks', () => {
+    expect(highlight('Past Simple', 'past sim')).toEqual([
+      { text: 'Past', match: true },
+      { text: ' ', match: false },
+      { text: 'Sim', match: true },
+      { text: 'ple', match: false },
+    ]);
+  });
+
+  it('keeps the whole title plain when nothing matches', () => {
+    expect(highlight('Борис', 'xyz')).toEqual([{ text: 'Борис', match: false }]);
   });
 });

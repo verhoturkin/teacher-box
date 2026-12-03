@@ -17,7 +17,7 @@ import {
 import { Router, RouterLink } from '@angular/router';
 import { CORE_T } from '@core/i18n/texts';
 import { Avatar } from '@shared/ui/avatar';
-import { GlobalSearch, SearchGroup } from './search';
+import { GlobalSearch, SearchGroup, highlight } from './search';
 
 const T = CORE_T.search;
 
@@ -169,7 +169,9 @@ function shortcutHint(): string {
                             ></i>
                           }
                           <span class="tb-search__option-text">
-                            <span class="tb-search__option-title">{{ item.entry.title }}</span>
+                            <!-- a space between the parts would split the name of the option: no line breaks inside -->
+                            <!-- prettier-ignore -->
+                            <span class="tb-search__option-title">@for (part of parts(item.entry.title); track $index) {@if (part.match) {<mark class="tb-search__mark">{{ part.text }}</mark>} @else {{{ part.text }}}}</span>
                             @if (item.entry.subtitle; as subtitle) {
                               <span class="tb-search__option-subtitle">{{ subtitle }}</span>
                             }
@@ -286,6 +288,10 @@ export class GlobalSearchView {
   /** Ctrl K: the focus into the bar (or the full-screen view on compact — the shell opens it). */
   focus(): void {
     this.field()?.nativeElement.focus();
+  }
+
+  protected parts(title: string) {
+    return highlight(title, this.search.query());
   }
 
   protected optionId(index: number): string {

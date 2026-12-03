@@ -133,7 +133,7 @@ Paths are under `frontend/src/app/`. Measured live at 1440×900 and 375×812.
 - [x] **487.3** *simple* — «По неделям» of billing draws future weeks as 0 ₽
   (`features/billing/teacher/billing-overview-page.ts`): show only weeks up to today in the
   current month.
-- [ ] **487.4** *simple* — Global search (`core/search/global-search-view.ts`): highlight the
+- [x] **487.4** *simple* — Global search (`core/search/global-search-view.ts`): highlight the
   match, no e-mail as the student's supporting text (class / group instead), a taller result panel
   before it scrolls.
 - [ ] **487.5** *complex* — One date style: «30.11.2026 14:36», «сдано сегодня, 14:36», «пн,

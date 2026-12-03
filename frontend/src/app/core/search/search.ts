@@ -61,6 +61,35 @@ export function normalize(text: string): string {
   return text.toLowerCase().replaceAll('ё', 'е').trim();
 }
 
+/** A piece of a title: `match` — the part the query found. */
+export interface TitlePart {
+  readonly text: string;
+  readonly match: boolean;
+}
+
+/** The title cut into plain and matched parts (every token of the query, case and «ё» ignored). */
+export function highlight(title: string, query: string): readonly TitlePart[] {
+  const text = normalize(title);
+  // shortcut: a character whose lower case differs in length (rare) shifts the offsets, so no highlight
+  const tokens = text.length === title.length ? normalize(query).split(/\s+/).filter(Boolean) : [];
+  const marked = new Array<boolean>(title.length).fill(false);
+  for (const token of tokens) {
+    for (let at = text.indexOf(token); at >= 0; at = text.indexOf(token, at + token.length)) {
+      marked.fill(true, at, at + token.length);
+    }
+  }
+  const parts: { text: string; match: boolean }[] = [];
+  title.split('').forEach((char, i) => {
+    const last = parts.at(-1);
+    if (last && last.match === marked[i]) {
+      last.text += char;
+    } else {
+      parts.push({ text: char, match: marked[i] === true });
+    }
+  });
+  return parts;
+}
+
 /** 0 — the title starts with the token, 1 — a word of it does, 2 — it contains it, 3 — another field has it. */
 function rank(entry: SearchEntry, token: string): number | null {
   const title = normalize(entry.title);
