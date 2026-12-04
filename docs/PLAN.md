@@ -41,7 +41,7 @@ check it, finish it.
   (`settings/settings-page.ts`, sticky `.tb-settings__nav`).
 - [x] **488.3** *simple* — Today, «Отметить занятия»: a single button («Отметить») stays beside
   the text in a narrow card, not under it (`home/todo-queue.ts`, `tb-list__trail--inline`).
-- [ ] **488.4** *simple* — Student schedule: no gap between the mini calendar and the tabs
+- [x] **488.4** *simple* — Student schedule: no gap between the mini calendar and the tabs
   «Предстоящие | История» (`schedule/student/my-schedule-page.ts`); give it the section gap.
 - [ ] **488.5** *complex* — Compact full-screen dialog (`tb-d--full`) enters from the bottom edge
   and leaves down (M3 enter/exit beyond screen bounds: emphasized decelerate 400 ms in, emphasized

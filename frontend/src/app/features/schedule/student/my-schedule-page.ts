@@ -437,6 +437,10 @@ export function nextMonday(date: Date): Date {
       margin-block-end: var(--tb-space-4);
     }
 
+    tb-mini-month + .tb-my-schedule-tabs {
+      margin-block-start: var(--tb-gap-section);
+    }
+
     tb-filter-chips {
       margin-block-end: var(--tb-space-4);
     }
