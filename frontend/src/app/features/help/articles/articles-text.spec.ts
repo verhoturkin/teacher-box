@@ -1523,6 +1523,31 @@ const ONE_DATE_STYLE: Readonly<Record<string, readonly (readonly [string, string
   ],
 };
 
+/** The AI «Черновик» of «Что прошли» is gone from the lesson card (488.1): [topic, baseline, now]. */
+const NO_SUMMARY_DRAFT: Readonly<Record<string, readonly (readonly [string, string, string])[]>> = {
+  'teacher.ru': [
+    [
+      'schedule',
+      'Если включён ИИ-помощник, «Черновик» составит «Что прошли» по теме, заданиям, привязанным к уроку, и вашим словам — это черновик, правьте его. ',
+      '',
+    ],
+    ['ai', ', в итогах занятия — рядом с «Составить»', ''],
+  ],
+  'teacher.en': [
+    [
+      'schedule',
+      'If AI is enabled, “Generate draft” uses the lesson topic, the assignments linked to the lesson and your notes to suggest a summary. Review it before you leave it. ',
+      '',
+    ],
+    [
+      'schedule',
+      'For these lessons there is no “Generate draft”, and the bot asks',
+      'The bot asks',
+    ],
+    ['ai', ', and next to “Generate draft” in a lesson summary', ''],
+  ],
+};
+
 const EDITIONS: readonly (readonly [string, Texts])[] = [
   ['teacher.ru', TEACHER_RU],
   ['teacher.en', TEACHER_EN],
@@ -1642,6 +1667,7 @@ describe('help articles after the split into one file per topic', () => {
       ...(OWN_ACCOUNT[name] ?? []),
       ...(NO_IMPORT[name] ?? []),
       ...(ONE_DATE_STYLE[name] ?? []),
+      ...(NO_SUMMARY_DRAFT[name] ?? []),
     ]) {
       // several reviews of one topic apply in turn
       const reviewed = expected[topic];

@@ -32,7 +32,7 @@ A head start for 488.1–488.3 and 488.5 is in `git stash` «488 head start…»
 `fix/ui-audit-bugs`): take the part of your substep with `git checkout stash@{0} -- <files>`,
 check it, finish it.
 
-- [ ] **488.1** *simple* — Lesson card: the «Видеовстреча» button and the «Итог» toggle differ in
+- [x] **488.1** *simple* — Lesson card: the «Видеовстреча» button and the «Итог» toggle differ in
   height — make them equal (`schedule/ui/lesson-card.ts`, `meetings/ui/join-lesson-button.ts`,
   `togglebutton` in `core/theme/teacher-box-preset.ts`); drop the AI «Черновик» of «Что прошли»
   (`schedule/teacher/lesson-summary-section.ts`, `AiApi.lessonSummary`, its i18n keys). The

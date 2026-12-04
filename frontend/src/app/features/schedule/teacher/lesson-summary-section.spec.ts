@@ -1,23 +1,16 @@
 import { HttpTestingController } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Snackbar } from '@core/snackbar/snackbar';
-import { bodyText, buttonByText, requireElement, typeInto } from '@testing/dom';
-import { AiProvider } from '@features/ai/parts';
-import { aiModel, aiProvider, answerModels } from '@testing/ai-fixtures';
-import { assignmentSummary } from '@testing/homework-fixtures';
+import { bodyText, requireElement, typeInto } from '@testing/dom';
 import { scheduledLesson } from '@testing/schedule-fixtures';
 import { testProviders } from '@testing/setup';
 import { ScheduledLesson } from '../data-access/schedule.models';
 import { LessonSummarySection } from './lesson-summary-section';
 
-const STATUS = '/api/teacher/ai/status';
-const DRAFT = '/api/teacher/ai/lesson-summary';
-const ASSIGNMENTS = '/api/teacher/homework/assignments';
 const SUMMARY = '/api/teacher/schedule/lessons/l-1/summary';
 
 describe('LessonSummarySection', () => {
   let fixture: ComponentFixture<LessonSummarySection>;
-  let ai: boolean;
   let backend: HttpTestingController;
   let saved: ScheduledLesson[];
   let failure: ReturnType<typeof vi.spyOn>;
@@ -26,7 +19,6 @@ describe('LessonSummarySection', () => {
     TestBed.configureTestingModule({ imports: [LessonSummarySection], providers: testProviders() });
     backend = TestBed.inject(HttpTestingController);
     failure = vi.spyOn(TestBed.inject(Snackbar), 'error');
-    ai = false;
   });
 
   afterEach(() => {
@@ -41,8 +33,6 @@ describe('LessonSummarySection', () => {
     fixture.componentInstance.saved.subscribe((result) => saved.push(result));
     fixture.componentRef.setInput('lesson', lesson);
     await fixture.whenStable();
-    backend.expectOne(STATUS).flush({ enabled: ai });
-    await fixture.whenStable();
   }
 
   function field(selector: string): HTMLTextAreaElement {
@@ -51,11 +41,6 @@ describe('LessonSummarySection', () => {
 
   async function type(selector: string, value: string): Promise<void> {
     typeInto(field(selector), value);
-    await fixture.whenStable();
-  }
-
-  async function press(label: string): Promise<void> {
-    buttonByText(document.body, label).click();
     await fixture.whenStable();
   }
 
@@ -187,136 +172,6 @@ describe('LessonSummarySection', () => {
       await mode('По плану');
       expect(document.body.querySelector('#lesson-summary-text')).toBeNull();
       expect(backend.expectOne(SUMMARY).request.body).toEqual({ summary: null });
-    });
-  });
-
-  describe('AI draft', () => {
-    const draftButton = (): HTMLButtonElement => buttonByText(document.body, 'Черновик');
-
-    /** Opens the draft part; its model picker reads the connections. */
-    async function openDraft(providers?: readonly AiProvider[]): Promise<void> {
-      draftButton().click();
-      await fixture.whenStable();
-      answerModels(backend, providers);
-      await fixture.whenStable();
-    }
-
-    it('is not offered while the AI feature is off', async () => {
-      await open(scheduledLesson());
-
-      expect(bodyText()).not.toContain('Черновик');
-    });
-
-    describe('with the AI feature on', () => {
-      beforeEach(() => {
-        ai = true;
-      });
-
-      it('drafts from the topic, the words and the linked assignments into the empty field', async () => {
-        await open(scheduledLesson({ topic: 'Past Simple', assignmentIds: ['a-2', 'a-1', 'a-9'] }));
-        await openDraft();
-        await type('#lesson-summary-words', 'ошибки в глаголах');
-
-        await press('Составить');
-        backend
-          .expectOne(ASSIGNMENTS)
-          .flush([
-            assignmentSummary({ id: 'a-1', title: 'Глаголы' }),
-            assignmentSummary({ id: 'a-2', title: 'Слова' }),
-            assignmentSummary({ id: 'a-3', title: 'Чужое' }),
-          ]);
-        await fixture.whenStable();
-        const request = backend.expectOne(DRAFT);
-        expect(request.request.body).toEqual({
-          topic: 'Past Simple',
-          words: 'ошибки в глаголах',
-          assignmentTitles: ['Слова', 'Глаголы'],
-        });
-        request.flush({ summary: 'Разобрали **Past Simple**' });
-        await fixture.whenStable();
-
-        expect(field('#lesson-summary-text').value).toBe('Разобрали **Past Simple**');
-        expect(buttonByText(document.body, 'Ещё раз')).toBeTruthy();
-      });
-
-      it('goes after the text already written and reads the assignments once', async () => {
-        await open(scheduledLesson({ topic: 'Тема', summary: 'Было', assignmentIds: ['a-1'] }));
-        await openDraft();
-
-        for (const answer of ['Первый', 'Второй']) {
-          await press(answer === 'Первый' ? 'Составить' : 'Ещё раз');
-          if (answer === 'Первый') {
-            backend.expectOne(ASSIGNMENTS).flush([assignmentSummary()]);
-            await fixture.whenStable();
-          }
-          backend.expectOne(DRAFT).flush({ summary: answer });
-          await fixture.whenStable();
-        }
-
-        expect(field('#lesson-summary-text').value).toBe('Было\n\nПервый\n\nВторой');
-      });
-
-      it('asks for a topic or a few words first', async () => {
-        await open(scheduledLesson({ topic: null }));
-        await openDraft();
-
-        expect(bodyText()).toContain('Укажите тему урока');
-        expect(buttonByText(document.body, 'Составить').disabled).toBe(true);
-        await type('#lesson-summary-words', 'повторили времена');
-        expect(buttonByText(document.body, 'Составить').disabled).toBe(false);
-      });
-
-      it('tells a failed draft next to the field and leaves the text alone', async () => {
-        await open(scheduledLesson({ topic: 'Тема', assignmentIds: ['a-1'] }));
-        await openDraft();
-
-        await press('Составить');
-        backend.expectOne(ASSIGNMENTS).error(new ProgressEvent('offline'));
-        await fixture.whenStable();
-        backend.expectOne(DRAFT).flush({}, { status: 502, statusText: 'Bad Gateway' });
-        await fixture.whenStable();
-
-        expect(bodyText()).toContain('Не удалось составить черновик');
-        expect(field('#lesson-summary-text').value).toBe('');
-      });
-
-      it('with a plan «Не всё по плану» has no AI draft', async () => {
-        await open(scheduledLesson({ topic: 'Past Simple', planId: 'p-1' }));
-        await mode('Не всё по плану');
-
-        expect(bodyText()).not.toContain('Черновик');
-        expect(field('#lesson-summary-text')).toBeTruthy();
-      });
-
-      it('writes with the model picked beside «Составить», and with the default one once it is gone', async () => {
-        localStorage.setItem('tb.ai.model', 'm-2');
-        await open(scheduledLesson({ topic: 'Тема' }));
-        await openDraft([
-          aiProvider({
-            models: [aiModel(), aiModel({ id: 'm-2', label: 'Claude Sonnet 5', default: false })],
-          }),
-        ]);
-        expect(
-          requireElement(document.body, '.tb-model-pick', HTMLButtonElement).textContent,
-        ).toContain('Claude Sonnet 5');
-
-        await press('Составить');
-        await fixture.whenStable();
-        backend
-          .expectOne(DRAFT)
-          .flush(
-            { status: 409, code: 'ai.model.unknown', defaultModelId: 'm-1' },
-            { status: 409, statusText: 'Conflict' },
-          );
-        await fixture.whenStable();
-        expect(localStorage.getItem('tb.ai.model')).toBeNull();
-        answerModels(backend, [aiProvider()]);
-        const retry = backend.expectOne(DRAFT);
-        expect(retry.request.body).not.toHaveProperty('modelId', 'm-2');
-        retry.flush({ summary: 'Готово' });
-        await fixture.whenStable();
-        expect(field('#lesson-summary-text').value).toBe('Готово');
-      });
     });
   });
 });

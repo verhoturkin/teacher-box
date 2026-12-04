@@ -12,4 +12,4 @@ export { PeriodSummaryPanel } from './period-summary-panel';
 export { AiContextChips, StudentContext } from './student-context';
 export type { AppliedPlan } from './lesson-plan-ai-panel';
 export type { AppliedDraft, AppliedQuestions } from './homework-ai-panel';
-export type { AiProvider, AiStatus, LessonFacts, SourceOption } from './data-access/ai.models';
+export type { AiStatus, LessonFacts, SourceOption } from './data-access/ai.models';

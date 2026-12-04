@@ -124,7 +124,8 @@ No draft is saved by `ai`; the editor shows it.
   Markdown «Что прошли» from the topic, the lesson's assignment titles and the teacher's words
   (between `<words>` tags); the topic or the words must be non-blank. With `planTitle`,
   `lesson-summary-plan.v1` asks only for what went differently, and an empty `summary` means all by
-  the plan (no 422).
+  the plan (no 422). Only the Telegram/VK/MAX bot uses it (the portal's lesson card has no draft
+  since 488.1).
 - **Lesson plan** (`POST lesson-plan` `{prompt ≤ 4000, courseName ≤ 100?, lesson? {topic ≤ 500?,
   previousSummary ≤ 4000?}, sources?, context?}`, JSON or multipart; prompts
   `lesson-plan.system.v1`, `.user.v1`, the lesson through `lesson-context.v2` between `<lesson>`

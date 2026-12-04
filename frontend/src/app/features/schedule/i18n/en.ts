@@ -240,19 +240,12 @@ export const en: Translation<typeof ru> = {
     coveredPlaceholder: 'For example: went through fractions, problems 1–4.',
     savedAt: (time: string) => `saved · ${time}`,
     failed: 'Could not save the summary',
-    draft: 'Draft',
-    draftRun: 'Generate draft',
-    draftAgain: 'Regenerate',
-    draftWords: 'Your notes',
-    draftPlaceholder: 'e.g. Practised fractions; need more work on reducing them.',
-    draftNeedsInput: 'Add a lesson topic or a few notes first.',
-    draftFailed: 'Could not draft the summary',
     byPlan: 'As planned',
     offPlanOpen: 'With changes',
     offPlan: 'Changes to the plan',
     offPlanHint:
       'Students will see “Covered as planned” and these changes. Leave blank if nothing changed.',
-    draftPlanPlaceholder:
+    offPlanPlaceholder:
       'What was different? e.g. Ran out of time for exercise 5; added error correction.',
   },
   details: {

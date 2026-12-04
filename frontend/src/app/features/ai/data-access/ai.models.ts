@@ -124,22 +124,6 @@ export interface ReviewBrief {
   readonly modelId?: string;
 }
 
-/** What the teacher knows about a lesson; at least one of `topic` and `words` is filled. */
-export interface LessonSummaryBrief {
-  readonly topic: string | null;
-  readonly words: string | null;
-  /** The lesson's plan: the draft holds only the deviations from it, an empty one — all by the plan (466.3). */
-  readonly planTitle?: string | null;
-  /** Titles of the assignments given at the lesson. */
-  readonly assignmentTitles: readonly string[];
-  /** A configured model (ADR-0057); absent — the default one. */
-  readonly modelId?: string;
-}
-
-export interface LessonSummaryDraft {
-  readonly summary: string;
-}
-
 export interface ReviewDraft {
   readonly comment: string;
   readonly grade: string | null;
