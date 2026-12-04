@@ -561,7 +561,8 @@ Gallery: `/gallery/frame`.
   it 8 px on one side only); a lesson card of the calendar has 8 px at the sides, 4 px above and below
   and 4 px of air to its column.
 - **Hero** `tb-hero` — the filled primary-container card of the nearest lesson, the portal's one
-  hero moment; it carries only on-primary-container (links underlined). Layout:
+  hero moment, one for both home pages (488.7: global classes `tb-hero__*` in `styles/_home.scss`,
+  each page its own content); it carries only on-primary-container (links underlined). Layout:
   [`screens.md`](screens.md#nearest-lesson-hero).
 - **Answer panel** (student task): an outlined container (corner 16, outline-variant, `--tb-card`),
   «Мой ответ» title, a text field, the attachment rows, assist chips «Фото тетради» / «Файл» and the

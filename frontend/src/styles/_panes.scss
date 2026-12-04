@@ -143,11 +143,12 @@ textarea.p-textarea::-webkit-resizer {
 
 /*
  * No wrapping card inside a pane (redesign sketches, ADR-0048): the title of a section stands right on the
- * pane's surface (Title Medium emphasized) and tonal rows or blocks lie under it. The filled hero card of the
- * Today page (`tb-hero`) is the one container left. A list on the pane keeps the 16 px outer corner of the M3
- * list (M3: the corner of a group on the page); ours: a 12 px gap between the title and its content.
+ * pane's surface (Title Medium emphasized) and tonal rows or blocks lie under it. The filled lesson hero of
+ * the home pages (`tb-hero`, no p-card) is the one container left. A list on the pane keeps the 16 px
+ * outer corner of the M3 list (M3: the corner of a group on the page); ours: a 12 px gap between the
+ * title and its content.
  */
-tb-pane .p-card:not(.tb-hero, .tb-section-card),
+tb-pane .p-card:not(.tb-section-card),
 .tb-notifications-pane .p-card,
 .tb-side-sheet .p-card {
   background: transparent;

@@ -67,7 +67,15 @@ describe('NextLessonWidget', () => {
       }),
     );
     const text = readableText(hostElement(fixture));
-    expect(text).toContain('Сегодня 18:00 60 мин Занятие Дроби Занятий на неделе: 2');
+    expect(text).toContain('Сегодня 18:00 60 мин Занятие Дроби до 19:00 Занятий на неделе: 2');
+    // the teacher's hero: its name, the buttons as one group at the end of the action row
+    expect(hostElement(fixture).querySelector('.tb-hero .tb-hero__name')?.textContent).toBe(
+      'Занятие',
+    );
+    expect(
+      hostElement(fixture).querySelector('.tb-hero__actions tb-lesson-actions.tb-hero__end')
+        ?.classList,
+    ).toContain('tb-lesson-actions--hero');
     // the title is for screen readers only, as on the teacher's card
     expect(hostElement(fixture).querySelector('h2.tb-sr-only')?.textContent).toBe(
       'Ближайшее занятие',

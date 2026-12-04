@@ -18,7 +18,8 @@ import { T } from '../i18n/texts';
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '[class.tb-lesson-actions--stacked]': 'stacked()',
-    '[style.display]': "stacked() ? 'flex' : 'contents'",
+    '[class.tb-lesson-actions--hero]': 'hero() && !stacked()',
+    '[style.display]': "stacked() || hero() ? 'flex' : 'contents'",
   },
   template: `
     @if (joinUrl(); as url) {
@@ -68,7 +69,10 @@ export class LessonActions {
    * filled button only in the hero of the home page and in the bottom sheet (ADR-0026).
    */
   readonly inRow = input(false);
-  /** The nearest lesson on the home page: «Войти в урок» is the medium button (ADR-0045). */
+  /**
+   * The nearest lesson on the home page: «Войти в урок» is the medium button (ADR-0045); not stacked,
+   * the buttons are one group of the hero's action row with the meeting last (M3: the trailing edge).
+   */
   readonly hero = input(false);
   readonly rescheduleIcon = input<string | undefined>(undefined);
   readonly ask = output<ChangeKind>();

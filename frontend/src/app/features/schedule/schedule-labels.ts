@@ -71,9 +71,14 @@ export function formatLessonStart(iso: string): string {
   return dayTime(iso);
 }
 
+/** «19:00»: the clock time of a moment. */
+export function formatClockTime(iso: string): string {
+  return TIME.format(new Date(iso));
+}
+
 /** «чт, 1 окт., 18:00–19:00». */
 export function formatLessonTime(startsAt: string, endsAt: string): string {
-  return `${formatLessonStart(startsAt)}–${TIME.format(new Date(endsAt))}`;
+  return `${formatLessonStart(startsAt)}–${formatClockTime(endsAt)}`;
 }
 
 /** «Пн, Чт в 18:00» for a series (`HH:mm:ss` local time of the instance). */

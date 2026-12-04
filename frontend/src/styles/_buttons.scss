@@ -207,6 +207,18 @@
  * other; stacked (a phone) the meeting takes the whole width and the requests are a filling
  * standard button group under it.
  */
+/* in the action row of the home hero: the requests, then the meeting at the trailing edge; they wrap */
+.tb-lesson-actions--hero {
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--tb-space-3);
+
+  > tb-join-lesson-button {
+    order: 1;
+  }
+}
+
 .tb-lesson-actions--stacked {
   flex-direction: column;
   gap: var(--tb-space-2);

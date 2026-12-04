@@ -55,7 +55,8 @@ since 0.57.0 — the lesson is shown once.
   line follows the board chip on its own row, apart from the join button; wider it ends the board's
   row. A Telemost or other external link, calls off or the media server down — no line.
 - **The hero** (from large, board D; 457.1 variant C, an **M3** card: content, then actions): one
-  primary-container card (28 dp, *ours*: the sketch) in three blocks.
+  primary-container card (`tb-hero`, 28 dp, *ours*: the sketch) in three blocks, shared with the
+  student's [hero](#nearest-lesson-hero).
   - Content: the time tile (`schedule/ui/lesson-time-tile.ts`: the day or «Идёт сейчас», the
     start, the countdown or «ещё 25 мин»), the 64 dp avatar, the name in Headline Medium
     emphasized with «Название · тема» and «до 15:00» (Body Medium) under it.
@@ -75,22 +76,25 @@ since 0.57.0 — the lesson is shown once.
 
 ## Nearest lesson hero
 
-`schedule/home/next-lesson-widget.ts` (the student's home): a lesson in `tb-hero`
-([design-system §7](../design-system.md)).
+`schedule/home/next-lesson-widget.ts` (the student's home, the parent's too): the nearest lesson in
+**the teacher's hero** (488.7) — the same `tb-hero` card, blocks, type, spacing and colours
+(`styles/_home.scss`, [design-system §7](../design-system.md)), the student's own content:
 
-- The time tile (`schedule/ui/lesson-time-tile.ts`) uses a display style — *ours*: the portal's one
-  hero moment; one line, the tile grows on a narrow card. It counts down within the hour and shows
-  the time left while the lesson runs (`lesson-clock.ts`).
+- Content: the time tile (`schedule/ui/lesson-time-tile.ts`: the day or «Идёт сейчас», the start,
+  the countdown or the time left — `lesson-clock.ts`), no avatar; the lesson title (title, group
+  name or «Занятие») in Headline Medium emphasized, the topic, «до 19:00», a sent request
+  («Перенос: запрос отправлен…») and «Занятий на неделе: N» (Body Medium) under it.
 - While the lesson runs, the wavy bar of the elapsed time (`tb-wavy-progress`, «Прошло 5 из 60
-  мин») spans the bottom of the card, as on the teacher's hero (457.1).
-- The lesson title (group name, title or «Занятие») is Headline Small emphasized
-  (`.tb-lesson-event__name`) — the teacher's hero name is Headline Medium emphasized; the student's
-  card is narrower (457.5).
-- One join button (`tb-join-lesson-button [medium]`), full width under the tile on a narrow card
-  (`tb-join-wide`). The student's requests sit under it and hide while the lesson runs.
-- While the lesson runs in the portal's room, `tb-teacher-waiting` (`@features/meetings/parts`,
-  450.1) asks `GET /api/me/meetings/calls` now and every 10 s and, while the teacher is in the room
-  of the lesson (the student's own or the group's), shows `video_call` and «Учитель ждёт в звонке»
-  under the boards.
+  мин»).
+- The action row: the boards as chips and, while the lesson runs in the portal's room,
+  `tb-teacher-waiting` (`@features/meetings/parts`, 450.1: `GET /api/me/meetings/calls` now and
+  every 10 s; «Учитель ждёт в звонке» with `video_call` while the teacher is in the room of the
+  lesson) at the start; at the end `tb-lesson-actions [hero]` — «Перенести» and «Отменить» («Не
+  приду» in a group; hidden while the lesson runs or a request waits), then the medium «Войти в
+  урок» last (**M3**: the trailing edge). The row wraps; the buttons stay at the end.
+- A phone-wide hero (≤ 30rem, container query): 12 dp after a narrower tile and 16 dp at the sides
+  (*ours*).
+- No lesson: the same card with «Ближайших занятий нет» and the week's count.
+- The parent's hero has no lesson link, boards or presence, but keeps the requests.
 - No visible title (a screen-reader `h2`) and no schedule link. When the lesson ends the widget asks
   the home page to reload.

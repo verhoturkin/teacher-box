@@ -167,8 +167,8 @@
 }
 
 /*
- * «Начать урок» across the width of a narrow container (the home hero on a phone): a link or a button
- * stretches; of a split button the main part takes the width, the arrow keeps its own.
+ * «Начать урок» across the width of a narrow container (the expanded row of Today on a phone): a link or
+ * a button stretches; of a split button the main part takes the width, the arrow keeps its own.
  */
 @container (max-width: 30rem) {
   tb-join-lesson-button.tb-join-wide {
@@ -191,10 +191,10 @@
 }
 
 /*
- * The main card of a page (the nearest lesson; on the teacher's Today the expanded lesson row): the primary
- * container (M3 filled card)
+ * The main card of a page (the lesson hero of both home pages; on the teacher's Today below large the
+ * expanded lesson row): the primary container (M3 filled card)
  */
-.p-card.tb-hero,
+.tb-hero,
 .tb-today-lesson--next {
   background: var(--p-md-primary-container);
   color: var(--p-md-on-primary-container);
@@ -220,6 +220,123 @@
   tb-wavy-progress {
     --tb-wavy-active: var(--p-md-on-primary-container);
     --tb-wavy-track: color-mix(in srgb, var(--p-md-on-primary-container) 38%, transparent);
+  }
+}
+
+/*
+ * The lesson hero of both home pages (board D; 457.1 variant C, an M3 card: content, then actions; 488.7:
+ * the student's the same): the content — the time tile, the avatar (the teacher's only) and the text
+ * (headline, subhead, the lines under it) — then the wavy bar of the elapsed time, then the action row:
+ * the boards and the presence at the start, the buttons at the end (the primary one last, M3: the
+ * trailing edge). The row wraps, so a narrow hero moves the buttons down, still at the end. 28 dp corners
+ * (the sketch); 20 dp between the content's parts, 16 dp between the blocks, 12 dp in the action row
+ * (ours; the row as a button group's spacing)
+ */
+.tb-hero {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  grid-template-areas:
+    'tile avatar who'
+    'bar bar bar'
+    'actions actions actions';
+  gap: 0 var(--tb-space-5);
+  align-items: center;
+  margin: 0;
+  padding: var(--tb-space-5) var(--tb-space-6) var(--tb-space-4);
+  border-radius: var(--tb-shape-xl);
+  overflow-wrap: anywhere;
+
+  /* no avatar (the student's): the text follows the tile */
+  &:not(:has(> .tb-hero__avatar)) {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      'tile who'
+      'bar bar'
+      'actions actions';
+  }
+}
+
+/* no lesson (the student's «Ближайших занятий нет»): the message, not the grid */
+.tb-hero--empty {
+  display: block;
+}
+
+.tb-hero__tile {
+  grid-area: tile;
+}
+
+.tb-hero__avatar {
+  grid-area: avatar;
+}
+
+.tb-hero__avatar:not([data-tb-label]) {
+  background: var(--p-md-surface);
+}
+
+.tb-hero__who {
+  grid-area: who;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--tb-space-1);
+  min-width: 0;
+  font: var(--tb-type-body-l);
+  letter-spacing: var(--tb-tracking-body-l);
+}
+
+/* the one name of the page in an emphasized headline (M3E: emphasized marks the hero) */
+.tb-hero__name {
+  font: var(--tb-type-headline-m-emphasized);
+  letter-spacing: var(--tb-tracking-headline-m-emphasized);
+}
+
+/* «до 15:00» and the other lines under the subhead */
+.tb-hero__line {
+  font: var(--tb-type-body-m);
+  letter-spacing: var(--tb-tracking-body-m);
+}
+
+/* the blocks' 16 dp as their own top margin: a missing bar (before the start) leaves no gap */
+.tb-hero__progress {
+  grid-area: bar;
+  margin-block-start: var(--tb-space-4);
+}
+
+.tb-hero__actions {
+  grid-area: actions;
+  margin-block-start: var(--tb-space-4);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tb-space-3);
+  min-width: 0;
+
+  /* nothing to show (no board, no link): no empty row */
+  &:not(:has(> :not(:empty))) {
+    display: none;
+  }
+
+  > :is(tb-board-links, tb-my-board-links):empty {
+    display: none;
+  }
+}
+
+/* the buttons at the end of the action row */
+.tb-hero__end {
+  margin-inline-start: auto;
+}
+
+/* a phone-wide hero (the student's on a phone): 12 dp after a narrower tile, 16 dp sides (ours) */
+@container (max-width: 30rem) {
+  .tb-hero {
+    column-gap: var(--tb-space-3);
+    padding-inline: var(--tb-space-4);
+  }
+
+  /* over the tile's own :host width */
+  .tb-hero > .tb-hero__tile {
+    min-width: 6.5rem;
+    padding-inline: var(--tb-space-2);
   }
 }
 

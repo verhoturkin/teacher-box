@@ -68,6 +68,7 @@ export const ru = {
     requestSent: (kind: string) => `${kind}: запрос отправлен, ждём ответа учителя.`,
     nothing: 'Ближайших занятий нет',
     elapsed: (done: number, total: number) => `Прошло ${String(done)} из ${String(total)} мин`,
+    until: (time: string) => `до ${time}`,
     week: (count: number) => `Занятий на неделе: ${String(count)}`,
     sent: 'Учитель получит ваш запрос',
   },
