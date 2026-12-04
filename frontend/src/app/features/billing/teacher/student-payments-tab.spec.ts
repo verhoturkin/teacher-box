@@ -6,7 +6,6 @@ import { ledger, lesson, payment } from '@testing/billing-fixtures';
 import { hostElement, readableText, requireElement, settleFiles } from '@testing/dom';
 import { LedgerList } from '../ledger/ledger-list';
 import { StudentPaymentsTab } from './student-payments-tab';
-import { StudentPriceCard } from './student-price-card';
 import { testProviders } from '@testing/setup';
 
 describe('StudentPaymentsTab', () => {
@@ -51,27 +50,10 @@ describe('StudentPaymentsTab', () => {
     expect(host.querySelectorAll('.tb-list > li')).toHaveLength(2);
   });
 
-  it('shows the lesson price in a row whose edit button opens the editor, closed after saving', async () => {
-    expect(text()).toContain('Цена занятия · 1 500 ₽');
+  it('shows the lesson price without changing it: the price is changed on Профиль', () => {
+    expect(text()).toContain('Цена занятия 1 500 ₽');
     expect(host.querySelector('#lesson-price-input')).toBeNull();
-    const edit = (): HTMLButtonElement =>
-      requireElement(host, 'button[aria-label="Изменить цену занятия"]', HTMLButtonElement);
-    edit().click();
-    await fixture.whenStable();
-    backend.expectOne('/api/teacher/billing/students/s-1').flush(ledger());
-    await fixture.whenStable();
-    expect(host.querySelector('#lesson-price-input')).not.toBeNull();
-
-    fixture.debugElement
-      .query(By.directive(StudentPriceCard))
-      .injector.get(StudentPriceCard)
-      .priceSaved.emit();
-    await fixture.whenStable();
-    backend.expectOne('/api/teacher/billing/students/s-1').flush(ledger({ lessonPrice: 200_000 }));
-    await fixture.whenStable();
-
-    expect(host.querySelector('#lesson-price-input')).toBeNull();
-    expect(text()).toContain('Цена занятия · 2 000 ₽');
+    expect(host.querySelector('button[aria-label="Изменить цену занятия"]')).toBeNull();
   });
 
   it('cancels a lesson after confirmation, reloads and tells the card', async () => {

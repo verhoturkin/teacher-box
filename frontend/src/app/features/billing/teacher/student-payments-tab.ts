@@ -8,10 +8,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { Button } from 'primeng/button';
 import { Card } from 'primeng/card';
-import { SHARED_T } from '@shared/i18n/texts';
-import { StudentPriceCard } from './student-price-card';
 import { formatMoney } from '@shared/money/money';
 import { MoneyPipe } from '@shared/money/money.pipe';
 import { BillingApi } from '../data-access/billing-api';
@@ -28,13 +25,13 @@ import { Snackbar } from '@core/snackbar/snackbar';
 import { T } from '../i18n/texts';
 
 /**
- * The Оплаты tab of a student's card (redesign spec §8): the balance, the totals, the lesson price row with its
- * editor (488.12) and the history of lessons and payments with the teacher's corrections — cancelled charges,
+ * The Оплаты tab of a student's card (redesign spec §8): the balance, the totals, the lesson price (changed on
+ * Профиль) and the history of lessons and payments with the teacher's corrections — cancelled charges,
  * voided payments, receipts. A payment is recorded from the card's «Оплата».
  */
 @Component({
   selector: 'tb-student-payments-tab',
-  imports: [Button, Card, StudentPriceCard, MoneyPipe, BalanceAmount, LedgerList, LoadStateView],
+  imports: [Card, MoneyPipe, BalanceAmount, LedgerList, LoadStateView],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
     :host {
@@ -43,9 +40,9 @@ import { T } from '../i18n/texts';
     }
     .tb-student-figures {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: var(--tb-space-3);
-      margin: 0 0 var(--tb-space-4);
+      margin: 0 0 var(--tb-space-6);
       > div {
         display: flex;
         flex-direction: column;
@@ -59,18 +56,6 @@ import { T } from '../i18n/texts';
         margin: 0;
         overflow-wrap: anywhere;
       }
-    }
-    .tb-price-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--tb-space-3);
-      margin: 0 0 var(--tb-space-6);
-      padding-inline-start: var(--tb-space-4);
-    }
-    .tb-price-editor {
-      display: block;
-      margin: 0 0 var(--tb-space-6);
     }
     @container (width < 40rem) {
       .tb-student-figures {
@@ -97,28 +82,11 @@ import { T } from '../i18n/texts';
           <dt class="tb-figure__label">{{ t.paid }}</dt>
           <dd class="tb-figure__value">{{ ledger.paid | money: ledger.currency }}</dd>
         </div>
+        <div>
+          <dt class="tb-figure__label">{{ t.lessonPrice }}</dt>
+          <dd class="tb-figure__value">{{ ledger.lessonPrice | money: ledger.currency }}</dd>
+        </div>
       </dl>
-
-      <div class="tb-price-row">
-        <span class="tb-price-row__text">
-          {{ t.lessonPrice }} · {{ ledger.lessonPrice | money: ledger.currency }}
-        </span>
-        <p-button
-          [icon]="editingPrice() ? 'tb-i tb-i-close' : 'tb-i tb-i-edit'"
-          [text]="true"
-          [rounded]="true"
-          severity="secondary"
-          [ariaLabel]="editingPrice() ? t.closePrice : t.editPrice"
-          (onClick)="editingPrice.set(!editingPrice())"
-        />
-      </div>
-      @if (editingPrice()) {
-        <tb-student-price-card
-          class="tb-price-editor"
-          [studentId]="studentId()"
-          (priceSaved)="priceSaved()"
-        />
-      }
 
       <p-card [header]="t.history">
         <tb-ledger-list
@@ -136,9 +104,6 @@ import { T } from '../i18n/texts';
 })
 export class StudentPaymentsTab {
   protected readonly t = T.studentLedger;
-  protected readonly c = SHARED_T.common;
-  /** The price editor (`tb-student-price-card`) is open under the row. */
-  protected readonly editingPrice = signal(false);
   private readonly api = inject(BillingApi);
   private readonly confirm = inject(Confirm);
   private readonly snackbar = inject(Snackbar);
@@ -240,11 +205,6 @@ export class StudentPaymentsTab {
         this.corrected();
       });
     }
-  }
-
-  protected priceSaved(): void {
-    this.editingPrice.set(false);
-    this.reload();
   }
 
   /** A charge cancelled or a payment voided: the balance changed. */

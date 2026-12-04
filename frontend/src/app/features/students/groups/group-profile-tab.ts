@@ -56,7 +56,7 @@ function trimmed(value: DetailsValue): {
 /**
  * The Профиль tab of a group's card (redesign spec §8, 488.11a), as a student's: settings-style section cards in
  * one grid — the form «Группа» (the name) and «Занятия» (the default topic, the course of ADR-0071, the colour),
- * then what applies at once: the lesson price of each member (the group card has no Оплаты) and the video meeting. The form is
+ * then what applies at once: the lesson price of each member (until 488.12) and the video meeting. The form is
  * saved by «Отмена» · «Сохранить» at the end of the card's tab row (`CardSave`) while it differs from the saved
  * group; «Сохранить» writes the group, then the course, each only if changed (a failed write keeps the form
  * with the error; a retry repeats only the rest). Leaving with changes asks «Отменить изменения?».

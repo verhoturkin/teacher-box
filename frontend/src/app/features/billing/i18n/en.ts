@@ -162,8 +162,6 @@ export const en: Translation<typeof ru> = {
     changed: 'Lesson price changed',
   },
   studentLedger: {
-    editPrice: 'Edit lesson price',
-    closePrice: 'Close the price editor',
     what: 'the payment history',
     balance: 'Balance',
     charged: 'Charged in total',

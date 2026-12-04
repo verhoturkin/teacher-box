@@ -19,7 +19,7 @@ MAX so you can receive reminders and student requests.
 AI provider: “Settings” → “AI”.
 4. **Schedule a lesson.** Choose “Create” → “Lesson”. Set “Repeat” to once or every one to four weeks.
 
-You already chose the default lesson price during setup. To give one student a different price, open their “Payments” tab.
+You already chose the default lesson price during setup. To give one student a different price, open their “Profile” tab.
 
 The “Getting started” checklist under the task cards on your home page tracks these steps and keeps completed ones ticked.
 

@@ -5,7 +5,6 @@ import {
   effect,
   inject,
   input,
-  output,
   signal,
   untracked,
 } from '@angular/core';
@@ -24,9 +23,9 @@ import { BillingApi } from '../data-access/billing-api';
 import { T } from '../i18n/texts';
 
 /**
- * The editor of a lesson price: a student's, opened from the row on the Оплаты tab (488.12), or a group's, on
- * the group's Профиль (the group card has no Оплаты): the field under its label, saved in place by the tonal
- * «Сохранить» under it; «Отмена» brings back the saved price.
+ * The lesson price of one student — or of one group — on the Профиль tab of the card (redesign spec §8), the
+ * one place it is changed: the field under its label across the card, saved in place by the tonal «Сохранить» under it;
+ * «Отмена» brings back the saved price.
  */
 @Component({
   selector: 'tb-student-price-card',
@@ -84,9 +83,6 @@ export class StudentPriceCard {
   readonly studentId = input<string | null>(null);
   /** The group whose price it is. */
   readonly groupId = input<string | null>(null);
-
-  /** The price was saved (the Оплаты row closes its editor and reads the figure again). */
-  readonly priceSaved = output();
 
   protected readonly state = new LoadState();
   /** The saved price, minor units; `null` until it is read (a new group may have none yet). */
@@ -150,7 +146,6 @@ export class StudentPriceCard {
         this.pending.set(false);
         this.show(saved);
         this.snackbar.success(this.t.changed);
-        this.priceSaved.emit();
       },
       error: () => {
         this.pending.set(false);

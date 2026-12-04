@@ -23,6 +23,7 @@ import { Card } from 'primeng/card';
 import { InputText } from 'primeng/inputtext';
 import { Message } from 'primeng/message';
 import { Textarea } from 'primeng/textarea';
+import { StudentPriceCard } from '@features/billing/parts';
 import { RoomOwnerRef, RoomPanel } from '@features/meetings/parts';
 import { StudentChannels } from '@features/notifications/parts';
 import { Course, CourseField, CoursesApi } from '@features/textbooks/parts';
@@ -100,6 +101,7 @@ function inputOf(value: ProfileValue): StudentProfileInput {
     LabelColorField,
     RoomPanel,
     StudentChannels,
+    StudentPriceCard,
     StudentGuardiansCard,
     CourseField,
   ],
@@ -187,6 +189,8 @@ function inputOf(value: ProfileValue): StudentProfileInput {
           ></textarea>
         </div>
       </p-card>
+
+      <tb-student-price-card [studentId]="row.id" />
 
       <p-card [header]="t.connection">
         <tb-student-channels [studentId]="row.id" />

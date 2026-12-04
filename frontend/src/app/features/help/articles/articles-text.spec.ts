@@ -1643,28 +1643,6 @@ const FRAME_TOOL: Readonly<Record<string, readonly (readonly [string, string, st
   ],
 };
 
-/** The lesson price is edited on the student's Оплаты, off Профиль (488.12): [topic, baseline, now]. */
-const PRICE_ON_PAYMENTS: Readonly<Record<string, readonly (readonly [string, string, string])[]>> =
-  {
-    'teacher.ru': [
-      [
-        'billing',
-        'цена занятия (её меняют на вкладке «Профиль»; прошлые занятия',
-        'строка «Цена занятия» с кнопкой-карандашом для её изменения (цена группы — на вкладке «Профиль» группы; прошлые занятия',
-      ],
-      ['students', 'цена занятия (своя «Сохранить»), **«Связь»**', '**«Связь»**'],
-    ],
-    'teacher.en': [
-      [
-        'billing',
-        'Change a student or group’s price on their Profile tab. Past lessons keep',
-        'Change a student’s price on the Payments tab of their card: the “Lesson price” row has a pencil button. A group’s price is on the group’s Profile tab. Past lessons keep',
-      ],
-      ['students', 'the lesson price (with its own Save button), “Contact”', '“Contact”'],
-      ['first-steps', 'open their “Profile” tab.', 'open their “Payments” tab.'],
-    ],
-  };
-
 const EDITIONS: readonly (readonly [string, Texts])[] = [
   ['teacher.ru', TEACHER_RU],
   ['teacher.en', TEACHER_EN],
@@ -1789,7 +1767,6 @@ describe('help articles after the split into one file per topic', () => {
       ...(MORE_COLOURS[name] ?? []),
       ...(NO_OVERVIEW[name] ?? []),
       ...(ONE_FORM[name] ?? []),
-      ...(PRICE_ON_PAYMENTS[name] ?? []),
     ]) {
       // several reviews of one topic apply in turn
       const reviewed = expected[topic];
