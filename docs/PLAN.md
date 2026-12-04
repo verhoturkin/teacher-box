@@ -39,7 +39,7 @@ check it, finish it.
   backend endpoint stays: `MarkLessonsChatAction` still drafts summaries.
 - [x] **488.2** *simple* — Settings: only the chosen category scrolls, the category list stays
   (`settings/settings-page.ts`, sticky `.tb-settings__nav`).
-- [ ] **488.3** *simple* — Today, «Отметить занятия»: a single button («Отметить») stays beside
+- [x] **488.3** *simple* — Today, «Отметить занятия»: a single button («Отметить») stays beside
   the text in a narrow card, not under it (`home/todo-queue.ts`, `tb-list__trail--inline`).
 - [ ] **488.4** *simple* — Student schedule: no gap between the mini calendar and the tabs
   «Предстоящие | История» (`schedule/student/my-schedule-page.ts`); give it the section gap.

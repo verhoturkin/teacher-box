@@ -141,7 +141,8 @@ interface QueueCard {
                   />
                 </span>
               } @else {
-                <span class="tb-list__trail">
+                <!-- one button stays beside the text even in a narrow card; the pair goes under it -->
+                <span class="tb-list__trail" [class.tb-list__trail--inline]="!row.lessonId">
                   @if (row.lessonId; as lessonId) {
                     <p-button
                       [label]="t.held"
