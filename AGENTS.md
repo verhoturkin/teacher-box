@@ -157,6 +157,13 @@ lines/statements/functions ≥ 90 %, branches ≥ 80 %. Never lower gates or lin
    — controller test with role checks first.
 3. Another module's data — add a facade method or subscribe to an event (§4.2).
 4. Release — skill `release`. Docs go with the code (§9).
+5. **One substep — one session.** A request of several items is first written to `docs/PLAN.md`
+   as substeps (asking the user about anything unclear), then done one substep per session, never
+   in the session that planned them. Sessions run one at a time, in plan order, on the shared
+   branch; each ends with its commit and a 1–2 line report (commit, checks run and not run,
+   blockers). Substeps of one stage follow each other without asking; after the last substep of a
+   stage, wait for the user. Stop and ask on a decision or a failed or incomplete substep. Work by
+   DRY / YAGNI.
 
 ## 11. Context economy
 

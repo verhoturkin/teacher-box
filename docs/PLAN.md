@@ -22,6 +22,45 @@ release tag keep it (`git show vX.Y.Z:docs/PLAN.md`).
 - **Releasing** (skill `release`): in the release commit delete the whole section, moving
   unfinished items to Backlog. This file keeps only unreleased work and the Backlog.
 
+## Next release
+
+Goals: fix the UI remarks of 2026-12-04 (lesson card, settings, Today, student screens, board).
+
+### 488. UI remarks (F)
+
+A head start for 488.1–488.3 and 488.5 is in `git stash` «488 head start…» (branch
+`fix/ui-audit-bugs`): take the part of your substep with `git checkout stash@{0} -- <files>`,
+check it, finish it.
+
+- [ ] **488.1** *simple* — Lesson card: the «Видеовстреча» button and the «Итог» toggle differ in
+  height — make them equal (`schedule/ui/lesson-card.ts`, `meetings/ui/join-lesson-button.ts`,
+  `togglebutton` in `core/theme/teacher-box-preset.ts`); drop the AI «Черновик» of «Что прошли»
+  (`schedule/teacher/lesson-summary-section.ts`, `AiApi.lessonSummary`, its i18n keys). The
+  backend endpoint stays: `MarkLessonsChatAction` still drafts summaries.
+- [ ] **488.2** *simple* — Settings: only the chosen category scrolls, the category list stays
+  (`settings/settings-page.ts`, sticky `.tb-settings__nav`).
+- [ ] **488.3** *simple* — Today, «Отметить занятия»: a single button («Отметить») stays beside
+  the text in a narrow card, not under it (`home/todo-queue.ts`, `tb-list__trail--inline`).
+- [ ] **488.4** *simple* — Student schedule: no gap between the mini calendar and the tabs
+  «Предстоящие | История» (`schedule/student/my-schedule-page.ts`); give it the section gap.
+- [ ] **488.5** *complex* — Compact full-screen dialog (`tb-d--full`) enters from the bottom edge
+  and leaves down (M3 enter/exit beyond screen bounds: emphasized decelerate 400 ms in, emphasized
+  accelerate 200 ms out, no fade; reduced motion — fade only): `styles/_motion.scss`,
+  `styles/_tokens.scss`; design-system dialog motion.
+- [ ] **488.6** *complex* — Board: the frame tool on the main toolbar, not in «More tools»
+  (`boards/editor/excalidraw-island.ts`). Excalidraw 0.18 has no prop for the toolbar: an own
+  tool button beside the shapes that sets `activeTool: frame` and shows its pressed state.
+- [ ] **488.7** *complex* — Student home: the hero card made like the teacher's
+  (`features/home/`, the teacher's hero as the reference).
+- [ ] **488.8** *complex* — Student card (teacher's): proposals only, no code — 2–3 variants of
+  reorganising the tabs (duplicated data between tabs) and the profile (one save instead of a
+  «Сохранить» per setting), for the user to pick; then substeps for the chosen one.
+- [ ] **488.9** *complex* — Label palette of students and groups: more colours (today 10) and the
+  existing ones a little softer, still apart from each other: `LABEL_REFERENCES` in
+  `core/theme/computed-colors.ts`, `core/theme/label-colors.ts`, `npm run colors`, the colour
+  names in `core/i18n/`, `gallery/colour/label-colours.ts`; new values in the backend
+  `identity/domain/LabelColor.java` (a migration only if a constraint lists them; ADR-0077).
+
 ## Backlog
 
 Feature proposals with detailed plans (progress report, packages, invoices, parents, quizzes,
