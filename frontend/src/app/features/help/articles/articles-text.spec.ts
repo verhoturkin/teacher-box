@@ -1548,6 +1548,24 @@ const NO_SUMMARY_DRAFT: Readonly<Record<string, readonly (readonly [string, stri
   ],
 };
 
+/** The frame tool is on the board's toolbar (488.6): [topic, baseline, now]. */
+const FRAME_TOOL: Readonly<Record<string, readonly (readonly [string, string, string])[]>> = {
+  'teacher.ru': [
+    [
+      'boards',
+      'Пока загружаются картинки, можно продолжать рисовать.',
+      'Пока загружаются картинки, можно продолжать рисовать.\n\nРамка — на панели инструментов рядом с фигурами (клавиша F): обведите ею часть доски, чтобы собрать фигуры в группу с названием.',
+    ],
+  ],
+  'teacher.en': [
+    [
+      'boards',
+      'Images load gradually so you can start drawing immediately.',
+      'Images load gradually so you can start drawing immediately.\n\nThe frame is on the toolbar next to the shapes (key F): draw it around part of the board to gather shapes into a titled group.',
+    ],
+  ],
+};
+
 const EDITIONS: readonly (readonly [string, Texts])[] = [
   ['teacher.ru', TEACHER_RU],
   ['teacher.en', TEACHER_EN],
@@ -1668,6 +1686,7 @@ describe('help articles after the split into one file per topic', () => {
       ...(NO_IMPORT[name] ?? []),
       ...(ONE_DATE_STYLE[name] ?? []),
       ...(NO_SUMMARY_DRAFT[name] ?? []),
+      ...(FRAME_TOOL[name] ?? []),
     ]) {
       // several reviews of one topic apply in turn
       const reviewed = expected[topic];

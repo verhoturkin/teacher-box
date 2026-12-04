@@ -27,6 +27,7 @@ export const en: Translation<typeof ru> = {
     light: 'Light',
     dark: 'Dark',
     system: 'System',
+    frame: 'Frame',
     zoom: 'Zoom',
     scroll: 'Scroll (touchpad)',
     saved: 'Saved',

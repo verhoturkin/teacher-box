@@ -47,7 +47,7 @@ check it, finish it.
   and leaves down (M3 enter/exit beyond screen bounds: emphasized decelerate 400 ms in, emphasized
   accelerate 200 ms out, no fade; reduced motion — fade only): `styles/_motion.scss`,
   `styles/_tokens.scss`; design-system dialog motion.
-- [ ] **488.6** *complex* — Board: the frame tool on the main toolbar, not in «More tools»
+- [x] **488.6** *complex* — Board: the frame tool on the main toolbar, not in «More tools»
   (`boards/editor/excalidraw-island.ts`). Excalidraw 0.18 has no prop for the toolbar: an own
   tool button beside the shapes that sets `activeTool: frame` and shows its pressed state.
 - [ ] **488.7** *complex* — Student home: the hero card made like the teacher's

@@ -19,6 +19,17 @@
 }
 
 /*
+ * The frame has its own button beside the shapes (`frame-tool.ts`): «More tools» is not marked for it
+ * as well. Excalidraw still marks it for its other tools (embed, laser).
+ */
+.excalidraw
+  .App-toolbar:has(.tb-frame-tool input:checked)
+  .App-toolbar__extra-tools-trigger--selected {
+  background-color: transparent;
+  color: inherit;
+}
+
+/*
  * The editor's toolbars, menus and dialogs take the portal's colour roles instead of Excalidraw's violet
  * (the board follows the portal theme, so `--p-md-*` already belong to the right one). The canvas
  * background (`--default-bg-color`, the board's own `viewBackgroundColor`) stays. `:root` outweighs

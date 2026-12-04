@@ -118,7 +118,9 @@ Bot action «Мои доски» (`MyBoardsChatAction`): an Excalidraw board →
   `library`; outputs `sceneChange`, `ready`; no file load / save, no Excalidraw theme switch, no
   embeds). In the `zoom` wheel mode a plain wheel is handed to Excalidraw as Ctrl + wheel; Ctrl, ⌘
   and Shift keep their meaning. `excalidraw-data.ts` — guards for server JSON, shared appState, data
-  URLs, `isSyncable`.
+  URLs, `isSyncable`. `frame-tool.ts` — our frame button beside the shapes (Excalidraw 0.18 keeps
+  the frame in «More tools» and has no toolbar prop; the island portals a copy of its shape button
+  before the «More tools» divider, desktop and compact toolbar alike).
 - `board-page.ts` — `/teacher/boards/:id`, `/cabinet/boards/:id` outside the shell (full screen,
   `canLeaveGuard`): bar with back, title, save status «Сохранено» / «Сохранение…» / «Нет связи —
   повторим»; menu «Вернуться к доскам» (+ the teacher's «Резервные копии»), Excalidraw's items, then
