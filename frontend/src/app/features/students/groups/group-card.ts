@@ -12,19 +12,17 @@ import {
 import { ActivatedRoute, Router } from '@angular/router';
 import { catchError, of } from 'rxjs';
 import { Button } from 'primeng/button';
-import { Card } from 'primeng/card';
 import { Tab, TabList, TabPanel, TabPanels, Tabs } from 'primeng/tabs';
 import { TabIndicator } from '@shared/ui/tab-indicator';
 import { Tooltip } from 'primeng/tooltip';
 import { StudentTasksTab } from '@features/homework/parts';
-import { RoomLink } from '@features/meetings/parts';
 import { Course } from '@features/textbooks/parts';
 import { BroadcastDialog } from '@features/notifications/parts';
 import {
   LessonDialog,
   ScheduleApi,
-  StudentLessonsCard,
   StudentLessonsTab,
+  StudentNextLessonChip,
 } from '@features/schedule/parts';
 import { injectMobile } from '@core/layout/mobile';
 import { Snackbar } from '@core/snackbar/snackbar';
@@ -39,8 +37,8 @@ import { GroupProfileTab } from './group-profile-tab';
 /**
  * The card of a group (redesign spec §8), built as a student's: the same header — the 72 px tile in the
  * group's colour, the name, «3 участника · с сентября 2025», the archive tag, «Написать» (every current
- * member), «Занятие» (with the group) and «⋮» — and the tabs Обзор (the next lessons, the video meeting),
- * Занятия, Задания (the tasks of every member), Участники and Профиль.
+ * member), «Занятие» (with the group) and «⋮», the chip of the next lesson (opens Занятия) — and the tabs
+ * (488.10: no Обзор) Занятия, Задания (the tasks of every member), Участники and Профиль.
  */
 @Component({
   selector: 'tb-group-card',
@@ -48,14 +46,12 @@ import { GroupProfileTab } from './group-profile-tab';
     PaneHeader,
     BroadcastDialog,
     Button,
-    Card,
     CardHead,
     GroupMembersTab,
     GroupProfileTab,
     LessonDialog,
-    RoomLink,
-    StudentLessonsCard,
     StudentLessonsTab,
+    StudentNextLessonChip,
     StudentTasksTab,
     Tab,
     TabList,
@@ -83,6 +79,12 @@ import { GroupProfileTab } from './group-profile-tab';
         <span avatar class="tb-group-card__avatar" [attr.data-tb-label]="color()" aria-hidden="true"
           ><i class="tb-i tb-i-group"></i
         ></span>
+        <tb-student-next-lesson-chip
+          chips
+          [of]="lessonsOf()"
+          [revision]="revision()"
+          (click)="choose('lessons')"
+        />
         @if (current() && recipients().length > 0) {
           <p-button
             [label]="c.write"
@@ -119,18 +121,6 @@ import { GroupProfileTab } from './group-profile-tab';
         }
       </p-tablist>
       <p-tabpanels>
-        <p-tabpanel value="overview">
-          @if (tab() === 'overview') {
-            <div class="tb-group-card__overview">
-              <tb-student-lessons-card [of]="lessonsOf()" [revision]="revision()" />
-              @if (roomOwner(); as owner) {
-                <p-card [header]="c.connection">
-                  <tb-room-link [owner]="owner" />
-                </p-card>
-              }
-            </div>
-          }
-        </p-tabpanel>
         <p-tabpanel value="lessons">
           @if (tab() === 'lessons') {
             <tb-student-lessons-tab [of]="lessonsOf()" [revision]="revision()" />
@@ -199,12 +189,6 @@ import { GroupProfileTab } from './group-profile-tab';
     .tb-group-card__avatar[data-tb-label] {
       background: var(--tb-label-container);
       color: var(--tb-on-label-container);
-    }
-
-    .tb-group-card__overview {
-      display: flex;
-      flex-direction: column;
-      gap: var(--tb-space-4);
     }
   `,
 })
@@ -292,10 +276,6 @@ export class GroupCard {
   ]);
   protected readonly lessonsOf = computed(() => ({ groupId: this.group().id }), {
     equal: (a, b) => a.groupId === b.groupId,
-  });
-  protected readonly roomOwner = computed(() => {
-    const group = this.group();
-    return this.current() ? { type: 'GROUP' as const, id: group.id, name: group.name } : null;
   });
 
   protected choose(value: string | number | undefined): void {

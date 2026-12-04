@@ -165,11 +165,8 @@ export const ru = {
     },
     byStudent: 'по просьбе ученика',
   },
-  studentLessons: {
-    title: 'Ближайшие занятия',
-    what: 'занятия',
-    nothing: 'Занятий не запланировано',
-    more: (count: number) => `Ещё запланировано: ${String(count)}`,
+  nextLessonChip: {
+    label: (when: string) => `Занятие: ${when}`,
   },
   lessonsTab: {
     what: 'занятия',

@@ -17,8 +17,7 @@ Groups appear in the Students list with a group icon, member count and next less
 Select a group to open its details. “Message” contacts every member and “Lesson” schedules a group lesson. The ⋮ menu contains “Archive” or “Restore \
 from archive”.
 
-- **Overview:** upcoming lessons and the room link.
-- **Lessons:** upcoming and past group lessons and their outcomes.
+- **Lessons** (opens first; the header shows the next lesson): upcoming and past group lessons and their outcomes.
 - **Homework:** members’ assignments, with each student’s name and status.
 - **Members:** add or remove students. Select a name to open that student’s details.
 - **Profile:** name, default topic, colour, the group’s **course** (saved as soon as you choose it and \

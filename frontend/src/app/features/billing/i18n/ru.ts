@@ -23,14 +23,6 @@ export const ru = {
     debt: (amount: string) => `Долг ${amount}`,
     history: 'История оплат',
   },
-  studentBalance: {
-    title: 'Баланс',
-    what: 'баланс',
-    lessonPrice: (price: string) => `Цена занятия ${price}`,
-    last: 'Последние операции',
-    payment: 'Оплата',
-    lesson: 'Занятие',
-  },
   balance: {
     debt: (amount: string) => `долг ${amount}`,
     prepaid: (amount: string) => `аванс ${amount}`,

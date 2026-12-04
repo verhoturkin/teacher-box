@@ -61,7 +61,7 @@ check it, finish it.
   `core/theme/computed-colors.ts`, `core/theme/label-colors.ts`, `npm run colors`, the colour
   names in `core/i18n/`, `gallery/colour/label-colours.ts`; new values in the backend
   `identity/domain/LabelColor.java` (a migration only if a constraint lists them; ADR-0077).
-- [ ] **488.10** *complex* — Student and group card without «Обзор»: tabs «Занятия | Задания |
+- [x] **488.10** *complex* — Student and group card without «Обзор»: tabs «Занятия | Задания |
   Оплаты | Профиль», «Занятия» by default; the header carries what Overview summed up — chips of
   the next lesson and of homework waiting for review, the balance always (no «except Overview and
   Оплаты» rule), of messengers only the warning «Нет мессенджера»; old `?tab=overview` links open

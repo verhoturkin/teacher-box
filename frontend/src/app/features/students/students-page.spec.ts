@@ -64,8 +64,8 @@ const SUMMER = aGroup({
 const SOON = new Date(Date.now() + 2 * 3_600_000);
 
 /** What the tabs of a student's or a group's card read. */
-const OVERVIEW_READS =
-  /schedule\/lessons\?.*(studentId|groupId)=|homework\/students\/|billing\/(students\/|groups$)|notifications\/students\/|meetings\/(rooms|calls)|teacher\/students\/[^/]+\/guardians$/;
+const CARD_READS =
+  /schedule\/(lessons\?.*(studentId|groupId)=|(students|groups)\/[^/]+\/(upcoming|history))|homework\/students\/|billing\/(students\/|groups$)|notifications\/students\/|meetings\/(rooms|calls)|teacher\/students\/[^/]+\/guardians$/;
 
 interface Extras {
   readonly balances?: Record<string, number>;
@@ -109,8 +109,8 @@ describe('StudentsPage', () => {
 
   afterEach(() => {
     fixture.destroy();
-    // the reads of the card's Обзор: its own spec answers them
-    backend.match((request) => OVERVIEW_READS.test(request.urlWithParams));
+    // the reads of the card's tabs and header chips: their own specs answer them
+    backend.match((request) => CARD_READS.test(request.urlWithParams));
     backend.verify();
   });
 
@@ -807,7 +807,7 @@ describe('StudentsPage', () => {
         'Мария',
       );
       expect(host.querySelector('tb-pane:last-child tb-page-header')).toBeNull();
-      expect(host.querySelector('tb-student-card tb-student-lessons-card')).not.toBeNull();
+      expect(host.querySelector('tb-student-card tb-student-lessons-tab')).not.toBeNull();
       expect(TestBed.inject(PageDetail).value()).toBe('Мария');
     });
 
@@ -820,14 +820,10 @@ describe('StudentsPage', () => {
         readableText(
           requireElement(host, 'tb-pane:last-child .tb-pane__header header', HTMLElement),
         );
-      expect(header()).toContain('Telegram');
-      // Обзор shows the balance in its own card, not in the header
-      expect(header()).not.toContain('Долг');
-      expect(card.tab()).toBe('overview');
-      fixture.componentRef.setInput('tab', 'lessons');
-      await fixture.whenStable();
-      // the reads of the lessons tab: its own spec answers them
-      backend.match((request) => request.urlWithParams.includes('schedule/students/'));
+      // of the messengers only the warning; the balance on every tab (488.10)
+      expect(header()).not.toContain('Telegram');
+      expect(header()).not.toContain('Без мессенджера');
+      expect(card.tab()).toBe('lessons');
       expect(header()).toMatch(/Долг 3\s000\s₽/);
 
       card.changed.emit();
@@ -881,7 +877,7 @@ describe('StudentsPage', () => {
       expect(
         buttonByText(host, 'Действия: ОГЭ 9 класс').closest('.tb-pane__header'),
       ).not.toBeNull();
-      expect(host.querySelector('tb-group-card tb-student-lessons-card')).not.toBeNull();
+      expect(host.querySelector('tb-group-card tb-student-lessons-tab')).not.toBeNull();
     });
 
     it('asks to choose a row when nothing is open', async () => {

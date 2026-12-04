@@ -24,11 +24,11 @@ Select an entry to open its details on the right. On a phone, details replace th
 
 ## Student details
 
-The header shows the student’s name, when they joined, connected messaging apps and balance. “Message”, “Payment” and “Lesson” let you contact them, \
-record a payment or schedule a lesson; the list icon opens their period summary.
+The header shows the student’s name, when they joined, their course, “No messaging app connected” if they have none, and their balance. Next to \
+these are the next lesson (“Lesson: Tomorrow, 15:00”) and the work waiting for review (“2 to review”); select one to open the Lessons or Homework \
+tab. “Message”, “Payment” and “Lesson” let you contact them, record a payment or schedule a lesson; the list icon opens their period summary. The \
+details open on Lessons.
 
-- **Overview:** upcoming lessons, outstanding assignments, recent transactions, messaging apps and the video meeting link. If no messaging app is \
-connected, send a connection reminder.
 - **Lessons:** individual and group lessons, split into upcoming and past. Recurring lessons are grouped; choose “Show all dates” to expand them. \
 Rescheduled and cancelled lessons appear separately. Past lessons show the outcome and, for groups, the student’s attendance. Upcoming lessons cover \
 the next six months. History loads 20 lessons at a time; choose “Show more” for older entries.

@@ -84,7 +84,6 @@ export const en: Translation<typeof ru> = {
     prepaid: (amount: string) => `Credit: ${amount}`,
     debt: (amount: string) => `Amount due: ${amount}`,
     tabNames: {
-      overview: 'Overview',
       lessons: 'Lessons',
       homework: 'Homework',
       payments: 'Payments',
@@ -92,7 +91,6 @@ export const en: Translation<typeof ru> = {
       members: 'Members',
       profile: 'Profile',
     },
-    connection: 'Contact',
     sent: 'Message sent',
     paid: 'Payment saved',
     planned: 'Lesson scheduled',

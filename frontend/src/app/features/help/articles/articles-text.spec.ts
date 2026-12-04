@@ -1555,6 +1555,34 @@ const MORE_COLOURS: Readonly<Record<string, readonly (readonly [string, string, 
   'teacher.en': [['students', 'Choose one of ten colours', 'Choose one of fourteen colours']],
 };
 
+/** No Обзор on the student's and the group's card, its summary in the header (488.10): [topic, baseline, now]. */
+const NO_OVERVIEW: Readonly<Record<string, readonly (readonly [string, string, string])[]>> = {
+  'teacher.ru': [
+    [
+      'students',
+      'метки: мессенджер (или «Без мессенджера»), аванс или долг. Рядом кнопки: **Итоги за период** (значок со списком, см. ниже), **Написать** — сообщение только этому ученику, **Оплата** — записать его оплату, **Занятие** — запланировать занятие с ним (тема по умолчанию подставится сама). Вкладка **Обзор** собирает главное: ближайшие занятия, открытые задания (каждое открывается по названию), баланс с последними операциями и «Связь» — подключённые мессенджеры (если ни одного, кнопка «Напомнить» пришлёт ученику ссылку на подключение) и ссылка на видеовстречу.',
+      'метки: курс, «Без мессенджера» (если ученик не подключил ни одного), аванс или долг. За ними — самое срочное: ближайшее занятие («Занятие: Завтра, 15:00») и работы, которые ждут проверки («2 задания на проверке»); нажмите — откроется вкладка **Занятия** или **Задания**. Рядом кнопки: **Итоги за период** (значок со списком, см. ниже), **Написать** — сообщение только этому ученику, **Оплата** — записать его оплату, **Занятие** — запланировать занятие с ним (тема по умолчанию подставится сама). Карточка открывается на вкладке **Занятия**.',
+    ],
+    [
+      'groups',
+      '- **Обзор** — ближайшие занятия группы и ссылка на её комнату.\n- **Занятия** — все',
+      '- **Занятия** (открываются первыми; ближайшее занятие видно и в шапке) — все',
+    ],
+  ],
+  'teacher.en': [
+    [
+      'students',
+      'The header shows the student’s name, when they joined, connected messaging apps and balance. “Message”, “Payment” and “Lesson” let you contact them, record a payment or schedule a lesson; the list icon opens their period summary.\n\n- **Overview:** upcoming lessons, outstanding assignments, recent transactions, messaging apps and the video meeting link. If no messaging app is connected, send a connection reminder.\n',
+      'The header shows the student’s name, when they joined, their course, “No messaging app connected” if they have none, and their balance. Next to these are the next lesson (“Lesson: Tomorrow, 15:00”) and the work waiting for review (“2 to review”); select one to open the Lessons or Homework tab. “Message”, “Payment” and “Lesson” let you contact them, record a payment or schedule a lesson; the list icon opens their period summary. The details open on Lessons.\n\n',
+    ],
+    [
+      'groups',
+      '- **Overview:** upcoming lessons and the room link.\n- **Lessons:**',
+      '- **Lessons** (opens first; the header shows the next lesson):',
+    ],
+  ],
+};
+
 const FRAME_TOOL: Readonly<Record<string, readonly (readonly [string, string, string])[]>> = {
   'teacher.ru': [
     [
@@ -1694,6 +1722,7 @@ describe('help articles after the split into one file per topic', () => {
       ...(NO_SUMMARY_DRAFT[name] ?? []),
       ...(FRAME_TOOL[name] ?? []),
       ...(MORE_COLOURS[name] ?? []),
+      ...(NO_OVERVIEW[name] ?? []),
     ]) {
       // several reviews of one topic apply in turn
       const reviewed = expected[topic];

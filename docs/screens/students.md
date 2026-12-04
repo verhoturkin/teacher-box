@@ -35,16 +35,23 @@
   select («Без курса» first) saved when chosen, a refused choice goes back; disabled for a
   deactivated student and an archived group. The new-group form offers «Курс» while courses exist; a refused
   course leaves the new group without one (a toast), the group is kept.
-- The student header tag with the balance (debt / prepaid) is shown only on tabs where the balance
-  is not visible otherwise: not on Обзор (the balance card) and not on Оплаты; the roster row keeps
-  its sum.
-- The «Связь» block of Обзор (`student-channels.ts`): with no messenger connected it is one row
-  «Мессенджер не подключён» with the action «Отправить ссылку на подключение» (not three rows
-  «Не подключён»); with at least one connected, all three messengers are listed and the button
-  stays below.
+- **Header summary** (488.10, there is no Обзор): the student's tags are the course, the access
+  status (when not active), «Без мессенджера» (the warning only, while no messenger is connected;
+  the connected ones are not listed) and the balance (debt / prepaid) on every tab. After the tags
+  come M3 assist chips, each opening its tab: the next planned lesson «Занятие: Завтра, 15:00»
+  (`schedule/teacher/student-next-lesson-chip.ts`, 60 days ahead, the group's too) and the works
+  waiting for review «2 задания на проверке» (`homework/teacher/student-review-chip.ts`); a chip
+  with nothing to show, or whose read failed, is absent. *Ours* (**M3** puts assist chips after
+  the primary content and lets one show supplemental information).
+- The «Связь» block (`student-channels.ts`) is not shown since 488.10 (488.11 puts it under
+  Профиль): with no messenger connected it is one row «Мессенджер не подключён» with the action
+  «Отправить ссылку на подключение» (not three rows «Не подключён»); with at least one connected,
+  all three messengers are listed and the button stays below.
 
 ## Student tabs (`card-tabs.ts`, `CARD_TABS`, `?tab=`)
 
+Занятия · Задания · Оплаты · Теги · Профиль; Занятия is the default and is left out of the address,
+an unknown `?tab=` (an old `?tab=overview` too) opens it.
 
 - **Lessons** (`schedule/teacher/student-lessons-tab.ts`): upcoming (`GET …/upcoming`) shows a
   series as one row with its rule and range, exceptions as rows of their own, and can expand to
@@ -74,7 +81,8 @@
 
 ## Group tabs (`GROUP_TABS`)
 
-The lessons feed without private notes; assignments of every member; members (removal saved at
+Занятия (the default) · Задания · Участники · Профиль; the header has the next-lesson chip. The
+lessons feed without private notes; assignments of every member; members (removal saved at
 once); profile without a video room for an archived group.
 
 ## Period summary (`student-summary-page.ts`, 465.2)

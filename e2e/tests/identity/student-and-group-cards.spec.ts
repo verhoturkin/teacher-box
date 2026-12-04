@@ -73,7 +73,6 @@ test('a student opens from the list beside it, with the header and the tabs', as
     ).toBeVisible();
   }
   await expect(page.getByRole('tab')).toHaveText([
-    'Обзор',
     'Занятия',
     'Задания',
     'Оплаты',
@@ -127,13 +126,7 @@ test('a group has its own card with the members', async ({ page }) => {
   await roster(page).getByRole('link', { name: GROUP, exact: true }).click();
   await expect(page).toHaveURL(new RegExp(`/teacher/groups/${groupId}`));
   await expect(page.locator('.tb-card-head__name')).toHaveText(GROUP);
-  await expect(page.getByRole('tab')).toHaveText([
-    'Обзор',
-    'Занятия',
-    'Задания',
-    'Участники',
-    'Профиль',
-  ]);
+  await expect(page.getByRole('tab')).toHaveText(['Занятия', 'Задания', 'Участники', 'Профиль']);
   await page.getByRole('tab', { name: 'Участники' }).click();
   await expect(page).toHaveURL(/\?tab=members$/);
   await expect(

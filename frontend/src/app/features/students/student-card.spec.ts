@@ -8,11 +8,12 @@ import { Tabs } from 'primeng/tabs';
 import { payment } from '@testing/billing-fixtures';
 import { buttonByText, hostElement, readableText, requireElement } from '@testing/dom';
 import { aStudent } from '@testing/identity-fixtures';
+import { myTask } from '@testing/homework-fixtures';
 import { scheduledLesson, scheduleSettings } from '@testing/schedule-fixtures';
 import { phoneScreen, testProviders } from '@testing/setup';
 import { Snackbar } from '@core/snackbar/snackbar';
 import { BroadcastDialog } from '@features/notifications/parts';
-import { LessonDialog } from '@features/schedule/parts';
+import { LessonDialog, StudentNextLessonChip } from '@features/schedule/parts';
 import { PaymentDialog, StudentPaymentsTab } from '@features/billing/parts';
 import { Student } from '@features/identity/parts';
 import { StudentRow } from './roster';
@@ -20,8 +21,8 @@ import { StudentCard, channelNames } from './student-card';
 import { StudentProfileTab } from './student-profile-tab';
 import { StudentTagsTab } from './student-tags-tab';
 
-/** What the cards of Обзор read: answered by their own specs. */
-const OVERVIEW_READS =
+/** What the tabs and the header chips read: answered by their own specs. */
+const CARD_READS =
   /schedule\/(lessons|students\/[^/]+\/(history|upcoming))|homework\/students\/|billing\/students\/|notifications\/students\/|meetings\/(rooms|calls)|teacher\/students\/[^/]+\/guardians$/;
 
 function row(student: Partial<Student> = {}, balance: number | null = null): StudentRow {
@@ -78,13 +79,13 @@ describe('StudentCard', () => {
     return fixture.debugElement.query(By.directive(type)).injector.get(type);
   }
 
-  function overviewReads(pattern: RegExp): number {
+  function reads(pattern: RegExp): number {
     return backend.match((request) => pattern.test(request.urlWithParams)).length;
   }
 
   afterEach(() => {
     fixture.destroy();
-    backend.match((request) => OVERVIEW_READS.test(request.urlWithParams));
+    backend.match((request) => CARD_READS.test(request.urlWithParams));
     backend.verify();
   });
 
@@ -99,7 +100,7 @@ describe('StudentCard', () => {
     expect(avatar.dataset['tbLabel']).toBe('blue');
     expect(requireElement(host, 'h2', HTMLElement).textContent).toBe('Мария');
     const since = formatDate('2025-09-01T10:00:00Z', 'MMMM yyyy', 'en-US');
-    expect(header()).toContain(`Мария с ${since} Приглашён Telegram, ВКонтакте Аванс 1 500 ₽`);
+    expect(header()).toContain(`Мария с ${since} Приглашён Аванс 1 500 ₽`);
     expect(header()).toContain('Написать Итоги Оплата Занятие');
     expect(host.querySelector('[aria-label="Действия: Мария"]')).toBeNull();
   });
@@ -108,11 +109,10 @@ describe('StudentCard', () => {
     await render(row({}, -300_000), { channels: [], tab: 'lessons' });
     expect(header()).toContain('Без мессенджера Долг 3 000 ₽');
 
-    for (const tab of ['overview', 'payments']) {
-      fixture.componentRef.setInput('tab', tab);
-      await fixture.whenStable();
-      expect(header()).not.toContain('Долг');
-    }
+    // the balance on every tab, Оплаты too (488.10)
+    fixture.componentRef.setInput('tab', 'payments');
+    await fixture.whenStable();
+    expect(header()).toContain('Долг 3 000 ₽');
 
     fixture.componentRef.setInput('student', row({ status: 'DEACTIVATED' }, 0));
     await fixture.whenStable();
@@ -144,24 +144,46 @@ describe('StudentCard', () => {
     expect(buttonByText(host, 'Занятие').classList).toContain('p-button-secondary');
   });
 
-  it('shows Обзор by default and keeps other tabs in the address', async () => {
+  it('heads the card with the next lesson and the works to review, each opening its tab', async () => {
+    await render(row(), { tab: 'payments' });
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    const start = Date.now() + 3_600_000;
+    backend
+      .expectOne((request) => request.url === '/api/teacher/schedule/lessons')
+      .flush([
+        scheduledLesson({
+          startsAt: new Date(start).toISOString(),
+          endsAt: new Date(start + 3_600_000).toISOString(),
+        }),
+      ]);
+    backend
+      .expectOne('/api/teacher/homework/students/m/tasks')
+      .flush([myTask({ status: 'SUBMITTED' }), myTask({ taskId: 't-2', status: 'ASSIGNED' })]);
+    await fixture.whenStable();
+
+    expect(header()).toMatch(/Занятие: \S+, \d\d:\d\d 1 задание на проверке/);
+    const chips = host.querySelectorAll<HTMLButtonElement>('tb-assist-chip button');
+    chips[0]?.click();
+    expect(navigate).toHaveBeenLastCalledWith(
+      [],
+      expect.objectContaining({ queryParams: { tab: null } }),
+    );
+    chips[1]?.click();
+    expect(navigate).toHaveBeenLastCalledWith(
+      [],
+      expect.objectContaining({ queryParams: { tab: 'homework' } }),
+    );
+  });
+
+  it('shows Занятия by default, without Обзор (488.10), and keeps other tabs in the address', async () => {
     await render(row());
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
 
     const tabs = Array.from(host.querySelectorAll('[role="tab"]')).map((tab) =>
       tab.textContent.trim(),
     );
-    expect(tabs).toEqual(['Обзор', 'Занятия', 'Задания', 'Оплаты', 'Теги', 'Профиль']);
-    for (const part of [
-      'tb-student-lessons-card',
-      'tb-student-tasks-card',
-      'tb-student-balance-card',
-      'tb-student-channels',
-      'tb-room-link',
-    ]) {
-      expect(host.querySelector(`.tb-student-card__overview ${part}`)).not.toBeNull();
-    }
-    expect(readableText(host)).toContain('Связь');
+    expect(tabs).toEqual(['Занятия', 'Задания', 'Оплаты', 'Теги', 'Профиль']);
+    expect(host.querySelector('tb-student-lessons-tab')).not.toBeNull();
 
     fixture.debugElement.query(By.directive(Tabs)).injector.get(Tabs).value.set('unknown');
     expect(navigate).toHaveBeenCalledWith(
@@ -189,7 +211,6 @@ describe('StudentCard', () => {
       fixture.componentRef.setInput('tab', tab);
       await fixture.whenStable();
       expect(host.querySelector(part)).not.toBeNull();
-      expect(host.querySelector('.tb-student-card__overview')).toBeNull();
     }
   });
 
@@ -257,7 +278,6 @@ describe('StudentCard', () => {
     await render(row());
     const changed: unknown[] = [];
     fixture.componentInstance.changed.subscribe(() => changed.push(true));
-    overviewReads(/billing\/students\/m/);
 
     buttonByText(host, 'Оплата').click();
     await fixture.whenStable();
@@ -270,7 +290,6 @@ describe('StudentCard', () => {
 
     expect(success).toHaveBeenCalledWith('Оплата сохранена');
     expect(changed).toHaveLength(1);
-    expect(overviewReads(/billing\/students\/m/)).toBe(1);
   });
 
   it('plans a lesson with the student: the length from the settings, read once', async () => {
@@ -286,12 +305,12 @@ describe('StudentCard', () => {
     expect(dialog.form.getRawValue()).toEqual(
       expect.objectContaining({ owner: 'student:m', durationMinutes: 90, title: 'Алгебра' }),
     );
-    overviewReads(/schedule\/lessons/);
+    reads(/schedule\/lessons/);
 
     dialog.saved.emit(scheduledLesson());
     await fixture.whenStable();
     expect(success).toHaveBeenCalledWith('Занятие запланировано');
-    expect(overviewReads(/schedule\/lessons/)).toBe(1);
+    expect(part(StudentNextLessonChip).revision()).toBe(1);
 
     // the length is known now: the dialog opens without reading the settings again
     buttonByText(host, 'Занятие').click();

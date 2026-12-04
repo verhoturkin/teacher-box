@@ -13,7 +13,7 @@ export type {
   ReviewQueueItem,
 } from './data-access/homework.models';
 export { MyDeadlinesWidget } from './home/my-deadlines-widget';
-export { StudentTasksCard } from './teacher/student-tasks-card';
+export { StudentReviewChip } from './teacher/student-review-chip';
 export { StudentTasksTab } from './teacher/student-tasks-tab';
 export { PeriodTasksCard } from './teacher/period-tasks-card';
 export { TextbookList, boundTextbookFilename } from './ui/textbook-list';

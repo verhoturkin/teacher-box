@@ -12,7 +12,7 @@ import { phoneScreen, testProviders } from '@testing/setup';
 import { Snackbar } from '@core/snackbar/snackbar';
 import { StudentTasksTab } from '@features/homework/parts';
 import { BroadcastDialog } from '@features/notifications/parts';
-import { LessonDialog, StudentLessonsTab } from '@features/schedule/parts';
+import { LessonDialog, StudentLessonsTab, StudentNextLessonChip } from '@features/schedule/parts';
 import { StudentGroup } from '@features/identity/parts';
 import { GroupCard } from './group-card';
 import { GroupMembersTab } from './group-members-tab';
@@ -129,16 +129,33 @@ describe('GroupCard', () => {
     expect(opened).toHaveLength(1);
   });
 
-  it('shows Обзор by default: the next lessons of the group and its video meeting', async () => {
+  it('shows Занятия by default, without Обзор (488.10), and the next lesson in the header', async () => {
     await render();
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
 
     const tabs = Array.from(host.querySelectorAll('[role="tab"]')).map((tab) =>
       tab.textContent.trim(),
     );
-    expect(tabs).toEqual(['Обзор', 'Занятия', 'Задания', 'Участники', 'Профиль']);
-    expect(host.querySelector('.tb-group-card__overview tb-student-lessons-card')).not.toBeNull();
-    expect(host.querySelector('.tb-group-card__overview tb-room-link')).not.toBeNull();
-    expect(reads(/schedule\/lessons\?.*groupId=g/)).toBe(1);
+    expect(tabs).toEqual(['Занятия', 'Задания', 'Участники', 'Профиль']);
+    expect(host.querySelector('tb-student-lessons-tab')).not.toBeNull();
+    const start = Date.now() + 3_600_000;
+    const lesson = scheduledLesson({
+      startsAt: new Date(start).toISOString(),
+      endsAt: new Date(start + 3_600_000).toISOString(),
+    });
+    // the chip and Занятия read the lessons of the group
+    for (const request of backend.match(
+      (r) => r.url === '/api/teacher/schedule/lessons' && r.params.get('groupId') === 'g',
+    )) {
+      request.flush([lesson]);
+    }
+    await fixture.whenStable();
+
+    requireElement(host, 'header tb-assist-chip button', HTMLButtonElement).click();
+    expect(navigate).toHaveBeenLastCalledWith(
+      [],
+      expect.objectContaining({ queryParams: { tab: null } }),
+    );
   });
 
   it('names the other tabs in the address and gives them the group', async () => {
@@ -150,7 +167,7 @@ describe('GroupCard', () => {
       [],
       expect.objectContaining({ queryParams: { tab: 'members' }, replaceUrl: true }),
     );
-    fixture.debugElement.query(By.directive(Tabs)).injector.get(Tabs).value.set('overview');
+    fixture.debugElement.query(By.directive(Tabs)).injector.get(Tabs).value.set('unknown');
     expect(navigate).toHaveBeenLastCalledWith(
       [],
       expect.objectContaining({ queryParams: { tab: null } }),
@@ -175,7 +192,6 @@ describe('GroupCard', () => {
     fixture.componentRef.setInput('tab', 'profile');
     await fixture.whenStable();
     expect(part(GroupProfileTab).group()).toBe(OGE);
-    expect(host.querySelector('.tb-group-card__overview')).toBeNull();
   });
 
   it('passes what Участники and Профиль saved to the page', async () => {
@@ -226,7 +242,7 @@ describe('GroupCard', () => {
     await fixture.whenStable();
     expect(success).toHaveBeenCalledWith('Занятие запланировано');
     expect(changed).toHaveBeenCalledTimes(1);
-    expect(reads(/schedule\/lessons/)).toBe(1);
+    expect(part(StudentNextLessonChip).revision()).toBe(1);
 
     buttonByText(host, 'Занятие').click();
     backend.expectNone('/api/me/schedule/settings');

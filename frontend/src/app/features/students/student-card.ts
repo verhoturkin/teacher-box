@@ -12,19 +12,17 @@ import {
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { catchError, of } from 'rxjs';
 import { Button, ButtonDirective, ButtonLabel } from 'primeng/button';
-import { Card } from 'primeng/card';
 import { Tab, TabList, TabPanel, TabPanels, Tabs } from 'primeng/tabs';
 import { TabIndicator } from '@shared/ui/tab-indicator';
 import { Tooltip } from 'primeng/tooltip';
-import { PaymentDialog, StudentBalanceCard, StudentPaymentsTab } from '@features/billing/parts';
-import { StudentTasksCard, StudentTasksTab } from '@features/homework/parts';
-import { RoomLink } from '@features/meetings/parts';
-import { BroadcastDialog, StudentChannels } from '@features/notifications/parts';
+import { PaymentDialog, StudentPaymentsTab } from '@features/billing/parts';
+import { StudentReviewChip, StudentTasksTab } from '@features/homework/parts';
+import { BroadcastDialog } from '@features/notifications/parts';
 import {
   LessonDialog,
   ScheduleApi,
-  StudentLessonsCard,
   StudentLessonsTab,
+  StudentNextLessonChip,
 } from '@features/schedule/parts';
 import { injectMobile } from '@core/layout/mobile';
 import { Snackbar } from '@core/snackbar/snackbar';
@@ -44,10 +42,10 @@ import { Student } from '@features/identity/parts';
 
 /**
  * The card of a student (redesign spec §8): the header — the 72 px avatar, the name, «с сентября 2025», the
- * tags of the status, the messenger and the balance, the actions «Написать», «Оплата», «Занятие» — and
- * the tabs named by `?tab=`. Обзор puts together the parts of the other features: the next lessons, the open
- * homework, the balance, the messengers and the video meeting; Занятия, Задания and Оплаты are the full lists of
- * those features — all the lessons, every task, the ledger; Профиль changes the student's data in place.
+ * tags of the course, the status, a missing messenger and the balance, the chips of the next lesson and the works
+ * to review (each opens its tab), the actions «Написать», «Итоги», «Оплата», «Занятие» — and the tabs named by
+ * `?tab=` (488.10: no Обзор, Занятия first): Занятия, Задания and Оплаты are the full lists of those features —
+ * all the lessons, every task, the ledger; Профиль changes the student's data in place.
  */
 @Component({
   selector: 'tb-student-card',
@@ -58,20 +56,16 @@ import { Student } from '@features/identity/parts';
     Button,
     ButtonDirective,
     ButtonLabel,
-    Card,
     CardHead,
     LessonDialog,
     PaymentDialog,
     RouterLink,
-    RoomLink,
-    StudentBalanceCard,
-    StudentChannels,
-    StudentLessonsCard,
     StudentLessonsTab,
+    StudentNextLessonChip,
     StudentPaymentsTab,
     StudentProfileTab,
     StudentTagsTab,
-    StudentTasksCard,
+    StudentReviewChip,
     StudentTasksTab,
     Tab,
     TabList,
@@ -103,6 +97,13 @@ import { Student } from '@features/identity/parts';
           [photo]="row.student.avatar"
           size="4.5rem"
         />
+        <tb-student-next-lesson-chip
+          chips
+          [of]="lessonsOf()"
+          [revision]="revision()"
+          (click)="choose('lessons')"
+        />
+        <tb-student-review-chip chips [studentId]="row.id" (click)="choose('homework')" />
         @if (current()) {
           <p-button
             [label]="t.write"
@@ -155,19 +156,6 @@ import { Student } from '@features/identity/parts';
         }
       </p-tablist>
       <p-tabpanels>
-        <p-tabpanel value="overview">
-          @if (tab() === 'overview') {
-            <div class="tb-student-card__overview">
-              <tb-student-lessons-card [of]="lessonsOf()" [revision]="revision()" />
-              <tb-student-tasks-card [studentId]="row.id" />
-              <tb-student-balance-card [studentId]="row.id" [revision]="revision()" />
-              <p-card [header]="t.connection">
-                <tb-student-channels [studentId]="row.id" />
-                <tb-room-link [owner]="roomOwner()" />
-              </p-card>
-            </div>
-          }
-        </p-tabpanel>
         <p-tabpanel value="lessons">
           @if (tab() === 'lessons') {
             <tb-student-lessons-tab [of]="lessonsOf()" [revision]="revision()" />
@@ -237,27 +225,6 @@ import { Student } from '@features/identity/parts';
       background: var(--tb-label-container);
       color: var(--tb-on-label-container);
     }
-
-    /* the sketches: the overview in three columns when the pane is wide (lessons | tasks | balance, the
-       connection under the balance), one column below (ours: a container query, the pane's width decides) */
-    .tb-student-card__overview {
-      display: flex;
-      flex-direction: column;
-      gap: var(--tb-space-6);
-    }
-
-    @container (min-width: 56rem) {
-      .tb-student-card__overview {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        align-items: start;
-
-        > :nth-child(4) {
-          grid-column: 3;
-          grid-row: 2;
-        }
-      }
-    }
   `,
 })
 export class StudentCard {
@@ -301,7 +268,7 @@ export class StudentCard {
   protected readonly lessonPending = signal(false);
   /** The length of a new lesson from the schedule settings; read when first needed. */
   protected readonly duration = signal<number | null>(null);
-  /** Bumped by a payment or a lesson: the cards of Обзор read again. */
+  /** Bumped by a payment or a lesson: the next-lesson chip and Занятия read again. */
   protected readonly revision = signal(0);
 
   /** Not deactivated: the student can be written to and taught. */
@@ -331,17 +298,11 @@ export class StudentCard {
         severity: STATUS_SEVERITIES[row.student.status],
       });
     }
-    const channels = this.channels();
-    if (channels !== null && row.student.status !== 'DEACTIVATED') {
-      tags.push(
-        channels.length === 0
-          ? { value: this.t.noMessenger, severity: 'warn' }
-          : { value: channels.join(', '), severity: 'secondary', icon: 'tb-i tb-i-send' },
-      );
+    // of the messengers only the warning (488.10)
+    if (this.channels()?.length === 0 && row.student.status !== 'DEACTIVATED') {
+      tags.push({ value: this.t.noMessenger, severity: 'warn' });
     }
-    // the balance is on Обзор (balance card) and Оплаты already: the tag only where it is not
-    const tab = this.tab();
-    if (row.balance !== null && row.balance !== 0 && tab !== 'overview' && tab !== 'payments') {
+    if (row.balance !== null && row.balance !== 0) {
       const amount = formatMoney(Math.abs(row.balance), this.currency());
       tags.push(
         row.balance < 0
@@ -367,13 +328,8 @@ export class StudentCard {
     },
   ]);
   protected readonly lessonsOf = computed(() => ({ studentId: this.student().id }));
-  protected readonly roomOwner = computed(() => ({
-    type: 'STUDENT' as const,
-    id: this.student().id,
-    name: this.student().name,
-  }));
 
-  /** A tab chosen: `?tab=` names it, Обзор (the first) leaves the address without it. */
+  /** A tab chosen: `?tab=` names it, Занятия (the first) leaves the address without it. */
   protected choose(value: string | number | undefined): void {
     showTab(this.router, this.route, cardTab(String(value)));
   }

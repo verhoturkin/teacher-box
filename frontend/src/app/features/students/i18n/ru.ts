@@ -82,7 +82,6 @@ export const ru = {
     prepaid: (amount: string) => `Аванс ${amount}`,
     debt: (amount: string) => `Долг ${amount}`,
     tabNames: {
-      overview: 'Обзор',
       lessons: 'Занятия',
       homework: 'Задания',
       payments: 'Оплаты',
@@ -90,7 +89,6 @@ export const ru = {
       members: 'Участники',
       profile: 'Профиль',
     },
-    connection: 'Связь',
     sent: 'Сообщение отправлено',
     paid: 'Оплата сохранена',
     planned: 'Занятие запланировано',

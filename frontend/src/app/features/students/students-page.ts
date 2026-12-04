@@ -411,7 +411,7 @@ export class StudentsPage implements OnInit {
   readonly studentId = input<string>();
   /** Route parameter: the group whose card is open. */
   readonly groupId = input<string>();
-  /** Query parameter: the tab of the card (Обзор when missing). */
+  /** Query parameter: the tab of the card (Занятия when missing). */
   readonly tab = input<string>();
 
   protected readonly statusLabels = STATUS_LABELS;

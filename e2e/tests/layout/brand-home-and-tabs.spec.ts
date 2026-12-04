@@ -72,7 +72,7 @@ test('the student card has M3 tabs', async ({ page }) => {
   await page.goto(`/teacher/students/${studentId}`);
   const tabs = page.getByRole('tablist');
   await expect(tabs).toBeVisible();
-  await expect(tabs.getByRole('tab', { name: 'Обзор' })).toHaveAttribute('aria-selected', 'true');
+  await expect(tabs.getByRole('tab', { name: 'Занятия' })).toHaveAttribute('aria-selected', 'true');
   await tabs.getByRole('tab', { name: 'Профиль' }).click();
   await expect(tabs.getByRole('tab', { name: 'Профиль' })).toHaveAttribute('aria-selected', 'true');
   // M3 primary tabs: a divider under the bar, no filled container

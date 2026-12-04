@@ -166,11 +166,8 @@ export const en: Translation<typeof ru> = {
     },
     byStudent: 'at the student’s request',
   },
-  studentLessons: {
-    title: 'Upcoming lessons',
-    what: 'lessons',
-    nothing: 'No lessons scheduled',
-    more: (count: number) => `${String(count)} more scheduled`,
+  nextLessonChip: {
+    label: (when: string) => `Lesson: ${when}`,
   },
   lessonsTab: {
     series: (weeks: number, days: string, time: string, minutes: number) =>

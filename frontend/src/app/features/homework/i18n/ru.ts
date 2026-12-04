@@ -267,12 +267,8 @@ export const ru = {
     until: (date: string) => `срок ${date}`,
     late: 'сдано с опозданием',
   },
-  studentTasks: {
-    title: 'Задания',
-    what: 'задания',
-    nothing: 'Открытых заданий нет',
-    until: (date: string) => `до ${date}`,
-    more: (count: number) => `Ещё открытых: ${String(count)}`,
+  reviewChip: {
+    count: (count: number) => `${countOf(count, 'задание', 'задания', 'заданий')} на проверке`,
   },
   tasksTab: {
     title: 'Все задания',
