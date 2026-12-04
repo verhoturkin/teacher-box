@@ -37,7 +37,7 @@ check it, finish it.
   `togglebutton` in `core/theme/teacher-box-preset.ts`); drop the AI «Черновик» of «Что прошли»
   (`schedule/teacher/lesson-summary-section.ts`, `AiApi.lessonSummary`, its i18n keys). The
   backend endpoint stays: `MarkLessonsChatAction` still drafts summaries.
-- [ ] **488.2** *simple* — Settings: only the chosen category scrolls, the category list stays
+- [x] **488.2** *simple* — Settings: only the chosen category scrolls, the category list stays
   (`settings/settings-page.ts`, sticky `.tb-settings__nav`).
 - [ ] **488.3** *simple* — Today, «Отметить занятия»: a single button («Отметить») stays beside
   the text in a narrow card, not under it (`home/todo-queue.ts`, `tb-list__trail--inline`).
