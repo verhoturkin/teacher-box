@@ -32,6 +32,9 @@ board also deletes its content, images and board backups. Lesson cards link to t
 A portal board opens full screen. Participants see each other’s drawings, cursors and names live. If two people edit the same shape, the latest \
 change wins. Images load gradually so you can start drawing immediately.
 
+The frame is on the toolbar next to the shapes (key F): \
+draw it around part of the board to gather shapes into a titled group.
+
 The top status shows “Saved”, “Saving…” or “Offline — reconnecting…”. If the live connection drops, the portal retries and checks for changes \
 periodically.
 

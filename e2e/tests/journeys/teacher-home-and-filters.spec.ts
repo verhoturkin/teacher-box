@@ -65,11 +65,11 @@ test('the nearest lesson heads the lead pane of Today, bright, beside a fixed fi
   // 450.2 (board D): from large a flexible lead pane (the hero, then two equal columns) and a
   // fixed 412 dp figures pane
   await signIn(page);
-  const hero = page.locator('.tb-feed__main .tb-today-hero');
+  const hero = page.locator('.tb-feed__main .tb-hero');
   await expect(hero).toBeVisible();
   await expect(hero.locator('.tb-time-tile__start')).toHaveText(/\d{2}:\d{2}/);
   // the hero is not repeated in the list beside it
-  await expect(page.locator('.tb-today-lesson--next')).toHaveCount(1);
+  await expect(page.locator('.tb-today-lesson--next')).toHaveCount(0);
   const look = await hero.evaluate((node) => {
     const probe = document.createElement('div');
     probe.style.background = 'var(--p-md-primary-container)';
@@ -85,7 +85,7 @@ test('the nearest lesson heads the lead pane of Today, bright, beside a fixed fi
       const rect = (node.querySelector(selector) as HTMLElement).getBoundingClientRect();
       return [rect.left, rect.right];
     };
-    return [box('.tb-today-hero__tile'), box('.tb-today-hero__avatar'), box('.tb-today-hero__who')];
+    return [box('.tb-hero__tile'), box('.tb-hero__avatar'), box('.tb-hero__who')];
   });
   expect(line[0]?.[1]).toBeLessThanOrEqual(line[1]?.[0] ?? 0);
   expect(line[1]?.[1]).toBeLessThanOrEqual(line[2]?.[0] ?? 0);

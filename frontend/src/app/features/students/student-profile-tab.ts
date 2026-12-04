@@ -17,6 +17,7 @@ import {
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
+import { Observable, concat, tap } from 'rxjs';
 import { Button } from 'primeng/button';
 import { Card } from 'primeng/card';
 import { InputText } from 'primeng/inputtext';
@@ -24,10 +25,11 @@ import { Message } from 'primeng/message';
 import { Textarea } from 'primeng/textarea';
 import { StudentPriceCard } from '@features/billing/parts';
 import { RoomOwnerRef, RoomPanel } from '@features/meetings/parts';
-import { Course, CurrentCourseCard } from '@features/textbooks/parts';
+import { StudentChannels } from '@features/notifications/parts';
+import { Course, CourseField, CoursesApi } from '@features/textbooks/parts';
 import { describeError } from '@core/http/error-messages';
+import { guardUnsaved } from '@core/routing/unsaved-changes';
 import { LabelColor } from '@core/theme/label-colors';
-import { SHARED_T } from '@shared/i18n/texts';
 import { FieldErrors, revealErrors } from '@shared/ui/field-errors';
 import {
   IdentityApi,
@@ -36,6 +38,7 @@ import {
   StudentProfileInput,
 } from '@features/identity/parts';
 import { T } from './i18n/texts';
+import { bindCardForm } from './card-save';
 import { StudentGuardiansCard } from './student-guardians-card';
 
 /** The profile of a student as the form holds it: empty strings for missing values. */
@@ -46,17 +49,12 @@ interface ProfileValue {
   readonly note: string;
   readonly defaultTopic: string;
   readonly color: LabelColor | null;
+  readonly courseId: string | null;
 }
 
-/** The cards of the profile with a form each: a card saves only its own fields. */
-type Section = 'details' | 'lessons';
+const PROFILE_KEYS = ['displayName', 'email', 'phone', 'note', 'defaultTopic', 'color'] as const;
 
-const SECTION_KEYS: Readonly<Record<Section, readonly (keyof StudentProfileInput)[]>> = {
-  details: ['displayName', 'email', 'phone', 'note'],
-  lessons: ['defaultTopic', 'color'],
-};
-
-function valueOf(student: Student): ProfileValue {
+function valueOf(student: Student, courseId: string | null): ProfileValue {
   return {
     displayName: student.displayName,
     email: student.email ?? '',
@@ -64,6 +62,7 @@ function valueOf(student: Student): ProfileValue {
     note: student.note ?? '',
     defaultTopic: student.defaultTopic ?? '',
     color: student.color,
+    courseId,
   };
 }
 
@@ -80,12 +79,14 @@ function inputOf(value: ProfileValue): StudentProfileInput {
 }
 
 /**
- * The Профиль tab of a student's card (redesign spec §8): what the teacher knows of the student, changed in
- * place — cards in the grid of Settings (two columns on wide screens): «Данные ученика» (the name, the
- * contacts, the note) and «Занятия» (the default topic, the colour), each with its tonal «Сохранить» that
- * saves its own fields and «Отмена» that brings back the saved ones; «Курс» (ADR-0071, saved when chosen),
- * the lesson price, the video meeting, «Родители» (ADR-0069) and «Вход в кабинет» (the login the student
- * chose, the invitation link).
+ * The Профиль tab of a student's card (redesign spec §8, 488.11a): settings-style section cards in one grid —
+ * the form «Контакты» (the name, the e-mail, the phone), «Занятия» (the default topic, the course of ADR-0071,
+ * the colour) and «Заметка», then what applies at once: the lesson price (until 488.12), «Связь» (the
+ * messengers and the video meeting), «Родители» (ADR-0069) and «Вход в кабинет» (the login, the invitation
+ * link). The form is saved by «Отмена» · «Сохранить» at the end of the card's tab row (`CardSave`), shown
+ * while it differs from the saved student; «Сохранить» writes the profile, then the course, each only if
+ * changed; a failed write keeps the form with the error over it, and a write done before it counts as saved,
+ * so a retry repeats only the rest. Leaving with changes asks «Отменить изменения?» (`guardUnsaved`).
  */
 @Component({
   selector: 'tb-student-profile-tab',
@@ -99,21 +100,24 @@ function inputOf(value: ProfileValue): StudentProfileInput {
     FieldErrors,
     LabelColorField,
     RoomPanel,
+    StudentChannels,
     StudentPriceCard,
     StudentGuardiansCard,
-    CurrentCourseCard,
+    CourseField,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'tb-profile' },
   template: `
     @let row = student();
-    <div class="tb-settings-grid">
-      <p-card [header]="t.details">
-        <form
-          tbFieldErrors
-          class="tb-form"
-          [formGroup]="form.controls.details"
-          (ngSubmit)="save('details')"
-        >
+    @if (error(); as message) {
+      <p-message severity="error" styleClass="tb-form-message tb-profile-error">{{
+        message
+      }}</p-message>
+    }
+    <!-- the form and what applies at once in one grid, so the two columns balance (488.11a) -->
+    <div tbFieldErrors class="tb-settings-grid" [formGroup]="form">
+      <p-card [header]="t.contacts">
+        <div class="tb-form">
           <div class="tb-field tb-field--required">
             <label for="profile-name">{{ f.name }}</label>
             <input
@@ -146,51 +150,11 @@ function inputOf(value: ProfileValue): StudentProfileInput {
               placeholder=" "
             />
           </div>
-          <div class="tb-field">
-            <label for="profile-note">{{ f.note }}</label>
-            <textarea
-              pTextarea
-              id="profile-note"
-              formControlName="note"
-              rows="3"
-              placeholder=" "
-            ></textarea>
-          </div>
-          @if (error(); as failure) {
-            @if (failure.section === 'details') {
-              <p-message severity="error" styleClass="tb-form-message">{{
-                failure.message
-              }}</p-message>
-            }
-          }
-          <div class="tb-form-actions">
-            @if (changed().details) {
-              <p-button
-                [label]="c.cancel"
-                severity="secondary"
-                [text]="true"
-                (onClick)="cancel('details')"
-              />
-            }
-            <p-button
-              type="submit"
-              severity="secondary"
-              [label]="c.save"
-              icon="tb-i tb-i-check"
-              [disabled]="!changed().details"
-              [loading]="pending() === 'details'"
-            />
-          </div>
-        </form>
+        </div>
       </p-card>
 
       <p-card [header]="t.lessons">
-        <form
-          tbFieldErrors
-          class="tb-form"
-          [formGroup]="form.controls.lessons"
-          (ngSubmit)="save('lessons')"
-        >
+        <div class="tb-form">
           <div class="tb-field">
             <label for="profile-topic">{{ f.defaultTopic }}</label>
             <input
@@ -203,49 +167,38 @@ function inputOf(value: ProfileValue): StudentProfileInput {
             />
             <small id="profile-topic-hint" class="tb-hint">{{ f.defaultTopicHint }}</small>
           </div>
-          <tb-label-color-field
-            inputId="profile-color"
-            [control]="form.controls.lessons.controls.color"
+          <tb-course-field
+            kind="STUDENT"
+            [inputId]="'course-' + row.id"
+            [control]="form.controls.courseId"
+            [courses]="courses()"
           />
-          @if (error(); as failure) {
-            @if (failure.section === 'lessons') {
-              <p-message severity="error" styleClass="tb-form-message">{{
-                failure.message
-              }}</p-message>
-            }
-          }
-          <div class="tb-form-actions">
-            @if (changed().lessons) {
-              <p-button
-                [label]="c.cancel"
-                severity="secondary"
-                [text]="true"
-                (onClick)="cancel('lessons')"
-              />
-            }
-            <p-button
-              type="submit"
-              severity="secondary"
-              [label]="c.save"
-              icon="tb-i tb-i-check"
-              [disabled]="!changed().lessons"
-              [loading]="pending() === 'lessons'"
-            />
-          </div>
-        </form>
+          <tb-label-color-field inputId="profile-color" [control]="form.controls.color" />
+        </div>
       </p-card>
 
-      <tb-current-course-card
-        [owner]="{ kind: 'STUDENT', id: row.id }"
-        [courses]="courses()"
-        [courseId]="courseId()"
-        [disabled]="row.status === 'DEACTIVATED'"
-        (changed)="courseChanged.emit($event)"
-      />
+      <p-card [header]="t.note">
+        <div class="tb-field">
+          <label for="profile-note">{{ f.note }}</label>
+          <textarea
+            pTextarea
+            id="profile-note"
+            formControlName="note"
+            rows="3"
+            placeholder=" "
+          ></textarea>
+        </div>
+      </p-card>
 
       <tb-student-price-card [studentId]="row.id" />
 
-      <tb-room-panel [owner]="roomOwner()" />
+      <p-card [header]="t.connection">
+        <tb-student-channels [studentId]="row.id" />
+        @if (roomOwner(); as owner) {
+          <p class="tb-section-label tb-profile-video">{{ t.video }}</p>
+          <tb-room-panel [owner]="owner" [bare]="true" />
+        }
+      </p-card>
 
       <tb-student-guardians-card [student]="row" />
 
@@ -302,14 +255,18 @@ function inputOf(value: ProfileValue): StudentProfileInput {
     p {
       margin: 0;
     }
+
+    .tb-profile-video {
+      margin-block: var(--tb-space-4) var(--tb-space-2);
+    }
   `,
 })
 export class StudentProfileTab {
-  protected readonly c = SHARED_T.common;
   protected readonly t = T.profile;
   protected readonly f = T.studentForm;
   protected readonly s = T.students;
   private readonly api = inject(IdentityApi);
+  private readonly coursesApi = inject(CoursesApi);
 
   readonly student = input.required<Student>();
   /** The page is issuing the invitation link. */
@@ -317,47 +274,45 @@ export class StudentProfileTab {
   /** The teacher's courses and the student's current one (ADR-0071). */
   readonly courses = input<readonly Course[]>([]);
   readonly courseId = input<string | null>(null);
+  /** The course was written: the page shows it in the header. */
   readonly courseChanged = output<string | null>();
-  /** The profile was saved: the page puts the student in its list. */
+  /** «Сохранить» wrote everything: the page puts the student in its list and says so. */
   readonly saved = output<Student>();
+  /** A write before a failed one changed the student: the page puts them in its list quietly. */
+  readonly updated = output<Student>();
   /** «Новое приглашение» / «Сбросить пароль»: the page issues the link and shows it. */
   readonly invite = output();
   readonly deactivate = output();
   readonly reactivate = output();
 
-  /** The card being saved. */
-  protected readonly pending = signal<Section | null>(null);
-  protected readonly error = signal<{ readonly section: Section; readonly message: string } | null>(
-    null,
-  );
+  protected readonly pending = signal(false);
+  protected readonly error = signal<string | null>(null);
 
-  private readonly fb = inject(NonNullableFormBuilder);
-  protected readonly form = this.fb.group({
-    details: this.fb.group({
-      displayName: ['', [Validators.required, Validators.maxLength(100)]],
-      email: ['', [Validators.email, Validators.maxLength(254)]],
-      phone: ['', [Validators.maxLength(32)]],
-      note: ['', [Validators.maxLength(2000)]],
-    }),
-    lessons: this.fb.group({
-      defaultTopic: ['', [Validators.maxLength(500)]],
-      color: new FormControl<LabelColor | null>(null),
-    }),
+  protected readonly form = inject(NonNullableFormBuilder).group({
+    displayName: ['', [Validators.required, Validators.maxLength(100)]],
+    email: ['', [Validators.email, Validators.maxLength(254)]],
+    phone: ['', [Validators.maxLength(32)]],
+    note: ['', [Validators.maxLength(2000)]],
+    defaultTopic: ['', [Validators.maxLength(500)]],
+    color: new FormControl<LabelColor | null>(null),
+    courseId: new FormControl<string | null>(null),
   });
   private readonly value = toSignal(this.form.valueChanges);
-  /** The fields of each card differ from the saved profile. */
-  protected readonly changed = computed<Readonly<Record<Section, boolean>>>(() => {
+
+  private readonly profileChanged = computed(() => {
     this.value();
-    const saved = inputOf(valueOf(this.student()));
-    const typed = inputOf(this.typed());
-    const differs = (section: Section): boolean =>
-      SECTION_KEYS[section].some((key) => saved[key] !== typed[key]);
-    return { details: differs('details'), lessons: differs('lessons') };
+    const saved = inputOf(valueOf(this.student(), null));
+    const typed = inputOf(this.form.getRawValue());
+    return PROFILE_KEYS.some((key) => saved[key] !== typed[key]);
   });
-  /** The saved profile the form was filled with. */
-  private filledWith: { readonly id: string; readonly profile: StudentProfileInput } | null = null;
-  /** The saved profile the form shows: another student or a newer version fills it again. */
-  private readonly shown = computed(() => `${this.student().id}:${String(this.student().version)}`);
+  private readonly courseDiffers = computed(() => {
+    this.value();
+    return this.form.controls.courseId.getRawValue() !== this.courseId();
+  });
+  /** The form differs from the saved student: the tab row shows «Отмена» · «Сохранить». */
+  protected readonly changed = computed(() => this.profileChanged() || this.courseDiffers());
+  /** The saved student the form was filled with. */
+  private filledWith: { readonly value: ProfileValue; readonly student: Student } | null = null;
 
   /** The room is set up for a student who still has access. */
   protected readonly roomOwner = computed<RoomOwnerRef | null>(
@@ -385,70 +340,100 @@ export class StudentProfileTab {
   });
 
   constructor() {
+    guardUnsaved(() => this.changed());
+    bindCardForm({
+      changed: this.changed,
+      pending: this.pending,
+      save: () => {
+        this.save();
+      },
+      cancel: () => {
+        this.cancel();
+      },
+    });
     // untracked: the colour select reads its own signals when written
     effect(() => {
-      this.shown();
+      const student = this.student();
+      const courseId = this.courseId();
       untracked(() => {
-        this.refill();
+        this.refill(student, courseId);
       });
     });
   }
 
   /**
-   * A card is filled again unless it has typed changes and its saved fields stay the same (the other
-   * card was saved, the invitation changed): those changes wait for its «Сохранить».
+   * Another student fills the whole form; a newer version of the same one (a write of «Сохранить», a new
+   * invitation) fills only the fields not typed in, so typed changes wait for «Сохранить».
    */
-  private refill(): void {
+  private refill(student: Student, courseId: string | null): void {
     const before = this.filledWith;
-    const student = this.student();
-    const now = inputOf(valueOf(student));
-    this.filledWith = { id: student.id, profile: now };
-    const changed = this.changed();
-    for (const section of ['details', 'lessons'] as const) {
-      const same =
-        before?.id === student.id &&
-        SECTION_KEYS[section].every((key) => before.profile[key] === now[key]);
-      if (!same || !changed[section]) {
-        this.cancel(section);
-      }
-    }
-  }
-
-  private typed(): ProfileValue {
-    const { details, lessons } = this.form.getRawValue();
-    return { ...details, ...lessons };
-  }
-
-  protected cancel(section: Section): void {
-    if (this.error()?.section === section) {
+    const now = valueOf(student, courseId);
+    this.filledWith = { value: now, student };
+    const course = this.form.controls.courseId;
+    if (before?.student.id !== student.id) {
       this.error.set(null);
-    }
-    const saved = valueOf(this.student());
-    if (section === 'details') {
-      this.form.controls.details.reset(saved);
+      this.form.reset(now);
     } else {
-      this.form.controls.lessons.reset(saved);
+      const typed = this.form.getRawValue();
+      const keys = [...PROFILE_KEYS, 'courseId'] as const;
+      this.form.patchValue(
+        Object.fromEntries(
+          keys.filter((key) => typed[key] === before.value[key]).map((key) => [key, now[key]]),
+        ),
+      );
+    }
+    // a former student keeps the course but takes no new one
+    if (student.status === 'DEACTIVATED') {
+      course.disable({ emitEvent: false });
+    } else {
+      course.enable({ emitEvent: false });
     }
   }
 
-  protected save(section: Section): void {
-    const fields = this.form.controls[section];
-    if (!revealErrors(fields) || !this.changed()[section] || this.pending() !== null) {
+  protected cancel(): void {
+    const student = this.student();
+    this.filledWith = null;
+    this.refill(student, this.courseId());
+  }
+
+  protected save(): void {
+    if (!revealErrors(this.form) || !this.changed() || this.pending()) {
       return;
     }
     const student = this.student();
-    // the other card keeps its saved values: its typed changes wait for its own «Сохранить»
-    const profile = { ...valueOf(student), ...fields.getRawValue() };
-    this.pending.set(section);
+    const typed = this.form.getRawValue();
+    let latest: Student | null = null;
+    const keep = (written: Student): void => {
+      latest = written;
+    };
+    const writes: Observable<unknown>[] = [];
+    if (this.profileChanged()) {
+      writes.push(
+        this.api.updateStudent(student.id, inputOf(typed), student.version).pipe(tap(keep)),
+      );
+    }
+    if (this.courseDiffers()) {
+      writes.push(
+        this.coursesApi.setStudentCourse(student.id, typed.courseId).pipe(
+          tap(() => {
+            this.courseChanged.emit(typed.courseId);
+          }),
+        ),
+      );
+    }
+    this.pending.set(true);
     this.error.set(null);
-    this.api.updateStudent(student.id, inputOf(profile), student.version).subscribe({
-      next: (saved) => {
-        this.pending.set(null);
-        this.saved.emit(saved);
+    concat(...writes).subscribe({
+      complete: () => {
+        this.pending.set(false);
+        this.saved.emit(latest ?? student);
       },
       error: (error: unknown) => {
-        this.pending.set(null);
-        this.error.set({ section, message: describeError(error, this.f.failed) });
+        this.pending.set(false);
+        if (latest !== null) {
+          this.updated.emit(latest);
+        }
+        this.error.set(describeError(error, this.f.failed));
       },
     });
   }

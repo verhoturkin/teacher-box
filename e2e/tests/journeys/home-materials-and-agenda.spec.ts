@@ -132,7 +132,7 @@ test('the student’s home: no calls and boards cards, the boards of the lesson 
   await expect(page.locator('tb-my-calls-card')).toHaveCount(0);
   await expect(page.locator('tb-my-boards-card')).toHaveCount(0);
 
-  const hero = page.locator('.p-card.tb-hero');
+  const hero = page.locator('.tb-hero');
   await expect(hero.locator('a.tb-board-chip', { hasText: LINK_BOARD })).toHaveAttribute(
     'href',
     'https://app.holst.so/board/e2e-0-15-3',
@@ -176,7 +176,7 @@ test('notifications have no icons, a swipe on a phone marks one read', async ({ 
 
 test('the teacher’s home has no «Сегодня»', async ({ page }) => {
   await signIn(page, 'teacher', TEACHER_PASSWORD);
-  await expect(page.locator('tb-today-lessons .tb-today-lesson--next')).toBeVisible();
+  await expect(page.locator('tb-today-lessons .tb-hero')).toBeVisible();
   await expect(page.locator('tb-today-lessons-widget')).toHaveCount(0);
 });
 

@@ -25,6 +25,8 @@ export const ru = {
     light: 'Светлая',
     dark: 'Тёмная',
     system: 'Как в системе',
+    /** The frame tool on the toolbar (Excalidraw's ru-RU has no word for it). */
+    frame: 'Рамка',
     zoom: 'Масштаб',
     scroll: 'Прокрутка (тачпад)',
     saved: 'Сохранено',

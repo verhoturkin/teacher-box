@@ -69,7 +69,7 @@ import {
   lessonWhen,
   rosterRows,
 } from './roster';
-import { cardTab, groupTab } from './card-tabs';
+import { cardTab, groupTab, injectLeaveCheck } from './card-tabs';
 import { StudentCard, channelNames } from './student-card';
 import { StudentFormDialog } from './student-form-dialog';
 import { INVITE_PURPOSE_LABELS, STATUS_LABELS, STATUS_SEVERITIES } from './student-status';
@@ -313,7 +313,8 @@ function orNull<T>(source: Observable<T>): Observable<T | null> {
                 (courseChanged)="setStudentCourse(row.id, $event)"
                 (changed)="loadExtras()"
                 (saved)="onUpdated($event)"
-                (tagsSaved)="replaceStudent($event)"
+                (updated)="onStored($event)"
+                (tagsSaved)="onStored($event)"
                 (invite)="reissueInvite(row.student)"
                 (deactivate)="confirmDeactivate(row.student)"
                 (reactivate)="reactivate(row.student)"
@@ -405,13 +406,14 @@ export class StudentsPage implements OnInit {
   private readonly snackbar = inject(Snackbar);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  private readonly mayLeave = injectLeaveCheck();
   private readonly menu = viewChild.required<Menu>('menu');
 
   /** Route parameter: the student whose card is open. */
   readonly studentId = input<string>();
   /** Route parameter: the group whose card is open. */
   readonly groupId = input<string>();
-  /** Query parameter: the tab of the card (Обзор when missing). */
+  /** Query parameter: the tab of the card (Занятия when missing). */
   readonly tab = input<string>();
 
   protected readonly statusLabels = STATUS_LABELS;
@@ -774,9 +776,19 @@ export class StudentsPage implements OnInit {
   }
 
   protected onUpdated(student: Student): void {
+    this.onStored(student);
+    this.snackbar.success(this.t.saved(student.displayName));
+  }
+
+  /** A part of the profile was written before a failed write: the list takes it quietly. */
+  protected onStored(student: Student): void {
     this.replaceStudent(student);
     this.colors.rememberStudent(student);
-    this.snackbar.success(this.t.saved(student.displayName));
+  }
+
+  /** A Профиль with unsaved changes asks «Отменить изменения?» before another student or page (488.11). */
+  canLeave(): boolean | Promise<boolean> {
+    return this.mayLeave();
   }
 
   protected setStudentCourse(studentId: string, courseId: string | null): void {

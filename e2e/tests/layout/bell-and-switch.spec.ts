@@ -26,13 +26,17 @@ test('a switch has a 24 px handle when on and 16 px when off', async ({ page }) 
   await page.goto('/teacher/settings/lessons');
   const handles = page.locator('.p-toggleswitch-handle');
   await expect(handles.first()).toBeVisible();
-  const sizes = await handles.evaluateAll((all) =>
-    all.map((handle) => ({
-      on: handle.closest('.p-toggleswitch')?.classList.contains('p-toggleswitch-checked'),
-      width: Math.round(handle.getBoundingClientRect().width),
-    })),
-  );
-  for (const { on, width } of sizes) {
-    expect(width).toBe(on ? 24 : 16);
-  }
+  // the handle springs between its sizes: wait until it has settled
+  await expect
+    .poll(() =>
+      handles.evaluateAll((all) =>
+        all.every((handle) => {
+          const on = handle
+            .closest('.p-toggleswitch')
+            ?.classList.contains('p-toggleswitch-checked');
+          return Math.round(handle.getBoundingClientRect().width) === (on ? 24 : 16);
+        }),
+      ),
+    )
+    .toBe(true);
 });

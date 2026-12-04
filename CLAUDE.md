@@ -21,5 +21,11 @@ work there. Add new shared rules to AGENTS.md, not here.
   longer output is cut or saved to a file.
 - Simple mechanical subtasks (search, doc sync) — delegate to a subagent on a smaller model
   (`model: haiku` / `sonnet`); keep complex ones for the main model.
-- After committing a substep, suggest the user start the next one in a new session (`/clear`).
+- Session chain (AGENTS.md §10.5): the planning session orchestrates. It starts only the current
+  substep's session (`start_session`, title `<release> · N.M <short name>`, shared checkout, no
+  push; model by the mark — *simple* Sonnet, *complex* Opus), checks the reported commit and its
+  `[x]` in `docs/PLAN.md`, archives that session at once, starts the next one and tells the user
+  in 2–3 lines what the step did and which step started on which model. Sessions are never
+  created ahead. Before the release step of a release that changes UI — a browser-check session
+  (Sonnet). Push, PR and tags only after the user says so; CI tags the merge commit (ADR-0063).
 - Library docs — context7 MCP.

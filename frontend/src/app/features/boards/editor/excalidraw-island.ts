@@ -12,7 +12,8 @@ import type {
   OrderedExcalidrawElement,
 } from '@excalidraw/excalidraw/element/types';
 import type { AppState, BinaryFiles, ExcalidrawImperativeAPI } from '@excalidraw/excalidraw/types';
-import { type ReactNode, createElement, useMemo, useState } from 'react';
+import { type ReactNode, createElement, useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import type {
   BoardEditorProps,
@@ -21,6 +22,8 @@ import type {
   BoardMenuSetting,
   ExcalidrawModules,
 } from './excalidraw-loader';
+import { placeFrameTool } from './frame-tool';
+import { T } from '../i18n/texts';
 
 /**
  * React, ReactDOM and Excalidraw for the board editor (ADR-0028). Loaded only through `ExcalidrawLoader`
@@ -135,12 +138,79 @@ function BoardExcalidraw({ library, excalidrawAPI, ...props }: BoardEditorProps)
   });
   return createElement(Excalidraw, {
     ...props,
+    children: [props.children, api ? createElement(FrameTool, { key: 'frame-tool', api }) : null],
     excalidrawAPI: (ready) => {
       setApi(ready);
       excalidrawAPI?.(ready);
     },
   });
 }
+
+/**
+ * The frame tool beside the shapes, not only in «More tools» (`frame-tool.ts` says why it is ours). It
+ * copies Excalidraw's own shape button: a radio of the same group, the «F» shortcut in its corner.
+ */
+function FrameTool({ api }: { api: ExcalidrawImperativeAPI }) {
+  const [slot] = useState(() => document.createElement('span'));
+  const [active, setActive] = useState(false);
+  useEffect(() => {
+    slot.style.display = 'contents';
+    const sync = (appState: AppState) => {
+      placeFrameTool(document, slot);
+      setActive(appState.activeTool.type === 'frame');
+    };
+    sync(api.getAppState());
+    const unsubscribe = api.onChange((_elements, appState) => {
+      sync(appState);
+    });
+    return () => {
+      unsubscribe();
+      slot.remove();
+    };
+  }, [api, slot]);
+  const label = T.editor.frame;
+  return createPortal(
+    createElement(
+      'label',
+      { className: 'ToolIcon Shape tb-frame-tool', title: `${label} — F` },
+      createElement('input', {
+        className: 'ToolIcon_type_radio ToolIcon_size_medium',
+        type: 'radio',
+        name: 'editor-current-shape',
+        checked: active,
+        'aria-label': label,
+        'aria-keyshortcuts': 'F',
+        onChange: () => {
+          api.setActiveTool({ type: 'frame' });
+        },
+      }),
+      createElement(
+        'div',
+        { className: 'ToolIcon__icon' },
+        FRAME_ICON,
+        createElement('span', { className: 'ToolIcon__keybinding' }, 'F'),
+      ),
+    ),
+    slot,
+  );
+}
+
+/** Excalidraw's own frame icon (Tabler «frame»), which the package does not export. */
+const FRAME_ICON = createElement(
+  'svg',
+  {
+    'aria-hidden': true,
+    focusable: false,
+    role: 'img',
+    viewBox: '0 0 24 24',
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 1.5,
+    strokeLinecap: 'round',
+    strokeLinejoin: 'round',
+  },
+  createElement('path', { d: 'M4 7h16M4 17h16M7 4v16M17 4v16' }),
+);
 
 const NO_LIBRARY: BoardLibrary = {
   load: () => Promise.resolve([]),

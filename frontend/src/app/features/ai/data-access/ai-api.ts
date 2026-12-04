@@ -16,8 +16,6 @@ import {
   HomeworkDraft,
   LessonPlanBrief,
   LessonPlanDraft,
-  LessonSummaryBrief,
-  LessonSummaryDraft,
   ModelInput,
   PeriodSummaryBrief,
   PeriodSummaryDraft,
@@ -135,13 +133,6 @@ export class AiApi {
 
   reviewDraft(brief: ReviewBrief): Observable<ReviewDraft> {
     return this.http.post<ReviewDraft>('/api/teacher/ai/review-draft', brief);
-  }
-
-  /** Errors are shown by the caller next to the field. */
-  lessonSummary(brief: LessonSummaryBrief): Observable<LessonSummaryDraft> {
-    return this.http.post<LessonSummaryDraft>('/api/teacher/ai/lesson-summary', brief, {
-      context: new HttpContext().set(SKIP_ERROR_TOAST, true),
-    });
   }
 
   /** A draft of a student's period summary from the lessons and homework of the period; errors — the caller. */

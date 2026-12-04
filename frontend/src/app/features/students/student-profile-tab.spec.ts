@@ -1,10 +1,17 @@
 import { HttpTestingController } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { FormControl } from '@angular/forms';
 import { ledger } from '@testing/billing-fixtures';
 import { buttonByText, hostElement, readableText, requireElement, typeInto } from '@testing/dom';
 import { aStudent } from '@testing/identity-fixtures';
+import { aCourse } from '@testing/textbooks-fixtures';
 import { testProviders } from '@testing/setup';
-import { Student } from '@features/identity/parts';
+import { UnsavedChanges } from '@core/routing/unsaved-changes';
+import { LabelColorField, Student } from '@features/identity/parts';
+import { LabelColor } from '@core/theme/label-colors';
+import { CourseField } from '@features/textbooks/parts';
+import { CardSave, CardSaveActions } from './card-save';
 import { StudentProfileTab } from './student-profile-tab';
 
 const MARIA = aStudent({
@@ -15,26 +22,37 @@ const MARIA = aStudent({
   color: 'GREEN',
   version: 2,
 });
+const A2 = aCourse({ id: 'c-a2', name: 'A2' });
 
 describe('StudentProfileTab', () => {
   let fixture: ComponentFixture<StudentProfileTab>;
   let backend: HttpTestingController;
   let host: HTMLElement;
+  /** «Отмена» · «Сохранить» of the card's tab row, bound to the tab through `CardSave`. */
+  let actions: ComponentFixture<CardSaveActions>;
 
   async function render(student: Student = MARIA): Promise<void> {
-    TestBed.configureTestingModule({ imports: [StudentProfileTab], providers: testProviders() });
+    TestBed.configureTestingModule({
+      imports: [StudentProfileTab, CardSaveActions],
+      providers: testProviders(CardSave),
+    });
     backend = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(StudentProfileTab);
     fixture.componentRef.setInput('student', student);
+    fixture.componentRef.setInput('courses', [A2]);
     host = hostElement(fixture);
+    actions = TestBed.createComponent(CardSaveActions);
     await fixture.whenStable();
     await flushParts();
   }
 
-  /** The price card, the room panel and «Родители» read their own data: their specs check them. */
+  /** The price card, «Связь» and «Родители» read their own data: their specs check them. */
   async function flushParts(id = 's-1'): Promise<void> {
     backend.match(`/api/teacher/students/${id}/guardians`).forEach((request) => {
       request.flush([]);
+    });
+    backend.match(`/api/teacher/notifications/students/${id}`).forEach((request) => {
+      request.flush({ studentId: id, channels: [], failedDeliveries: 0 });
     });
     await fixture.whenStable();
     backend.match(`/api/teacher/billing/students/${id}/visibility`).forEach((request) => {
@@ -50,6 +68,7 @@ describe('StudentProfileTab', () => {
   }
 
   afterEach(() => {
+    actions.destroy();
     fixture.destroy();
     backend.verify();
   });
@@ -58,30 +77,53 @@ describe('StudentProfileTab', () => {
     return requireElement(host, `#${id}`, HTMLInputElement);
   }
 
-  /** «Сохранить» of «Данные ученика» (0) or «Занятия» (1). */
-  function save(card = 0): HTMLButtonElement {
-    const form = host.querySelectorAll('form')[card];
-    if (form === undefined) {
-      throw new Error(`no form ${String(card)}`);
-    }
-    return buttonByText(form, 'Сохранить');
+  /** The pair in the tab row, or `null` while it is hidden (no changes). */
+  function saveRow(): HTMLElement | null {
+    actions.detectChanges();
+    const row = hostElement(actions);
+    return row.querySelector('p-button') === null ? null : row;
   }
 
-  it('lays the profile out as cards in the grid of Settings: data, lessons, course, price, video meeting, parents, sign-in', async () => {
+  function save(): void {
+    const row = saveRow();
+    if (row === null) {
+      throw new Error('no save row');
+    }
+    buttonByText(row, 'Сохранить').click();
+  }
+
+  function courseControl(): FormControl<string | null> {
+    return fixture.debugElement
+      .query(By.directive(CourseField))
+      .injector.get(CourseField)
+      .control();
+  }
+
+  function colorControl(): FormControl<LabelColor | null> {
+    return fixture.debugElement
+      .query(By.directive(LabelColorField))
+      .injector.get(LabelColorField)
+      .control();
+  }
+
+  it('lays out section cards in one grid: contacts, lessons, note, price, contact, parents, sign-in', async () => {
     await render();
     const titles = Array.from(host.querySelectorAll('.p-card-title')).map((title) =>
-      title.textContent.trim(),
+      readableText(title),
     );
 
     expect(titles).toEqual([
-      'Данные ученика',
+      'Контакты',
       'Занятия',
-      'Курс',
+      'Заметка',
       'Цена занятия',
-      'Видеовстреча',
+      'Связь',
       'Родители',
       'Вход в кабинет',
     ]);
+    expect(host.querySelectorAll('.tb-settings-grid')).toHaveLength(1);
+    expect(host.querySelector('#course-s-1')).not.toBeNull();
+    expect(host.querySelector('tb-student-tags-fields, h2')).toBeNull();
     expect(field('profile-name').value).toBe('Мария');
     expect(field('profile-email').value).toBe('maria@example.com');
     expect(requireElement(host, '#profile-note', HTMLTextAreaElement).value).toBe('5 класс');
@@ -89,85 +131,146 @@ describe('StudentProfileTab', () => {
       requireElement(host, 'tb-label-color-field .p-select', HTMLElement).textContent,
     ).toContain('Зелёный');
     expect(field('profile-name').closest('.tb-field')?.classList).toContain('tb-field--required');
-    expect(host.querySelectorAll('.tb-settings-grid > *')).toHaveLength(7);
+    // the messengers and the video meeting in one card
+    const contact = requireElement(host, 'tb-student-channels', HTMLElement).closest('p-card');
+    expect(contact?.querySelector('tb-room-panel')).not.toBeNull();
+    expect(contact?.textContent).toContain('Видеовстреча');
   });
 
-  it('keeps «Сохранить» off and hides «Отмена» until a field changes', async () => {
+  it('shows «Отмена» · «Сохранить» only while the form differs, «Отмена» brings back the saved student', async () => {
     await render();
-    expect(save().disabled).toBe(true);
-    expect(host.querySelector('form')?.textContent).not.toContain('Отмена');
+    const unsaved = TestBed.inject(UnsavedChanges);
+    expect(saveRow()).toBeNull();
+    expect(unsaved.dirty()).toBe(false);
 
     typeInto(field('profile-phone'), '+7 900');
+    courseControl().setValue('c-a2');
     await fixture.whenStable();
 
-    expect(save().disabled).toBe(false);
-    buttonByText(requireElement(host, 'form', HTMLFormElement), 'Отмена').click();
+    expect(saveRow()).not.toBeNull();
+    expect(unsaved.dirty()).toBe(true);
+    buttonByText(saveRow() ?? host, 'Отмена').click();
     await fixture.whenStable();
     expect(field('profile-phone').value).toBe('');
-    expect(save().disabled).toBe(true);
+    expect(courseControl().value).toBeNull();
+    expect(saveRow()).toBeNull();
+    expect(unsaved.dirty()).toBe(false);
   });
 
-  it('saves only the fields of its card, with the version of the student', async () => {
+  it('writes the profile and the course with one «Сохранить»', async () => {
     await render();
     const saved: Student[] = [];
+    const courses: (string | null)[] = [];
     fixture.componentInstance.saved.subscribe((student) => saved.push(student));
+    fixture.componentInstance.courseChanged.subscribe((id) => courses.push(id));
 
     typeInto(field('profile-email'), '');
     typeInto(field('profile-topic'), ' Физика ');
     await fixture.whenStable();
-    requireElement(host, 'tb-label-color-field .p-select', HTMLElement).click();
+    colorControl().setValue('BLUE');
+    courseControl().setValue('c-a2');
     await fixture.whenStable();
-    requireElement(document.body, 'li[aria-label="Синий"]', HTMLElement).click();
-    await fixture.whenStable();
-    save(1).click();
+    save();
 
-    const request = backend.expectOne({ method: 'PUT', url: '/api/teacher/students/s-1' });
-    expect(request.request.body).toEqual({
+    const profile = backend.expectOne({ method: 'PUT', url: '/api/teacher/students/s-1' });
+    expect(profile.request.body).toEqual({
       displayName: 'Мария',
-      email: 'maria@example.com',
+      email: null,
       phone: null,
       note: '5 класс',
       defaultTopic: 'Физика',
       color: 'BLUE',
       version: 2,
     });
-    const response = { ...MARIA, defaultTopic: 'Физика', color: 'BLUE', version: 3 };
-    request.flush(response);
-    fixture.componentRef.setInput('student', response);
-    await fixture.whenStable();
+    const written = {
+      ...MARIA,
+      email: null,
+      defaultTopic: 'Физика',
+      color: 'BLUE' as const,
+      version: 3,
+    };
+    profile.flush(written);
+    const course = backend.expectOne({
+      method: 'PUT',
+      url: '/api/teacher/textbooks/students/s-1/course',
+    });
+    expect(course.request.body).toEqual({ courseId: 'c-a2' });
+    course.flush(null, { status: 204, statusText: 'No Content' });
 
-    expect(saved).toEqual([response]);
-    // the other card keeps what was typed and saves it on its own
-    expect(field('profile-email').value).toBe('');
-    expect(save(1).disabled).toBe(true);
-    expect(save(0).disabled).toBe(false);
-    save(0).click();
-    expect(
-      backend.expectOne({ method: 'PUT', url: '/api/teacher/students/s-1' }).request.body,
-    ).toEqual(expect.objectContaining({ email: null, defaultTopic: 'Физика', version: 3 }));
+    expect(courses).toEqual(['c-a2']);
+    expect(saved).toEqual([written]);
+    fixture.componentRef.setInput('student', written);
+    fixture.componentRef.setInput('courseId', 'c-a2');
+    await fixture.whenStable();
+    expect(saveRow()).toBeNull();
   });
 
-  it('fills the form again with the saved student, and with another one', async () => {
+  it('writes only what changed', async () => {
     await render();
+    const saved: Student[] = [];
+    fixture.componentInstance.saved.subscribe((student) => saved.push(student));
+    courseControl().setValue('c-a2');
+    await fixture.whenStable();
+    save();
+
+    backend
+      .expectOne('/api/teacher/textbooks/students/s-1/course')
+      .flush(null, { status: 204, statusText: 'No Content' });
+    backend.expectNone('/api/teacher/students/s-1');
+    expect(saved).toEqual([MARIA]);
+  });
+
+  it('keeps the form with the error when a later write fails, and a retry repeats only the rest', async () => {
+    await render();
+    const updated: Student[] = [];
+    const saved: Student[] = [];
+    fixture.componentInstance.updated.subscribe((student) => updated.push(student));
+    fixture.componentInstance.saved.subscribe((student) => saved.push(student));
+
     typeInto(field('profile-phone'), '+7 900');
-    fixture.componentRef.setInput('student', { ...MARIA, phone: '+7 900', version: 3 });
+    courseControl().setValue('c-a2');
+    await fixture.whenStable();
+    save();
+    const written = { ...MARIA, phone: '+7 900', version: 3 };
+    backend.expectOne({ method: 'PUT', url: '/api/teacher/students/s-1' }).flush(written);
+    backend
+      .expectOne('/api/teacher/textbooks/students/s-1/course')
+      .flush(null, { status: 500, statusText: 'Error' });
+    await fixture.whenStable();
+
+    expect(updated).toEqual([written]);
+    expect(saved).toEqual([]);
+    expect(host.querySelector('p-message')).not.toBeNull();
+
+    fixture.componentRef.setInput('student', written);
     await fixture.whenStable();
     expect(field('profile-phone').value).toBe('+7 900');
-    expect(save().disabled).toBe(true);
-
-    fixture.componentRef.setInput('student', aStudent({ id: 's-1', displayName: 'Пётр' }));
-    await fixture.whenStable();
-    expect(field('profile-name').value).toBe('Пётр');
-    // the room panel reads again only for the new name
-    await flushParts();
+    save();
+    backend.expectNone({ method: 'PUT', url: '/api/teacher/students/s-1' });
+    backend
+      .expectOne('/api/teacher/textbooks/students/s-1/course')
+      .flush(null, { status: 204, statusText: 'No Content' });
+    expect(saved).toEqual([written]);
   });
 
-  it('does not carry what was typed over to another student with the same fields', async () => {
+  it('fills the fields not typed in with the saved student, and the whole form with another one', async () => {
     await render();
+    typeInto(field('profile-phone'), '+7 900');
     typeInto(field('profile-topic'), 'Физика');
-    fixture.componentRef.setInput('student', { ...MARIA, id: 's-2' });
+    fixture.componentRef.setInput('student', {
+      ...MARIA,
+      phone: '+7 900',
+      note: 'новое',
+      version: 3,
+    });
     await fixture.whenStable();
+    expect(field('profile-phone').value).toBe('+7 900');
+    expect(requireElement(host, '#profile-note', HTMLTextAreaElement).value).toBe('новое');
+    expect(field('profile-topic').value).toBe('Физика');
 
+    fixture.componentRef.setInput('student', aStudent({ id: 's-2', displayName: 'Пётр' }));
+    await fixture.whenStable();
+    expect(field('profile-name').value).toBe('Пётр');
     expect(field('profile-topic').value).toBe('');
     await flushParts('s-2');
   });
@@ -188,7 +291,7 @@ describe('StudentProfileTab', () => {
     await render();
     typeInto(field('profile-email'), 'bad@example');
     await fixture.whenStable();
-    save().click();
+    save();
 
     backend
       .expectOne('/api/teacher/students/s-1')
@@ -202,25 +305,11 @@ describe('StudentProfileTab', () => {
     expect(field('profile-email').value).toBe('bad@example');
   });
 
-  it('shows a failure it cannot place under a field', async () => {
-    await render();
-    typeInto(field('profile-phone'), '+7 900');
-    await fixture.whenStable();
-    save().click();
-
-    backend
-      .expectOne('/api/teacher/students/s-1')
-      .flush({ status: 500 }, { status: 500, statusText: 'Error' });
-    await fixture.whenStable();
-
-    expect(host.querySelector('p-message')).not.toBeNull();
-  });
-
   it('does not save an empty name', async () => {
     await render();
     typeInto(field('profile-name'), '');
     await fixture.whenStable();
-    save().click();
+    save();
     await fixture.whenStable();
 
     backend.expectNone('/api/teacher/students/s-1');
@@ -281,10 +370,11 @@ describe('StudentProfileTab', () => {
     expect(readableText(host)).toContain('Ссылка для нового пароля действует до пт, 2 окт., ');
   });
 
-  it('has neither the video meeting nor a link for a deactivated student', async () => {
+  it('has neither the video meeting nor a link nor a new course for a deactivated student', async () => {
     await render(aStudent({ id: 's-1', status: 'DEACTIVATED' }));
 
     expect(readableText(host)).not.toContain('Видеовстреча');
+    expect(courseControl().disabled).toBe(true);
     expect(readableText(host)).toContain('Доступ отключён');
     expect(() => buttonByText(host, 'Сбросить пароль')).toThrow();
   });

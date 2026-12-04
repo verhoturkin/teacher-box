@@ -14,6 +14,11 @@ const OVERLAYS = [
     'fast effects + collapse by a quarter on fast effects, its scrim on default effects',
   ],
   [
+    'full-screen dialog (compact)',
+    'slides up from the bottom edge, emphasized decelerate 400 ms, no fade',
+    'slides down, emphasized accelerate 200 ms',
+  ],
+  [
     'menu, dropdown, date picker',
     'clip opens away from the anchor on standard fast spatial + fast effects, rows 30 ms apart',
     'clip closes to the anchor on standard fast spatial + fast effects',

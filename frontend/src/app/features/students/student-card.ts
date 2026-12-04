@@ -8,23 +8,22 @@ import {
   input,
   output,
   signal,
+  viewChild,
 } from '@angular/core';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { catchError, of } from 'rxjs';
 import { Button, ButtonDirective, ButtonLabel } from 'primeng/button';
-import { Card } from 'primeng/card';
 import { Tab, TabList, TabPanel, TabPanels, Tabs } from 'primeng/tabs';
 import { TabIndicator } from '@shared/ui/tab-indicator';
 import { Tooltip } from 'primeng/tooltip';
-import { PaymentDialog, StudentBalanceCard, StudentPaymentsTab } from '@features/billing/parts';
-import { StudentTasksCard, StudentTasksTab } from '@features/homework/parts';
-import { RoomLink } from '@features/meetings/parts';
-import { BroadcastDialog, StudentChannels } from '@features/notifications/parts';
+import { PaymentDialog, StudentPaymentsTab } from '@features/billing/parts';
+import { StudentReviewChip, StudentTasksTab } from '@features/homework/parts';
+import { BroadcastDialog } from '@features/notifications/parts';
 import {
   LessonDialog,
   ScheduleApi,
-  StudentLessonsCard,
   StudentLessonsTab,
+  StudentNextLessonChip,
 } from '@features/schedule/parts';
 import { injectMobile } from '@core/layout/mobile';
 import { Snackbar } from '@core/snackbar/snackbar';
@@ -34,8 +33,9 @@ import { formatMoney } from '@shared/money/money';
 import { Avatar } from '@shared/ui/avatar';
 import { T } from './i18n/texts';
 import { Course } from '@features/textbooks/parts';
+import { CardSave, CardSaveActions } from './card-save';
 import { CardHead, HeaderTag } from './card-head';
-import { CARD_TABS, CardTab, DEFAULT_TAB, cardTab, showTab } from './card-tabs';
+import { CARD_TABS, CardTab, DEFAULT_TAB, cardTab, injectChooseTab } from './card-tabs';
 import { StudentRow } from './roster';
 import { STATUS_LABELS, STATUS_SEVERITIES } from './student-status';
 import { StudentProfileTab } from './student-profile-tab';
@@ -44,34 +44,32 @@ import { Student } from '@features/identity/parts';
 
 /**
  * The card of a student (redesign spec §8): the header — the 72 px avatar, the name, «с сентября 2025», the
- * tags of the status, the messenger and the balance, the actions «Написать», «Оплата», «Занятие» — and
- * the tabs named by `?tab=`. Обзор puts together the parts of the other features: the next lessons, the open
- * homework, the balance, the messengers and the video meeting; Занятия, Задания and Оплаты are the full lists of
- * those features — all the lessons, every task, the ledger; Профиль changes the student's data in place.
+ * tags of the course, the status, a missing messenger and the balance, the chips of the next lesson and the works
+ * to review (each opens its tab), the actions «Написать», «Итоги», «Оплата», «Занятие» — and the tabs named by
+ * `?tab=` (488.10: no Обзор, Занятия first): Занятия, Задания and Оплаты are the full lists of those features —
+ * all the lessons, every task, the ledger; Теги saves the tag values as chosen; Профиль changes the student's data
+ * in place, saved from the tab row (488.11a).
  */
 @Component({
   selector: 'tb-student-card',
   imports: [
+    CardSaveActions,
     PaneHeader,
     Avatar,
     BroadcastDialog,
     Button,
     ButtonDirective,
     ButtonLabel,
-    Card,
     CardHead,
     LessonDialog,
     PaymentDialog,
     RouterLink,
-    RoomLink,
-    StudentBalanceCard,
-    StudentChannels,
-    StudentLessonsCard,
     StudentLessonsTab,
+    StudentNextLessonChip,
     StudentPaymentsTab,
     StudentProfileTab,
     StudentTagsTab,
-    StudentTasksCard,
+    StudentReviewChip,
     StudentTasksTab,
     Tab,
     TabList,
@@ -81,7 +79,7 @@ import { Student } from '@features/identity/parts';
     TabIndicator,
     Tooltip,
   ],
-  providers: [DatePipe],
+  providers: [DatePipe, CardSave],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let row = student();
@@ -103,6 +101,13 @@ import { Student } from '@features/identity/parts';
           [photo]="row.student.avatar"
           size="4.5rem"
         />
+        <tb-student-next-lesson-chip
+          chips
+          [of]="lessonsOf()"
+          [revision]="revision()"
+          (click)="choose('lessons')"
+        />
+        <tb-student-review-chip chips [studentId]="row.id" (click)="choose('homework')" />
         @if (current()) {
           <p-button
             [label]="t.write"
@@ -147,27 +152,23 @@ import { Student } from '@features/identity/parts';
       [scrollable]="true"
       (valueChange)="choose($event)"
     >
-      <p-tablist>
-        @for (item of tabs; track item) {
-          <p-tab [value]="item"
-            ><span class="tb-tab-label">{{ t.tabNames[item] }}</span></p-tab
-          >
-        }
-      </p-tablist>
-      <p-tabpanels>
-        <p-tabpanel value="overview">
-          @if (tab() === 'overview') {
-            <div class="tb-student-card__overview">
-              <tb-student-lessons-card [of]="lessonsOf()" [revision]="revision()" />
-              <tb-student-tasks-card [studentId]="row.id" />
-              <tb-student-balance-card [studentId]="row.id" [revision]="revision()" />
-              <p-card [header]="t.connection">
-                <tb-student-channels [studentId]="row.id" />
-                <tb-room-link [owner]="roomOwner()" />
-              </p-card>
-            </div>
+      <div class="tb-tabs__bar">
+        <p-tablist>
+          @for (item of tabs; track item) {
+            <p-tab [value]="item"
+              ><span class="tb-tab-label"
+                >{{ t.tabNames[item] }}
+                @if (item === 'profile' && cardSave.changed()) {
+                  <span class="tb-tab-dot" aria-hidden="true"></span
+                  ><span class="tb-sr-only">{{ unsaved }}</span>
+                }
+              </span></p-tab
+            >
           }
-        </p-tabpanel>
+        </p-tablist>
+        <tb-card-save-actions />
+      </div>
+      <p-tabpanels>
         <p-tabpanel value="lessons">
           @if (tab() === 'lessons') {
             <tb-student-lessons-tab [of]="lessonsOf()" [revision]="revision()" />
@@ -201,6 +202,7 @@ import { Student } from '@features/identity/parts';
               [courseId]="courseId()"
               (courseChanged)="courseChanged.emit($event)"
               (saved)="saved.emit($event)"
+              (updated)="updated.emit($event)"
               (invite)="invite.emit()"
               (deactivate)="deactivate.emit()"
               (reactivate)="reactivate.emit()"
@@ -237,38 +239,19 @@ import { Student } from '@features/identity/parts';
       background: var(--tb-label-container);
       color: var(--tb-on-label-container);
     }
-
-    /* the sketches: the overview in three columns when the pane is wide (lessons | tasks | balance, the
-       connection under the balance), one column below (ours: a container query, the pane's width decides) */
-    .tb-student-card__overview {
-      display: flex;
-      flex-direction: column;
-      gap: var(--tb-space-6);
-    }
-
-    @container (min-width: 56rem) {
-      .tb-student-card__overview {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        align-items: start;
-
-        > :nth-child(4) {
-          grid-column: 3;
-          grid-row: 2;
-        }
-      }
-    }
   `,
 })
 export class StudentCard {
   protected readonly t = T.card;
+  protected readonly cardSave = inject(CardSave);
+  protected readonly unsaved = T.profile.unsaved;
   protected readonly tabs = CARD_TABS;
   protected readonly mobile = injectMobile();
-  private readonly router = inject(Router);
-  private readonly route = inject(ActivatedRoute);
   private readonly schedule = inject(ScheduleApi);
   private readonly snackbar = inject(Snackbar);
   private readonly date = inject(DatePipe);
+  private readonly tabsView = viewChild.required(Tabs);
+  private readonly chooseTab = injectChooseTab(() => this.tab(), this.tabsView);
 
   readonly student = input.required<StudentRow>();
   readonly currency = input.required<string>();
@@ -290,6 +273,8 @@ export class StudentCard {
   readonly saved = output<Student>();
   /** Теги saved the tag values of the student (quietly: the select shows the choice). */
   readonly tagsSaved = output<Student>();
+  /** Профиль wrote a part of the student before a failed write: the list takes it quietly. */
+  readonly updated = output<Student>();
   /** Profile asks for a new invitation link. */
   readonly invite = output();
   readonly deactivate = output();
@@ -301,7 +286,7 @@ export class StudentCard {
   protected readonly lessonPending = signal(false);
   /** The length of a new lesson from the schedule settings; read when first needed. */
   protected readonly duration = signal<number | null>(null);
-  /** Bumped by a payment or a lesson: the cards of Обзор read again. */
+  /** Bumped by a payment or a lesson: the next-lesson chip and Занятия read again. */
   protected readonly revision = signal(0);
 
   /** Not deactivated: the student can be written to and taught. */
@@ -331,17 +316,11 @@ export class StudentCard {
         severity: STATUS_SEVERITIES[row.student.status],
       });
     }
-    const channels = this.channels();
-    if (channels !== null && row.student.status !== 'DEACTIVATED') {
-      tags.push(
-        channels.length === 0
-          ? { value: this.t.noMessenger, severity: 'warn' }
-          : { value: channels.join(', '), severity: 'secondary', icon: 'tb-i tb-i-send' },
-      );
+    // of the messengers only the warning (488.10)
+    if (this.channels()?.length === 0 && row.student.status !== 'DEACTIVATED') {
+      tags.push({ value: this.t.noMessenger, severity: 'warn' });
     }
-    // the balance is on Обзор (balance card) and Оплаты already: the tag only where it is not
-    const tab = this.tab();
-    if (row.balance !== null && row.balance !== 0 && tab !== 'overview' && tab !== 'payments') {
+    if (row.balance !== null && row.balance !== 0) {
       const amount = formatMoney(Math.abs(row.balance), this.currency());
       tags.push(
         row.balance < 0
@@ -367,15 +346,10 @@ export class StudentCard {
     },
   ]);
   protected readonly lessonsOf = computed(() => ({ studentId: this.student().id }));
-  protected readonly roomOwner = computed(() => ({
-    type: 'STUDENT' as const,
-    id: this.student().id,
-    name: this.student().name,
-  }));
 
-  /** A tab chosen: `?tab=` names it, Обзор (the first) leaves the address without it. */
+  /** A tab chosen (`injectChooseTab`). */
   protected choose(value: string | number | undefined): void {
-    showTab(this.router, this.route, cardTab(String(value)));
+    void this.chooseTab(cardTab(String(value)));
   }
 
   /** «Занятие»: the dialog opens once the length of a new lesson is known (60 min if it cannot be read). */

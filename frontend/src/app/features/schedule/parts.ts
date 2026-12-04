@@ -24,7 +24,7 @@ export { LessonTimeTile } from './ui/lesson-time-tile';
 export type { LessonTime } from './home/lesson-clock';
 export { LessonDialog } from './teacher/lesson-dialog';
 export { AttendanceDialog } from './teacher/attendance-dialog';
-export { StudentLessonsCard } from './teacher/student-lessons-card';
+export { StudentNextLessonChip } from './teacher/student-next-lesson-chip';
 export { StudentLessonsTab } from './teacher/student-lessons-tab';
 export { PeriodLessonsCard } from './teacher/period-lessons-card';
 export { GoogleCalendarPanel } from './teacher/google-calendar-panel';

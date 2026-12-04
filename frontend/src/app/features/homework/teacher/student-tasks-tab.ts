@@ -22,7 +22,6 @@ import { HomeworkApi } from '../data-access/homework-api';
 import { MyTask } from '../data-access/homework.models';
 import { TASK_STATUS_LABELS, TASK_STATUS_SEVERITIES } from '../homework-labels';
 import { T } from '../i18n/texts';
-import { byUrgency } from './student-tasks-card';
 
 /** Rows shown at first and added by «Показать ещё». */
 export const TASKS_PAGE = 20;
@@ -36,7 +35,16 @@ interface TaskMember {
 /** A task with the name of its student — on a group's card. */
 type Row = MyTask & { readonly who: string | null };
 
-/** Open tasks as on Обзор, then the accepted ones, the latest reviewed first. */
+/** Works waiting for the teacher first, then by the deadline (none last). */
+function byUrgency(a: MyTask, b: MyTask): number {
+  const review = Number(b.status === 'SUBMITTED') - Number(a.status === 'SUBMITTED');
+  if (review !== 0) {
+    return review;
+  }
+  return (a.dueAt ?? '￿').localeCompare(b.dueAt ?? '￿');
+}
+
+/** Open tasks by urgency, then the accepted ones, the latest reviewed first. */
 function inOrder(a: MyTask, b: MyTask): number {
   const accepted = Number(a.status === 'ACCEPTED') - Number(b.status === 'ACCEPTED');
   if (accepted !== 0) {
@@ -49,7 +57,7 @@ function inOrder(a: MyTask, b: MyTask): number {
 
 /**
  * The Задания tab of a student's card (redesign spec §8): every task of the student with its status — the
- * open ones first, as on Обзор, then the accepted ones with the grade — each a link to the task. On a group's
+ * open ones first (works to review first), then the accepted ones with the grade — each a link to the task. On a group's
  * card (`members`) the tasks of every member, each with the member's name.
  */
 @Component({

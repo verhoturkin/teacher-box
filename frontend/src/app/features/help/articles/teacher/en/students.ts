@@ -24,21 +24,23 @@ Select an entry to open its details on the right. On a phone, details replace th
 
 ## Student details
 
-The header shows the student’s name, when they joined, connected messaging apps and balance. “Message”, “Payment” and “Lesson” let you contact them, \
-record a payment or schedule a lesson; the list icon opens their period summary.
+The header shows the student’s name, when they joined, their course, “No messaging app connected” if they have none, and their balance. Next to \
+these are the next lesson (“Lesson: Tomorrow, 15:00”) and the work waiting for review (“2 to review”); select one to open the Lessons or Homework \
+tab. “Message”, “Payment” and “Lesson” let you contact them, record a payment or schedule a lesson; the list icon opens their period summary. The \
+details open on Lessons.
 
-- **Overview:** upcoming lessons, outstanding assignments, recent transactions, messaging apps and the video meeting link. If no messaging app is \
-connected, send a connection reminder.
 - **Lessons:** individual and group lessons, split into upcoming and past. Recurring lessons are grouped; choose “Show all dates” to expand them. \
 Rescheduled and cancelled lessons appear separately. Past lessons show the outcome and, for groups, the student’s attendance. Upcoming lessons cover \
 the next six months. History loads 20 lessons at a time; choose “Show more” for older entries.
 - **Homework:** assignments and their status, with outstanding work first and accepted work below. Select a title to open it.
 - **Payments:** balance, total charges, total payments and transaction history. See [Payments](/teacher/help/billing).
-- **Profile:** cards in two columns on a wide screen. “Student details” holds the name, email, phone and private note; “Lessons” holds the default \
-topic and colour. Each of them has its own Save button. **Course** is the student’s current course: it saves as \
-soon as you choose it and appears as a chip in the card header (see [Textbooks](/teacher/help/textbooks)). The lesson price has its own Save button; \
-video meeting changes apply immediately. “Parents” lists the student’s parents (see below). “Portal access” shows the read-only username and \
-invitation or reset link details.
+- **Profile:** sections laid out as in Settings, in two columns on a wide screen. “Contacts” (name, email, phone), “Lessons” (default topic, \
+**course** — the student’s current course, shown as a chip in the card header; see [Textbooks](/teacher/help/textbooks) — and colour) and \
+“Note” (only you see it) are saved together: once you change something there, Cancel and **Save** appear at the right end of the tab bar and \
+a dot marks the Profile tab. Save saves everything at once, Cancel brings back the saved details. If saving fails, the reason appears above \
+the sections and what you entered stays, so you can choose Save again. Leaving the tab or the page without saving asks “Discard changes?”. \
+The other sections apply immediately: the lesson price (with its own Save button), “Contact” (the student’s messaging apps and video \
+meeting), “Parents” (see below) and “Portal access” with the read-only username and invitation or reset link details.
 
 You always see the name you entered for the student, even if they choose a different display name for their account.
 
@@ -106,7 +108,7 @@ your request. Deleting a tag or a value clears it for every student, and this ca
 
 ## Student colours
 
-Choose one of ten colours, or “No colour”, on the Profile tab. The colour marks avatars, calendar lessons and selection chips throughout your view of \
+Choose one of fourteen colours, or “No colour”, on the Profile tab and choose Save. The colour marks avatars, calendar lessons and selection chips throughout your view of \
 the portal. Students do not see it.
 
 Scheduled lessons use the student’s colour. Completed, missed and cancelled lessons use their status colour, with the student’s colour as a stripe \

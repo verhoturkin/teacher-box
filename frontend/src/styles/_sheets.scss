@@ -204,6 +204,60 @@
 
   /* one indicator per bar (M3 primary tabs): the ::after of the tab list, under the label of the active tab
      (`TabIndicator` sets its edges); PrimeNG's bar is as wide as the tab, so it is not shown */
+  /*
+   * The tab row of a card (the student's, the group's; 488.11a): the tab list and, at its end, the card's
+   * save actions («Отмена» · «Сохранить» of Профиль, `tb-card-save-actions`). It sticks to the top of the
+   * scrolling pane, so the actions stay in one place at any scroll (ours: M3 puts a form's Save in the header
+   * of a full-screen dialog; the tab row is the header of the card's content). Single pane: under the top bar.
+   */
+  .tb-tabs__bar {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: var(--tb-space-2);
+    /* the divider runs under the whole row, the actions too (the tab list's own one would stop before them) */
+    border-bottom: 1px solid var(--p-md-outline-variant);
+    background: var(--p-md-surface);
+
+    > p-tablist {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .p-tablist-tab-list {
+      border-bottom: none;
+    }
+
+    .tb-dark & {
+      background: var(--p-md-surface-container-low);
+    }
+
+    .tb-panes--single & {
+      top: var(--tb-header-height);
+    }
+  }
+
+  .tb-card-save-actions {
+    display: flex;
+    flex: none;
+    gap: var(--tb-space-2);
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  /* unsaved changes on the tab (Профиль): the M3 small badge (6 dp) after the label; primary is ours — M3
+     colours a badge error, which would read as a fault */
+  .tb-tab-dot {
+    inline-size: 6px;
+    block-size: 6px;
+    border-radius: var(--tb-shape-full);
+    background: var(--p-md-primary);
+  }
+
   .p-tablist-active-bar {
     display: none;
   }

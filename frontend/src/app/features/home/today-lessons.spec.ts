@@ -91,9 +91,10 @@ describe('TodayLessons', () => {
     let host = await render([next, done], next);
     backend.expectOne('/api/teacher/boards?studentId=s-1').flush([]);
 
-    expect(host.querySelectorAll('li')).toHaveLength(1);
-    expect(host.querySelector('li.tb-today-lesson--next')).not.toBeNull();
-    expect(host.querySelector('.p-card-title')).toBeNull();
+    // the hero card alone, not a list (the student's home has the same)
+    expect(host.querySelectorAll('section.tb-hero')).toHaveLength(1);
+    expect(host.querySelector('li, p-card')).toBeNull();
+    expect(host.textContent).not.toContain('Маша Козлова');
 
     fixture.componentRef.setInput('part', 'rest');
     host = await render([next, done], next);
@@ -111,12 +112,10 @@ describe('TodayLessons', () => {
     const host = await render([next], next);
     backend.expectOne('/api/teacher/boards?studentId=s-1').flush([]);
 
-    expect(host.querySelector('.tb-today-hero tb-lesson-time-tile')?.textContent).toContain(
-      '18:00',
-    );
-    expect(host.querySelector('.tb-today-hero__name')?.textContent).toContain('Иван Петров');
+    expect(host.querySelector('.tb-hero tb-lesson-time-tile')?.textContent).toContain('18:00');
+    expect(host.querySelector('.tb-hero__name')?.textContent).toContain('Иван Петров');
     expect(readableText(host)).toContain('Степени · Показатель и основание');
-    expect(host.querySelector('.tb-today-hero__join .p-button.tb-button-m')).not.toBeNull();
+    expect(host.querySelector('.tb-hero__end .p-button.tb-button-m')).not.toBeNull();
     expect(readableText(host)).toContain('Начать урок');
     expect(host.querySelector('tb-wavy-progress')).toBeNull();
 

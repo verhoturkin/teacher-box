@@ -35,7 +35,7 @@ describe('Family', () => {
     family.current.set(SECOND_CHILD_ID);
     expect(family.child()?.displayName).toBe('Маша');
     expect(family.label(CHILD_ID)).toBe('red');
-    expect(family.label(SECOND_CHILD_ID)).toBe('lime');
+    expect(family.label(SECOND_CHILD_ID)).toBe('yellow');
     expect(family.label('unknown')).toBe('red');
 
     // another parent signs in on the same tab: the list is theirs, asked again

@@ -82,7 +82,6 @@ export const ru = {
     prepaid: (amount: string) => `Аванс ${amount}`,
     debt: (amount: string) => `Долг ${amount}`,
     tabNames: {
-      overview: 'Обзор',
       lessons: 'Занятия',
       homework: 'Задания',
       payments: 'Оплаты',
@@ -90,7 +89,6 @@ export const ru = {
       members: 'Участники',
       profile: 'Профиль',
     },
-    connection: 'Связь',
     sent: 'Сообщение отправлено',
     paid: 'Оплата сохранена',
     planned: 'Занятие запланировано',
@@ -114,7 +112,7 @@ export const ru = {
     removed: (name: string) => `${name} больше не в группе`,
   },
   groupProfile: {
-    details: 'Данные группы',
+    group: 'Группа',
   },
   guardians: {
     title: 'Родители',
@@ -148,12 +146,16 @@ export const ru = {
     failed: 'Не удалось сохранить. Попробуйте позже',
   },
   profile: {
-    details: 'Данные ученика',
+    contacts: 'Контакты',
+    note: 'Заметка',
     lessons: 'Занятия',
     access: 'Вход в кабинет',
     invited: (date: string) => `Ссылка-приглашение действует до ${date}.`,
     resetting: (date: string) => `Ссылка для нового пароля действует до ${date}.`,
     deactivated: 'Доступ отключён. Вы можете вернуть его кнопкой ниже.',
+    unsaved: 'Есть несохранённые изменения',
+    connection: 'Связь',
+    video: 'Видеовстреча',
   },
   summary: {
     title: 'Итоги за период',

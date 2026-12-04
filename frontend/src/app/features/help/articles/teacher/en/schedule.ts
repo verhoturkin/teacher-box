@@ -81,13 +81,12 @@ Once a lesson has started, add a summary in its details. Summaries are unavailab
 “What we covered” is visible to the lesson’s students in their lesson history. It saves automatically a couple of seconds after you stop typing and \
 when you close the details; there is no Save button and no notification.
 
-If AI is enabled, “Generate draft” uses the lesson topic, the assignments linked to the lesson and your notes to suggest a summary. Review it before you \
-leave it. Completed \
+Completed \
 lessons with summaries appear in the student or group’s lesson history. In the bot, choose “Add summary” after recording a completed lesson.
 
 If the lesson has a plan, “What we covered” has a toggle, **“As planned | With changes”**. With “As planned” there is no field, and students see \
 “Covered as planned”. If something was different, choose **“With changes”** and note only the changes: students see “Covered as planned” followed by them. \
-For these lessons there is no “Generate draft”, and the bot asks what didn’t go to plan.
+The bot asks what didn’t go to plan.
 
 ## Cancel, restore or delete
 

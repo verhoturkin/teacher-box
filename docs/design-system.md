@@ -95,7 +95,11 @@ Gallery: `/gallery/tokens` (shape, spacing, elevation with their values), `/gall
     fast effects, the content fades in 70 ms after it on default effects; it closes at once with
     the scrim, fading while it collapses by a quarter towards its top edge (fast effects), its scrim
     fading on default effects and going last — PrimeNG replays a dialog's leave if its scrim ends
-    first. A picker (`tb-time-picker`, `tb-date-field`) keeps its content mounted until the dialog's
+    first. On compact the full-screen dialog (`tb-d--full`) instead enters from the bottom edge
+    and leaves down, no fade (M3 enter/exit beyond screen bounds, with the sheet's pair: emphasized
+    decelerate 400 ms in, emphasized accelerate 200 ms out; *ours*: applying it to this dialog);
+    a confirmation over it keeps the dialog motion.
+    A picker (`tb-time-picker`, `tb-date-field`) keeps its content mounted until the dialog's
     `gone` output, or the window shrinks in the first frame of the leave. Menus and dropdowns: a
     clip with the surface's corners opens from the anchored edge (down under the field or up above
     it) on the standard fast spring with fast effects, the rows fade in from the anchor 30 ms apart
@@ -233,8 +237,9 @@ Gallery: `/gallery/colour` — every role in both themes, severities, the colour
   surface-container-high in both themes: inside a dialog `--tb-card` is the dialog's colour and list
   tiles are surface-container-lowest (`color-scheme.spec.ts`); surface-container-highest is used
   only by fields. The top bar keeps its tone when the page scrolls. Scrim 32 % in both themes.
-- **Colours of students and groups** (`core/theme/label-colors.ts`): M3 static colours — ten
-  reference colours (Tailwind 500, red 600; hues about 30° apart), each giving `label-<c>`,
+- **Colours of students and groups** (`core/theme/label-colors.ts`): M3 static colours —
+  fourteen reference colours set in HCT (hues about 25° apart, chroma 36–72 — a fifth softer than
+  Tailwind 500; tones 34–87 part the close neighbours), each giving `label-<c>`,
   `on-label-<c>`, `label-<c>-container`, `on-label-<c>-container` of both themes from its Fidelity
   scheme, plus its surface containers lowest / low / high and on-surface(-variant)
   (`--p-md-label-<c>-surface-*`). Not harmonized with
@@ -453,6 +458,15 @@ M3 breakpoints (600 / 840 / 1200 / 1600 px, ADR-0048) as em ranges, the same in 
   «Входящие · Отправленные», the editor on a phone). The state layer and the ripple are clipped to
   the tab's pill shape (*ours*: M3 gives tabs no shape); hover only where a pointer hovers, focus
   only on `:focus-visible`. The tab is in the address (`?tab=`), the default one left out.
+- **Card tab row** `.tb-tabs__bar` (the student's and the group's card, 488.11a; `_sheets.scss`):
+  the tab list and, at its end, the card's save actions `tb-card-save-actions` (`CardSave`, the
+  profile binds its form). It sticks to the top of the scrolling pane (single pane: under the top
+  bar) with the 1 dp divider under the whole row. While Профиль differs from the saved data the row
+  shows «Отмена» (text) · «Сохранить» (filled), the confirming one at the trailing edge (**M3**: the
+  full-screen dialog's Save in its header, confirm closest to the edge), and the tab carries a
+  6 dp dot (**M3** small badge size; primary, not error, is *ours*); without changes the pair is
+  hidden (*ours*: no disabled pair on every visit). Compact keeps the same row (*ours*: the pane
+  header scrolls away in a single pane, the sticky row does not).
 
 ## 7. Panes and page anatomy
 
@@ -557,7 +571,8 @@ Gallery: `/gallery/frame`.
   it 8 px on one side only); a lesson card of the calendar has 8 px at the sides, 4 px above and below
   and 4 px of air to its column.
 - **Hero** `tb-hero` — the filled primary-container card of the nearest lesson, the portal's one
-  hero moment; it carries only on-primary-container (links underlined). Layout:
+  hero moment, one for both home pages (488.7: global classes `tb-hero__*` in `styles/_home.scss`,
+  each page its own content); it carries only on-primary-container (links underlined). Layout:
   [`screens.md`](screens.md#nearest-lesson-hero).
 - **Answer panel** (student task): an outlined container (corner 16, outline-variant, `--tb-card`),
   «Мой ответ» title, a text field, the attachment rows, assist chips «Фото тетради» / «Файл» and the
@@ -746,9 +761,22 @@ Gallery: `/gallery/fields` (chips: `fields/chips.ts`).
   field, Enter, a switch or select at once) and answers with a short snackbar (the page says
   «Изменения сохраняются сразу» once); such a page has no «Сохранить» and no «Отменить изменения?»
   guard. The one exception is a group whose change is visible to everyone and needs a look first
-  («Портал»): it keeps a draft and, while the draft differs from the saved state, a row «Отменить» /
-  «Сохранить» under the colour choice (no floating bar). Groups are outlined
+  («Портал»): it keeps a draft and, while the draft differs from the saved state, a save row
+  «Отменить» / «Сохранить» under the colour choice (no floating bar). Groups are outlined
   `.p-card.tb-section-card` cards.
+- **Save row** `.tb-save-row` (`styles/_panes.scss`; *ours*, **M3** publishes no such row; **M3**
+  allows a selection that waits for «Сохранить» on a page that has to be saved): a form that waits
+  for «Сохранить» shows the row only while it differs from the saved state — `.tb-save-row__text`
+  with what is unsaved (or the error of the failed save), then «Отмена» (text) and the filled
+  «Сохранить». It sits on «Портал» under the colour choice; the student's and the group's Профиль
+  save from the card tab row instead (488.11a, «Card tab row»). Such a form registers
+  `guardUnsaved`, and its page asks «Отменить изменения?» before it is left (`canLeave`, and
+  before another tab of the card).
+- **Profile sections** (`.tb-profile`, `_panes.scss`; 488.11a): every card of a card's Профиль —
+  its own and those of other features in it (price, parents, video meeting) — is the settings
+  section card (`tb-section-card--flow`: outlined, Title Medium emphasized headline, 12 px between
+  blocks; no card on compact), all in one `.tb-settings-grid`, so the two columns balance; the
+  error of a failed save stands over the grid. *Ours*: **M3** publishes no form layout.
 - **Member field** `tb-member-picker` (`identity/parts`): a grouped multiselect with one search,
   Students / Groups sections, removable typed chips and clearing; both kinds in one dropdown, the
   type before the chip label, an optional limit. Callers wrap it in `.tb-field` with a label for

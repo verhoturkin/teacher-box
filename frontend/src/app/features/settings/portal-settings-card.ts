@@ -191,8 +191,8 @@ const MAX_LOGO_SIZE = 1024 * 1024;
                 />
               </div>
               @if (form.dirty) {
-                <div class="tb-portal-save" role="status">
-                  <span class="tb-portal-save__text">{{ unsavedText() }}</span>
+                <div class="tb-save-row" role="status">
+                  <span class="tb-save-row__text">{{ unsavedText() }}</span>
                   <p-button
                     type="button"
                     [label]="t.discard"
@@ -614,21 +614,6 @@ const MAX_LOGO_SIZE = 1024 * 1024;
     .tb-look__link {
       font: var(--tb-type-label-l);
       letter-spacing: var(--tb-tracking-label-l);
-    }
-
-    /* the save row under the color (sketch Portal): the text takes the room, the buttons wrap under it */
-    .tb-portal-save {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: var(--tb-space-2);
-    }
-
-    .tb-portal-save__text {
-      flex: 1 1 10rem;
-      color: var(--p-md-on-surface-variant);
-      font: var(--tb-type-body-m);
-      letter-spacing: var(--tb-tracking-body-m);
     }
 
     @container (width < 26rem) {

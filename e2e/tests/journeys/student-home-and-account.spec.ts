@@ -117,7 +117,7 @@ test('the nearest lesson of the student is a calendar event like the teacher’s
   page,
 }) => {
   await signIn(page);
-  const hero = page.locator('.p-card.tb-hero');
+  const hero = page.locator('.tb-hero');
   await expect(hero.locator('tb-lesson-time-tile')).toContainText('Идёт сейчас');
   await expect(hero).toContainText('Present Perfect');
   await expect(hero.getByRole('heading', { name: 'Ближайшее занятие' })).toHaveClass(/tb-sr-only/);

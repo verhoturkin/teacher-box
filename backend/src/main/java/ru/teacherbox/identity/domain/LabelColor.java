@@ -7,7 +7,7 @@ import org.jspecify.annotations.Nullable;
  * a fixed palette of M3 custom colours; the server only keeps the name.
  */
 public enum LabelColor {
-    RED, ORANGE, YELLOW, LIME, GREEN, CYAN, BLUE, VIOLET, PURPLE, PINK;
+    RED, ORANGE, AMBER, YELLOW, LIME, GREEN, TEAL, CYAN, BLUE, INDIGO, VIOLET, PURPLE, PINK, BROWN;
 
     /** The stored name; {@code null}: no colour. */
     public static @Nullable String nameOf(@Nullable LabelColor color) {

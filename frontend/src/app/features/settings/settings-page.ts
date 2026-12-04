@@ -221,9 +221,26 @@ import { T } from './i18n/texts';
     }
 
     /* the sketch: 280–320 px on expanded, 212 px of one-line rows on medium */
+    /* the list stays in place while the chosen category scrolls (as a list-detail list does) */
     .tb-settings__nav {
+      /* the offset from the edge of the scrollport: the pane's own padding; on medium the window scrolls and the
+         sticky top bar covers the first --tb-header-height (it is static in a low window) */
+      --tb-settings-nav-top: var(--tb-space-6);
+      position: sticky;
+      top: var(--tb-settings-nav-top);
       flex: 1 1 17.5rem;
       max-width: 20rem;
+      /* a list taller than the window scrolls inside itself and still reaches its last item */
+      max-block-size: calc(100vh - var(--tb-settings-nav-top) - var(--tb-space-6));
+      overflow-y: auto;
+    }
+
+    :host-context(.tb-panes--single) .tb-settings__nav {
+      --tb-settings-nav-top: calc(var(--tb-header-height) + var(--tb-space-6));
+
+      @media (height <= 30em) {
+        --tb-settings-nav-top: var(--tb-space-6);
+      }
     }
 
     .tb-settings__nav--medium {

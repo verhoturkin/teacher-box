@@ -75,7 +75,7 @@ for (const width of [1280, 360]) {
     page,
   }) => {
     await signIn(page, width);
-    const hero = page.locator('.p-card.tb-hero');
+    const hero = page.locator('.tb-hero');
     const join = hero.getByRole('link', { name: /Войти в урок/ });
     await expect(join).toBeVisible();
     await expect(join).toHaveClass(/tb-button-m/);

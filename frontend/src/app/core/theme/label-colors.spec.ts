@@ -79,7 +79,7 @@ describe('label colors', () => {
   });
 
   it('keeps the reference color in the light container (Fidelity)', () => {
-    expect(labelRoles('ORANGE', false).container).toBe('#f97316');
+    expect(labelRoles('ORANGE', false).container).toBe('#ef7b3d');
   });
 
   it('names the tokens of both themes after the M3 roles', () => {

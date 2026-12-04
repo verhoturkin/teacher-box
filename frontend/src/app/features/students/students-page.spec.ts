@@ -22,6 +22,9 @@ import { channel, studentMessengers } from '@testing/notification-fixtures';
 import { scheduledLesson } from '@testing/schedule-fixtures';
 import { screenWidth, testProviders } from '@testing/setup';
 import { PageDetail } from '@core/routing/page-detail';
+import { UnsavedChanges } from '@core/routing/unsaved-changes';
+import { Snackbar } from '@core/snackbar/snackbar';
+import { Confirm } from '@shared/ui/confirm';
 import type { ScheduledLesson } from '@features/schedule/parts';
 import { Student, StudentGroup, StudentTag } from '@features/identity/parts';
 import { GroupCard } from './groups/group-card';
@@ -64,8 +67,8 @@ const SUMMER = aGroup({
 const SOON = new Date(Date.now() + 2 * 3_600_000);
 
 /** What the tabs of a student's or a group's card read. */
-const OVERVIEW_READS =
-  /schedule\/lessons\?.*(studentId|groupId)=|homework\/students\/|billing\/(students\/|groups$)|notifications\/students\/|meetings\/(rooms|calls)|teacher\/students\/[^/]+\/guardians$/;
+const CARD_READS =
+  /schedule\/(lessons\?.*(studentId|groupId)=|(students|groups)\/[^/]+\/(upcoming|history))|homework\/students\/|billing\/(students\/|groups$)|notifications\/students\/|meetings\/(rooms|calls)|teacher\/students\/[^/]+\/guardians$|teacher\/tags$/;
 
 interface Extras {
   readonly balances?: Record<string, number>;
@@ -109,8 +112,8 @@ describe('StudentsPage', () => {
 
   afterEach(() => {
     fixture.destroy();
-    // the reads of the card's Обзор: its own spec answers them
-    backend.match((request) => OVERVIEW_READS.test(request.urlWithParams));
+    // the reads of the card's tabs and header chips: their own specs answer them
+    backend.match((request) => CARD_READS.test(request.urlWithParams));
     backend.verify();
   });
 
@@ -531,12 +534,14 @@ describe('StudentsPage', () => {
       expect(rows()).toHaveLength(2);
     });
 
-    it('takes the tags the card saved', async () => {
+    it('takes the tags Теги saved, quietly', async () => {
       await open('/');
       await load([TAGGED, PLAIN], [], {}, [LEVEL]);
       await openCard('Павел');
       const card = fixture.debugElement.query(By.directive(StudentCard)).injector.get(StudentCard);
+      const success = vi.spyOn(TestBed.inject(Snackbar), 'success');
       card.tagsSaved.emit({ ...PLAIN, tags: { t: 'b1' } });
+      expect(success).not.toHaveBeenCalled();
       await fixture.whenStable();
       menuChip()?.click();
       await fixture.whenStable();
@@ -789,6 +794,21 @@ describe('StudentsPage', () => {
   });
 
   describe('the card beside the list', () => {
+    it('asks «Отменить изменения?» before leaving a Профиль with unsaved changes (488.11)', async () => {
+      await create({ studentId: 'm' }, screenWidth(1200));
+      await load([MARIA]);
+      const page = fixture.componentInstance;
+      expect(page.canLeave()).toBe(true);
+
+      const danger = vi.spyOn(TestBed.inject(Confirm), 'danger').mockResolvedValue(false);
+      const stop = TestBed.inject(UnsavedChanges).register(() => true);
+      await expect(page.canLeave()).resolves.toBe(false);
+      expect(danger).toHaveBeenCalledWith(
+        expect.objectContaining({ header: 'Отменить изменения?', acceptLabel: 'Не сохранять' }),
+      );
+      stop();
+    });
+
     it('marks the row of the open card from expanded', async () => {
       await create({ studentId: 'm' }, screenWidth(840));
       await load([BORIS, MARIA]);
@@ -807,7 +827,7 @@ describe('StudentsPage', () => {
         'Мария',
       );
       expect(host.querySelector('tb-pane:last-child tb-page-header')).toBeNull();
-      expect(host.querySelector('tb-student-card tb-student-lessons-card')).not.toBeNull();
+      expect(host.querySelector('tb-student-card tb-student-lessons-tab')).not.toBeNull();
       expect(TestBed.inject(PageDetail).value()).toBe('Мария');
     });
 
@@ -820,14 +840,10 @@ describe('StudentsPage', () => {
         readableText(
           requireElement(host, 'tb-pane:last-child .tb-pane__header header', HTMLElement),
         );
-      expect(header()).toContain('Telegram');
-      // Обзор shows the balance in its own card, not in the header
-      expect(header()).not.toContain('Долг');
-      expect(card.tab()).toBe('overview');
-      fixture.componentRef.setInput('tab', 'lessons');
-      await fixture.whenStable();
-      // the reads of the lessons tab: its own spec answers them
-      backend.match((request) => request.urlWithParams.includes('schedule/students/'));
+      // of the messengers only the warning; the balance on every tab (488.10)
+      expect(header()).not.toContain('Telegram');
+      expect(header()).not.toContain('Без мессенджера');
+      expect(card.tab()).toBe('lessons');
       expect(header()).toMatch(/Долг 3\s000\s₽/);
 
       card.changed.emit();
@@ -881,7 +897,7 @@ describe('StudentsPage', () => {
       expect(
         buttonByText(host, 'Действия: ОГЭ 9 класс').closest('.tb-pane__header'),
       ).not.toBeNull();
-      expect(host.querySelector('tb-group-card tb-student-lessons-card')).not.toBeNull();
+      expect(host.querySelector('tb-group-card tb-student-lessons-tab')).not.toBeNull();
     });
 
     it('asks to choose a row when nothing is open', async () => {

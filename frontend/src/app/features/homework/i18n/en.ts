@@ -269,12 +269,8 @@ export const en: Translation<typeof ru> = {
     until: (date: string) => `due ${date}`,
     late: 'handed in late',
   },
-  studentTasks: {
-    title: 'Homework',
-    what: 'homework',
-    nothing: 'No outstanding assignments',
-    until: (date: string) => `due ${date}`,
-    more: (count: number) => `${String(count)} more outstanding`,
+  reviewChip: {
+    count: (count: number) => `${String(count)} to review`,
   },
   tasksTab: {
     title: 'All homework',

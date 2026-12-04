@@ -95,7 +95,6 @@ export const en: Translation<typeof ru> = {
       `The course “${name}” will be deleted. Its textbooks, plans, assignments, students and groups stay, without a course, and textbooks shared with “Students of the course” are no longer open to them.`,
   },
   current: {
-    title: 'Course',
     label: 'Current course',
     studentHint:
       'The course the student is taking now. Textbooks shared with “Students of the course” are open to them.',

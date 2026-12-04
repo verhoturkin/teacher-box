@@ -1523,6 +1523,126 @@ const ONE_DATE_STYLE: Readonly<Record<string, readonly (readonly [string, string
   ],
 };
 
+/** The AI «Черновик» of «Что прошли» is gone from the lesson card (488.1): [topic, baseline, now]. */
+const NO_SUMMARY_DRAFT: Readonly<Record<string, readonly (readonly [string, string, string])[]>> = {
+  'teacher.ru': [
+    [
+      'schedule',
+      'Если включён ИИ-помощник, «Черновик» составит «Что прошли» по теме, заданиям, привязанным к уроку, и вашим словам — это черновик, правьте его. ',
+      '',
+    ],
+    ['ai', ', в итогах занятия — рядом с «Составить»', ''],
+  ],
+  'teacher.en': [
+    [
+      'schedule',
+      'If AI is enabled, “Generate draft” uses the lesson topic, the assignments linked to the lesson and your notes to suggest a summary. Review it before you leave it. ',
+      '',
+    ],
+    [
+      'schedule',
+      'For these lessons there is no “Generate draft”, and the bot asks',
+      'The bot asks',
+    ],
+    ['ai', ', and next to “Generate draft” in a lesson summary', ''],
+  ],
+};
+
+/** The frame tool is on the board's toolbar (488.6): [topic, baseline, now]. */
+// 488.9: the label palette has fourteen colours
+const MORE_COLOURS: Readonly<Record<string, readonly (readonly [string, string, string])[]>> = {
+  'teacher.ru': [['students', '(десять цветов', '(четырнадцать цветов']],
+  'teacher.en': [['students', 'Choose one of ten colours', 'Choose one of fourteen colours']],
+};
+
+/** No Обзор on the student's and the group's card, its summary in the header (488.10): [topic, baseline, now]. */
+const NO_OVERVIEW: Readonly<Record<string, readonly (readonly [string, string, string])[]>> = {
+  'teacher.ru': [
+    [
+      'students',
+      'метки: мессенджер (или «Без мессенджера»), аванс или долг. Рядом кнопки: **Итоги за период** (значок со списком, см. ниже), **Написать** — сообщение только этому ученику, **Оплата** — записать его оплату, **Занятие** — запланировать занятие с ним (тема по умолчанию подставится сама). Вкладка **Обзор** собирает главное: ближайшие занятия, открытые задания (каждое открывается по названию), баланс с последними операциями и «Связь» — подключённые мессенджеры (если ни одного, кнопка «Напомнить» пришлёт ученику ссылку на подключение) и ссылка на видеовстречу.',
+      'метки: курс, «Без мессенджера» (если ученик не подключил ни одного), аванс или долг. За ними — самое срочное: ближайшее занятие («Занятие: Завтра, 15:00») и работы, которые ждут проверки («2 задания на проверке»); нажмите — откроется вкладка **Занятия** или **Задания**. Рядом кнопки: **Итоги за период** (значок со списком, см. ниже), **Написать** — сообщение только этому ученику, **Оплата** — записать его оплату, **Занятие** — запланировать занятие с ним (тема по умолчанию подставится сама). Карточка открывается на вкладке **Занятия**.',
+    ],
+    [
+      'groups',
+      '- **Обзор** — ближайшие занятия группы и ссылка на её комнату.\n- **Занятия** — все',
+      '- **Занятия** (открываются первыми; ближайшее занятие видно и в шапке) — все',
+    ],
+  ],
+  'teacher.en': [
+    [
+      'students',
+      'The header shows the student’s name, when they joined, connected messaging apps and balance. “Message”, “Payment” and “Lesson” let you contact them, record a payment or schedule a lesson; the list icon opens their period summary.\n\n- **Overview:** upcoming lessons, outstanding assignments, recent transactions, messaging apps and the video meeting link. If no messaging app is connected, send a connection reminder.\n',
+      'The header shows the student’s name, when they joined, their course, “No messaging app connected” if they have none, and their balance. Next to these are the next lesson (“Lesson: Tomorrow, 15:00”) and the work waiting for review (“2 to review”); select one to open the Lessons or Homework tab. “Message”, “Payment” and “Lesson” let you contact them, record a payment or schedule a lesson; the list icon opens their period summary. The details open on Lessons.\n\n',
+    ],
+    [
+      'groups',
+      '- **Overview:** upcoming lessons and the room link.\n- **Lessons:**',
+      '- **Lessons** (opens first; the header shows the next lesson):',
+    ],
+  ],
+};
+
+/** Профиль in sections saved from the tab row, the tags on their own tab again (488.11, 488.11a): [topic, baseline, now]. */
+const ONE_FORM: Readonly<Record<string, readonly (readonly [string, string, string])[]>> = {
+  'teacher.ru': [
+    [
+      'students',
+      '3. Портал откроет карточку ученика на вкладке «Профиль» и покажет ссылку-приглашение. Скопируйте её и отправьте ученику. В «Профиле» допишите остальное: заметку, тему по умолчанию, цвет, цену занятия, видеовстречу.',
+      '3. Портал откроет карточку ученика на вкладке «Профиль» и покажет ссылку-приглашение. Скопируйте её и отправьте ученику. В «Профиле» допишите остальное: заметку, тему по умолчанию, цвет, курс, цену занятия, видеовстречу.',
+    ],
+    [
+      'students',
+      'Вкладка **Профиль** — всё, что вы знаете об ученике, меняется прямо на ней; на широком экране карточки стоят в две колонки. «Данные ученика»: имя, почта, телефон, заметка (видна только вам); «Занятия»: тема по умолчанию и цвет. В каждой из них поменяйте поля и нажмите её «Сохранить» («Отмена» вернёт сохранённое). Дальше — **Курс** (текущий курс ученика, сохраняется сразу после выбора, [Учебники](/teacher/help/textbooks); он же — чип в шапке карточки), цена занятия (своя «Сохранить»), **видеовстреча** (действия в ней сохраняются сразу, [Видеовстречи](/teacher/help/meetings)) и «Вход в кабинет»: логин (его ученик выбирает сам, поэтому он только для просмотра), до какого дня действует ссылка и кнопка новой ссылки — «Новое приглашение» или «Сбросить пароль». Между видеовстречей и входом — карточка **«Родители»** (см. ниже).',
+      'Вкладка **Профиль** — разделы, как в настройках; на широком экране они стоят в две колонки. «Контакты» (имя, почта, телефон), «Занятия» (тема по умолчанию, **курс** — текущий курс ученика, [Учебники](/teacher/help/textbooks); он же — чип в шапке карточки — и цвет) и «Заметка» (её видите только вы) сохраняются вместе: как только вы что-то в них поменяли, в строке вкладок справа появляются **Отмена** и **Сохранить**, а у вкладки «Профиль» — точка. «Сохранить» сохраняет всё сразу, «Отмена» возвращает сохранённое. Если сохранить не удалось, над разделами будет причина, а введённое останется — нажмите «Сохранить» ещё раз. Если уйти с вкладки или со страницы, не сохранив, портал спросит «Отменить изменения?».\n\nОстальные разделы сохраняются сразу: цена занятия (своя «Сохранить»), **«Связь»** — мессенджеры ученика и **видеовстреча** ([Видеовстречи](/teacher/help/meetings)), **«Родители»** (см. ниже) и «Вход в кабинет»: логин (его ученик выбирает сам, поэтому он только для просмотра), до какого дня действует ссылка и кнопка новой ссылки — «Новое приглашение» или «Сбросить пароль».',
+    ],
+    [
+      'students',
+      'На вкладке «Профиль» выберите **Цвет** из списка (четырнадцать цветов или «Без цвета»). Он помогает находить ученика в списках и расписании. Цвет видите только вы.',
+      'На вкладке «Профиль» выберите **Цвет** из списка (четырнадцать цветов или «Без цвета») и нажмите «Сохранить». Он помогает находить ученика в списках и расписании. Цвет видите только вы.',
+    ],
+    [
+      'groups',
+      '- **Профиль** — название, тема по умолчанию и цвет («Сохранить» под полями), **курс** группы (сохраняется сразу, виден чипом в шапке; участникам открыты учебники «Ученикам курса»), цена занятия для каждого участника и видеовстреча.',
+      '- **Профиль** — разделы «Группа» (название) и «Занятия» (тема по умолчанию, **курс** группы — виден чипом в шапке, участникам открыты учебники «Ученикам курса» — и цвет). Пока есть изменения, в строке вкладок справа видны «Отмена» и «Сохранить»; уйти, не сохранив, портал не даст без вопроса. Рядом — цена занятия для каждого участника и видеовстреча, они сохраняются сразу.',
+    ],
+  ],
+  'teacher.en': [
+    [
+      'students',
+      '- **Profile:** cards in two columns on a wide screen. “Student details” holds the name, email, phone and private note; “Lessons” holds the default topic and colour. Each of them has its own Save button. **Course** is the student’s current course: it saves as soon as you choose it and appears as a chip in the card header (see [Textbooks](/teacher/help/textbooks)). The lesson price has its own Save button; video meeting changes apply immediately. “Parents” lists the student’s parents (see below). “Portal access” shows the read-only username and invitation or reset link details.',
+      '- **Profile:** sections laid out as in Settings, in two columns on a wide screen. “Contacts” (name, email, phone), “Lessons” (default topic, **course** — the student’s current course, shown as a chip in the card header; see [Textbooks](/teacher/help/textbooks) — and colour) and “Note” (only you see it) are saved together: once you change something there, Cancel and **Save** appear at the right end of the tab bar and a dot marks the Profile tab. Save saves everything at once, Cancel brings back the saved details. If saving fails, the reason appears above the sections and what you entered stays, so you can choose Save again. Leaving the tab or the page without saving asks “Discard changes?”. The other sections apply immediately: the lesson price (with its own Save button), “Contact” (the student’s messaging apps and video meeting), “Parents” (see below) and “Portal access” with the read-only username and invitation or reset link details.',
+    ],
+    [
+      'students',
+      'Choose one of fourteen colours, or “No colour”, on the Profile tab. The colour marks avatars, calendar lessons and selection chips throughout your view of the portal. Students do not see it.',
+      'Choose one of fourteen colours, or “No colour”, on the Profile tab and choose Save. The colour marks avatars, calendar lessons and selection chips throughout your view of the portal. Students do not see it.',
+    ],
+    [
+      'groups',
+      '- **Profile:** name, default topic, colour, the group’s **course** (saved as soon as you choose it and shown as a chip in the header; members see textbooks shared with students of the course), price per member and video meeting link.',
+      '- **Profile:** sections “Group” (the name) and “Lessons” (default topic, the group’s **course** — shown as a chip in the header; members see textbooks shared with students of the course — and colour). While there are changes, Cancel and Save appear at the right end of the tab bar; leaving without saving asks first. Beside them, the price per member and the video meeting link apply immediately.',
+    ],
+  ],
+};
+
+const FRAME_TOOL: Readonly<Record<string, readonly (readonly [string, string, string])[]>> = {
+  'teacher.ru': [
+    [
+      'boards',
+      'Пока загружаются картинки, можно продолжать рисовать.',
+      'Пока загружаются картинки, можно продолжать рисовать.\n\nРамка — на панели инструментов рядом с фигурами (клавиша F): обведите ею часть доски, чтобы собрать фигуры в группу с названием.',
+    ],
+  ],
+  'teacher.en': [
+    [
+      'boards',
+      'Images load gradually so you can start drawing immediately.',
+      'Images load gradually so you can start drawing immediately.\n\nThe frame is on the toolbar next to the shapes (key F): draw it around part of the board to gather shapes into a titled group.',
+    ],
+  ],
+};
+
 const EDITIONS: readonly (readonly [string, Texts])[] = [
   ['teacher.ru', TEACHER_RU],
   ['teacher.en', TEACHER_EN],
@@ -1642,6 +1762,11 @@ describe('help articles after the split into one file per topic', () => {
       ...(OWN_ACCOUNT[name] ?? []),
       ...(NO_IMPORT[name] ?? []),
       ...(ONE_DATE_STYLE[name] ?? []),
+      ...(NO_SUMMARY_DRAFT[name] ?? []),
+      ...(FRAME_TOOL[name] ?? []),
+      ...(MORE_COLOURS[name] ?? []),
+      ...(NO_OVERVIEW[name] ?? []),
+      ...(ONE_FORM[name] ?? []),
     ]) {
       // several reviews of one topic apply in turn
       const reviewed = expected[topic];

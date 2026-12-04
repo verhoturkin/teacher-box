@@ -7,38 +7,32 @@ import {
   input,
   linkedSignal,
   output,
-  signal,
 } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { Observable, catchError, map, of, switchMap } from 'rxjs';
-import { Button } from 'primeng/button';
+import { map } from 'rxjs';
 import { SelectButton } from 'primeng/selectbutton';
 import { Textarea } from 'primeng/textarea';
 import { describeError } from '@core/http/error-messages';
 import { Snackbar } from '@core/snackbar/snackbar';
-import { AiApi, AiModelChoice, AiModelPick } from '@features/ai/parts';
-import { AssignmentSummary, HomeworkApi } from '@features/homework/parts';
 import { EditorAutosave } from '@shared/forms/editor-autosave';
 import { ScheduleApi } from '../data-access/schedule-api';
 import { ScheduledLesson } from '../data-access/schedule.models';
 import { T } from '../i18n/texts';
 
 /**
- * The summary of a held lesson inside its card, one card like «Итог» and «ДЗ» (469.3): «Что прошли»
- * with the AI «Черновик»; the students of the lesson read it in their history. The text saves itself
- * a moment after the teacher stops typing and when the card closes; nothing is sent.
+ * The summary of a held lesson inside its card, one card like «Итог» and «ДЗ» (469.3): «Что прошли»,
+ * written by the teacher; the students of the lesson read it in their history. The text saves itself a
+ * moment after the teacher stops typing and when the card closes; nothing is sent.
  *
  * With a plan on the lesson (466.3) the row has «По плану | Не всё по плану»: «По плану» shows no
  * field and clears the deviations, «Не всё по плану» (picked while deviations are saved) opens the
- * field for them, and the draft writes only the deviations.
+ * field for them.
  */
 @Component({
   selector: 'tb-lesson-summary',
-  imports: [FormsModule, Button, SelectButton, Textarea, AiModelPick],
+  imports: [FormsModule, SelectButton, Textarea],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    @let item = lesson();
     <!-- one card like «Итог» and «ДЗ»: the row «Что прошли» (with a plan, «По плану | Не всё по плану» at
          its end) and the field inside it; the text saves itself -->
     <ul class="tb-list tb-list--no-phone-lead tb-lesson-summary" [attr.aria-label]="t.title">
@@ -68,48 +62,6 @@ import { T } from '../i18n/texts';
       </li>
       @if (!byPlan() || offPlanOpen()) {
         <li class="tb-lesson-summary__body">
-          @if (aiEnabled() && !byPlan()) {
-            <div class="tb-lesson-summary__tools">
-              <p-button
-                [label]="t.draft"
-                icon="tb-i tb-i-auto_awesome"
-                severity="secondary"
-                [text]="true"
-                [attr.aria-expanded]="draftOpen()"
-                aria-controls="lesson-summary-draft"
-                (onClick)="draftOpen.set(!draftOpen())"
-              />
-            </div>
-          }
-          @if (aiEnabled() && !byPlan() && draftOpen()) {
-            <div class="tb-lesson-summary__draft" id="lesson-summary-draft">
-              <label for="lesson-summary-words">{{ t.draftWords }}</label>
-              <textarea
-                pTextarea
-                id="lesson-summary-words"
-                rows="2"
-                maxlength="2000"
-                [placeholder]="t.draftPlaceholder"
-                [ngModel]="words()"
-                (ngModelChange)="words.set($event)"
-              ></textarea>
-              @if (error(); as message) {
-                <small class="tb-error" role="alert">{{ message }}</small>
-              } @else if (!hasInput(item)) {
-                <small class="tb-hint">{{ t.draftNeedsInput }}</small>
-              }
-              <div class="tb-actions">
-                <tb-ai-model-pick />
-                <p-button
-                  [label]="drafted() ? t.draftAgain : t.draftRun"
-                  [icon]="drafted() ? 'tb-i tb-i-refresh' : 'tb-i tb-i-auto_awesome'"
-                  [disabled]="!hasInput(item)"
-                  [loading]="drafting()"
-                  (onClick)="draft(item)"
-                />
-              </div>
-            </div>
-          }
           <div class="tb-field">
             <label for="lesson-summary-text">{{ byPlan() ? t.offPlan : t.text }}</label>
             <textarea
@@ -118,7 +70,7 @@ import { T } from '../i18n/texts';
               aria-describedby="lesson-summary-hint"
               rows="4"
               maxlength="4000"
-              [placeholder]="byPlan() ? t.draftPlanPlaceholder : t.coveredPlaceholder"
+              [placeholder]="byPlan() ? t.offPlanPlaceholder : t.coveredPlaceholder"
               [ngModel]="summary()"
               (ngModelChange)="type($event)"
             ></textarea>
@@ -144,11 +96,6 @@ import { T } from '../i18n/texts';
       row-gap: var(--tb-space-2);
     }
 
-    .tb-lesson-summary__tools {
-      display: flex;
-      justify-content: flex-end;
-    }
-
     /* the toggle row keeps its own columns, as «Итог» does in the lesson card */
     @container (width > 26rem) {
       .tb-list > li:has(> .tb-list__trail p-selectbutton) {
@@ -171,36 +118,16 @@ import { T } from '../i18n/texts';
         grid-template-areas: 'text text' 'trail trail';
       }
     }
-
-    .tb-lesson-summary__draft {
-      display: grid;
-      gap: var(--tb-space-2);
-      padding: var(--tb-space-3);
-      border-radius: var(--tb-shape-lg);
-      background: var(--p-md-surface-container-high);
-    }
   `,
 })
 export class LessonSummarySection {
   protected readonly t = T.lessonSummary;
   private readonly api = inject(ScheduleApi);
   private readonly snackbar = inject(Snackbar);
-  private readonly ai = inject(AiApi);
-  private readonly model = inject(AiModelChoice);
-  private readonly homework = inject(HomeworkApi);
 
   readonly lesson = input.required<ScheduledLesson>();
   /** The lesson as the last write returned it. */
   readonly saved = output<ScheduledLesson>();
-
-  // the section is there only while a held lesson's card is open
-  protected readonly aiEnabled = toSignal(this.ai.enabled$, { initialValue: false });
-  protected readonly draftOpen = signal(false);
-  protected readonly words = signal('');
-  protected readonly drafting = signal(false);
-  protected readonly drafted = signal(false);
-  protected readonly error = signal<string | null>(null);
-  private assignments: readonly AssignmentSummary[] | null = null;
 
   // a string, so a lesson given again with the same text keeps what the teacher is typing
   private readonly savedSummary = computed(() => this.lesson().summary ?? '');
@@ -242,10 +169,6 @@ export class LessonSummarySection {
     this.autosave.schedule();
   }
 
-  protected hasInput(lesson: ScheduledLesson): boolean {
-    return (lesson.topic ?? lesson.title ?? '').trim() !== '' || this.words().trim() !== '';
-  }
-
   protected readonly modes = [
     { value: 'BY_PLAN', label: this.t.byPlan },
     { value: 'OFF_PLAN', label: this.t.offPlanOpen },
@@ -258,72 +181,6 @@ export class LessonSummarySection {
       this.summary.set('');
       this.autosave.run();
     }
-  }
-
-  /** The draft goes into «Что прошли»: it fills an empty field and follows the text already there. */
-  protected draft(lesson: ScheduledLesson): void {
-    if (this.drafting() || !this.hasInput(lesson)) {
-      return;
-    }
-    this.drafting.set(true);
-    this.error.set(null);
-    this.givenAt(lesson)
-      .pipe(
-        switchMap((titles) =>
-          this.model.send((modelId) =>
-            this.ai.lessonSummary({
-              topic: this.blankToNull(lesson.topic ?? lesson.title ?? ''),
-              words: this.blankToNull(this.words()),
-              assignmentTitles: titles,
-              modelId,
-            }),
-          ),
-        ),
-      )
-      .subscribe({
-        next: ({ summary }) => {
-          this.drafted.set(true);
-          this.drafting.set(false);
-          this.offPlanOpen.set(true);
-          const current = this.summary().trim();
-          this.type(current === '' ? summary : `${current}\n\n${summary}`);
-        },
-        error: (failure: unknown) => {
-          this.error.set(describeError(failure, this.t.draftFailed));
-          this.drafting.set(false);
-        },
-      });
-  }
-
-  /**
-   * The titles of the assignments linked to the lesson (ADR-0071), in the order linked. The list is read once
-   * and only when the lesson has homework; a failure just leaves the titles out.
-   */
-  private givenAt(lesson: ScheduledLesson): Observable<string[]> {
-    const ids = lesson.assignmentIds;
-    const titles = (all: readonly AssignmentSummary[]): string[] => {
-      const byId = new Map(all.map((assignment) => [assignment.id, assignment.title]));
-      return ids
-        .map((id) => byId.get(id))
-        .filter((title): title is string => title !== undefined)
-        .slice(0, 20);
-    };
-    if (ids.length === 0) {
-      return of([]);
-    }
-    if (
-      this.assignments !== null &&
-      ids.every((id) => this.assignments?.some((a) => a.id === id))
-    ) {
-      return of(titles(this.assignments));
-    }
-    return this.homework.assignments().pipe(
-      catchError(() => of([] as AssignmentSummary[])),
-      switchMap((all) => {
-        this.assignments = all;
-        return of(titles(all));
-      }),
-    );
   }
 
   private blankToNull(text: string): string | null {

@@ -65,8 +65,9 @@ Drafts are written by the default model, which is marked in the list. To change 
 its “⋮” menu, where you can also rename or delete it. The monthly token limit is shared by all connections; 0 means no limit. The usage bar shows how \
 much each model used. If AI buttons are missing, no default model is selected.
 
-With more than one model, a button with the model’s name sits next to “Generate” (next to “AI draft” when reviewing work, and next to “Generate \
-draft” in a lesson summary). Its menu lists the models by connection: choose the one that should write the draft. This device remembers your choice \
+With more than one model, a button with the model’s name sits next to “Generate” (next to “AI draft” when reviewing work). \
+Its menu lists the models by connection: choose the one that should write the draft. \
+This device remembers your choice \
 everywhere the AI writes; another computer or phone still uses the default model. You cannot choose a model whose connection has an error until it \
 works again. If the chosen model is deleted, drafts go back to the default model.
 

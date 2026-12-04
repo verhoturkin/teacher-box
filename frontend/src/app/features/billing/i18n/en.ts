@@ -24,14 +24,6 @@ export const en: Translation<typeof ru> = {
     debt: (amount: string) => `Amount due: ${amount}`,
     history: 'Payment history',
   },
-  studentBalance: {
-    title: 'Balance',
-    what: 'the balance',
-    lessonPrice: (price: string) => `Lesson price: ${price}`,
-    last: 'Recent transactions',
-    payment: 'Payment',
-    lesson: 'Lesson',
-  },
   balance: {
     debt: (amount: string) => `amount due: ${amount}`,
     prepaid: (amount: string) => `credit: ${amount}`,

@@ -72,11 +72,14 @@ test('the student card has M3 tabs', async ({ page }) => {
   await page.goto(`/teacher/students/${studentId}`);
   const tabs = page.getByRole('tablist');
   await expect(tabs).toBeVisible();
-  await expect(tabs.getByRole('tab', { name: 'Обзор' })).toHaveAttribute('aria-selected', 'true');
+  await expect(tabs.getByRole('tab', { name: 'Занятия' })).toHaveAttribute('aria-selected', 'true');
   await tabs.getByRole('tab', { name: 'Профиль' }).click();
   await expect(tabs.getByRole('tab', { name: 'Профиль' })).toHaveAttribute('aria-selected', 'true');
   // M3 primary tabs: a divider under the bar, no filled container
-  const bar = page.locator('.p-tablist-tab-list');
-  await expect(bar).toHaveCSS('border-bottom-width', '1px');
-  await expect(bar).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  // 488.11a: the divider runs under the whole row (`.tb-tabs__bar`), the tab list itself has none
+  await expect(page.locator('.tb-tabs__bar')).toHaveCSS('border-bottom-width', '1px');
+  await expect(page.locator('.p-tablist-tab-list')).toHaveCSS(
+    'background-color',
+    'rgba(0, 0, 0, 0)',
+  );
 });

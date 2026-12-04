@@ -143,11 +143,12 @@ textarea.p-textarea::-webkit-resizer {
 
 /*
  * No wrapping card inside a pane (redesign sketches, ADR-0048): the title of a section stands right on the
- * pane's surface (Title Medium emphasized) and tonal rows or blocks lie under it. The filled hero card of the
- * Today page (`tb-hero`) is the one container left. A list on the pane keeps the 16 px outer corner of the M3
- * list (M3: the corner of a group on the page); ours: a 12 px gap between the title and its content.
+ * pane's surface (Title Medium emphasized) and tonal rows or blocks lie under it. The filled lesson hero of
+ * the home pages (`tb-hero`, no p-card) is the one container left. A list on the pane keeps the 16 px
+ * outer corner of the M3 list (M3: the corner of a group on the page); ours: a 12 px gap between the
+ * title and its content.
  */
-tb-pane .p-card:not(.tb-hero, .tb-section-card),
+tb-pane .p-card:not(.tb-section-card, .tb-profile .p-card),
 .tb-notifications-pane .p-card,
 .tb-side-sheet .p-card {
   background: transparent;
@@ -237,6 +238,31 @@ tb-pane .p-card:not(.tb-hero, .tb-section-card),
 }
 
 /*
+ * The save row of a form that waits for «Сохранить» (sketch Portal; 488.11): shown only while the form
+ * differs from the saved state — what is unsaved, then «Отмена» / «Сохранить»; the text takes the room and
+ * the buttons wrap under it. Ours: M3 publishes no such row. A card's Профиль saves from its tab row instead
+ * (`.tb-tabs__bar`, 488.11a).
+ */
+/* The error of a card's Профиль over its section cards (488.11a) */
+.tb-profile-error {
+  margin-block-end: var(--tb-gap-section);
+}
+
+.tb-save-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tb-space-2);
+}
+
+.tb-save-row__text {
+  flex: 1 1 10rem;
+  color: var(--p-md-on-surface-variant);
+  font: var(--tb-type-body-m);
+  letter-spacing: var(--tb-tracking-body-m);
+}
+
+/*
  * An AI action that is not the surface's primary one («С ИИ», «Составить с ИИ»; sketches 28, 30): a tonal
  * button in the tertiary container (M3: tertiary is the contrasting accent; design-system §11).
  */
@@ -281,7 +307,8 @@ tb-pane .p-card:not(.tb-hero, .tb-section-card),
  * the card — text, label, list, field, buttons — stands 12 px apart, as in the sketch's card; the blocks
  * bring no margins of their own. Ours: the homework cards keep their own spacing.
  */
-.p-card.tb-section-card.tb-section-card--flow > .p-card-body > .p-card-content {
+.p-card.tb-section-card.tb-section-card--flow > .p-card-body > .p-card-content,
+.tb-profile .p-card > .p-card-body > .p-card-content {
   display: flex;
   flex-direction: column;
   gap: var(--tb-space-3);
@@ -319,7 +346,8 @@ tb-pane .p-card:not(.tb-hero, .tb-section-card),
  * the section's title reads as the label of its block.
  */
 @media (width < 37.5em) {
-  .p-card.tb-section-card.tb-section-card--flow {
+  .p-card.tb-section-card.tb-section-card--flow,
+  .tb-profile .p-card {
     border: 0;
     border-radius: 0;
     background: transparent;

@@ -68,6 +68,7 @@ export const ru = {
     requestSent: (kind: string) => `${kind}: запрос отправлен, ждём ответа учителя.`,
     nothing: 'Ближайших занятий нет',
     elapsed: (done: number, total: number) => `Прошло ${String(done)} из ${String(total)} мин`,
+    until: (time: string) => `до ${time}`,
     week: (count: number) => `Занятий на неделе: ${String(count)}`,
     sent: 'Учитель получит ваш запрос',
   },
@@ -164,11 +165,8 @@ export const ru = {
     },
     byStudent: 'по просьбе ученика',
   },
-  studentLessons: {
-    title: 'Ближайшие занятия',
-    what: 'занятия',
-    nothing: 'Занятий не запланировано',
-    more: (count: number) => `Ещё запланировано: ${String(count)}`,
+  nextLessonChip: {
+    label: (when: string) => `Занятие: ${when}`,
   },
   lessonsTab: {
     what: 'занятия',
@@ -242,18 +240,11 @@ export const ru = {
     coveredPlaceholder: 'Например: разобрали дроби, задачи 1–4.',
     savedAt: (time: string) => `сохранено · ${time}`,
     failed: 'Не удалось сохранить итоги',
-    draft: 'Черновик',
-    draftRun: 'Составить',
-    draftAgain: 'Ещё раз',
-    draftWords: 'Коротко своими словами',
-    draftPlaceholder: 'Что вы хотите отметить? Например: разобрали дроби, ошибки при сокращении.',
-    draftNeedsInput: 'Укажите тему урока или напишите пару слов о нём.',
-    draftFailed: 'Не удалось составить черновик',
     byPlan: 'По плану',
     offPlanOpen: 'Не всё по плану',
     offPlan: 'Что прошло не по плану',
     offPlanHint: 'Ученики увидят «Прошли по плану» и эти отличия. Пусто — всё по плану.',
-    draftPlanPlaceholder:
+    offPlanPlaceholder:
       'Что пошло иначе? Например: не успели упражнение 5, добавили разбор ошибок.',
   },
   details: {

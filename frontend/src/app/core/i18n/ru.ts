@@ -125,14 +125,18 @@ export const ru = {
   labelColors: {
     RED: 'Красный',
     ORANGE: 'Оранжевый',
+    AMBER: 'Янтарный',
     YELLOW: 'Жёлтый',
     LIME: 'Салатовый',
     GREEN: 'Зелёный',
+    TEAL: 'Бирюзовый',
     CYAN: 'Голубой',
     BLUE: 'Синий',
+    INDIGO: 'Индиго',
     VIOLET: 'Фиолетовый',
     PURPLE: 'Пурпурный',
     PINK: 'Розовый',
+    BROWN: 'Коричневый',
   },
   errors: {
     codes: {

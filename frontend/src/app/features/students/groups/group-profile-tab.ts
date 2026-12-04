@@ -16,19 +16,20 @@ import {
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
-import { Button } from 'primeng/button';
 import { Card } from 'primeng/card';
 import { InputText } from 'primeng/inputtext';
 import { Message } from 'primeng/message';
 import { StudentPriceCard } from '@features/billing/parts';
 import { RoomOwnerRef, RoomPanel } from '@features/meetings/parts';
-import { Course, CurrentCourseCard } from '@features/textbooks/parts';
+import { Course, CourseField, CoursesApi } from '@features/textbooks/parts';
+import { Observable, concat, tap } from 'rxjs';
 import { describeError } from '@core/http/error-messages';
+import { guardUnsaved } from '@core/routing/unsaved-changes';
 import { LabelColor } from '@core/theme/label-colors';
-import { SHARED_T } from '@shared/i18n/texts';
 import { FieldErrors, revealErrors } from '@shared/ui/field-errors';
 import { IdentityApi, LabelColorField, StudentGroup } from '@features/identity/parts';
 import { T } from '../i18n/texts';
+import { bindCardForm } from '../card-save';
 import { groupInput } from './group-input';
 
 /** The group's own fields as the form holds them: empty strings for missing values. */
@@ -36,10 +37,11 @@ interface DetailsValue {
   readonly name: string;
   readonly defaultTopic: string;
   readonly color: LabelColor | null;
+  readonly courseId: string | null;
 }
 
-function valueOf(group: StudentGroup): DetailsValue {
-  return { name: group.name, defaultTopic: group.defaultTopic ?? '', color: group.color };
+function valueOf(group: StudentGroup, courseId: string | null): DetailsValue {
+  return { name: group.name, defaultTopic: group.defaultTopic ?? '', color: group.color, courseId };
 }
 
 function trimmed(value: DetailsValue): {
@@ -52,15 +54,17 @@ function trimmed(value: DetailsValue): {
 }
 
 /**
- * The Профиль tab of a group's card (redesign spec §8), changed in place as a student's: «Данные группы» (the
- * name, the default topic, the colour; the tonal «Сохранить» under the fields), the lesson price of each
- * member, «Курс» (ADR-0071, saved when chosen) and the video meeting of the group.
+ * The Профиль tab of a group's card (redesign spec §8, 488.11a), as a student's: settings-style section cards in
+ * one grid — the form «Группа» (the name) and «Занятия» (the default topic, the course of ADR-0071, the colour),
+ * then what applies at once: the lesson price of each member (until 488.12) and the video meeting. The form is
+ * saved by «Отмена» · «Сохранить» at the end of the card's tab row (`CardSave`) while it differs from the saved
+ * group; «Сохранить» writes the group, then the course, each only if changed (a failed write keeps the form
+ * with the error; a retry repeats only the rest). Leaving with changes asks «Отменить изменения?».
  */
 @Component({
   selector: 'tb-group-profile-tab',
   imports: [
     ReactiveFormsModule,
-    Button,
     Card,
     InputText,
     Message,
@@ -68,13 +72,20 @@ function trimmed(value: DetailsValue): {
     LabelColorField,
     RoomPanel,
     StudentPriceCard,
-    CurrentCourseCard,
+    CourseField,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'tb-profile' },
   template: `
-    <div class="tb-group-profile">
-      <p-card [header]="t.details">
-        <form tbFieldErrors class="tb-form" [formGroup]="form" (ngSubmit)="save()">
+    @if (error(); as message) {
+      <p-message severity="error" styleClass="tb-form-message tb-profile-error">{{
+        message
+      }}</p-message>
+    }
+    <!-- the form and what applies at once in one grid, so the two columns balance (488.11a) -->
+    <div tbFieldErrors class="tb-settings-grid" [formGroup]="form">
+      <p-card [header]="t.group">
+        <div class="tb-form">
           <div class="tb-field tb-field--required">
             <label for="group-profile-name">{{ f.name }}</label>
             <input
@@ -85,6 +96,11 @@ function trimmed(value: DetailsValue): {
               aria-required="true"
             />
           </div>
+        </div>
+      </p-card>
+
+      <p-card [header]="p.lessons">
+        <div class="tb-form">
           <div class="tb-field">
             <label for="group-profile-topic">{{ f.defaultTopic }}</label>
             <input
@@ -96,64 +112,35 @@ function trimmed(value: DetailsValue): {
             />
             <small id="group-profile-topic-hint" class="tb-hint">{{ f.defaultTopicHint }}</small>
           </div>
+          <tb-course-field
+            kind="GROUP"
+            [inputId]="'course-' + group().id"
+            [control]="form.controls.courseId"
+            [courses]="courses()"
+          />
           <tb-label-color-field inputId="group-profile-color" [control]="form.controls.color" />
-          @if (error(); as message) {
-            <p-message severity="error" styleClass="tb-form-message">{{ message }}</p-message>
-          }
-          <div class="tb-form-actions">
-            @if (changed()) {
-              <p-button
-                [label]="c.cancel"
-                severity="secondary"
-                [text]="true"
-                (onClick)="cancel()"
-              />
-            }
-            <p-button
-              type="submit"
-              severity="secondary"
-              [label]="c.save"
-              icon="tb-i tb-i-check"
-              [disabled]="!changed()"
-              [loading]="pending()"
-            />
-          </div>
-        </form>
+        </div>
       </p-card>
 
-      <tb-current-course-card
-        [owner]="{ kind: 'GROUP', id: group().id }"
-        [courses]="courses()"
-        [courseId]="courseId()"
-        [disabled]="group().archivedAt !== null"
-        (changed)="courseChanged.emit($event)"
-      />
-
       <tb-student-price-card [groupId]="group().id" />
-
       <tb-room-panel [owner]="roomOwner()" />
     </div>
   `,
-  styles: `
-    .tb-group-profile {
-      display: flex;
-      flex-direction: column;
-      gap: var(--tb-space-4);
-    }
-  `,
 })
 export class GroupProfileTab {
-  protected readonly c = SHARED_T.common;
   protected readonly t = T.groupProfile;
+  protected readonly p = T.profile;
   protected readonly f = T.groupForm;
   private readonly api = inject(IdentityApi);
+  private readonly coursesApi = inject(CoursesApi);
 
   readonly group = input.required<StudentGroup>();
   /** The teacher's courses and the group's current one (ADR-0071). */
   readonly courses = input<readonly Course[]>([]);
   readonly courseId = input<string | null>(null);
+  /** The course was written: the page shows it in the header. */
   readonly courseChanged = output<string | null>();
-  /** The fields were saved: the page puts the group in its list. */
+  /** The group's fields were written: the page puts the group in its list. */
   readonly saved = output<StudentGroup>();
 
   protected readonly pending = signal(false);
@@ -163,12 +150,13 @@ export class GroupProfileTab {
     name: ['', [Validators.required, Validators.maxLength(100)]],
     defaultTopic: ['', [Validators.maxLength(500)]],
     color: new FormControl<LabelColor | null>(null),
+    courseId: new FormControl<string | null>(null),
   });
   private readonly value = toSignal(this.form.valueChanges);
-  /** The fields differ from the saved group. */
-  protected readonly changed = computed(() => {
+  /** The group's own fields differ from the saved group. */
+  private readonly groupChanged = computed(() => {
     this.value();
-    const saved = trimmed(valueOf(this.group()));
+    const saved = trimmed(valueOf(this.group(), null));
     const typed = trimmed(this.form.getRawValue());
     return (
       saved.name !== typed.name ||
@@ -176,8 +164,14 @@ export class GroupProfileTab {
       saved.color !== typed.color
     );
   });
-  /** The saved group the form shows: another group or a newer version fills it again. */
-  private readonly shown = computed(() => `${this.group().id}:${String(this.group().version)}`);
+  private readonly courseDiffers = computed(() => {
+    this.value();
+    return this.form.controls.courseId.getRawValue() !== this.courseId();
+  });
+  /** The form differs from the saved group: the tab row shows «Отмена» · «Сохранить». */
+  protected readonly changed = computed(() => this.groupChanged() || this.courseDiffers());
+  /** The saved values the form was filled with. */
+  private filledWith: { readonly id: string; readonly value: DetailsValue } | null = null;
 
   /** The room is set up for a group that is not archived. */
   protected readonly roomOwner = computed<RoomOwnerRef | null>(
@@ -190,18 +184,56 @@ export class GroupProfileTab {
   );
 
   constructor() {
+    guardUnsaved(() => this.changed());
+    bindCardForm({
+      changed: this.changed,
+      pending: this.pending,
+      save: () => {
+        this.save();
+      },
+      cancel: () => {
+        this.cancel();
+      },
+    });
     // untracked: the colour select reads its own signals when written
     effect(() => {
-      this.shown();
+      const group = this.group();
+      const courseId = this.courseId();
       untracked(() => {
-        this.cancel();
+        this.refill(group, courseId);
       });
     });
   }
 
+  /** Another group fills the whole form; a newer version of the same one only the fields not typed in. */
+  private refill(group: StudentGroup, courseId: string | null): void {
+    const before = this.filledWith;
+    const now = valueOf(group, courseId);
+    this.filledWith = { id: group.id, value: now };
+    if (before?.id !== group.id) {
+      this.error.set(null);
+      this.form.reset(now);
+    } else {
+      const typed = this.form.getRawValue();
+      const keys = ['name', 'defaultTopic', 'color', 'courseId'] as const;
+      this.form.patchValue(
+        Object.fromEntries(
+          keys.filter((key) => typed[key] === before.value[key]).map((key) => [key, now[key]]),
+        ),
+      );
+    }
+    // an archived group keeps the course but takes no new one
+    const course = this.form.controls.courseId;
+    if (group.archivedAt === null) {
+      course.enable({ emitEvent: false });
+    } else {
+      course.disable({ emitEvent: false });
+    }
+  }
+
   protected cancel(): void {
-    this.error.set(null);
-    this.form.reset(valueOf(this.group()));
+    this.filledWith = null;
+    this.refill(this.group(), this.courseId());
   }
 
   protected save(): void {
@@ -209,19 +241,36 @@ export class GroupProfileTab {
       return;
     }
     const group = this.group();
+    const typed = this.form.getRawValue();
+    const writes: Observable<unknown>[] = [];
+    if (this.groupChanged()) {
+      writes.push(
+        this.api.updateGroup(group.id, groupInput(group, trimmed(typed)), group.version).pipe(
+          tap((saved) => {
+            this.saved.emit(saved);
+          }),
+        ),
+      );
+    }
+    if (this.courseDiffers()) {
+      writes.push(
+        this.coursesApi.setGroupCourse(group.id, typed.courseId).pipe(
+          tap(() => {
+            this.courseChanged.emit(typed.courseId);
+          }),
+        ),
+      );
+    }
     this.pending.set(true);
     this.error.set(null);
-    this.api
-      .updateGroup(group.id, groupInput(group, trimmed(this.form.getRawValue())), group.version)
-      .subscribe({
-        next: (saved) => {
-          this.pending.set(false);
-          this.saved.emit(saved);
-        },
-        error: (error: unknown) => {
-          this.pending.set(false);
-          this.error.set(describeError(error, this.f.failed));
-        },
-      });
+    concat(...writes).subscribe({
+      complete: () => {
+        this.pending.set(false);
+      },
+      error: (error: unknown) => {
+        this.pending.set(false);
+        this.error.set(describeError(error, this.f.failed));
+      },
+    });
   }
 }

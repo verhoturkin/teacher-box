@@ -13,7 +13,8 @@ export interface HeaderTag {
 
 /**
  * The header of a student's or a group's card (redesign spec §8): the 72 px avatar (projected as
- * `[avatar]`), the name (left to the page header on one pane), the supporting line, the tags, the actions
+ * `[avatar]`), the name (left to the page header on one pane), the supporting line, the tags and after them
+ * the summary chips (projected as `[chips]`: the next lesson, the works to review — 488.10), the actions
  * (projected) and «⋮», which asks the page to open its menu.
  */
 @Component({
@@ -28,13 +29,12 @@ export interface HeaderTag {
           <h2 class="tb-card-head__name">{{ name() }}</h2>
         }
         <span class="tb-card-head__line">{{ line() }}</span>
-        @if (tags().length > 0) {
-          <div class="tb-card-head__tags">
-            @for (tag of tags(); track tag.value) {
-              <p-tag [value]="tag.value" [severity]="tag.severity" [icon]="tag.icon ?? ''" />
-            }
-          </div>
-        }
+        <div class="tb-card-head__tags">
+          @for (tag of tags(); track tag.value) {
+            <p-tag [value]="tag.value" [severity]="tag.severity" [icon]="tag.icon ?? ''" />
+          }
+          <ng-content select="[chips]" />
+        </div>
       </div>
       <div class="tb-card-head__actions">
         <ng-content />
@@ -97,6 +97,11 @@ export interface HeaderTag {
       flex-wrap: wrap;
       gap: var(--tb-space-2);
       margin-block-start: var(--tb-space-1);
+    }
+
+    /* no tag and no chip shown (a chip that shows nothing is an empty element) */
+    .tb-card-head__tags:not(:has(> :not(:empty))) {
+      display: none;
     }
 
     .tb-card-head__actions {

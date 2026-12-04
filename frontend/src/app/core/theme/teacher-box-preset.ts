@@ -655,6 +655,12 @@ export const TeacherBoxPreset = definePreset(AuraBase, {
         .p-togglebutton:not(:disabled):active {
           border-radius: var(--tb-shape-sm);
         }
+        /* the icon of an option is 20 px as in a small button, else the group is taller than 40 px */
+        .p-togglebutton .tb-i {
+          --tb-icon-size: 1.25rem;
+          --tb-icon-opsz: 20;
+          font-size: var(--tb-icon-size);
+        }
       `,
     },
     // A connected button group: 2 px apart, small inner corners, the selected button round

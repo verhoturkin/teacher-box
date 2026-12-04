@@ -84,7 +84,6 @@ export const en: Translation<typeof ru> = {
     prepaid: (amount: string) => `Credit: ${amount}`,
     debt: (amount: string) => `Amount due: ${amount}`,
     tabNames: {
-      overview: 'Overview',
       lessons: 'Lessons',
       homework: 'Homework',
       payments: 'Payments',
@@ -92,7 +91,6 @@ export const en: Translation<typeof ru> = {
       members: 'Members',
       profile: 'Profile',
     },
-    connection: 'Contact',
     sent: 'Message sent',
     paid: 'Payment saved',
     planned: 'Lesson scheduled',
@@ -116,7 +114,7 @@ export const en: Translation<typeof ru> = {
     removed: (name: string) => `${name} is no longer in the group`,
   },
   groupProfile: {
-    details: 'Group details',
+    group: 'Group',
   },
   guardians: {
     title: 'Parents',
@@ -150,12 +148,16 @@ export const en: Translation<typeof ru> = {
     failed: 'Could not save. Please try again later',
   },
   profile: {
-    details: 'Student details',
+    contacts: 'Contacts',
+    note: 'Note',
     lessons: 'Lessons',
     access: 'Portal access',
     invited: (date: string) => `The invitation expires on ${date}.`,
     resetting: (date: string) => `The password reset link expires on ${date}.`,
     deactivated: 'This account is deactivated. Use the button below to restore access.',
+    unsaved: 'You have unsaved changes',
+    connection: 'Contact',
+    video: 'Video meeting',
   },
   summary: {
     title: 'Period summary',

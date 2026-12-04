@@ -30,7 +30,8 @@ test('the colour of a student highlights their avatar while the row stays neutra
   const details = page.locator('p-card').filter({ has: page.locator('tb-label-color-field') });
   await details.locator('tb-label-color-field .p-select').click();
   await page.getByRole('option', { name: 'Красный' }).click();
-  await details.getByRole('button', { name: 'Сохранить' }).click();
+  // 488.11a: the profile is saved from the card's tab row
+  await page.locator('tb-card-save-actions').getByRole('button', { name: 'Сохранить' }).click();
 
   const row = page.locator('ul.tb-list > li', { hasText: student });
   await expect(row.locator('tb-avatar')).toHaveAttribute('data-tb-label', 'red');
