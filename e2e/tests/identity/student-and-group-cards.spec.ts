@@ -96,7 +96,7 @@ test('the profile is saved from the tab row of the card on the Профиль ta
 
   // leaving with changes asks first; «Отмена» of the dialog keeps the form
   await page.getByRole('tab', { name: 'Оплаты' }).click();
-  const discard = page.getByRole('alertdialog');
+  const discard = page.locator('div[role="alertdialog"]'); // p-dialog's host has the role too
   await expect(discard).toContainText('Отменить изменения?');
   await discard.getByRole('button', { name: 'Отмена' }).click();
   await expect(page).toHaveURL(/\?tab=profile$/);

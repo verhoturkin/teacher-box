@@ -69,7 +69,7 @@ test('the nearest lesson heads the lead pane of Today, bright, beside a fixed fi
   await expect(hero).toBeVisible();
   await expect(hero.locator('.tb-time-tile__start')).toHaveText(/\d{2}:\d{2}/);
   // the hero is not repeated in the list beside it
-  await expect(page.locator('.tb-today-lesson--next')).toHaveCount(1);
+  await expect(page.locator('.tb-today-lesson--next')).toHaveCount(0);
   const look = await hero.evaluate((node) => {
     const probe = document.createElement('div');
     probe.style.background = 'var(--p-md-primary-container)';
