@@ -52,14 +52,34 @@ check it, finish it.
   tool button beside the shapes that sets `activeTool: frame` and shows its pressed state.
 - [x] **488.7** *complex* — Student home: the hero card made like the teacher's
   (`features/home/`, the teacher's hero as the reference).
-- [ ] **488.8** *complex* — Student card (teacher's): proposals only, no code — 2–3 variants of
+- [x] **488.8** *complex* — Student card (teacher's): proposals only, no code — 2–3 variants of
   reorganising the tabs (duplicated data between tabs) and the profile (one save instead of a
-  «Сохранить» per setting), for the user to pick; then substeps for the chosen one.
+  «Сохранить» per setting), for the user to pick; then substeps for the chosen one. *The user
+  picked variant «В» (2026-12-04): no Overview, the profile one form; 488.10–488.12.*
 - [ ] **488.9** *complex* — Label palette of students and groups: more colours (today 10) and the
   existing ones a little softer, still apart from each other: `LABEL_REFERENCES` in
   `core/theme/computed-colors.ts`, `core/theme/label-colors.ts`, `npm run colors`, the colour
   names in `core/i18n/`, `gallery/colour/label-colours.ts`; new values in the backend
   `identity/domain/LabelColor.java` (a migration only if a constraint lists them; ADR-0077).
+- [ ] **488.10** *complex* — Student and group card without «Обзор»: tabs «Занятия | Задания |
+  Оплаты | Профиль», «Занятия» by default; the header carries what Overview summed up — chips of
+  the next lesson and of homework waiting for review, the balance always (no «except Overview and
+  Оплаты» rule), of messengers only the warning «Нет мессенджера»; old `?tab=overview` links open
+  «Занятия». Entry points: `features/students/` (`student-card.ts`, `card-head.ts`,
+  `CARD_TABS`), the group card; `docs/screens/students.md`, help `teacher/{ru,en}/students.ts`,
+  `groups.ts`, wiki, e2e that open Overview.
+- [ ] **488.11** *complex* — The profile is one form: name, e-mail, phone, note, default topic,
+  colour, course and tags (the «Теги» tab goes; `?tab=tags` opens «Профиль») with one sticky row
+  «Отмена · Сохранить» shown while there are changes; one save writes the profile, the tags and
+  the course (existing `PUT`s; a failed second write keeps the form open with the error, a retry
+  is safe); leaving with changes asks «Отменить изменения?» (`guardUnsaved` + `canLeave` for the
+  students page). Under the form, actions that apply at once: «Связь» (messengers + the video
+  link, edited only here), «Родители», «Вход в кабинет». The same for the group
+  (`group-profile-tab`). Design-system: the sticky action row (ours, as on «Портал»); help,
+  wiki, e2e.
+- [ ] **488.12** *simple* — The lesson price is edited only on «Оплаты» (a row «Цена занятия ·
+  1 500 ₽» with an edit icon button), off the profile; the same for the group
+  (`student-price-card`, the billing tab of the card); help `billing.ts`, wiki.
 
 ## Backlog
 
