@@ -72,24 +72,31 @@ test('a student opens from the list beside it, with the header and the tabs', as
       page.locator('tb-card-head').getByRole('button', { name: action, exact: true }),
     ).toBeVisible();
   }
-  await expect(page.getByRole('tab')).toHaveText([
-    'Занятия',
-    'Задания',
-    'Оплаты',
-    'Теги',
-    'Профиль',
-  ]);
+  await expect(page.getByRole('tab')).toHaveText(['Занятия', 'Задания', 'Оплаты', 'Профиль']);
   await page.getByRole('tab', { name: 'Задания' }).click();
   await expect(page).toHaveURL(/\?tab=homework$/);
 });
 
-test('the profile is edited in place on the Профиль tab', async ({ page }) => {
+test('the profile is one form with one save row on the Профиль tab', async ({ page }) => {
   await signIn(page);
   await page.goto(`/teacher/students/${studentId}?tab=profile`);
-  const details = page.locator('p-card', { hasText: 'Данные ученика' });
-  await details.locator('#profile-name').fill(RENAMED);
-  await details.locator('#profile-note').fill('Готовится к ОГЭ');
-  await details.getByRole('button', { name: 'Сохранить' }).click();
+  const saveRow = page.locator('.tb-save-row');
+  await expect(page.locator('#profile-name')).toBeVisible();
+  await expect(saveRow).toHaveCount(0);
+  await page.locator('#profile-name').fill(RENAMED);
+  await page.locator('#profile-note').fill('Готовится к ОГЭ');
+  await expect(saveRow).toContainText('Есть несохранённые изменения');
+
+  // leaving with changes asks first; «Отмена» of the dialog keeps the form
+  await page.getByRole('tab', { name: 'Оплаты' }).click();
+  const discard = page.getByRole('alertdialog');
+  await expect(discard).toContainText('Отменить изменения?');
+  await discard.getByRole('button', { name: 'Отмена' }).click();
+  await expect(page).toHaveURL(/\?tab=profile$/);
+  await expect(page.locator('#profile-note')).toHaveValue('Готовится к ОГЭ');
+
+  await saveRow.getByRole('button', { name: 'Сохранить' }).click();
+  await expect(saveRow).toHaveCount(0);
 
   // the header and the list take the new name without a dialog
   await expect(page.locator('.tb-card-head__name')).toHaveText(RENAMED);

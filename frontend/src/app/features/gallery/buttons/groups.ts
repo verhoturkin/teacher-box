@@ -7,7 +7,8 @@ type View = 'list' | 'students';
 /**
  * §8 Button groups. Standard `tb-button-group` — actions side by side, `--fill` across the width
  * in equal parts (a decision pair: «Вернуть | Принять», «Проведено | Пропуск»); connected `tb-button-group--connected`
- * and `tb-segment-group` — toggles only (a value, a view, a filter); `[outlined]` — the M3 segmented buttons.
+ * and `tb-segment-group` — toggles only (a value, a view, a filter); `[outlined]` — the M3 segmented buttons;
+ * `tb-save-row` — «Отмена» · «Сохранить» of a form while it differs from the saved state (488.11).
  */
 @Component({
   selector: 'tb-gallery-button-groups',
@@ -46,6 +47,16 @@ type View = 'list' | 'students';
           [checkmark]="false"
         />
         <code class="tb-gallery-name">[outlined]="true" [checkmark]="false", with counts</code>
+      </li>
+      <li class="tb-gallery-cell">
+        <div class="tb-save-row" role="status">
+          <span class="tb-save-row__text">You have unsaved changes</span>
+          <p-button label="Cancel" severity="secondary" [text]="true" />
+          <p-button label="Save" />
+        </div>
+        <code class="tb-gallery-name"
+          >div.tb-save-row — a form waiting for Save (+ .tb-bottom-actions: sticky)</code
+        >
       </li>
     </ul>
   `,

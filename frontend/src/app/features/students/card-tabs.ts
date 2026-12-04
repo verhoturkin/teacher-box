@@ -1,10 +1,16 @@
+import { inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { Tabs } from 'primeng/tabs';
+import { UnsavedChanges } from '@core/routing/unsaved-changes';
+import { SHARED_T } from '@shared/i18n/texts';
+import { Confirm } from '@shared/ui/confirm';
 
 /**
  * The tabs of a student's card (redesign spec §8), named in the address as `?tab=`; Занятия is the default and
- * is left out of the address (488.10: no Обзор, an old `?tab=overview` opens Занятия).
+ * is left out of the address (488.10: no Обзор, an old `?tab=overview` opens Занятия; 488.11: the tags are
+ * in Профиль, an old `?tab=tags` opens it).
  */
-export const CARD_TABS = ['lessons', 'homework', 'payments', 'tags', 'profile'] as const;
+export const CARD_TABS = ['lessons', 'homework', 'payments', 'profile'] as const;
 
 export type CardTab = (typeof CARD_TABS)[number];
 
@@ -17,7 +23,7 @@ export const DEFAULT_TAB = 'lessons';
 
 /** The tab of `?tab=`; an unknown or missing one is Занятия. */
 export function cardTab(value: string | null | undefined): CardTab {
-  return CARD_TABS.find((tab) => tab === value) ?? DEFAULT_TAB;
+  return CARD_TABS.find((tab) => tab === (value === 'tags' ? 'profile' : value)) ?? DEFAULT_TAB;
 }
 
 /** The tab of `?tab=` on a group's card; an unknown or missing one is Занятия. */
@@ -33,4 +39,43 @@ export function showTab(router: Router, route: ActivatedRoute, tab: string): voi
     queryParamsHandling: 'merge',
     replaceUrl: true,
   });
+}
+
+/**
+ * Called in an injection context: the check before the card's Профиль with unsaved changes is left (another tab,
+ * another student, another page; 488.11) — «Отменить изменения?»; `true` — leave.
+ */
+export function injectLeaveCheck(): () => boolean | Promise<boolean> {
+  const unsaved = inject(UnsavedChanges);
+  const confirm = inject(Confirm);
+  return () =>
+    !unsaved.dirty() ||
+    confirm.danger({
+      header: SHARED_T.dialog.discardTitle,
+      message: SHARED_T.dialog.discardText,
+      acceptLabel: SHARED_T.dialog.discard,
+    });
+}
+
+/**
+ * Called in an injection context of a card: the choice of a tab — `?tab=` names it (`showTab`); Профиль with
+ * unsaved changes asks first, and kept, the tabs show the current one again.
+ */
+export function injectChooseTab(
+  current: () => string,
+  tabs: () => Tabs,
+): (tab: string) => Promise<void> {
+  const router = inject(Router);
+  const route = inject(ActivatedRoute);
+  const mayLeave = injectLeaveCheck();
+  return async (tab) => {
+    if (tab === current()) {
+      return;
+    }
+    if (await mayLeave()) {
+      showTab(router, route, tab);
+    } else {
+      tabs().value.set(current());
+    }
+  };
 }

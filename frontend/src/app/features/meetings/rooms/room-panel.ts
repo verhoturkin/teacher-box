@@ -29,9 +29,13 @@ const ROOM_LINK_PATTERN = /^\s*https?:\/\/\S+\s*$/;
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (owner() !== null) {
-      <p-card [header]="t.title">
+      @if (bare()) {
         <div class="tb-form"><ng-container [ngTemplateOutlet]="body" /></div>
-      </p-card>
+      } @else {
+        <p-card [header]="t.title">
+          <div class="tb-form"><ng-container [ngTemplateOutlet]="body" /></div>
+        </p-card>
+      }
     }
     <ng-template #body>
       @if (owner(); as owner) {
@@ -135,6 +139,8 @@ export class RoomPanel {
 
   /** The student or the group whose room it is. */
   readonly owner = input<RoomOwnerRef | null>(null);
+  /** Inside another card («Связь» of a student, 488.11): the fields without a card of their own. */
+  readonly bare = input(false);
 
   protected readonly room = signal<MeetingRoom | null>(null);
   /** Built-in calls are set up: without a link the room of the portal is used (ADR-0030). */

@@ -8,8 +8,8 @@ import {
   input,
   output,
   signal,
+  viewChild,
 } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
 import { catchError, of } from 'rxjs';
 import { Button } from 'primeng/button';
 import { Tab, TabList, TabPanel, TabPanels, Tabs } from 'primeng/tabs';
@@ -30,7 +30,7 @@ import { labelKey } from '@core/theme/label-colors';
 import { Student, StudentGroup } from '@features/identity/parts';
 import { T } from '../i18n/texts';
 import { CardHead, HeaderTag } from '../card-head';
-import { DEFAULT_TAB, GROUP_TABS, GroupTab, groupTab, showTab } from '../card-tabs';
+import { DEFAULT_TAB, GROUP_TABS, GroupTab, groupTab, injectChooseTab } from '../card-tabs';
 import { GroupMembersTab } from './group-members-tab';
 import { GroupProfileTab } from './group-profile-tab';
 
@@ -197,11 +197,11 @@ export class GroupCard {
   protected readonly t = T.groupCard;
   protected readonly tabs = GROUP_TABS;
   protected readonly mobile = injectMobile();
-  private readonly router = inject(Router);
-  private readonly route = inject(ActivatedRoute);
   private readonly schedule = inject(ScheduleApi);
   private readonly snackbar = inject(Snackbar);
   private readonly date = inject(DatePipe);
+  private readonly tabsView = viewChild.required(Tabs);
+  private readonly chooseTab = injectChooseTab(() => this.tab(), this.tabsView);
 
   readonly group = input.required<StudentGroup>();
   /** Every student of the teacher: the ones the Участники tab can add. */
@@ -278,8 +278,9 @@ export class GroupCard {
     equal: (a, b) => a.groupId === b.groupId,
   });
 
+  /** A tab chosen (`injectChooseTab`). */
   protected choose(value: string | number | undefined): void {
-    showTab(this.router, this.route, groupTab(String(value)));
+    void this.chooseTab(groupTab(String(value)));
   }
 
   /** «Занятие»: the dialog opens once the length of a new lesson is known (60 min if it cannot be read). */

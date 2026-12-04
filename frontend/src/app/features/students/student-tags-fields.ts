@@ -4,8 +4,7 @@ import {
   OnInit,
   computed,
   inject,
-  input,
-  output,
+  model,
   signal,
 } from '@angular/core';
 import { ListRow } from '@shared/ui/list-row';
@@ -20,21 +19,21 @@ import { quietContext } from '@core/http/api-error.interceptor';
 import { EmptyState } from '@shared/ui/empty-state';
 import { LoadState } from '@shared/ui/load-state';
 import { LoadStateView } from '@shared/ui/load-state-view';
-import { IdentityApi, Student, StudentTag } from '@features/identity/parts';
+import { IdentityApi, StudentTag } from '@features/identity/parts';
 import { T } from './i18n/texts';
 
 /** Where «Настроить теги» and «Создать теги» lead. */
 export const TAGS_SETTINGS = '/teacher/settings/students';
 
 /**
- * The Теги tab of a student's card (sketch Main, ADR-0055): one M3 list row per tag — the lead icon on
- * tertiary container when the AI takes the tag, on secondary container when it does not — with an outlined
- * select of the values («Не задан» first), saved on choosing, or a filled text field for a text tag, saved on
- * blur and Enter; beside the rows «Что увидит ИИ». The tab is
- * always there: without tags it tells what they are for and leads to the settings.
+ * The tags of a student in the profile form of their card (sketch Main, ADR-0055, 488.11): one M3 list row per
+ * tag — the lead icon on tertiary container when the AI takes the tag, on secondary container when it does
+ * not — with an outlined select of the values («Не задан» first) or a filled text field for a text tag; the
+ * choices go to `values` and are written with the rest of the profile by its «Сохранить». Beside the rows
+ * «Что увидит ИИ». Without tags it tells what they are for and leads to the settings.
  */
 @Component({
-  selector: 'tb-student-tags-tab',
+  selector: 'tb-student-tags-fields',
   imports: [
     ListRow,
     ButtonDirective,
@@ -98,8 +97,8 @@ export const TAGS_SETTINGS = '/teacher/settings/students';
                         maxlength="120"
                         autocomplete="off"
                         [value]="values()[tag.id] ?? ''"
-                        (blur)="write(tag, field)"
-                        (keydown.enter)="$event.preventDefault(); field.blur()"
+                        (input)="choose(tag, field.value)"
+                        (keydown.enter)="$event.preventDefault()"
                       ></textarea>
                     </div>
                   } @else {
@@ -118,9 +117,6 @@ export const TAGS_SETTINGS = '/teacher/settings/students';
               }
             </ul>
             <div class="tb-student-tags__foot">
-              <span class="tb-student-tags__note"
-                ><i class="tb-i tb-i-cloud_done" aria-hidden="true"></i>{{ t.autosave }}</span
-              >
               <a pButton [text]="true" [routerLink]="settings">
                 <i pButtonIcon class="tb-i tb-i-settings" aria-hidden="true"></i>
                 <span pButtonLabel>{{ t.settings }}</span>
@@ -219,7 +215,7 @@ export const TAGS_SETTINGS = '/teacher/settings/students';
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      justify-content: space-between;
+      justify-content: flex-end;
       gap: var(--tb-space-2);
     }
 
@@ -260,31 +256,33 @@ export const TAGS_SETTINGS = '/teacher/settings/students';
     }
   `,
 })
-export class StudentTagsTab implements OnInit {
+export class StudentTagsFields implements OnInit {
   protected readonly t = T.studentTags;
   protected readonly settings = TAGS_SETTINGS;
   private readonly api = inject(IdentityApi);
 
-  readonly student = input.required<Student>();
-  /** The tags changed: the student as the server keeps them now. */
-  readonly saved = output<Student>();
+  /** The values the form holds by the tag id: the value of a list tag, the typed text of a text tag. */
+  readonly values = model.required<Readonly<Record<string, string>>>();
 
   protected readonly state = new LoadState();
   protected readonly tags = signal<readonly StudentTag[]>([]);
-  /** What the rows show: the saved values and texts, a choice just made until the server answers. */
-  protected readonly values = signal<Readonly<Record<string, string>>>({});
 
   /** «Уровень английского: B1» for the tags the AI takes and the student has. */
   protected readonly seen = computed(() =>
     this.tags().flatMap((tag) => {
       const set = this.values()[tag.id];
-      const value = tag.kind === 'TEXT' ? set : tag.values.find((item) => item.id === set)?.label;
+      const text = set?.trim();
+      const value =
+        tag.kind === 'TEXT'
+          ? text === ''
+            ? undefined
+            : text
+          : tag.values.find((item) => item.id === set)?.label;
       return tag.useInAi && value !== undefined ? [this.t.pair(tag.name, value)] : [];
     }),
   );
 
   ngOnInit(): void {
-    this.values.set(this.student().tags);
     this.load();
   }
 
@@ -301,30 +299,32 @@ export class StudentTagsTab implements OnInit {
     return [{ id: null, label: this.t.none }, ...tag.values];
   }
 
-  /** Saves the text of a text tag once it changed; a blank one clears the tag. */
-  protected write(tag: StudentTag, field: HTMLTextAreaElement): void {
-    const text = field.value.trim();
-    field.value = text;
-    if (text !== (this.values()[tag.id] ?? '')) {
-      this.choose(tag, text === '' ? null : text);
-    }
-  }
-
-  /** `valueId` — the value of a list tag or the text of a text tag; `null` clears the tag. */
+  /** `valueId` — the value of a list tag or the text of a text tag; `null` or an empty text clears the tag. */
   choose(tag: StudentTag, valueId: string | null): void {
-    const before = this.values();
-    const next = Object.fromEntries(Object.entries(before).filter(([id]) => id !== tag.id));
-    if (valueId !== null) {
+    const next = Object.fromEntries(Object.entries(this.values()).filter(([id]) => id !== tag.id));
+    if (valueId !== null && valueId !== '') {
       next[tag.id] = valueId;
     }
     this.values.set(next);
-    this.api.setStudentTags(this.student().id, next).subscribe({
-      next: (student) => {
-        this.saved.emit(student);
-      },
-      error: () => {
-        this.values.set(before);
-      },
-    });
   }
+}
+
+/** The tags as the server keeps them: texts trimmed, blank ones dropped. */
+export function savedTags(values: Readonly<Record<string, string>>): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(values)
+      .map(([id, value]) => [id, value.trim()] as const)
+      .filter(([, value]) => value !== ''),
+  );
+}
+
+/** The same tags and values in both sets. */
+export function sameTags(
+  a: Readonly<Record<string, string>>,
+  b: Readonly<Record<string, string>>,
+): boolean {
+  const left = savedTags(a);
+  const right = savedTags(b);
+  const ids = Object.keys(left);
+  return ids.length === Object.keys(right).length && ids.every((id) => left[id] === right[id]);
 }

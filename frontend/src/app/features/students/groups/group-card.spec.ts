@@ -151,7 +151,10 @@ describe('GroupCard', () => {
     }
     await fixture.whenStable();
 
+    fixture.componentRef.setInput('tab', 'members');
+    await fixture.whenStable();
     requireElement(host, 'header tb-assist-chip button', HTMLButtonElement).click();
+    await fixture.whenStable();
     expect(navigate).toHaveBeenLastCalledWith(
       [],
       expect.objectContaining({ queryParams: { tab: null } }),
@@ -163,11 +166,15 @@ describe('GroupCard', () => {
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
 
     fixture.debugElement.query(By.directive(Tabs)).injector.get(Tabs).value.set('members');
+    await fixture.whenStable();
     expect(navigate).toHaveBeenCalledWith(
       [],
       expect.objectContaining({ queryParams: { tab: 'members' }, replaceUrl: true }),
     );
+    fixture.componentRef.setInput('tab', 'members');
+    await fixture.whenStable();
     fixture.debugElement.query(By.directive(Tabs)).injector.get(Tabs).value.set('unknown');
+    await fixture.whenStable();
     expect(navigate).toHaveBeenLastCalledWith(
       [],
       expect.objectContaining({ queryParams: { tab: null } }),

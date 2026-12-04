@@ -11,19 +11,21 @@ import { aStudent } from '@testing/identity-fixtures';
 import { myTask } from '@testing/homework-fixtures';
 import { scheduledLesson, scheduleSettings } from '@testing/schedule-fixtures';
 import { phoneScreen, testProviders } from '@testing/setup';
+import { UnsavedChanges } from '@core/routing/unsaved-changes';
 import { Snackbar } from '@core/snackbar/snackbar';
+import { Confirm } from '@shared/ui/confirm';
 import { BroadcastDialog } from '@features/notifications/parts';
 import { LessonDialog, StudentNextLessonChip } from '@features/schedule/parts';
 import { PaymentDialog, StudentPaymentsTab } from '@features/billing/parts';
 import { Student } from '@features/identity/parts';
+import { cardTab } from './card-tabs';
 import { StudentRow } from './roster';
 import { StudentCard, channelNames } from './student-card';
 import { StudentProfileTab } from './student-profile-tab';
-import { StudentTagsTab } from './student-tags-tab';
 
 /** What the tabs and the header chips read: answered by their own specs. */
 const CARD_READS =
-  /schedule\/(lessons|students\/[^/]+\/(history|upcoming))|homework\/students\/|billing\/students\/|notifications\/students\/|meetings\/(rooms|calls)|teacher\/students\/[^/]+\/guardians$/;
+  /schedule\/(lessons|students\/[^/]+\/(history|upcoming))|homework\/students\/|billing\/students\/|notifications\/students\/|meetings\/(rooms|calls)|teacher\/students\/[^/]+\/guardians$|teacher\/tags$/;
 
 function row(student: Partial<Student> = {}, balance: number | null = null): StudentRow {
   const value = aStudent({ id: 'm', displayName: 'Мария', ...student });
@@ -164,11 +166,13 @@ describe('StudentCard', () => {
     expect(header()).toMatch(/Занятие: \S+, \d\d:\d\d 1 задание на проверке/);
     const chips = host.querySelectorAll<HTMLButtonElement>('tb-assist-chip button');
     chips[0]?.click();
+    await fixture.whenStable();
     expect(navigate).toHaveBeenLastCalledWith(
       [],
       expect.objectContaining({ queryParams: { tab: null } }),
     );
     chips[1]?.click();
+    await fixture.whenStable();
     expect(navigate).toHaveBeenLastCalledWith(
       [],
       expect.objectContaining({ queryParams: { tab: 'homework' } }),
@@ -182,10 +186,13 @@ describe('StudentCard', () => {
     const tabs = Array.from(host.querySelectorAll('[role="tab"]')).map((tab) =>
       tab.textContent.trim(),
     );
-    expect(tabs).toEqual(['Занятия', 'Задания', 'Оплаты', 'Теги', 'Профиль']);
+    expect(tabs).toEqual(['Занятия', 'Задания', 'Оплаты', 'Профиль']);
     expect(host.querySelector('tb-student-lessons-tab')).not.toBeNull();
 
+    fixture.componentRef.setInput('tab', 'payments');
+    await fixture.whenStable();
     fixture.debugElement.query(By.directive(Tabs)).injector.get(Tabs).value.set('unknown');
+    await fixture.whenStable();
     expect(navigate).toHaveBeenCalledWith(
       [],
       expect.objectContaining({ queryParams: { tab: null }, replaceUrl: true }),
@@ -197,6 +204,7 @@ describe('StudentCard', () => {
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
 
     fixture.debugElement.query(By.directive(Tabs)).injector.get(Tabs).value.set('payments');
+    await fixture.whenStable();
     expect(navigate).toHaveBeenCalledWith(
       [],
       expect.objectContaining({ queryParams: { tab: 'payments' }, replaceUrl: true }),
@@ -230,17 +238,34 @@ describe('StudentCard', () => {
     expect(changed).toHaveBeenCalledTimes(2);
   });
 
-  it('passes the tags Теги saved to the page', async () => {
-    await render(row());
-    fixture.componentRef.setInput('tab', 'tags');
-    await fixture.whenStable();
-    backend.expectOne('/api/teacher/tags').flush([]);
-    const tagsSaved = vi.fn();
-    fixture.componentInstance.tagsSaved.subscribe(tagsSaved);
+  it('opens Профиль for an old ?tab=tags (488.11)', () => {
+    expect(cardTab('tags')).toBe('profile');
+    expect(cardTab('profile')).toBe('profile');
+  });
 
-    const student = aStudent({ tags: { t: 'v' } });
-    part(StudentTagsTab).saved.emit(student);
-    expect(tagsSaved).toHaveBeenCalledWith(student);
+  it('asks before leaving Профиль with unsaved changes, and stays when kept', async () => {
+    await render(row());
+    fixture.componentRef.setInput('tab', 'profile');
+    await fixture.whenStable();
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    const danger = vi.spyOn(TestBed.inject(Confirm), 'danger').mockResolvedValue(false);
+    const stop = TestBed.inject(UnsavedChanges).register(() => true);
+    const tabs = fixture.debugElement.query(By.directive(Tabs)).injector.get(Tabs);
+
+    tabs.value.set('payments');
+    await fixture.whenStable();
+    expect(danger).toHaveBeenCalledWith(expect.objectContaining({ header: 'Отменить изменения?' }));
+    expect(navigate).not.toHaveBeenCalled();
+    expect(tabs.value()).toBe('profile');
+
+    danger.mockResolvedValue(true);
+    tabs.value.set('payments');
+    await fixture.whenStable();
+    expect(navigate).toHaveBeenCalledWith(
+      [],
+      expect.objectContaining({ queryParams: { tab: 'payments' } }),
+    );
+    stop();
   });
 
   it('passes what Профиль saved and asks for to the page', async () => {
@@ -255,7 +280,11 @@ describe('StudentCard', () => {
     expect(profile.busy()).toBe(true);
     expect(profile.student().id).toBe('m');
 
+    const updated = vi.fn();
+    fixture.componentInstance.updated.subscribe(updated);
     const student = aStudent({ id: 'm', displayName: 'Мария Иванова' });
+    profile.updated.emit(student);
+    expect(updated).toHaveBeenCalledWith(student);
     profile.saved.emit(student);
     profile.invite.emit();
 

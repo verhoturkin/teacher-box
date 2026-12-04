@@ -22,6 +22,9 @@ import { channel, studentMessengers } from '@testing/notification-fixtures';
 import { scheduledLesson } from '@testing/schedule-fixtures';
 import { screenWidth, testProviders } from '@testing/setup';
 import { PageDetail } from '@core/routing/page-detail';
+import { UnsavedChanges } from '@core/routing/unsaved-changes';
+import { Snackbar } from '@core/snackbar/snackbar';
+import { Confirm } from '@shared/ui/confirm';
 import type { ScheduledLesson } from '@features/schedule/parts';
 import { Student, StudentGroup, StudentTag } from '@features/identity/parts';
 import { GroupCard } from './groups/group-card';
@@ -65,7 +68,7 @@ const SOON = new Date(Date.now() + 2 * 3_600_000);
 
 /** What the tabs of a student's or a group's card read. */
 const CARD_READS =
-  /schedule\/(lessons\?.*(studentId|groupId)=|(students|groups)\/[^/]+\/(upcoming|history))|homework\/students\/|billing\/(students\/|groups$)|notifications\/students\/|meetings\/(rooms|calls)|teacher\/students\/[^/]+\/guardians$/;
+  /schedule\/(lessons\?.*(studentId|groupId)=|(students|groups)\/[^/]+\/(upcoming|history))|homework\/students\/|billing\/(students\/|groups$)|notifications\/students\/|meetings\/(rooms|calls)|teacher\/students\/[^/]+\/guardians$|teacher\/tags$/;
 
 interface Extras {
   readonly balances?: Record<string, number>;
@@ -531,12 +534,14 @@ describe('StudentsPage', () => {
       expect(rows()).toHaveLength(2);
     });
 
-    it('takes the tags the card saved', async () => {
+    it('takes the tags the card wrote before a failed write, quietly', async () => {
       await open('/');
       await load([TAGGED, PLAIN], [], {}, [LEVEL]);
       await openCard('Павел');
       const card = fixture.debugElement.query(By.directive(StudentCard)).injector.get(StudentCard);
-      card.tagsSaved.emit({ ...PLAIN, tags: { t: 'b1' } });
+      const success = vi.spyOn(TestBed.inject(Snackbar), 'success');
+      card.updated.emit({ ...PLAIN, tags: { t: 'b1' } });
+      expect(success).not.toHaveBeenCalled();
       await fixture.whenStable();
       menuChip()?.click();
       await fixture.whenStable();
@@ -789,6 +794,21 @@ describe('StudentsPage', () => {
   });
 
   describe('the card beside the list', () => {
+    it('asks «Отменить изменения?» before leaving a Профиль with unsaved changes (488.11)', async () => {
+      await create({ studentId: 'm' }, screenWidth(1200));
+      await load([MARIA]);
+      const page = fixture.componentInstance;
+      expect(page.canLeave()).toBe(true);
+
+      const danger = vi.spyOn(TestBed.inject(Confirm), 'danger').mockResolvedValue(false);
+      const stop = TestBed.inject(UnsavedChanges).register(() => true);
+      await expect(page.canLeave()).resolves.toBe(false);
+      expect(danger).toHaveBeenCalledWith(
+        expect.objectContaining({ header: 'Отменить изменения?', acceptLabel: 'Не сохранять' }),
+      );
+      stop();
+    });
+
     it('marks the row of the open card from expanded', async () => {
       await create({ studentId: 'm' }, screenWidth(840));
       await load([BORIS, MARIA]);

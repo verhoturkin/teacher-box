@@ -30,11 +30,11 @@
   payment or lesson made here re-reads the balance and the lessons.
 - **Course** (ADR-0071): the page reads `…/textbooks/courses` and `…/course-links` with the roster
   (a failed read leaves no chip and an empty select). The current course is the first header tag
-  of the student and the group (`school` icon, secondary). Profile of both has the card «Курс»
-  (`CurrentCourseCard`, `@features/textbooks/parts`) after the data cards, before the price: a
-  select («Без курса» first) saved when chosen, a refused choice goes back; disabled for a
-  deactivated student and an archived group. The new-group form offers «Курс» while courses exist; a refused
-  course leaves the new group without one (a toast), the group is kept.
+  of the student and the group (`school` icon, secondary). The profile form of both has the field
+  «Текущий курс» (`CourseField`, `@features/textbooks/parts`; «Без курса» first), written by the
+  form's «Сохранить» (488.11); disabled for a deactivated student and an archived group. The
+  new-group form offers «Курс» while courses exist; a refused course leaves the new group without
+  one (a toast), the group is kept.
 - **Header summary** (488.10, there is no Обзор): the student's tags are the course, the access
   status (when not active), «Без мессенджера» (the warning only, while no messenger is connected;
   the connected ones are not listed) and the balance (debt / prepaid) on every tab. After the tags
@@ -43,30 +43,36 @@
   waiting for review «2 задания на проверке» (`homework/teacher/student-review-chip.ts`); a chip
   with nothing to show, or whose read failed, is absent. *Ours* (**M3** puts assist chips after
   the primary content and lets one show supplemental information).
-- The «Связь» block (`student-channels.ts`) is not shown since 488.10 (488.11 puts it under
-  Профиль): with no messenger connected it is one row «Мессенджер не подключён» with the action
-  «Отправить ссылку на подключение» (not three rows «Не подключён»); with at least one connected,
-  all three messengers are listed and the button stays below.
+- The «Связь» card under the profile form (488.11): the messengers (`student-channels.ts`) and,
+  under the label «Видеовстреча», the video room (`RoomPanel` with `bare`); with no messenger
+  connected it is one row «Мессенджер не подключён» with the action «Отправить ссылку на
+  подключение» (not three rows «Не подключён»); with at least one connected, all three messengers
+  are listed and the button stays below.
 
 ## Student tabs (`card-tabs.ts`, `CARD_TABS`, `?tab=`)
 
-Занятия · Задания · Оплаты · Теги · Профиль; Занятия is the default and is left out of the address,
-an unknown `?tab=` (an old `?tab=overview` too) opens it.
+Занятия · Задания · Оплаты · Профиль; Занятия is the default and is left out of the address,
+an unknown `?tab=` (an old `?tab=overview` too) opens it; an old `?tab=tags` opens Профиль (488.11).
+Leaving Профиль with unsaved changes — another tab, another student, another page — asks
+«Отменить изменения?» (`injectLeaveCheck`, `canLeave` of the students page, `guardUnsaved`).
 
 - **Lessons** (`schedule/teacher/student-lessons-tab.ts`): upcoming (`GET …/upcoming`) shows a
   series as one row with its rule and range, exceptions as rows of their own, and can expand to
   every date of 180 days; history (`GET …/history`, pages of 20) shows the shared summary and the
   old read-only private note. A group lesson shows the student's own attendance.
-- **Tags** (`StudentTagsTab`, always present): a list tag saves on choosing, a free-text tag (max
-  120) on blur or Enter, blank clears. The whole set goes in one `PUT …/tags`; a failure restores
-  the old value. «What the AI will see» lists the AI tags the student has.
-- **Profile** (`student-profile-tab.ts`): cards in `.tb-settings-grid` (two columns while each
-  gets 360 dp, else one — the grid of Settings): «Данные ученика» (name, email, phone, note),
-  «Занятия» (default topic, colour), «Курс», the price, the video room, «Родители», «Вход в
-  кабинет». The two form cards save only their own fields, each with its «Сохранить» / «Отмена»;
-  typed changes of one card survive saving the other. The price card is the one place to change a
-  student's price; the video room saves at once. *Ours* (**M3** has no in-place edit pattern):
-  fields stay editable instead of a read view with a pencil.
+- **Profile** (`student-profile-tab.ts`, 488.11): one form — «Данные ученика» (name, email, phone,
+  note) and «Занятия» (default topic, colour, course) in `.tb-settings-grid` (two columns while
+  each gets 360 dp, else one — the grid of Settings), then the tags (`student-tags-fields.ts`: a
+  row per tag, a select of values or a free text of max 120, blank clears; «Что увидит ИИ» beside
+  them). While the form differs from the saved student, the sticky save row
+  (design-system «Save row») says «Есть несохранённые изменения» with «Отмена» / «Сохранить».
+  «Сохранить» writes, each only if changed, `PUT …/students/{id}` (with the version), `PUT
+  …/tags` (the whole set) and `PUT …/textbooks/students/{id}/course`, in that order; a failed write
+  shows its error in the row and keeps the form, the writes before it count as saved, so a retry
+  repeats only the rest. A newer version of the student refills only the fields not typed in.
+  Under the form, what applies at once: the price (until 488.12), «Связь», «Родители», «Вход в
+  кабинет». *Ours* (**M3**: a selection takes effect at once unless on a page that has to be
+  saved): fields stay editable instead of a read view with a pencil.
 - **Parents** (`student-guardians-card.ts`, ADR-0069), between the video room and «Вход в
   кабинет»: a segmented list of up to two parents (avatar, name, state — «Приглашение до …»,
   «Входит как …», a reset link), «Новое приглашение» / «Сбросить пароль» and «Отвязать» as icon
@@ -83,7 +89,9 @@ an unknown `?tab=` (an old `?tab=overview` too) opens it.
 
 Занятия (the default) · Задания · Участники · Профиль; the header has the next-lesson chip. The
 lessons feed without private notes; assignments of every member; members (removal saved at
-once); profile without a video room for an archived group.
+once). Профиль (`group-profile-tab.ts`) is one form as a student's: «Данные группы» — name,
+default topic, colour, course — with the same save row («Сохранить» writes the group, then the
+course); under it the price of each member and the video room (none for an archived group).
 
 ## Period summary (`student-summary-page.ts`, 465.2)
 

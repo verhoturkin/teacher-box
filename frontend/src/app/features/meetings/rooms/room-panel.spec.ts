@@ -54,6 +54,13 @@ describe('RoomPanel', () => {
     expect(buttonByText(host, 'Отправить ученику')).toBeTruthy();
   });
 
+  it('drops its card inside another one', async () => {
+    fixture.componentRef.setInput('bare', true);
+    await show([aRoom({ ownerId: 's-1' })]);
+    expect(host.querySelector('p-card')).toBeNull();
+    expect(buttonByText(host, 'Отправить ученику')).toBeTruthy();
+  });
+
   it('saves a pasted link', async () => {
     const panel = await show([aRoom({ ownerId: 'other' })]);
     expect(host.textContent).toContain('ученик приходит');

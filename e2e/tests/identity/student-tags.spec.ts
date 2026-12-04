@@ -45,10 +45,14 @@ test('a tag set on a student is visible to the teacher only', async ({ page, req
   await page.goto('/teacher/settings/students');
   await expect(page.getByText(TAG)).toBeVisible();
 
+  // 488.11: the tags are in the profile form; an old ?tab=tags opens Профиль
   await page.goto(`/teacher/students/${studentId}?tab=tags`);
+  await expect(page.getByRole('tab', { name: 'Профиль' })).toHaveAttribute('aria-selected', 'true');
   await page.getByRole('combobox', { name: TAG }).click();
   await page.getByRole('option', { name: 'B1' }).click();
   await expect(page.getByText(`${TAG}: B1`)).toBeVisible();
+  await page.locator('.tb-save-row').getByRole('button', { name: 'Сохранить' }).click();
+  await expect(page.locator('.tb-save-row')).toHaveCount(0);
 
   const studentHeaders = await bearer(request, LOGIN, PASSWORD);
   const me = await request.get('/api/me', { headers: studentHeaders });
@@ -80,11 +84,12 @@ test('a free-text tag is written on the card and locks its kind', async ({ page,
     'Свободный текст',
   );
 
-  await page.goto(`/teacher/students/${studentId}?tab=tags`);
+  await page.goto(`/teacher/students/${studentId}?tab=profile`);
   const field = page.getByRole('listitem').filter({ hasText: name }).getByLabel('Текст');
   await field.fill('футбол, Minecraft');
-  await field.press('Enter');
   await expect(page.getByText(`${name}: футбол, Minecraft`)).toBeVisible();
+  await page.locator('.tb-save-row').getByRole('button', { name: 'Сохранить' }).click();
+  await expect(page.locator('.tb-save-row')).toHaveCount(0);
   const headers = await bearer(request);
   const student = await request.get(`/api/teacher/students/${studentId}`, { headers });
   expect(JSON.stringify(await student.json())).toContain('футбол, Minecraft');

@@ -8,8 +8,9 @@ import {
   input,
   output,
   signal,
+  viewChild,
 } from '@angular/core';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { catchError, of } from 'rxjs';
 import { Button, ButtonDirective, ButtonLabel } from 'primeng/button';
 import { Tab, TabList, TabPanel, TabPanels, Tabs } from 'primeng/tabs';
@@ -33,11 +34,10 @@ import { Avatar } from '@shared/ui/avatar';
 import { T } from './i18n/texts';
 import { Course } from '@features/textbooks/parts';
 import { CardHead, HeaderTag } from './card-head';
-import { CARD_TABS, CardTab, DEFAULT_TAB, cardTab, showTab } from './card-tabs';
+import { CARD_TABS, CardTab, DEFAULT_TAB, cardTab, injectChooseTab } from './card-tabs';
 import { StudentRow } from './roster';
 import { STATUS_LABELS, STATUS_SEVERITIES } from './student-status';
 import { StudentProfileTab } from './student-profile-tab';
-import { StudentTagsTab } from './student-tags-tab';
 import { Student } from '@features/identity/parts';
 
 /**
@@ -64,7 +64,6 @@ import { Student } from '@features/identity/parts';
     StudentNextLessonChip,
     StudentPaymentsTab,
     StudentProfileTab,
-    StudentTagsTab,
     StudentReviewChip,
     StudentTasksTab,
     Tab,
@@ -175,11 +174,6 @@ import { Student } from '@features/identity/parts';
             />
           }
         </p-tabpanel>
-        <p-tabpanel value="tags">
-          @if (tab() === 'tags') {
-            <tb-student-tags-tab [student]="row.student" (saved)="tagsSaved.emit($event)" />
-          }
-        </p-tabpanel>
         <p-tabpanel value="profile">
           @if (tab() === 'profile') {
             <tb-student-profile-tab
@@ -189,6 +183,7 @@ import { Student } from '@features/identity/parts';
               [courseId]="courseId()"
               (courseChanged)="courseChanged.emit($event)"
               (saved)="saved.emit($event)"
+              (updated)="updated.emit($event)"
               (invite)="invite.emit()"
               (deactivate)="deactivate.emit()"
               (reactivate)="reactivate.emit()"
@@ -231,11 +226,11 @@ export class StudentCard {
   protected readonly t = T.card;
   protected readonly tabs = CARD_TABS;
   protected readonly mobile = injectMobile();
-  private readonly router = inject(Router);
-  private readonly route = inject(ActivatedRoute);
   private readonly schedule = inject(ScheduleApi);
   private readonly snackbar = inject(Snackbar);
   private readonly date = inject(DatePipe);
+  private readonly tabsView = viewChild.required(Tabs);
+  private readonly chooseTab = injectChooseTab(() => this.tab(), this.tabsView);
 
   readonly student = input.required<StudentRow>();
   readonly currency = input.required<string>();
@@ -255,8 +250,8 @@ export class StudentCard {
   readonly changed = output();
   /** Профиль saved the student's data. */
   readonly saved = output<Student>();
-  /** Теги saved the tag values of the student (quietly: the select shows the choice). */
-  readonly tagsSaved = output<Student>();
+  /** Профиль wrote a part of the student before a failed write: the list takes it quietly. */
+  readonly updated = output<Student>();
   /** Profile asks for a new invitation link. */
   readonly invite = output();
   readonly deactivate = output();
@@ -329,9 +324,9 @@ export class StudentCard {
   ]);
   protected readonly lessonsOf = computed(() => ({ studentId: this.student().id }));
 
-  /** A tab chosen: `?tab=` names it, Занятия (the first) leaves the address without it. */
+  /** A tab chosen (`injectChooseTab`). */
   protected choose(value: string | number | undefined): void {
-    showTab(this.router, this.route, cardTab(String(value)));
+    void this.chooseTab(cardTab(String(value)));
   }
 
   /** «Занятие»: the dialog opens once the length of a new lesson is known (60 min if it cannot be read). */

@@ -84,7 +84,7 @@ describe('PortalSettingsCard', () => {
     expect(readableText(fine)).toContain('Схема «Исходная» · контраст стандартный');
     expect(fine.querySelector('#portal-scheme-fidelity')).not.toBeNull();
     expect(host.querySelector('tb-help-button[topic="teacher/appearance"]')).not.toBeNull();
-    expect(host.querySelector('.tb-portal-save')).toBeNull();
+    expect(host.querySelector('.tb-save-row')).toBeNull();
     buttonByText(host, 'Тонкая настройка').click();
     await fixture.whenStable();
     expect(fine.querySelector('#portal-scheme-fidelity')).toBeNull();
@@ -102,7 +102,7 @@ describe('PortalSettingsCard', () => {
     buttonByText(host, 'Изумруд').click();
     await fixture.whenStable();
     expect(buttonByText(host, 'Изумруд').getAttribute('aria-checked')).toBe('true');
-    expect(readableText(requireElement(host, '.tb-portal-save', HTMLElement))).toContain(
+    expect(readableText(requireElement(host, '.tb-save-row', HTMLElement))).toContain(
       'Цвет изменён',
     );
     expect(host.querySelector('p-message')).toBeNull();
@@ -208,13 +208,13 @@ describe('PortalSettingsCard', () => {
     const host = await render();
     typeInto(requireElement(host, '#portal-name', HTMLInputElement), 'Школа');
     await fixture.whenStable();
-    expect(readableText(requireElement(host, '.tb-portal-save', HTMLElement))).toContain(
+    expect(readableText(requireElement(host, '.tb-save-row', HTMLElement))).toContain(
       'Название изменено',
     );
     buttonByText(host, 'Отменить').click();
     await fixture.whenStable();
     expect(requireElement(host, '#portal-name', HTMLInputElement).value).toBe('Teacher Box');
-    expect(host.querySelector('.tb-portal-save')).toBeNull();
+    expect(host.querySelector('.tb-save-row')).toBeNull();
   });
 
   it('uploads and removes the logo', async () => {

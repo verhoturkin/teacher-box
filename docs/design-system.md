@@ -752,9 +752,17 @@ Gallery: `/gallery/fields` (chips: `fields/chips.ts`).
   field, Enter, a switch or select at once) and answers with a short snackbar (the page says
   «Изменения сохраняются сразу» once); such a page has no «Сохранить» and no «Отменить изменения?»
   guard. The one exception is a group whose change is visible to everyone and needs a look first
-  («Портал»): it keeps a draft and, while the draft differs from the saved state, a row «Отменить» /
-  «Сохранить» under the colour choice (no floating bar). Groups are outlined
+  («Портал»): it keeps a draft and, while the draft differs from the saved state, a save row
+  «Отменить» / «Сохранить» under the colour choice (no floating bar). Groups are outlined
   `.p-card.tb-section-card` cards.
+- **Save row** `.tb-save-row` (`styles/_panes.scss`; *ours*, **M3** publishes no such row; **M3**
+  allows a selection that waits for «Сохранить» on a page that has to be saved): a form that waits
+  for «Сохранить» shows the row only while it differs from the saved state — `.tb-save-row__text`
+  with what is unsaved (or the error of the failed save), then «Отмена» (text) and the filled
+  «Сохранить». On «Портал» it sits under the colour choice; the student's and the group's Профиль
+  (488.11) add `.tb-bottom-actions`, so it sticks to the bottom of the pane while the form is in
+  view. Such a form registers `guardUnsaved`, and its page asks «Отменить изменения?» before it is
+  left (`canLeave`, and before another tab of the card).
 - **Member field** `tb-member-picker` (`identity/parts`): a grouped multiselect with one search,
   Students / Groups sections, removable typed chips and clearing; both kinds in one dropdown, the
   type before the chip label, an optional limit. Callers wrap it in `.tb-field` with a label for

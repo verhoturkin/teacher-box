@@ -238,6 +238,26 @@ tb-pane .p-card:not(.tb-section-card),
 }
 
 /*
+ * The save row of a form that waits for «Сохранить» (sketch Portal; 488.11): shown only while the form
+ * differs from the saved state — what is unsaved, then «Отмена» / «Сохранить»; the text takes the room and
+ * the buttons wrap under it. With `.tb-bottom-actions` it sticks to the bottom of the pane while the form
+ * is in view (the student's and the group's Профиль). Ours: M3 publishes no such row.
+ */
+.tb-save-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tb-space-2);
+}
+
+.tb-save-row__text {
+  flex: 1 1 10rem;
+  color: var(--p-md-on-surface-variant);
+  font: var(--tb-type-body-m);
+  letter-spacing: var(--tb-tracking-body-m);
+}
+
+/*
  * An AI action that is not the surface's primary one («С ИИ», «Составить с ИИ»; sketches 28, 30): a tonal
  * button in the tertiary container (M3: tertiary is the contrasting accent; design-system §11).
  */

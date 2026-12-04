@@ -41,7 +41,8 @@ test('the teacher colours a student and a group', async ({ page }) => {
   // 0.62.0: the colour is in the «Занятия» card of Профиль
   const details = page.locator('p-card').filter({ has: page.locator('tb-label-color-field') });
   await pickColor(page, 'Фиолетовый', details);
-  await details.getByRole('button', { name: 'Сохранить' }).click();
+  // 488.11: one save row for the whole profile form
+  await page.locator('.tb-save-row').getByRole('button', { name: 'Сохранить' }).click();
 
   const row = page.locator('li', { hasText: student });
   await expect(row.locator('tb-avatar')).toHaveAttribute('data-tb-label', 'violet');

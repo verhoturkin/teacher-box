@@ -245,6 +245,7 @@ export const routes: Routes = [
       {
         matcher: studentsMatcher,
         title: NAV.students,
+        canDeactivate: [canLeaveGuard],
         loadComponent: () => import('@features/students').then((m) => m.StudentsPage),
       },
       {

@@ -1583,6 +1583,59 @@ const NO_OVERVIEW: Readonly<Record<string, readonly (readonly [string, string, s
   ],
 };
 
+/** Профиль is one form with one save row, the tags in it (488.11): [topic, baseline, now]. */
+const ONE_FORM: Readonly<Record<string, readonly (readonly [string, string, string])[]>> = {
+  'teacher.ru': [
+    [
+      'students',
+      '3. Портал откроет карточку ученика на вкладке «Профиль» и покажет ссылку-приглашение. Скопируйте её и отправьте ученику. В «Профиле» допишите остальное: заметку, тему по умолчанию, цвет, цену занятия, видеовстречу.',
+      '3. Портал откроет карточку ученика на вкладке «Профиль» и покажет ссылку-приглашение. Скопируйте её и отправьте ученику. В «Профиле» допишите остальное: заметку, тему по умолчанию, цвет, курс, теги, цену занятия, видеовстречу.',
+    ],
+    [
+      'students',
+      'Вкладка **Профиль** — всё, что вы знаете об ученике, меняется прямо на ней; на широком экране карточки стоят в две колонки. «Данные ученика»: имя, почта, телефон, заметка (видна только вам); «Занятия»: тема по умолчанию и цвет. В каждой из них поменяйте поля и нажмите её «Сохранить» («Отмена» вернёт сохранённое). Дальше — **Курс** (текущий курс ученика, сохраняется сразу после выбора, [Учебники](/teacher/help/textbooks); он же — чип в шапке карточки), цена занятия (своя «Сохранить»), **видеовстреча** (действия в ней сохраняются сразу, [Видеовстречи](/teacher/help/meetings)) и «Вход в кабинет»: логин (его ученик выбирает сам, поэтому он только для просмотра), до какого дня действует ссылка и кнопка новой ссылки — «Новое приглашение» или «Сбросить пароль». Между видеовстречей и входом — карточка **«Родители»** (см. ниже).',
+      'Вкладка **Профиль** — одна форма обо всём, что вы знаете об ученике: «Данные ученика» (имя, почта, телефон, заметка — её видите только вы), «Занятия» (тема по умолчанию, цвет и **курс** — текущий курс ученика, [Учебники](/teacher/help/textbooks); он же — чип в шапке карточки) и **теги** с блоком «Что увидит ИИ». Как только вы что-то поменяли, внизу появляется строка «Есть несохранённые изменения»: **Сохранить** сохраняет всё сразу, **Отмена** возвращает сохранённое. Если сохранить не удалось, в строке будет причина, а введённое останется — нажмите «Сохранить» ещё раз. Если уйти с вкладки или со страницы, не сохранив, портал спросит «Отменить изменения?».\n\nПод формой — то, что сохраняется сразу: цена занятия (своя «Сохранить»), **«Связь»** — мессенджеры ученика и **видеовстреча** ([Видеовстречи](/teacher/help/meetings)), **«Родители»** (см. ниже) и «Вход в кабинет»: логин (его ученик выбирает сам, поэтому он только для просмотра), до какого дня действует ссылка и кнопка новой ссылки — «Новое приглашение» или «Сбросить пароль».',
+    ],
+    [
+      'students',
+      '3. В карточке ученика на вкладке «Теги» выберите значение — оно сохраняется сразу. Текст до 120\n   символов сохраняется, когда вы нажимаете Enter или уходите из поля; пустое поле снимает тег. Блок\n   «Что увидит ИИ» показывает, что получит помощник.',
+      '3. В карточке ученика на вкладке «Профиль» выберите значение тега или впишите текст до 120 символов\n   (пустое поле снимает тег) и нажмите «Сохранить». Блок «Что увидит ИИ» показывает, что получит\n   помощник.',
+    ],
+    [
+      'students',
+      'На вкладке «Профиль» выберите **Цвет** из списка (четырнадцать цветов или «Без цвета»). Он помогает находить ученика в списках и расписании. Цвет видите только вы.',
+      'На вкладке «Профиль» выберите **Цвет** из списка (четырнадцать цветов или «Без цвета») и нажмите «Сохранить». Он помогает находить ученика в списках и расписании. Цвет видите только вы.',
+    ],
+    [
+      'groups',
+      '- **Профиль** — название, тема по умолчанию и цвет («Сохранить» под полями), **курс** группы (сохраняется сразу, виден чипом в шапке; участникам открыты учебники «Ученикам курса»), цена занятия для каждого участника и видеовстреча.',
+      '- **Профиль** — одна форма: название, тема по умолчанию, цвет и **курс** группы (виден чипом в шапке; участникам открыты учебники «Ученикам курса»). Пока есть изменения, внизу видна строка с «Отмена» и «Сохранить»; уйти, не сохранив, портал не даст без вопроса. Ниже — цена занятия для каждого участника и видеовстреча, они сохраняются сразу.',
+    ],
+  ],
+  'teacher.en': [
+    [
+      'students',
+      '- **Profile:** cards in two columns on a wide screen. “Student details” holds the name, email, phone and private note; “Lessons” holds the default topic and colour. Each of them has its own Save button. **Course** is the student’s current course: it saves as soon as you choose it and appears as a chip in the card header (see [Textbooks](/teacher/help/textbooks)). The lesson price has its own Save button; video meeting changes apply immediately. “Parents” lists the student’s parents (see below). “Portal access” shows the read-only username and invitation or reset link details.',
+      '- **Profile:** one form. “Student details” holds the name, email, phone and private note; “Lessons” holds the default topic, colour and **course** (the student’s current course, shown as a chip in the card header; see [Textbooks](/teacher/help/textbooks)); below them are the student’s **tags** and “What the AI will see”. Once you change something, a bar at the bottom says “You have unsaved changes”: **Save** saves everything at once, **Cancel** brings back the saved details. If saving fails, the bar shows why and keeps what you entered, so you can choose Save again. Leaving the tab or the page without saving asks “Discard changes?”. Under the form, changes apply immediately: the lesson price (with its own Save button), “Contact” (the student’s messaging apps and video meeting), “Parents” (see below) and “Portal access” with the read-only username and invitation or reset link details.',
+    ],
+    [
+      'students',
+      '3. On the student’s Tags tab, choose a value; it is saved straight away. Free text, up to 120\n   characters, is saved when you press Enter or leave the field; clearing the field removes the\n   tag. “What the AI will see” shows what the assistant receives.',
+      '3. On the student’s Profile tab, choose a value or type free text of up to 120 characters (clearing\n   the field removes the tag), then choose Save. “What the AI will see” shows what the assistant\n   receives.',
+    ],
+    [
+      'students',
+      'Choose one of fourteen colours, or “No colour”, on the Profile tab. The colour marks avatars, calendar lessons and selection chips throughout your view of the portal. Students do not see it.',
+      'Choose one of fourteen colours, or “No colour”, on the Profile tab and choose Save. The colour marks avatars, calendar lessons and selection chips throughout your view of the portal. Students do not see it.',
+    ],
+    [
+      'groups',
+      '- **Profile:** name, default topic, colour, the group’s **course** (saved as soon as you choose it and shown as a chip in the header; members see textbooks shared with students of the course), price per member and video meeting link.',
+      '- **Profile:** one form with the name, default topic, colour and the group’s **course** (shown as a chip in the header; members see textbooks shared with students of the course). While there are changes, a bar at the bottom offers Cancel and Save; leaving without saving asks first. Below the form, the price per member and the video meeting link apply immediately.',
+    ],
+  ],
+};
+
 const FRAME_TOOL: Readonly<Record<string, readonly (readonly [string, string, string])[]>> = {
   'teacher.ru': [
     [
@@ -1723,6 +1776,7 @@ describe('help articles after the split into one file per topic', () => {
       ...(FRAME_TOOL[name] ?? []),
       ...(MORE_COLOURS[name] ?? []),
       ...(NO_OVERVIEW[name] ?? []),
+      ...(ONE_FORM[name] ?? []),
     ]) {
       // several reviews of one topic apply in turn
       const reviewed = expected[topic];

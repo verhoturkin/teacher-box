@@ -68,7 +68,7 @@ check it, finish it.
   «Занятия». Entry points: `features/students/` (`student-card.ts`, `card-head.ts`,
   `CARD_TABS`), the group card; `docs/screens/students.md`, help `teacher/{ru,en}/students.ts`,
   `groups.ts`, wiki, e2e that open Overview.
-- [ ] **488.11** *complex* — The profile is one form: name, e-mail, phone, note, default topic,
+- [x] **488.11** *complex* — The profile is one form: name, e-mail, phone, note, default topic,
   colour, course and tags (the «Теги» tab goes; `?tab=tags` opens «Профиль») with one sticky row
   «Отмена · Сохранить» shown while there are changes; one save writes the profile, the tags and
   the course (existing `PUT`s; a failed second write keeps the form open with the error, a retry
