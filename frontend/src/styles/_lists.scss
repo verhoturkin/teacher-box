@@ -434,8 +434,8 @@ p-button.tb-list__stretched .p-button {
  * Colours of students and groups (core/theme/label-colors.ts): M3 static colours, four roles each.
  * `data-tb-label="<colour>"` brings the roles of one colour as `--tb-label*`.
  */
-@each $label in 'red', 'orange', 'yellow', 'lime', 'green', 'cyan', 'blue', 'violet', 'purple',
-  'pink'
+@each $label in 'red', 'orange', 'amber', 'yellow', 'lime', 'green', 'teal', 'cyan', 'blue',
+  'indigo', 'violet', 'purple', 'pink', 'brown'
 {
   [data-tb-label='#{$label}'],
   .tb-label--#{$label} {

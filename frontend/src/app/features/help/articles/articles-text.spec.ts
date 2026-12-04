@@ -1549,6 +1549,12 @@ const NO_SUMMARY_DRAFT: Readonly<Record<string, readonly (readonly [string, stri
 };
 
 /** The frame tool is on the board's toolbar (488.6): [topic, baseline, now]. */
+// 488.9: the label palette has fourteen colours
+const MORE_COLOURS: Readonly<Record<string, readonly (readonly [string, string, string])[]>> = {
+  'teacher.ru': [['students', '(десять цветов', '(четырнадцать цветов']],
+  'teacher.en': [['students', 'Choose one of ten colours', 'Choose one of fourteen colours']],
+};
+
 const FRAME_TOOL: Readonly<Record<string, readonly (readonly [string, string, string])[]>> = {
   'teacher.ru': [
     [
@@ -1687,6 +1693,7 @@ describe('help articles after the split into one file per topic', () => {
       ...(ONE_DATE_STYLE[name] ?? []),
       ...(NO_SUMMARY_DRAFT[name] ?? []),
       ...(FRAME_TOOL[name] ?? []),
+      ...(MORE_COLOURS[name] ?? []),
     ]) {
       // several reviews of one topic apply in turn
       const reviewed = expected[topic];

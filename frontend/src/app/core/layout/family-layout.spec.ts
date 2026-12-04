@@ -100,7 +100,7 @@ describe('FamilyLayout', () => {
     expect(chips.map((chip) => chip.getAttribute('aria-current'))).toEqual(['page', null]);
     expect(chips[1]?.getAttribute('href')).toBe(`/family/${SECOND_CHILD_ID}/schedule`);
     expect(chips[0]?.querySelector('tb-avatar')?.getAttribute('data-tb-label')).toBe('red');
-    expect(chips[1]?.querySelector('tb-avatar')?.getAttribute('data-tb-label')).toBe('lime');
+    expect(chips[1]?.querySelector('tb-avatar')?.getAttribute('data-tb-label')).toBe('yellow');
     expect(host.querySelector('.tb-child-switcher__set')?.getAttribute('aria-label')).toBe('Дети');
     const pages = created;
 

@@ -237,8 +237,9 @@ Gallery: `/gallery/colour` — every role in both themes, severities, the colour
   surface-container-high in both themes: inside a dialog `--tb-card` is the dialog's colour and list
   tiles are surface-container-lowest (`color-scheme.spec.ts`); surface-container-highest is used
   only by fields. The top bar keeps its tone when the page scrolls. Scrim 32 % in both themes.
-- **Colours of students and groups** (`core/theme/label-colors.ts`): M3 static colours — ten
-  reference colours (Tailwind 500, red 600; hues about 30° apart), each giving `label-<c>`,
+- **Colours of students and groups** (`core/theme/label-colors.ts`): M3 static colours —
+  fourteen reference colours set in HCT (hues about 25° apart, chroma 36–72 — a fifth softer than
+  Tailwind 500; tones 34–87 part the close neighbours), each giving `label-<c>`,
   `on-label-<c>`, `label-<c>-container`, `on-label-<c>-container` of both themes from its Fidelity
   scheme, plus its surface containers lowest / low / high and on-surface(-variant)
   (`--p-md-label-<c>-surface-*`). Not harmonized with

@@ -18,7 +18,7 @@ export interface FamilyChild {
 /**
  * The colours of the children in the switcher, by their order. *Our decision:* the teacher's colours
  * of the students are the teacher's labels and do not reach a parent; the children get palette
- * colours three steps apart (red, lime, cyan…), so two or three of them are told apart at a glance.
+ * colours three steps apart (red, yellow, teal…), so two or three of them are told apart at a glance.
  */
 const CHILD_COLORS: readonly LabelColor[] = LABEL_COLORS.map(
   (_, index) => LABEL_COLORS[(index * 3) % LABEL_COLORS.length] ?? 'BLUE',

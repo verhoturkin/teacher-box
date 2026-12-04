@@ -48,7 +48,8 @@ Auth of the teacher, students, their parents and admin; student groups and tags.
   may have one up to 500 characters (`StudentView` / `GroupView`); the lesson dialog fills it in for
   a new lesson. No event.
 - **Colour** — a student and a group may have a colour of `domain.LabelColor` (`RED`, `ORANGE`,
-  `YELLOW`, `LIME`, `GREEN`, `CYAN`, `BLUE`, `VIOLET`, `PURPLE`, `PINK`; null — none), in create /
+  `AMBER`, `YELLOW`, `LIME`, `GREEN`, `TEAL`, `CYAN`, `BLUE`, `INDIGO`, `VIOLET`, `PURPLE`, `PINK`,
+  `BROWN`; null — none), in create /
   update and `StudentView` / `GroupView`. Only the teacher's interface paints it (looked up by id —
   other modules' DTOs don't carry it). No event.
 - **Language** ([ADR-0036](../adr/0036-server-texts-in-the-users-language.md)) — `users.language`

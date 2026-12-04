@@ -128,14 +128,18 @@ export const en: Translation<typeof ru> = {
   labelColors: {
     RED: 'Red',
     ORANGE: 'Orange',
+    AMBER: 'Amber',
     YELLOW: 'Yellow',
     LIME: 'Lime',
     GREEN: 'Green',
+    TEAL: 'Teal',
     CYAN: 'Cyan',
     BLUE: 'Blue',
+    INDIGO: 'Indigo',
     VIOLET: 'Violet',
     PURPLE: 'Purple',
     PINK: 'Pink',
+    BROWN: 'Brown',
   },
   errors: {
     codes: {

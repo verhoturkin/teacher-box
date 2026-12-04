@@ -106,7 +106,7 @@ your request. Deleting a tag or a value clears it for every student, and this ca
 
 ## Student colours
 
-Choose one of ten colours, or “No colour”, on the Profile tab. The colour marks avatars, calendar lessons and selection chips throughout your view of \
+Choose one of fourteen colours, or “No colour”, on the Profile tab. The colour marks avatars, calendar lessons and selection chips throughout your view of \
 the portal. Students do not see it.
 
 Scheduled lessons use the student’s colour. Completed, missed and cancelled lessons use their status colour, with the student’s colour as a stripe \

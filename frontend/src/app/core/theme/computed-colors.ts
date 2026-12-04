@@ -8,18 +8,27 @@ import { colorScheme, computeLabelRoles } from './color-engine';
 import { SchemeRoles, auraPalette } from './color-scheme';
 import type { LabelColor, LabelRoles } from './label-colors';
 
-/** The reference colours of the labels: Tailwind/Aura 500 (red 600), hues about 30° apart. */
+/**
+ * The reference colours of the labels, set in HCT (hue / chroma / tone in the comments): fourteen hues
+ * about 25° apart, chroma 36–72 — a fifth softer than the Tailwind 500 they replaced (stage 488) — and
+ * tones 34–87 that part the neighbours the softer chroma brings closer (indigo, brown dark; teal, yellow
+ * light). `label-colors.spec.ts` keeps the containers apart.
+ */
 const LABEL_REFERENCES: Readonly<Record<LabelColor, string>> = {
-  RED: '#dc2626',
-  ORANGE: '#f97316',
-  YELLOW: '#eab308',
-  LIME: '#84cc16',
-  GREEN: '#10b981',
-  CYAN: '#06b6d4',
-  BLUE: '#3b82f6',
-  VIOLET: '#8b5cf6',
-  PURPLE: '#d946ef',
-  PINK: '#ec4899',
+  RED: '#cd4036', // 25 / 72 / 48
+  ORANGE: '#ef7b3d', // 44 / 58 / 64
+  AMBER: '#fea945', // 66 / 50 / 76
+  YELLOW: '#f6d95d', // 98 / 48 / 87
+  LIME: '#a4cf52', // 128 / 58 / 78
+  GREEN: '#429c68', // 158 / 46 / 58
+  TEAL: '#69ccbe', // 186 / 40 / 76
+  CYAN: '#42a7c5', // 222 / 42 / 64
+  BLUE: '#356cbf', // 264 / 52 / 46
+  INDIGO: '#454699', // 285 / 48 / 34
+  VIOLET: '#b08ff2', // 302 / 52 / 66
+  PURPLE: '#a148ad', // 328 / 62 / 46
+  PINK: '#f476af', // 355 / 60 / 66
+  BROWN: '#864a22', // 50 / 36 / 38
 };
 
 /** Seeds whose schemes of every kind and contrast go into the stamp of the engine. */
@@ -66,14 +75,18 @@ export function computedColors(): ComputedColors {
   const labels: Record<LabelColor, LabelThemes> = {
     RED: themes('RED'),
     ORANGE: themes('ORANGE'),
+    AMBER: themes('AMBER'),
     YELLOW: themes('YELLOW'),
     LIME: themes('LIME'),
     GREEN: themes('GREEN'),
+    TEAL: themes('TEAL'),
     CYAN: themes('CYAN'),
     BLUE: themes('BLUE'),
+    INDIGO: themes('INDIGO'),
     VIOLET: themes('VIOLET'),
     PURPLE: themes('PURPLE'),
     PINK: themes('PINK'),
+    BROWN: themes('BROWN'),
   };
   const probes = PROBES.flatMap((seed) =>
     SCHEMES.flatMap((scheme) => CONTRASTS.map((contrast) => roles(seed, { scheme, contrast }))),

@@ -12,14 +12,18 @@ import { CORE_T } from '@core/i18n/texts';
 export const LABEL_COLORS = [
   'RED',
   'ORANGE',
+  'AMBER',
   'YELLOW',
   'LIME',
   'GREEN',
+  'TEAL',
   'CYAN',
   'BLUE',
+  'INDIGO',
   'VIOLET',
   'PURPLE',
   'PINK',
+  'BROWN',
 ] as const;
 
 export type LabelColor = (typeof LABEL_COLORS)[number];

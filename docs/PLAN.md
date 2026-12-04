@@ -56,7 +56,7 @@ check it, finish it.
   reorganising the tabs (duplicated data between tabs) and the profile (one save instead of a
   «Сохранить» per setting), for the user to pick; then substeps for the chosen one. *The user
   picked variant «В» (2026-12-04): no Overview, the profile one form; 488.10–488.12.*
-- [ ] **488.9** *complex* — Label palette of students and groups: more colours (today 10) and the
+- [x] **488.9** *complex* — Label palette of students and groups: more colours (today 10) and the
   existing ones a little softer, still apart from each other: `LABEL_REFERENCES` in
   `core/theme/computed-colors.ts`, `core/theme/label-colors.ts`, `npm run colors`, the colour
   names in `core/i18n/`, `gallery/colour/label-colours.ts`; new values in the backend
