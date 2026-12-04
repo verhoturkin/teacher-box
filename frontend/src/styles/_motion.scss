@@ -271,6 +271,33 @@ $tb-overlay-rows: ':is(.p-menu-list, .p-tieredmenu-root-list, .p-select-list, .p
   animation: p-animate-overlay-mask-leave var(--tb-spring-default-effects) forwards;
 }
 
+/*
+ * The compact full-screen dialog crosses the screen's bounds, so it enters and leaves from the bottom
+ * edge like a sheet (M3 transitions: enter and exit beyond screen bounds), with M3's pairs for a sheet:
+ * emphasized decelerate in (400 ms), emphasized accelerate out (200 ms). No fade: M3 does not fade a
+ * sheet as it slides.
+ */
+@media (width < 37.5em) {
+  .p-dialog.tb-d--full {
+    --tb-motion-x: 0;
+    --tb-motion-y: 100%;
+
+    &.p-dialog-enter-active {
+      animation: tb-motion-slide-in var(--tb-duration-medium4)
+        var(--tb-easing-emphasized-decelerate);
+
+      > * {
+        animation: none;
+      }
+    }
+
+    &.p-dialog-leave-active {
+      animation: tb-motion-slide-out var(--tb-duration-short4)
+        var(--tb-easing-emphasized-accelerate) forwards;
+    }
+  }
+}
+
 /* Less motion: the dialog only fades in and out, its scrim still goes last */
 @media (prefers-reduced-motion: reduce) {
   .p-dialog.p-dialog-enter-active {

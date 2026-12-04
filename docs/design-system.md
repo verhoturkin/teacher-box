@@ -95,7 +95,11 @@ Gallery: `/gallery/tokens` (shape, spacing, elevation with their values), `/gall
     fast effects, the content fades in 70 ms after it on default effects; it closes at once with
     the scrim, fading while it collapses by a quarter towards its top edge (fast effects), its scrim
     fading on default effects and going last — PrimeNG replays a dialog's leave if its scrim ends
-    first. A picker (`tb-time-picker`, `tb-date-field`) keeps its content mounted until the dialog's
+    first. On compact the full-screen dialog (`tb-d--full`) instead enters from the bottom edge
+    and leaves down, no fade (M3 enter/exit beyond screen bounds, with the sheet's pair: emphasized
+    decelerate 400 ms in, emphasized accelerate 200 ms out; *ours*: applying it to this dialog);
+    a confirmation over it keeps the dialog motion.
+    A picker (`tb-time-picker`, `tb-date-field`) keeps its content mounted until the dialog's
     `gone` output, or the window shrinks in the first frame of the leave. Menus and dropdowns: a
     clip with the surface's corners opens from the anchored edge (down under the field or up above
     it) on the standard fast spring with fast effects, the rows fade in from the anchor 30 ms apart

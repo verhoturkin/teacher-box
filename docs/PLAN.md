@@ -43,7 +43,7 @@ check it, finish it.
   the text in a narrow card, not under it (`home/todo-queue.ts`, `tb-list__trail--inline`).
 - [x] **488.4** *simple* — Student schedule: no gap between the mini calendar and the tabs
   «Предстоящие | История» (`schedule/student/my-schedule-page.ts`); give it the section gap.
-- [ ] **488.5** *complex* — Compact full-screen dialog (`tb-d--full`) enters from the bottom edge
+- [x] **488.5** *complex* — Compact full-screen dialog (`tb-d--full`) enters from the bottom edge
   and leaves down (M3 enter/exit beyond screen bounds: emphasized decelerate 400 ms in, emphasized
   accelerate 200 ms out, no fade; reduced motion — fade only): `styles/_motion.scss`,
   `styles/_tokens.scss`; design-system dialog motion.

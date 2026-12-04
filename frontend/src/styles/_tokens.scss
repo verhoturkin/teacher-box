@@ -221,6 +221,8 @@
   --tb-easing-standard-accelerate: cubic-bezier(0.3, 0, 1, 1);
   --tb-easing-standard-decelerate: cubic-bezier(0, 0, 0, 1);
   --tb-easing-emphasized-decelerate: cubic-bezier(0.05, 0.7, 0.1, 1);
+  /* M3's pair for leaving the screen for good (the full-screen dialog slides down, 200 ms) */
+  --tb-easing-emphasized-accelerate: cubic-bezier(0.3, 0, 0.8, 0.15);
   --tb-duration-short1: 50ms;
   --tb-duration-short2: 100ms;
   --tb-duration-short4: 200ms;
