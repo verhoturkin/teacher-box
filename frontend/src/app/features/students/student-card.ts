@@ -33,11 +33,13 @@ import { formatMoney } from '@shared/money/money';
 import { Avatar } from '@shared/ui/avatar';
 import { T } from './i18n/texts';
 import { Course } from '@features/textbooks/parts';
+import { CardSave, CardSaveActions } from './card-save';
 import { CardHead, HeaderTag } from './card-head';
 import { CARD_TABS, CardTab, DEFAULT_TAB, cardTab, injectChooseTab } from './card-tabs';
 import { StudentRow } from './roster';
 import { STATUS_LABELS, STATUS_SEVERITIES } from './student-status';
 import { StudentProfileTab } from './student-profile-tab';
+import { StudentTagsTab } from './student-tags-tab';
 import { Student } from '@features/identity/parts';
 
 /**
@@ -45,11 +47,13 @@ import { Student } from '@features/identity/parts';
  * tags of the course, the status, a missing messenger and the balance, the chips of the next lesson and the works
  * to review (each opens its tab), the actions «Написать», «Итоги», «Оплата», «Занятие» — and the tabs named by
  * `?tab=` (488.10: no Обзор, Занятия first): Занятия, Задания and Оплаты are the full lists of those features —
- * all the lessons, every task, the ledger; Профиль changes the student's data in place.
+ * all the lessons, every task, the ledger; Теги saves the tag values as chosen; Профиль changes the student's data
+ * in place, saved from the tab row (488.11a).
  */
 @Component({
   selector: 'tb-student-card',
   imports: [
+    CardSaveActions,
     PaneHeader,
     Avatar,
     BroadcastDialog,
@@ -64,6 +68,7 @@ import { Student } from '@features/identity/parts';
     StudentNextLessonChip,
     StudentPaymentsTab,
     StudentProfileTab,
+    StudentTagsTab,
     StudentReviewChip,
     StudentTasksTab,
     Tab,
@@ -74,7 +79,7 @@ import { Student } from '@features/identity/parts';
     TabIndicator,
     Tooltip,
   ],
-  providers: [DatePipe],
+  providers: [DatePipe, CardSave],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let row = student();
@@ -147,13 +152,22 @@ import { Student } from '@features/identity/parts';
       [scrollable]="true"
       (valueChange)="choose($event)"
     >
-      <p-tablist>
-        @for (item of tabs; track item) {
-          <p-tab [value]="item"
-            ><span class="tb-tab-label">{{ t.tabNames[item] }}</span></p-tab
-          >
-        }
-      </p-tablist>
+      <div class="tb-tabs__bar">
+        <p-tablist>
+          @for (item of tabs; track item) {
+            <p-tab [value]="item"
+              ><span class="tb-tab-label"
+                >{{ t.tabNames[item] }}
+                @if (item === 'profile' && cardSave.changed()) {
+                  <span class="tb-tab-dot" aria-hidden="true"></span
+                  ><span class="tb-sr-only">{{ unsaved }}</span>
+                }
+              </span></p-tab
+            >
+          }
+        </p-tablist>
+        <tb-card-save-actions />
+      </div>
       <p-tabpanels>
         <p-tabpanel value="lessons">
           @if (tab() === 'lessons') {
@@ -172,6 +186,11 @@ import { Student } from '@features/identity/parts';
               [revision]="revision()"
               (changed)="changed.emit()"
             />
+          }
+        </p-tabpanel>
+        <p-tabpanel value="tags">
+          @if (tab() === 'tags') {
+            <tb-student-tags-tab [student]="row.student" (saved)="tagsSaved.emit($event)" />
           }
         </p-tabpanel>
         <p-tabpanel value="profile">
@@ -224,6 +243,8 @@ import { Student } from '@features/identity/parts';
 })
 export class StudentCard {
   protected readonly t = T.card;
+  protected readonly cardSave = inject(CardSave);
+  protected readonly unsaved = T.profile.unsaved;
   protected readonly tabs = CARD_TABS;
   protected readonly mobile = injectMobile();
   private readonly schedule = inject(ScheduleApi);
@@ -250,6 +271,8 @@ export class StudentCard {
   readonly changed = output();
   /** Профиль saved the student's data. */
   readonly saved = output<Student>();
+  /** Теги saved the tag values of the student (quietly: the select shows the choice). */
+  readonly tagsSaved = output<Student>();
   /** Профиль wrote a part of the student before a failed write: the list takes it quietly. */
   readonly updated = output<Student>();
   /** Profile asks for a new invitation link. */

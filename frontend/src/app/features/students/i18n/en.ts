@@ -87,6 +87,7 @@ export const en: Translation<typeof ru> = {
       lessons: 'Lessons',
       homework: 'Homework',
       payments: 'Payments',
+      tags: 'Tags',
       members: 'Members',
       profile: 'Profile',
     },
@@ -113,7 +114,7 @@ export const en: Translation<typeof ru> = {
     removed: (name: string) => `${name} is no longer in the group`,
   },
   groupProfile: {
-    details: 'Group details',
+    group: 'Group',
   },
   guardians: {
     title: 'Parents',
@@ -147,7 +148,8 @@ export const en: Translation<typeof ru> = {
     failed: 'Could not save. Please try again later',
   },
   profile: {
-    details: 'Student details',
+    contacts: 'Contacts',
+    note: 'Note',
     lessons: 'Lessons',
     access: 'Portal access',
     invited: (date: string) => `The invitation expires on ${date}.`,
@@ -227,6 +229,7 @@ export const en: Translation<typeof ru> = {
     forYou: 'A note for you',
     text: 'Text',
     none: 'Not set',
+    autosave: 'Saved as you choose',
     settings: 'Set up tags',
     what: 'tags',
     emptyTitle: 'No tags yet',

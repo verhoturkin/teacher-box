@@ -85,6 +85,7 @@ export const ru = {
       lessons: 'Занятия',
       homework: 'Задания',
       payments: 'Оплаты',
+      tags: 'Теги',
       members: 'Участники',
       profile: 'Профиль',
     },
@@ -111,7 +112,7 @@ export const ru = {
     removed: (name: string) => `${name} больше не в группе`,
   },
   groupProfile: {
-    details: 'Данные группы',
+    group: 'Группа',
   },
   guardians: {
     title: 'Родители',
@@ -145,7 +146,8 @@ export const ru = {
     failed: 'Не удалось сохранить. Попробуйте позже',
   },
   profile: {
-    details: 'Данные ученика',
+    contacts: 'Контакты',
+    note: 'Заметка',
     lessons: 'Занятия',
     access: 'Вход в кабинет',
     invited: (date: string) => `Ссылка-приглашение действует до ${date}.`,
@@ -225,6 +227,7 @@ export const ru = {
     forYou: 'Заметка для вас',
     text: 'Текст',
     none: 'Не задан',
+    autosave: 'Сохраняется сразу',
     settings: 'Настроить теги',
     what: 'теги',
     emptyTitle: 'Тегов пока нет',

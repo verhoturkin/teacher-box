@@ -30,6 +30,7 @@ import { labelKey } from '@core/theme/label-colors';
 import { Student, StudentGroup } from '@features/identity/parts';
 import { T } from '../i18n/texts';
 import { CardHead, HeaderTag } from '../card-head';
+import { CardSave, CardSaveActions } from '../card-save';
 import { DEFAULT_TAB, GROUP_TABS, GroupTab, groupTab, injectChooseTab } from '../card-tabs';
 import { GroupMembersTab } from './group-members-tab';
 import { GroupProfileTab } from './group-profile-tab';
@@ -43,6 +44,7 @@ import { GroupProfileTab } from './group-profile-tab';
 @Component({
   selector: 'tb-group-card',
   imports: [
+    CardSaveActions,
     PaneHeader,
     BroadcastDialog,
     Button,
@@ -61,7 +63,7 @@ import { GroupProfileTab } from './group-profile-tab';
     TabIndicator,
     Tooltip,
   ],
-  providers: [DatePipe],
+  providers: [DatePipe, CardSave],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let item = group();
@@ -113,13 +115,22 @@ import { GroupProfileTab } from './group-profile-tab';
       [scrollable]="true"
       (valueChange)="choose($event)"
     >
-      <p-tablist>
-        @for (name of tabs; track name) {
-          <p-tab [value]="name"
-            ><span class="tb-tab-label">{{ c.tabNames[name] }}</span></p-tab
-          >
-        }
-      </p-tablist>
+      <div class="tb-tabs__bar">
+        <p-tablist>
+          @for (name of tabs; track name) {
+            <p-tab [value]="name"
+              ><span class="tb-tab-label"
+                >{{ c.tabNames[name] }}
+                @if (name === 'profile' && cardSave.changed()) {
+                  <span class="tb-tab-dot" aria-hidden="true"></span
+                  ><span class="tb-sr-only">{{ unsaved }}</span>
+                }
+              </span></p-tab
+            >
+          }
+        </p-tablist>
+        <tb-card-save-actions />
+      </div>
       <p-tabpanels>
         <p-tabpanel value="lessons">
           @if (tab() === 'lessons') {
@@ -195,6 +206,8 @@ import { GroupProfileTab } from './group-profile-tab';
 export class GroupCard {
   protected readonly c = T.card;
   protected readonly t = T.groupCard;
+  protected readonly cardSave = inject(CardSave);
+  protected readonly unsaved = T.profile.unsaved;
   protected readonly tabs = GROUP_TABS;
   protected readonly mobile = injectMobile();
   private readonly schedule = inject(ScheduleApi);

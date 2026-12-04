@@ -34,13 +34,13 @@ Rescheduled and cancelled lessons appear separately. Past lessons show the outco
 the next six months. History loads 20 lessons at a time; choose “Show more” for older entries.
 - **Homework:** assignments and their status, with outstanding work first and accepted work below. Select a title to open it.
 - **Payments:** balance, total charges, total payments and transaction history. See [Payments](/teacher/help/billing).
-- **Profile:** one form. “Student details” holds the name, email, phone and private note; “Lessons” holds the default topic, colour and \
-**course** (the student’s current course, shown as a chip in the card header; see [Textbooks](/teacher/help/textbooks)); below them are the \
-student’s **tags** and “What the AI will see”. Once you change something, a bar at the bottom says “You have unsaved changes”: **Save** saves \
-everything at once, **Cancel** brings back the saved details. If saving fails, the bar shows why and keeps what you entered, so you can choose Save \
-again. Leaving the tab or the page without saving asks “Discard changes?”. Under the form, changes apply immediately: the lesson price (with its \
-own Save button), “Contact” (the student’s messaging apps and video meeting), “Parents” (see below) and “Portal access” with the read-only \
-username and invitation or reset link details.
+- **Profile:** sections laid out as in Settings, in two columns on a wide screen. “Contacts” (name, email, phone), “Lessons” (default topic, \
+**course** — the student’s current course, shown as a chip in the card header; see [Textbooks](/teacher/help/textbooks) — and colour) and \
+“Note” (only you see it) are saved together: once you change something there, Cancel and **Save** appear at the right end of the tab bar and \
+a dot marks the Profile tab. Save saves everything at once, Cancel brings back the saved details. If saving fails, the reason appears above \
+the sections and what you entered stays, so you can choose Save again. Leaving the tab or the page without saving asks “Discard changes?”. \
+The other sections apply immediately: the lesson price (with its own Save button), “Contact” (the student’s messaging apps and video \
+meeting), “Parents” (see below) and “Portal access” with the read-only username and invitation or reset link details.
 
 You always see the name you entered for the student, even if they choose a different display name for their account.
 
@@ -94,9 +94,9 @@ them; students and bots do not.
    values. An empty list offers templates: CEFR level, “Year group”, “Goal” and “Interests”. You
    can’t change a tag’s type while any student has it.
 2. Keep “Use in AI” on if tasks, quizzes and reviews should adapt to the value.
-3. On the student’s Profile tab, choose a value or type free text of up to 120 characters (clearing
-   the field removes the tag), then choose Save. “What the AI will see” shows what the assistant
-   receives.
+3. On the student’s Tags tab, choose a value; it is saved straight away. Free text, up to 120
+   characters, is saved when you press Enter or leave the field; clearing the field removes the
+   tag. “What the AI will see” shows what the assistant receives.
 4. In the student list, choose “Tags” and a value to show only those students. Free-text tags
    are not available as filters.
 

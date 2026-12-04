@@ -72,20 +72,27 @@ test('a student opens from the list beside it, with the header and the tabs', as
       page.locator('tb-card-head').getByRole('button', { name: action, exact: true }),
     ).toBeVisible();
   }
-  await expect(page.getByRole('tab')).toHaveText(['Занятия', 'Задания', 'Оплаты', 'Профиль']);
+  await expect(page.getByRole('tab')).toHaveText([
+    'Занятия',
+    'Задания',
+    'Оплаты',
+    'Теги',
+    'Профиль',
+  ]);
   await page.getByRole('tab', { name: 'Задания' }).click();
   await expect(page).toHaveURL(/\?tab=homework$/);
 });
 
-test('the profile is one form with one save row on the Профиль tab', async ({ page }) => {
+test('the profile is saved from the tab row of the card on the Профиль tab', async ({ page }) => {
   await signIn(page);
   await page.goto(`/teacher/students/${studentId}?tab=profile`);
-  const saveRow = page.locator('.tb-save-row');
+  // 488.11a: «Отмена» · «Сохранить» at the end of the tab row, only while the form has changes
+  const saveRow = page.locator('tb-card-save-actions');
   await expect(page.locator('#profile-name')).toBeVisible();
-  await expect(saveRow).toHaveCount(0);
+  await expect(saveRow.getByRole('button')).toHaveCount(0);
   await page.locator('#profile-name').fill(RENAMED);
   await page.locator('#profile-note').fill('Готовится к ОГЭ');
-  await expect(saveRow).toContainText('Есть несохранённые изменения');
+  await expect(saveRow.getByRole('button', { name: 'Сохранить' })).toBeVisible();
 
   // leaving with changes asks first; «Отмена» of the dialog keeps the form
   await page.getByRole('tab', { name: 'Оплаты' }).click();
@@ -96,7 +103,7 @@ test('the profile is one form with one save row on the Профиль tab', asyn
   await expect(page.locator('#profile-note')).toHaveValue('Готовится к ОГЭ');
 
   await saveRow.getByRole('button', { name: 'Сохранить' }).click();
-  await expect(saveRow).toHaveCount(0);
+  await expect(saveRow.getByRole('button')).toHaveCount(0);
 
   // the header and the list take the new name without a dialog
   await expect(page.locator('.tb-card-head__name')).toHaveText(RENAMED);
@@ -140,5 +147,5 @@ test('a group has its own card with the members', async ({ page }) => {
     page.locator('ul.tb-list[aria-label="Участники"] > li').filter({ hasText: MEMBER }),
   ).toBeVisible();
   await page.getByRole('tab', { name: 'Профиль' }).click();
-  await expect(page.locator('p-card', { hasText: 'Данные группы' })).toBeVisible();
+  await expect(page.locator('#group-profile-name')).toBeVisible();
 });

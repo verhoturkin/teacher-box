@@ -7,10 +7,9 @@ import { Confirm } from '@shared/ui/confirm';
 
 /**
  * The tabs of a student's card (redesign spec §8), named in the address as `?tab=`; Занятия is the default and
- * is left out of the address (488.10: no Обзор, an old `?tab=overview` opens Занятия; 488.11: the tags are
- * in Профиль, an old `?tab=tags` opens it).
+ * is left out of the address (488.10: no Обзор, an old `?tab=overview` opens Занятия).
  */
-export const CARD_TABS = ['lessons', 'homework', 'payments', 'profile'] as const;
+export const CARD_TABS = ['lessons', 'homework', 'payments', 'tags', 'profile'] as const;
 
 export type CardTab = (typeof CARD_TABS)[number];
 
@@ -23,7 +22,7 @@ export const DEFAULT_TAB = 'lessons';
 
 /** The tab of `?tab=`; an unknown or missing one is Занятия. */
 export function cardTab(value: string | null | undefined): CardTab {
-  return CARD_TABS.find((tab) => tab === (value === 'tags' ? 'profile' : value)) ?? DEFAULT_TAB;
+  return CARD_TABS.find((tab) => tab === value) ?? DEFAULT_TAB;
 }
 
 /** The tab of `?tab=` on a group's card; an unknown or missing one is Занятия. */

@@ -20,9 +20,9 @@ from archive”.
 - **Lessons** (opens first; the header shows the next lesson): upcoming and past group lessons and their outcomes.
 - **Homework:** members’ assignments, with each student’s name and status.
 - **Members:** add or remove students. Select a name to open that student’s details.
-- **Profile:** one form with the name, default topic, colour and the group’s **course** (shown as a chip in the header; members see \
-textbooks shared with students of the course). While there are changes, a bar at the bottom offers Cancel and Save; leaving without saving \
-asks first. Below the form, the price per member and the video meeting link apply immediately.
+- **Profile:** sections “Group” (the name) and “Lessons” (default topic, the group’s **course** — shown as a chip in the header; members see \
+textbooks shared with students of the course — and colour). While there are changes, Cancel and Save appear at the right end of the tab bar; \
+leaving without saving asks first. Beside them, the price per member and the video meeting link apply immediately.
 
 ## Attendance and membership
 

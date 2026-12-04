@@ -314,6 +314,7 @@ function orNull<T>(source: Observable<T>): Observable<T | null> {
                 (changed)="loadExtras()"
                 (saved)="onUpdated($event)"
                 (updated)="onStored($event)"
+                (tagsSaved)="onStored($event)"
                 (invite)="reissueInvite(row.student)"
                 (deactivate)="confirmDeactivate(row.student)"
                 (reactivate)="reactivate(row.student)"

@@ -534,13 +534,13 @@ describe('StudentsPage', () => {
       expect(rows()).toHaveLength(2);
     });
 
-    it('takes the tags the card wrote before a failed write, quietly', async () => {
+    it('takes the tags Теги saved, quietly', async () => {
       await open('/');
       await load([TAGGED, PLAIN], [], {}, [LEVEL]);
       await openCard('Павел');
       const card = fixture.debugElement.query(By.directive(StudentCard)).injector.get(StudentCard);
       const success = vi.spyOn(TestBed.inject(Snackbar), 'success');
-      card.updated.emit({ ...PLAIN, tags: { t: 'b1' } });
+      card.tagsSaved.emit({ ...PLAIN, tags: { t: 'b1' } });
       expect(success).not.toHaveBeenCalled();
       await fixture.whenStable();
       menuChip()?.click();

@@ -16,7 +16,6 @@ import {
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
-import { Button } from 'primeng/button';
 import { Card } from 'primeng/card';
 import { InputText } from 'primeng/inputtext';
 import { Message } from 'primeng/message';
@@ -27,10 +26,10 @@ import { Observable, concat, tap } from 'rxjs';
 import { describeError } from '@core/http/error-messages';
 import { guardUnsaved } from '@core/routing/unsaved-changes';
 import { LabelColor } from '@core/theme/label-colors';
-import { SHARED_T } from '@shared/i18n/texts';
 import { FieldErrors, revealErrors } from '@shared/ui/field-errors';
 import { IdentityApi, LabelColorField, StudentGroup } from '@features/identity/parts';
 import { T } from '../i18n/texts';
+import { bindCardForm } from '../card-save';
 import { groupInput } from './group-input';
 
 /** The group's own fields as the form holds them: empty strings for missing values. */
@@ -55,18 +54,17 @@ function trimmed(value: DetailsValue): {
 }
 
 /**
- * The Профиль tab of a group's card (redesign spec §8, 488.11), one form as a student's: «Данные группы» (the
- * name, the default topic, the colour, the course of ADR-0071) with the save row «Отмена» · «Сохранить»
- * stuck to the bottom while the form differs from the saved group; «Сохранить» writes the group, then the
- * course, each only if changed (a failed write keeps the form with the error; a retry repeats only the rest).
- * Leaving with changes asks «Отменить изменения?». Under the form, what applies at once: the lesson price of
- * each member (until 488.12) and the video meeting of the group.
+ * The Профиль tab of a group's card (redesign spec §8, 488.11a), as a student's: settings-style section cards in
+ * one grid — the form «Группа» (the name) and «Занятия» (the default topic, the course of ADR-0071, the colour),
+ * then what applies at once: the lesson price of each member (until 488.12) and the video meeting. The form is
+ * saved by «Отмена» · «Сохранить» at the end of the card's tab row (`CardSave`) while it differs from the saved
+ * group; «Сохранить» writes the group, then the course, each only if changed (a failed write keeps the form
+ * with the error; a retry repeats only the rest). Leaving with changes asks «Отменить изменения?».
  */
 @Component({
   selector: 'tb-group-profile-tab',
   imports: [
     ReactiveFormsModule,
-    Button,
     Card,
     InputText,
     Message,
@@ -77,10 +75,17 @@ function trimmed(value: DetailsValue): {
     CourseField,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'tb-profile' },
   template: `
-    <div class="tb-group-profile">
-      <p-card [header]="t.details">
-        <form tbFieldErrors class="tb-form" [formGroup]="form" (ngSubmit)="save()">
+    @if (error(); as message) {
+      <p-message severity="error" styleClass="tb-form-message tb-profile-error">{{
+        message
+      }}</p-message>
+    }
+    <!-- the form and what applies at once in one grid, so the two columns balance (488.11a) -->
+    <div tbFieldErrors class="tb-settings-grid" [formGroup]="form">
+      <p-card [header]="t.group">
+        <div class="tb-form">
           <div class="tb-field tb-field--required">
             <label for="group-profile-name">{{ f.name }}</label>
             <input
@@ -91,6 +96,11 @@ function trimmed(value: DetailsValue): {
               aria-required="true"
             />
           </div>
+        </div>
+      </p-card>
+
+      <p-card [header]="p.lessons">
+        <div class="tb-form">
           <div class="tb-field">
             <label for="group-profile-topic">{{ f.defaultTopic }}</label>
             <input
@@ -102,54 +112,22 @@ function trimmed(value: DetailsValue): {
             />
             <small id="group-profile-topic-hint" class="tb-hint">{{ f.defaultTopicHint }}</small>
           </div>
-          <tb-label-color-field inputId="group-profile-color" [control]="form.controls.color" />
           <tb-course-field
             kind="GROUP"
             [inputId]="'course-' + group().id"
             [control]="form.controls.courseId"
             [courses]="courses()"
           />
-          @if (changed()) {
-            <div class="tb-save-row tb-bottom-actions" role="status">
-              @if (error(); as message) {
-                <p-message severity="error" styleClass="tb-form-message tb-group-profile__error">{{
-                  message
-                }}</p-message>
-              } @else {
-                <span class="tb-save-row__text">{{ p.unsaved }}</span>
-              }
-              <p-button
-                [label]="c.cancel"
-                severity="secondary"
-                [text]="true"
-                [disabled]="pending()"
-                (onClick)="cancel()"
-              />
-              <p-button type="submit" [label]="c.save" [loading]="pending()" />
-            </div>
-          }
-        </form>
+          <tb-label-color-field inputId="group-profile-color" [control]="form.controls.color" />
+        </div>
       </p-card>
 
       <tb-student-price-card [groupId]="group().id" />
-
       <tb-room-panel [owner]="roomOwner()" />
     </div>
   `,
-  styles: `
-    .tb-group-profile {
-      display: flex;
-      flex-direction: column;
-      gap: var(--tb-space-4);
-    }
-
-    .tb-group-profile__error {
-      flex: 1 1 10rem;
-    }
-  `,
 })
 export class GroupProfileTab {
-  protected readonly c = SHARED_T.common;
   protected readonly t = T.groupProfile;
   protected readonly p = T.profile;
   protected readonly f = T.groupForm;
@@ -190,7 +168,7 @@ export class GroupProfileTab {
     this.value();
     return this.form.controls.courseId.getRawValue() !== this.courseId();
   });
-  /** The form differs from the saved group: the save row shows. */
+  /** The form differs from the saved group: the tab row shows «Отмена» · «Сохранить». */
   protected readonly changed = computed(() => this.groupChanged() || this.courseDiffers());
   /** The saved values the form was filled with. */
   private filledWith: { readonly id: string; readonly value: DetailsValue } | null = null;
@@ -207,6 +185,16 @@ export class GroupProfileTab {
 
   constructor() {
     guardUnsaved(() => this.changed());
+    bindCardForm({
+      changed: this.changed,
+      pending: this.pending,
+      save: () => {
+        this.save();
+      },
+      cancel: () => {
+        this.cancel();
+      },
+    });
     // untracked: the colour select reads its own signals when written
     effect(() => {
       const group = this.group();

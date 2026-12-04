@@ -41,8 +41,8 @@ test('the teacher colours a student and a group', async ({ page }) => {
   // 0.62.0: the colour is in the «Занятия» card of Профиль
   const details = page.locator('p-card').filter({ has: page.locator('tb-label-color-field') });
   await pickColor(page, 'Фиолетовый', details);
-  // 488.11: one save row for the whole profile form
-  await page.locator('.tb-save-row').getByRole('button', { name: 'Сохранить' }).click();
+  // 488.11a: the profile is saved from the card's tab row
+  await page.locator('tb-card-save-actions').getByRole('button', { name: 'Сохранить' }).click();
 
   const row = page.locator('li', { hasText: student });
   await expect(row.locator('tb-avatar')).toHaveAttribute('data-tb-label', 'violet');
@@ -63,11 +63,11 @@ test('the teacher colours a student and a group', async ({ page }) => {
     page.getByRole('dialog').locator('.p-multiselect-chip', { hasText: student }),
   ).toHaveAttribute('data-tb-label', 'violet');
   await page.getByRole('dialog').getByRole('button', { name: 'Создать', exact: true }).click();
-  // 0.23.0: the group's card opens on Профиль; its colour is saved in «Данные группы»
+  // 0.23.0: the group's card opens on Профиль; 488.11a: its colour is in «Занятия», saved from the tab row
   await expect(page).toHaveURL(/\/teacher\/groups\/.+tab=profile/);
-  const groupDetails = page.locator('p-card', { hasText: 'Данные группы' });
+  const groupDetails = page.locator('p-card').filter({ has: page.locator('tb-label-color-field') });
   await pickColor(page, 'Салатовый', groupDetails);
-  await groupDetails.getByRole('button', { name: 'Сохранить' }).click();
+  await page.locator('tb-card-save-actions').getByRole('button', { name: 'Сохранить' }).click();
 
   await expect(page.locator('li', { hasText: group }).locator('.tb-list__lead')).toHaveAttribute(
     'data-tb-label',

@@ -9,6 +9,7 @@ import { UnsavedChanges } from '@core/routing/unsaved-changes';
 import { CourseField } from '@features/textbooks/parts';
 import { testProviders } from '@testing/setup';
 import { StudentGroup } from '@features/identity/parts';
+import { CardSave, CardSaveActions } from '../card-save';
 import { GroupProfileTab } from './group-profile-tab';
 
 const OGE = aGroup({
@@ -24,14 +25,20 @@ describe('GroupProfileTab', () => {
   let fixture: ComponentFixture<GroupProfileTab>;
   let backend: HttpTestingController;
   let host: HTMLElement;
+  /** «Отмена» · «Сохранить» of the card's tab row, bound to the tab through `CardSave`. */
+  let actions: ComponentFixture<CardSaveActions>;
 
   async function render(group: StudentGroup = OGE): Promise<void> {
-    TestBed.configureTestingModule({ imports: [GroupProfileTab], providers: testProviders() });
+    TestBed.configureTestingModule({
+      imports: [GroupProfileTab, CardSaveActions],
+      providers: testProviders(CardSave),
+    });
     backend = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(GroupProfileTab);
     fixture.componentRef.setInput('group', group);
     fixture.componentRef.setInput('courses', [aCourse({ id: 'c-a2', name: 'A2' })]);
     host = hostElement(fixture);
+    actions = TestBed.createComponent(CardSaveActions);
     await fixture.whenStable();
     await flushParts();
   }
@@ -48,6 +55,7 @@ describe('GroupProfileTab', () => {
   }
 
   afterEach(() => {
+    actions.destroy();
     fixture.destroy();
     backend.verify();
   });
@@ -56,12 +64,15 @@ describe('GroupProfileTab', () => {
     return requireElement(host, `#${id}`, HTMLInputElement);
   }
 
+  /** The pair in the tab row, or `null` while it is hidden (no changes). */
   function saveRow(): HTMLElement | null {
-    return host.querySelector<HTMLElement>('.tb-save-row');
+    actions.detectChanges();
+    const row = hostElement(actions);
+    return row.querySelector('p-button') === null ? null : row;
   }
 
   function save(): void {
-    buttonByText(requireElement(host, '.tb-save-row', HTMLElement), 'Сохранить').click();
+    buttonByText(saveRow() ?? host, 'Сохранить').click();
   }
 
   function courseControl(): FormControl<string | null> {
@@ -77,8 +88,9 @@ describe('GroupProfileTab', () => {
       title.textContent.trim(),
     );
 
-    expect(titles).toEqual(['Данные группы', 'Цена занятия', 'Видеовстреча']);
-    expect(requireElement(host, 'form', HTMLFormElement).querySelector('#course-g')).not.toBeNull();
+    expect(titles).toEqual(['Группа', 'Занятия', 'Цена занятия', 'Видеовстреча']);
+    expect(host.querySelectorAll('.tb-settings-grid')).toHaveLength(1);
+    expect(host.querySelector('#course-g')).not.toBeNull();
     expect(field('group-profile-name').value).toBe('ОГЭ');
     expect(field('group-profile-topic').value).toBe('Дроби');
     expect(
@@ -87,7 +99,7 @@ describe('GroupProfileTab', () => {
     expect(readableText(host)).toContain('Спишется с каждого');
   });
 
-  it('shows the save row only while the form differs; «Отмена» brings the saved values back', async () => {
+  it('shows «Отмена» · «Сохранить» only while the form differs; «Отмена» brings the saved values back', async () => {
     await render();
     const unsaved = TestBed.inject(UnsavedChanges);
     expect(saveRow()).toBeNull();
@@ -95,7 +107,7 @@ describe('GroupProfileTab', () => {
     typeInto(field('group-profile-topic'), 'Степени');
     courseControl().setValue('c-a2');
     await fixture.whenStable();
-    expect(readableText(saveRow() ?? host)).toContain('Есть несохранённые изменения');
+    expect(saveRow()).not.toBeNull();
     expect(unsaved.dirty()).toBe(true);
 
     buttonByText(saveRow() ?? host, 'Отмена').click();
@@ -124,7 +136,7 @@ describe('GroupProfileTab', () => {
       .flush(null, { status: 500, statusText: 'Error' });
     await fixture.whenStable();
     expect(saved).toEqual([written]);
-    expect(saveRow()?.querySelector('p-message')).not.toBeNull();
+    expect(host.querySelector('p-message')).not.toBeNull();
 
     fixture.componentRef.setInput('group', written);
     await fixture.whenStable();
@@ -203,7 +215,7 @@ describe('GroupProfileTab', () => {
     await render();
     typeInto(field('group-profile-name'), '');
     await fixture.whenStable();
-    requireElement(host, 'form', HTMLFormElement).requestSubmit();
+    save();
 
     backend.expectNone('/api/teacher/groups/g');
   });

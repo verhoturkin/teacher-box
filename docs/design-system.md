@@ -458,6 +458,15 @@ M3 breakpoints (600 / 840 / 1200 / 1600 px, ADR-0048) as em ranges, the same in 
   «Входящие · Отправленные», the editor on a phone). The state layer and the ripple are clipped to
   the tab's pill shape (*ours*: M3 gives tabs no shape); hover only where a pointer hovers, focus
   only on `:focus-visible`. The tab is in the address (`?tab=`), the default one left out.
+- **Card tab row** `.tb-tabs__bar` (the student's and the group's card, 488.11a; `_sheets.scss`):
+  the tab list and, at its end, the card's save actions `tb-card-save-actions` (`CardSave`, the
+  profile binds its form). It sticks to the top of the scrolling pane (single pane: under the top
+  bar) with the 1 dp divider under the whole row. While Профиль differs from the saved data the row
+  shows «Отмена» (text) · «Сохранить» (filled), the confirming one at the trailing edge (**M3**: the
+  full-screen dialog's Save in its header, confirm closest to the edge), and the tab carries a
+  6 dp dot (**M3** small badge size; primary, not error, is *ours*); without changes the pair is
+  hidden (*ours*: no disabled pair on every visit). Compact keeps the same row (*ours*: the pane
+  header scrolls away in a single pane, the sticky row does not).
 
 ## 7. Panes and page anatomy
 
@@ -759,10 +768,15 @@ Gallery: `/gallery/fields` (chips: `fields/chips.ts`).
   allows a selection that waits for «Сохранить» on a page that has to be saved): a form that waits
   for «Сохранить» shows the row only while it differs from the saved state — `.tb-save-row__text`
   with what is unsaved (or the error of the failed save), then «Отмена» (text) and the filled
-  «Сохранить». On «Портал» it sits under the colour choice; the student's and the group's Профиль
-  (488.11) add `.tb-bottom-actions`, so it sticks to the bottom of the pane while the form is in
-  view. Such a form registers `guardUnsaved`, and its page asks «Отменить изменения?» before it is
-  left (`canLeave`, and before another tab of the card).
+  «Сохранить». It sits on «Портал» under the colour choice; the student's and the group's Профиль
+  save from the card tab row instead (488.11a, «Card tab row»). Such a form registers
+  `guardUnsaved`, and its page asks «Отменить изменения?» before it is left (`canLeave`, and
+  before another tab of the card).
+- **Profile sections** (`.tb-profile`, `_panes.scss`; 488.11a): every card of a card's Профиль —
+  its own and those of other features in it (price, parents, video meeting) — is the settings
+  section card (`tb-section-card--flow`: outlined, Title Medium emphasized headline, 12 px between
+  blocks; no card on compact), all in one `.tb-settings-grid`, so the two columns balance; the
+  error of a failed save stands over the grid. *Ours*: **M3** publishes no form layout.
 - **Member field** `tb-member-picker` (`identity/parts`): a grouped multiselect with one search,
   Students / Groups sections, removable typed chips and clearing; both kinds in one dropdown, the
   type before the chip label, an optional limit. Callers wrap it in `.tb-field` with a label for

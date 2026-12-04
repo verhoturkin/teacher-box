@@ -78,7 +78,7 @@ check it, finish it.
   (`group-profile-tab`). Design-system: the sticky action row (ours, as on «Портал»); help,
   wiki, e2e. *The user's review (2026-12-04): the fields are still a jumble and the save row sits
   mid-page, unnoticed — 488.11a.*
-- [ ] **488.11a** *complex* — The profile, reworked after the review of 488.11 (6e973a00):
+- [x] **488.11a** *complex* — The profile, reworked after the review of 488.11 (6e973a00):
   - **Groups:** the form is section cards with a headline each — «Контакты» (name, e-mail,
     phone), «Занятия» (default topic, course, colour), «Теги» (with «Что увидит ИИ»), «Заметка»;
     under them a heading «Связь и доступ» over what applies at once — «Связь», «Родители», «Вход
@@ -90,6 +90,10 @@ check it, finish it.
     full-screen dialog's Save in its header as the reference). Compact: the same in the pane
     header. The in-form `.tb-save-row` goes unless «Портал» still needs it.
   - The same for the group profile. Design system, screens doc, help, wiki, e2e follow.
+  - *Changed by the user during the work (2026-12-04):* «Теги» stay a tab of their own (as before
+    488.11, saved at once); every section of Профиль is the settings section card, all in one grid
+    so the two columns have no gaps; no heading «Связь и доступ». Compact keeps the pair in the
+    sticky tab row (the pane header scrolls away in a single pane).
 - [ ] **488.12** *simple* — The lesson price is edited only on «Оплаты» (a row «Цена занятия ·
   1 500 ₽» with an edit icon button), off the profile; the same for the group
   (`student-price-card`, the billing tab of the card); help `billing.ts`, wiki.

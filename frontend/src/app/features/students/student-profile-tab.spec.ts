@@ -4,14 +4,15 @@ import { By } from '@angular/platform-browser';
 import { FormControl } from '@angular/forms';
 import { ledger } from '@testing/billing-fixtures';
 import { buttonByText, hostElement, readableText, requireElement, typeInto } from '@testing/dom';
-import { aStudent, aTag } from '@testing/identity-fixtures';
+import { aStudent } from '@testing/identity-fixtures';
 import { aCourse } from '@testing/textbooks-fixtures';
 import { testProviders } from '@testing/setup';
 import { UnsavedChanges } from '@core/routing/unsaved-changes';
-import { Student } from '@features/identity/parts';
+import { LabelColorField, Student } from '@features/identity/parts';
+import { LabelColor } from '@core/theme/label-colors';
 import { CourseField } from '@features/textbooks/parts';
+import { CardSave, CardSaveActions } from './card-save';
 import { StudentProfileTab } from './student-profile-tab';
-import { StudentTagsFields } from './student-tags-fields';
 
 const MARIA = aStudent({
   id: 's-1',
@@ -21,37 +22,32 @@ const MARIA = aStudent({
   color: 'GREEN',
   version: 2,
 });
-const LEVEL = aTag({
-  id: 'level',
-  name: 'Уровень',
-  values: [
-    { id: 'a1', label: 'A1' },
-    { id: 'b1', label: 'B1' },
-  ],
-});
 const A2 = aCourse({ id: 'c-a2', name: 'A2' });
 
 describe('StudentProfileTab', () => {
   let fixture: ComponentFixture<StudentProfileTab>;
   let backend: HttpTestingController;
   let host: HTMLElement;
+  /** «Отмена» · «Сохранить» of the card's tab row, bound to the tab through `CardSave`. */
+  let actions: ComponentFixture<CardSaveActions>;
 
   async function render(student: Student = MARIA): Promise<void> {
-    TestBed.configureTestingModule({ imports: [StudentProfileTab], providers: testProviders() });
+    TestBed.configureTestingModule({
+      imports: [StudentProfileTab, CardSaveActions],
+      providers: testProviders(CardSave),
+    });
     backend = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(StudentProfileTab);
     fixture.componentRef.setInput('student', student);
     fixture.componentRef.setInput('courses', [A2]);
     host = hostElement(fixture);
+    actions = TestBed.createComponent(CardSaveActions);
     await fixture.whenStable();
     await flushParts();
   }
 
-  /** The tags, the price card, «Связь» and «Родители» read their own data: their specs check them. */
+  /** The price card, «Связь» and «Родители» read their own data: their specs check them. */
   async function flushParts(id = 's-1'): Promise<void> {
-    backend.match('/api/teacher/tags').forEach((request) => {
-      request.flush([LEVEL]);
-    });
     backend.match(`/api/teacher/students/${id}/guardians`).forEach((request) => {
       request.flush([]);
     });
@@ -72,6 +68,7 @@ describe('StudentProfileTab', () => {
   }
 
   afterEach(() => {
+    actions.destroy();
     fixture.destroy();
     backend.verify();
   });
@@ -80,8 +77,11 @@ describe('StudentProfileTab', () => {
     return requireElement(host, `#${id}`, HTMLInputElement);
   }
 
+  /** The pair in the tab row, or `null` while it is hidden (no changes). */
   function saveRow(): HTMLElement | null {
-    return host.querySelector<HTMLElement>('.tb-save-row');
+    actions.detectChanges();
+    const row = hostElement(actions);
+    return row.querySelector('p-button') === null ? null : row;
   }
 
   function save(): void {
@@ -99,34 +99,31 @@ describe('StudentProfileTab', () => {
       .control();
   }
 
-  async function chooseLevel(value: string | null): Promise<void> {
-    const tags = fixture.debugElement
-      .query(By.directive(StudentTagsFields))
-      .injector.get(StudentTagsFields);
-    tags.choose(LEVEL, value);
-    await fixture.whenStable();
+  function colorControl(): FormControl<LabelColor | null> {
+    return fixture.debugElement
+      .query(By.directive(LabelColorField))
+      .injector.get(LabelColorField)
+      .control();
   }
 
-  it('is one form of data, lessons with the course, and tags; then price, contact, parents, sign-in', async () => {
+  it('lays out section cards in one grid: contacts, lessons, note, price, contact, parents, sign-in', async () => {
     await render();
     const titles = Array.from(host.querySelectorAll('.p-card-title')).map((title) =>
       readableText(title),
     );
 
     expect(titles).toEqual([
-      'Данные ученика',
+      'Контакты',
       'Занятия',
-      expect.stringContaining('Теги'),
-      'Что увидит ИИ',
+      'Заметка',
       'Цена занятия',
       'Связь',
       'Родители',
       'Вход в кабинет',
     ]);
-    const form = requireElement(host, 'form', HTMLFormElement);
-    expect(form.querySelector('#course-s-1')).not.toBeNull();
-    expect(form.querySelector('tb-student-tags-fields')).not.toBeNull();
-    expect(form.textContent).not.toContain('Связь');
+    expect(host.querySelectorAll('.tb-settings-grid')).toHaveLength(1);
+    expect(host.querySelector('#course-s-1')).not.toBeNull();
+    expect(host.querySelector('tb-student-tags-fields, h2')).toBeNull();
     expect(field('profile-name').value).toBe('Мария');
     expect(field('profile-email').value).toBe('maria@example.com');
     expect(requireElement(host, '#profile-note', HTMLTextAreaElement).value).toBe('5 класс');
@@ -140,19 +137,17 @@ describe('StudentProfileTab', () => {
     expect(contact?.textContent).toContain('Видеовстреча');
   });
 
-  it('shows the save row only while the form differs, «Отмена» brings back the saved student', async () => {
+  it('shows «Отмена» · «Сохранить» only while the form differs, «Отмена» brings back the saved student', async () => {
     await render();
     const unsaved = TestBed.inject(UnsavedChanges);
     expect(saveRow()).toBeNull();
     expect(unsaved.dirty()).toBe(false);
 
     typeInto(field('profile-phone'), '+7 900');
-    await chooseLevel('a1');
     courseControl().setValue('c-a2');
     await fixture.whenStable();
 
-    expect(saveRow()?.classList).toContain('tb-bottom-actions');
-    expect(readableText(saveRow() ?? host)).toContain('Есть несохранённые изменения');
+    expect(saveRow()).not.toBeNull();
     expect(unsaved.dirty()).toBe(true);
     buttonByText(saveRow() ?? host, 'Отмена').click();
     await fixture.whenStable();
@@ -162,7 +157,7 @@ describe('StudentProfileTab', () => {
     expect(unsaved.dirty()).toBe(false);
   });
 
-  it('writes the profile, the tags and the course with one «Сохранить»', async () => {
+  it('writes the profile and the course with one «Сохранить»', async () => {
     await render();
     const saved: Student[] = [];
     const courses: (string | null)[] = [];
@@ -172,10 +167,7 @@ describe('StudentProfileTab', () => {
     typeInto(field('profile-email'), '');
     typeInto(field('profile-topic'), ' Физика ');
     await fixture.whenStable();
-    requireElement(host, 'tb-label-color-field .p-select', HTMLElement).click();
-    await fixture.whenStable();
-    requireElement(document.body, 'li[aria-label="Синий"]', HTMLElement).click();
-    await chooseLevel('b1');
+    colorControl().setValue('BLUE');
     courseControl().setValue('c-a2');
     await fixture.whenStable();
     save();
@@ -190,18 +182,14 @@ describe('StudentProfileTab', () => {
       color: 'BLUE',
       version: 2,
     });
-    profile.flush({ ...MARIA, email: null, defaultTopic: 'Физика', color: 'BLUE', version: 3 });
-    const tags = backend.expectOne({ method: 'PUT', url: '/api/teacher/students/s-1/tags' });
-    expect(tags.request.body).toEqual({ level: 'b1' });
     const written = {
       ...MARIA,
       email: null,
       defaultTopic: 'Физика',
       color: 'BLUE' as const,
-      tags: { level: 'b1' },
-      version: 4,
+      version: 3,
     };
-    tags.flush(written);
+    profile.flush(written);
     const course = backend.expectOne({
       method: 'PUT',
       url: '/api/teacher/textbooks/students/s-1/course',
@@ -229,7 +217,6 @@ describe('StudentProfileTab', () => {
       .expectOne('/api/teacher/textbooks/students/s-1/course')
       .flush(null, { status: 204, statusText: 'No Content' });
     backend.expectNone('/api/teacher/students/s-1');
-    backend.expectNone('/api/teacher/students/s-1/tags');
     expect(saved).toEqual([MARIA]);
   });
 
@@ -241,29 +228,29 @@ describe('StudentProfileTab', () => {
     fixture.componentInstance.saved.subscribe((student) => saved.push(student));
 
     typeInto(field('profile-phone'), '+7 900');
-    await chooseLevel('a1');
+    courseControl().setValue('c-a2');
+    await fixture.whenStable();
     save();
     const written = { ...MARIA, phone: '+7 900', version: 3 };
     backend.expectOne({ method: 'PUT', url: '/api/teacher/students/s-1' }).flush(written);
     backend
-      .expectOne('/api/teacher/students/s-1/tags')
-      .flush({ status: 500 }, { status: 500, statusText: 'Error' });
+      .expectOne('/api/teacher/textbooks/students/s-1/course')
+      .flush(null, { status: 500, statusText: 'Error' });
     await fixture.whenStable();
 
     expect(updated).toEqual([written]);
     expect(saved).toEqual([]);
-    expect(saveRow()?.querySelector('p-message')).not.toBeNull();
+    expect(host.querySelector('p-message')).not.toBeNull();
 
     fixture.componentRef.setInput('student', written);
     await fixture.whenStable();
     expect(field('profile-phone').value).toBe('+7 900');
     save();
     backend.expectNone({ method: 'PUT', url: '/api/teacher/students/s-1' });
-    const retry = backend.expectOne('/api/teacher/students/s-1/tags');
-    expect(retry.request.body).toEqual({ level: 'a1' });
-    const done = { ...written, tags: { level: 'a1' }, version: 4 };
-    retry.flush(done);
-    expect(saved).toEqual([done]);
+    backend
+      .expectOne('/api/teacher/textbooks/students/s-1/course')
+      .flush(null, { status: 204, statusText: 'No Content' });
+    expect(saved).toEqual([written]);
   });
 
   it('fills the fields not typed in with the saved student, and the whole form with another one', async () => {
