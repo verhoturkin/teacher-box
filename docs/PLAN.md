@@ -94,9 +94,10 @@ check it, finish it.
     488.11, saved at once); every section of Профиль is the settings section card, all in one grid
     so the two columns have no gaps; no heading «Связь и доступ». Compact keeps the pair in the
     sticky tab row (the pane header scrolls away in a single pane).
-- [ ] **488.12** *simple* — The lesson price is edited only on «Оплаты» (a row «Цена занятия ·
-  1 500 ₽» with an edit icon button), off the profile; the same for the group
+- [x] **488.12** *simple* — The lesson price is edited only on «Оплаты» (a row «Цена
+  занятия · 1 500 ₽» with an edit icon button), off the profile; the same for the group
   (`student-price-card`, the billing tab of the card); help `billing.ts`, wiki.
+  *The group card has no «Оплаты» tab: the group price stays in its Профиль.*
 
 ## Backlog
 

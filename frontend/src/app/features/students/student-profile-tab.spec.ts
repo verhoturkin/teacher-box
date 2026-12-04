@@ -106,7 +106,7 @@ describe('StudentProfileTab', () => {
       .control();
   }
 
-  it('lays out section cards in one grid: contacts, lessons, note, price, contact, parents, sign-in', async () => {
+  it('lays out section cards in one grid: contacts, lessons, note, contact, parents, sign-in', async () => {
     await render();
     const titles = Array.from(host.querySelectorAll('.p-card-title')).map((title) =>
       readableText(title),
@@ -116,7 +116,6 @@ describe('StudentProfileTab', () => {
       'Контакты',
       'Занятия',
       'Заметка',
-      'Цена занятия',
       'Связь',
       'Родители',
       'Вход в кабинет',

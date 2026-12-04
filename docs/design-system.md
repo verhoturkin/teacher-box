@@ -773,10 +773,10 @@ Gallery: `/gallery/fields` (chips: `fields/chips.ts`).
   `guardUnsaved`, and its page asks «Отменить изменения?» before it is left (`canLeave`, and
   before another tab of the card).
 - **Profile sections** (`.tb-profile`, `_panes.scss`; 488.11a): every card of a card's Профиль —
-  its own and those of other features in it (price, parents, video meeting) — is the settings
-  section card (`tb-section-card--flow`: outlined, Title Medium emphasized headline, 12 px between
-  blocks; no card on compact), all in one `.tb-settings-grid`, so the two columns balance; the
-  error of a failed save stands over the grid. *Ours*: **M3** publishes no form layout.
+  its own and those of other features in it (parents, video meeting; a group's price) — is the
+  settings section card (`tb-section-card--flow`: outlined, Title Medium emphasized headline,
+  12 px between blocks; no card on compact), all in one `.tb-settings-grid`, so the two columns
+  balance; the error of a failed save stands over the grid. *Ours*: **M3** publishes no form layout.
 - **Member field** `tb-member-picker` (`identity/parts`): a grouped multiselect with one search,
   Students / Groups sections, removable typed chips and clearing; both kinds in one dropdown, the
   type before the chip label, an optional limit. Callers wrap it in `.tb-field` with a label for

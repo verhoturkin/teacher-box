@@ -51,10 +51,12 @@
 
 ## Student tabs (`card-tabs.ts`, `CARD_TABS`, `?tab=`)
 
-Занятия · Задания · Оплаты · Теги · Профиль; Занятия is the default and is left out of the address,
-an unknown `?tab=` (an old `?tab=overview` too) opens it (488.11a: Теги is a tab again). Leaving
-Профиль with unsaved changes — another tab, another student, another page — asks
-«Отменить изменения?» (`injectLeaveCheck`, `canLeave` of the students page, `guardUnsaved`).
+Занятия · Задания · Оплаты · Теги · Профиль (the lesson price is edited on Оплаты: the row
+«Цена занятия · 1 500 ₽» with an edit icon button opens the editor under it, 488.12); Занятия is
+the default and is left out of the address, an unknown `?tab=` (an old `?tab=overview` too) opens
+it (488.11a: Теги is a tab again). Leaving Профиль with unsaved changes — another tab, another
+student, another page — asks «Отменить изменения?» (`injectLeaveCheck`, `canLeave` of the
+students page, `guardUnsaved`).
 
 - **Lessons** (`schedule/teacher/student-lessons-tab.ts`): upcoming (`GET …/upcoming`) shows a
   series as one row with its rule and range, exceptions as rows of their own, and can expand to
@@ -66,7 +68,7 @@ an unknown `?tab=` (an old `?tab=overview` too) opens it (488.11a: Теги is a
 - **Profile** (`student-profile-tab.ts`, 488.11a): settings section cards (design-system «Profile
   sections») in one `.tb-settings-grid` (two columns while each gets 360 dp, else one), no
   headings between them: the form «Контакты» (name, email, phone), «Занятия» (default topic,
-  course, colour), «Заметка», then what applies at once — the price (until 488.12), «Связь»,
+  course, colour), «Заметка», then what applies at once — «Связь»,
   «Родители», «Вход в кабинет». While the form differs from the saved student, «Отмена» /
   «Сохранить» stand at the end of the card's tab row and a dot marks the tab (design-system «Card
   tab row»). «Сохранить» writes, each only if changed, `PUT …/students/{id}` (with the version)

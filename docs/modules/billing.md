@@ -98,7 +98,8 @@ income-for-period or year range.
 `features/billing/`: `teacher/` (payments page, `student-payments-tab.ts` — the Payments tab of the
 student card: four tonal summary tiles for balance, all-time charged, all-time paid and lesson
 price, in one row on wide screens and wrapping on compact screens, matching the teacher's payments
-overview; price editing lives in `student-price-card.ts` on the Profile tab; monthly report; the
+overview; price editing — `student-price-card.ts`, opened by the edit button of the «Lesson
+price» row of this tab (a group's, on the group Profile); monthly report; the
 payment dialog takes an optional receipt), `student/` (own payments: a surface pane with balance and
 lesson-price figures; history filter chips for all operations, payments and charges), `ledger/` (the
 receipt opens from its payment row; the teacher attaches, replaces and removes it from the «📎»

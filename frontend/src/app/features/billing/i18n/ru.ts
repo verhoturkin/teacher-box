@@ -160,6 +160,8 @@ export const ru = {
     changed: 'Цена занятия изменена',
   },
   studentLedger: {
+    editPrice: 'Изменить цену занятия',
+    closePrice: 'Закрыть изменение цены',
     what: 'историю оплат',
     balance: 'Баланс',
     charged: 'Начислено за всё время',

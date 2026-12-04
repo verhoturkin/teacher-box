@@ -39,7 +39,7 @@ the next six months. History loads 20 lessons at a time; choose “Show more” 
 “Note” (only you see it) are saved together: once you change something there, Cancel and **Save** appear at the right end of the tab bar and \
 a dot marks the Profile tab. Save saves everything at once, Cancel brings back the saved details. If saving fails, the reason appears above \
 the sections and what you entered stays, so you can choose Save again. Leaving the tab or the page without saving asks “Discard changes?”. \
-The other sections apply immediately: the lesson price (with its own Save button), “Contact” (the student’s messaging apps and video \
+The other sections apply immediately: “Contact” (the student’s messaging apps and video \
 meeting), “Parents” (see below) and “Portal access” with the read-only username and invitation or reset link details.
 
 You always see the name you entered for the student, even if they choose a different display name for their account.

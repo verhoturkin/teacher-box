@@ -37,7 +37,8 @@ do](/teacher/help/bot).
 
 ## Lesson prices and history
 
-Change a student or group’s price on their Profile tab. Past lessons keep the price they were charged at.
+Change a student’s price on the Payments tab of their card: the “Lesson price” row has a pencil button. A group’s price is on the group’s Profile tab. \
+Past lessons keep the price they were charged at.
 
 The Payments tab shows balance, total charges, total payments and history. Use the cross beside a transaction to remove a lesson charge or void a \
 payment. The record remains in the history. The latest 20 entries appear first; choose “Show more” for older entries.
