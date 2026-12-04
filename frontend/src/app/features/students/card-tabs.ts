@@ -47,13 +47,23 @@ export function showTab(router: Router, route: ActivatedRoute, tab: string): voi
 export function injectLeaveCheck(): () => boolean | Promise<boolean> {
   const unsaved = inject(UnsavedChanges);
   const confirm = inject(Confirm);
-  return () =>
-    !unsaved.dirty() ||
-    confirm.danger({
-      header: SHARED_T.dialog.discardTitle,
-      message: SHARED_T.dialog.discardText,
-      acceptLabel: SHARED_T.dialog.discard,
-    });
+  let pending: Promise<boolean> | null = null;
+  // a second check while the dialog is open (a doubled tab event, the route guard) joins it
+  return () => {
+    if (!unsaved.dirty()) {
+      return true;
+    }
+    pending ??= confirm
+      .danger({
+        header: SHARED_T.dialog.discardTitle,
+        message: SHARED_T.dialog.discardText,
+        acceptLabel: SHARED_T.dialog.discard,
+      })
+      .finally(() => {
+        pending = null;
+      });
+    return pending;
+  };
 }
 
 /**
