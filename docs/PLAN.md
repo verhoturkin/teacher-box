@@ -76,7 +76,20 @@ check it, finish it.
   students page). Under the form, actions that apply at once: «Связь» (messengers + the video
   link, edited only here), «Родители», «Вход в кабинет». The same for the group
   (`group-profile-tab`). Design-system: the sticky action row (ours, as on «Портал»); help,
-  wiki, e2e.
+  wiki, e2e. *The user's review (2026-12-04): the fields are still a jumble and the save row sits
+  mid-page, unnoticed — 488.11a.*
+- [ ] **488.11a** *complex* — The profile, reworked after the review of 488.11 (6e973a00):
+  - **Groups:** the form is section cards with a headline each — «Контакты» (name, e-mail,
+    phone), «Занятия» (default topic, course, colour), «Теги» (with «Что увидит ИИ»), «Заметка»;
+    under them a heading «Связь и доступ» over what applies at once — «Связь», «Родители», «Вход
+    в кабинет» (and the price until 488.12). Two columns from expanded (the settings grid).
+  - **Save in the card header:** «Отмена · Сохранить» leave the form and stand at the end of the
+    card's tab row (`student-card.ts` / the group card, `card-tabs.ts`), in one place at any
+    scroll, only on «Профиль»; with changes «Сохранить» is filled and a dot marks the tab
+    «Профиль»; without them the pair is hidden (or «Сохранить» disabled — pick by M3, the
+    full-screen dialog's Save in its header as the reference). Compact: the same in the pane
+    header. The in-form `.tb-save-row` goes unless «Портал» still needs it.
+  - The same for the group profile. Design system, screens doc, help, wiki, e2e follow.
 - [ ] **488.12** *simple* — The lesson price is edited only on «Оплаты» (a row «Цена занятия ·
   1 500 ₽» with an edit icon button), off the profile; the same for the group
   (`student-price-card`, the billing tab of the card); help `billing.ts`, wiki.
