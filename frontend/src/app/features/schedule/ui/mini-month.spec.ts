@@ -25,7 +25,7 @@ describe('MiniMonth', () => {
   }
 
   it('shows the month from Monday with the current day and the days with lessons marked', () => {
-    expect(host.textContent).toContain('октябрь 2026');
+    expect(host.textContent).toContain('Октябрь 2026 г.');
     // 1 October 2026 is a Thursday: the grid starts on Monday, 28 September
     expect(host.querySelector('[data-date]')?.getAttribute('data-date')).toBe('2026-09-28');
     expect(day('2026-09-28').classList).toContain('tb-mini-month__day--outside');
@@ -49,15 +49,15 @@ describe('MiniMonth', () => {
     );
     next?.click();
     await fixture.whenStable();
-    expect(host.textContent).toContain('ноябрь 2026');
+    expect(host.textContent).toContain('Ноябрь 2026');
     previous?.click();
     previous?.click();
     await fixture.whenStable();
-    expect(host.textContent).toContain('сентябрь 2026');
+    expect(host.textContent).toContain('Сентябрь 2026');
 
     fixture.componentRef.setInput('current', '2026-12-03');
     await fixture.whenStable();
-    expect(host.textContent).toContain('декабрь 2026');
+    expect(host.textContent).toContain('Декабрь 2026');
   });
 
   it('marks today', () => {

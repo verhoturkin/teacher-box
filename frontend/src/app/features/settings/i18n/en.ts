@@ -81,9 +81,7 @@ export const en: Translation<typeof ru> = {
     data: 'Data',
     dataSummary: 'Backups, Google Drive, reset',
     noBackups: 'No backups yet',
-    backupToday: (time: string) => `Backed up today at ${time}`,
-    backupYesterday: (time: string) => `Backed up yesterday at ${time}`,
-    backupOn: (date: string) => `Last backup on ${date}`,
+    backupOn: (date: string) => `Last backup ${date}`,
   },
   portal: {
     identityTitle: 'Name and logo',

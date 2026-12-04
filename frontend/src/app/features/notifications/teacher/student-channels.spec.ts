@@ -1,4 +1,3 @@
-import { formatDate } from '@angular/common';
 import { HttpTestingController } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { buttonByText, hostElement, readableText } from '@testing/dom';
@@ -43,7 +42,7 @@ describe('StudentChannels', () => {
     );
 
     expect(rows()).toEqual([
-      `Telegram с ${formatDate('2026-09-01T10:00:00Z', 'd MMMM', 'en-US')}`,
+      'Telegram с вт, 1 сент.',
       'ВКонтакте уведомления на паузе',
       'MAX Не подключён',
       'Не доставлено: 2 Сообщения за 30 дней, которые мессенджер не принял',

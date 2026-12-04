@@ -1,4 +1,5 @@
-import { DatePipe, NgTemplateOutlet } from '@angular/common';
+import { NgTemplateOutlet } from '@angular/common';
+import { dayLabel } from '@shared/dates/day-label';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -84,7 +85,6 @@ function shortTime(time: string): string {
 @Component({
   selector: 'tb-notifications-section',
   imports: [
-    DatePipe,
     FormsModule,
     Button,
     Card,
@@ -157,7 +157,7 @@ function shortTime(time: string): string {
                 @if (channel.linked) {
                   <span class="tb-list__supporting">
                     {{ channel.displayName ?? tc.linked }},
-                    {{ tc.since((channel.linkedAt | date: 'dd.MM.yyyy') ?? '') }}
+                    {{ tc.since(dayLabel(channel.linkedAt)) }}
                     @if (!channel.enabled) {
                       · {{ tc.paused }}
                     }
@@ -244,7 +244,7 @@ function shortTime(time: string): string {
                   name(device)
                 }}</label>
                 <span class="tb-list__supporting">
-                  {{ tp.since((device.createdAt | date: 'dd.MM.yyyy') ?? '') }}
+                  {{ tp.since(dayLabel(device.createdAt)) }}
                   @if (device.failing) {
                     · {{ tp.failing }}
                   }
@@ -570,6 +570,7 @@ function shortTime(time: string): string {
   `,
 })
 export class NotificationsSection implements OnInit {
+  protected readonly dayLabel = dayLabel;
   protected readonly c = SHARED_T.common;
   protected readonly t = T.section;
   protected readonly tc = T.channels;

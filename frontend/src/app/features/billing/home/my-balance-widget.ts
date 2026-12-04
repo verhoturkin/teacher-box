@@ -38,6 +38,7 @@ const FULL_BAR = 8;
         </p>
         <div
           class="tb-paid__bar"
+          [class.tb-paid__bar--low]="low()"
           role="progressbar"
           [attr.aria-label]="t.title"
           aria-valuemin="0"
@@ -100,6 +101,10 @@ const FULL_BAR = 8;
       }
     }
 
+    .tb-paid__bar--low > span {
+      background: var(--p-md-warning);
+    }
+
     a {
       align-self: flex-start;
       font: var(--tb-type-label-l);
@@ -120,6 +125,8 @@ export class MyBalanceWidget {
     const { balance, lessonPrice } = this.summary();
     return balance < 0 || lessonPrice <= 0 ? null : Math.floor(balance / lessonPrice);
   });
+  /** One lesson or less is paid in advance: the bar warns. */
+  protected readonly low = computed(() => (this.lessons() ?? Infinity) <= 1);
   protected readonly shown = computed(() => Math.min(this.lessons() ?? 0, FULL_BAR));
   protected readonly noun = computed(() => this.t.lessons(this.lessons() ?? 0));
 }

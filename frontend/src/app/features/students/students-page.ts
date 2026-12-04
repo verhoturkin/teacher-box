@@ -1,4 +1,5 @@
-import { DatePipe, NgTemplateOutlet } from '@angular/common';
+import { NgTemplateOutlet } from '@angular/common';
+import { dayTime } from '@shared/dates/day-label';
 import { ListRow } from '@shared/ui/list-row';
 import {
   ChangeDetectionStrategy,
@@ -149,7 +150,6 @@ function orNull<T>(source: Observable<T>): Observable<T | null> {
     Panes,
     Pane,
   ],
-  providers: [DatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <tb-panes>
@@ -403,7 +403,6 @@ export class StudentsPage implements OnInit {
   private readonly colors = inject(TeacherColors);
   private readonly confirm = inject(Confirm);
   private readonly snackbar = inject(Snackbar);
-  private readonly date = inject(DatePipe);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly menu = viewChild.required<Menu>('menu');
@@ -700,7 +699,7 @@ export class StudentsPage implements OnInit {
   /** The nearest lesson, «нет занятий», or nothing when the lessons are not known. */
   private nextLine(next: string | null): string | null {
     if (next !== null) {
-      return lessonWhen(next, this.now(), this.t);
+      return lessonWhen(next, this.now());
     }
     return this.extras().lessons === null ? null : this.t.noLessons;
   }
@@ -730,7 +729,7 @@ export class StudentsPage implements OnInit {
     if (invite === null) {
       return '';
     }
-    const until = this.date.transform(invite.expiresAt, 'dd.MM.yyyy') ?? '';
+    const until = dayTime(invite.expiresAt);
     return this.t.inviteUntil(INVITE_PURPOSE_LABELS[invite.purpose], until);
   }
 

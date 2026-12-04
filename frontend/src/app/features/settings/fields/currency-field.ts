@@ -3,7 +3,7 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { Select } from 'primeng/select';
 import { T } from '../i18n/texts';
 import { Option, currencyOptions } from '../lesson-options';
-import { controlValue } from './control-value';
+import { controlValue } from '@shared/forms/control-value';
 
 /**
  * The currency of the portal: any ISO code until the first charge or payment, then locked with a hint. The

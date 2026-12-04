@@ -1,5 +1,5 @@
-import { DatePipe } from '@angular/common';
 import { ListRow } from '@shared/ui/list-row';
+import { dayLabel } from '@shared/dates/day-label';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -54,7 +54,7 @@ function inOrder(a: MyTask, b: MyTask): number {
  */
 @Component({
   selector: 'tb-student-tasks-tab',
-  imports: [ListRow, Button, Card, DatePipe, EmptyState, LoadStateView, RouterLink, Tag],
+  imports: [ListRow, Button, Card, EmptyState, LoadStateView, RouterLink, Tag],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <p-card [header]="t.title">
@@ -67,7 +67,8 @@ function inOrder(a: MyTask, b: MyTask): number {
               <li tbListRow>
                 <span
                   class="tb-list__lead"
-                  [class.tb-list__lead--accent]="task.overdue"
+                  [class.tb-list__lead--error]="task.overdue"
+                  [class.tb-list__lead--warning]="!task.overdue && task.status === 'SUBMITTED'"
                   aria-hidden="true"
                   ><i class="tb-i tb-i-assignment"></i
                 ></span>
@@ -83,28 +84,29 @@ function inOrder(a: MyTask, b: MyTask): number {
                     }
                     @if (task.status === 'ACCEPTED') {
                       @if (task.reviewedAt !== null) {
-                        {{ t.reviewed((task.reviewedAt | date: 'dd.MM.yyyy') ?? '') }}
+                        {{ t.reviewed(dayLabel(task.reviewedAt)) }}
                       }
                       @if (task.grade !== null) {
                         · {{ grade(task.grade) }}
                       }
                     } @else {
                       @if (task.dueAt !== null) {
-                        {{ t.until((task.dueAt | date: 'dd.MM.yyyy') ?? '') }}
+                        {{ t.until(dayLabel(task.dueAt)) }}
                       } @else {
                         {{ noDueDate }}
-                      }
-                      @if (task.overdue) {
-                        · {{ overdue }}
                       }
                     }
                   </span>
                 </div>
                 <div class="tb-list__trail">
-                  <p-tag
-                    [value]="statusLabels[task.status]"
-                    [severity]="statusSeverities[task.status]"
-                  />
+                  @if (task.overdue) {
+                    <p-tag [value]="overdue" severity="danger" />
+                  } @else {
+                    <p-tag
+                      [value]="statusLabels[task.status]"
+                      [severity]="statusSeverities[task.status]"
+                    />
+                  }
                 </div>
               </li>
             }
@@ -118,6 +120,7 @@ function inOrder(a: MyTask, b: MyTask): number {
   `,
 })
 export class StudentTasksTab {
+  protected readonly dayLabel = dayLabel;
   protected readonly t = T.tasksTab;
   protected readonly overdue = T.overdue;
   protected readonly noDueDate = T.noDueDate;

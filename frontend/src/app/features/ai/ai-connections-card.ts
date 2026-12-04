@@ -82,7 +82,7 @@ function isEffort(value: string): value is (typeof EFFORTS)[number] {
           @for (provider of setup.providers(); track provider.id) {
             <ul class="tb-list tb-list--own-trail tb-ai-conn" [attr.aria-label]="provider.name">
               <li class="tb-ai-conn__provider">
-                <span class="tb-list__lead" aria-hidden="true"
+                <span class="tb-list__lead tb-list__lead--tertiary" aria-hidden="true"
                   ><i class="tb-i {{ icons[provider.kind] }}"></i
                 ></span>
                 <div class="tb-list__text">

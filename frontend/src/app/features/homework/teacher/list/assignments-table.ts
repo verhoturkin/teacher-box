@@ -1,13 +1,7 @@
-import { DatePipe, NgTemplateOutlet } from '@angular/common';
+import { NgTemplateOutlet } from '@angular/common';
+import { dayTime } from '@shared/dates/day-label';
 import { ListRow } from '@shared/ui/list-row';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  LOCALE_ID,
-  inject,
-  input,
-  output,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Button } from 'primeng/button';
 import { TableModule } from 'primeng/table';
@@ -16,7 +10,7 @@ import { Tooltip } from 'primeng/tooltip';
 import { ButtonAttributes } from '@shared/ui/button-attributes';
 import { RowType } from '@shared/ui/row-type.directive';
 import { AssignmentSummary } from '@features/homework/data-access/homework.models';
-import { assignmentProgress } from '@features/homework/homework-labels';
+import { assignmentProgress, AssignmentProgress } from '@features/homework/homework-labels';
 import { T } from '@features/homework/i18n/texts';
 import { Material, materialLabel, materialsOf } from '@features/homework/ui/materials';
 import { DeadlineKey } from '../deadline-groups';
@@ -74,7 +68,10 @@ export interface RowMenu {
           @for (assignment of section.rows; track assignment.id) {
             <li tbListRow>
               @if (medium()) {
-                <span class="tb-list__lead" aria-hidden="true"
+                <span
+                  class="tb-list__lead"
+                  [class.tb-list__lead--error]="isOverdue(assignment)"
+                  aria-hidden="true"
                   ><i
                     [class]="
                       assignment.boardId === null ? 'tb-i tb-i-assignment' : 'tb-i tb-i-co_present'
@@ -105,7 +102,7 @@ export interface RowMenu {
                     />
                   </span>
                 }
-                @if (progress(assignment); as badge) {
+                @if (progressBadge(assignment); as badge) {
                   <p-tag [value]="badge.label" [severity]="badge.severity" />
                 }
                 <ng-container
@@ -136,7 +133,10 @@ export interface RowMenu {
             <tr>
               <td>
                 <div class="tb-hw__task">
-                  <span class="tb-list__lead" aria-hidden="true"
+                  <span
+                    class="tb-list__lead"
+                    [class.tb-list__lead--error]="isOverdue(assignment)"
+                    aria-hidden="true"
                     ><i
                       [class]="
                         assignment.boardId === null
@@ -190,7 +190,7 @@ export interface RowMenu {
                 />
               </td>
               <td>
-                @if (progress(assignment); as badge) {
+                @if (progressBadge(assignment); as badge) {
                   <p-tag [value]="badge.label" [severity]="badge.severity" />
                 }
               </td>
@@ -389,9 +389,7 @@ export interface RowMenu {
 })
 export class AssignmentsTable {
   protected readonly t = T.list;
-  protected readonly progress = assignmentProgress;
   protected readonly materialLabel = materialLabel;
-  private readonly dates = new DatePipe(inject(LOCALE_ID));
 
   readonly sections = input.required<readonly Section[]>();
   /** The same rows for the table: a heading line before the rows of each group. */
@@ -412,6 +410,14 @@ export class AssignmentsTable {
       new Date(assignment.dueAt).getTime() < this.now() &&
       assignment.assigned + assignment.returned > 0
     );
+  }
+
+  /** The progress badge; a given assignment past its due date is «Просрочено» (danger) instead of «Выдано». */
+  protected progressBadge(assignment: AssignmentSummary): AssignmentProgress {
+    const progress = assignmentProgress(assignment);
+    return progress.severity === null && this.isOverdue(assignment)
+      ? { label: T.overdue, severity: 'danger' }
+      : progress;
   }
 
   /** Handed in (waiting for review or accepted). */
@@ -444,7 +450,7 @@ export class AssignmentsTable {
     return this.dueOf(assignment.dueAt, false);
   }
 
-  /** «Анна и ещё 3 · до 12.10 18:00»: a card of a phone. */
+  /** «Анна и ещё 3 · до пн, 12 окт., 18:00»: a card of a phone. */
   protected details(assignment: AssignmentSummary): string {
     return `${this.whomOf(assignment)} · ${this.dueOf(assignment.dueAt, true)}`;
   }
@@ -453,9 +459,7 @@ export class AssignmentsTable {
     if (dueAt === null) {
       return T.noDueDate;
     }
-    const year = (moment: string | number): string | null => this.dates.transform(moment, 'yyyy');
-    const format = year(dueAt) === year(this.now()) ? 'dd.MM HH:mm' : 'dd.MM.yyyy HH:mm';
-    const text = this.dates.transform(dueAt, format) ?? '';
+    const text = dayTime(dueAt, false, new Date(this.now()));
     return prefixed ? this.t.until(text) : text;
   }
 }

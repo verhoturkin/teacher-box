@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -10,6 +9,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
+import { dayTime } from '@shared/dates/day-label';
 import { toSignal } from '@angular/core/rxjs-interop';
 import {
   FormControl,
@@ -103,7 +103,6 @@ function inputOf(value: ProfileValue): StudentProfileInput {
     StudentGuardiansCard,
     CurrentCourseCard,
   ],
-  providers: [DatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let row = student();
@@ -311,7 +310,6 @@ export class StudentProfileTab {
   protected readonly f = T.studentForm;
   protected readonly s = T.students;
   private readonly api = inject(IdentityApi);
-  private readonly date = inject(DatePipe);
 
   readonly student = input.required<Student>();
   /** The page is issuing the invitation link. */
@@ -382,7 +380,7 @@ export class StudentProfileTab {
     if (invite === null) {
       return null;
     }
-    const until = this.date.transform(invite.expiresAt, 'dd.MM.yyyy') ?? '';
+    const until = dayTime(invite.expiresAt);
     return invite.purpose === 'ACTIVATION' ? this.t.invited(until) : this.t.resetting(until);
   });
 

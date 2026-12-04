@@ -26,9 +26,9 @@ describe('TaskReviewPage', () => {
 
   /** A grade chip of the review form by its exact label. */
   function chip(host: HTMLElement, label: string): HTMLButtonElement {
-    const found = [...host.querySelectorAll<HTMLButtonElement>('.tb-filter-chip')].find(
-      (button) => button.textContent.trim() === label,
-    );
+    const found = [
+      ...host.querySelectorAll<HTMLButtonElement>('tb-segment-group .tb-segment'),
+    ].find((button) => button.textContent.trim() === label);
     if (found === undefined) {
       throw new Error(`Chip "${label}" not found`);
     }
@@ -59,6 +59,13 @@ describe('TaskReviewPage', () => {
     await fixture.whenStable();
 
     expect(readableText(host)).toContain('Мой ответ');
+  });
+
+  it('draws the comment as a standard field with its label', async () => {
+    const { host } = await render();
+
+    const box = requireElement(host, '#sheet-comment', HTMLTextAreaElement).closest('.tb-field');
+    expect(box?.querySelector(':scope > label')?.textContent).toBe('Комментарий');
   });
 
   it('accepts a submission with a grade chip and a comment under the answer', async () => {
@@ -149,7 +156,7 @@ describe('TaskReviewPage as a detail pane', () => {
 
     expect(host.querySelector('h1')?.textContent).toBe('Анна');
     expect(readableText(host.querySelector('.tb-task__meta')!)).toMatch(
-      /^Дроби · сдано 05\.09 \d\d:\d\d · вовремя$/,
+      /^Дроби · сдано сб, 5 сент\., \d\d:\d\d · вовремя$/,
     );
     expect(host.querySelector('.tb-page-header__back')).toBeNull();
     expect(host.querySelector('tb-review-sheet')).toBeNull();
@@ -175,7 +182,7 @@ describe('TaskReviewPage as a detail pane', () => {
       submittedAt: null,
     });
     expect(readableText(waiting.host.querySelector('.tb-task__meta')!)).toMatch(
-      /^Дроби · срок 10\.09\.2026 \d\d:\d\d Выдано$/,
+      /^Дроби · срок чт, 10 сент\., \d\d:\d\d Выдано$/,
     );
   });
 

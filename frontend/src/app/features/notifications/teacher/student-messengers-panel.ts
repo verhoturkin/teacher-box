@@ -83,7 +83,7 @@ function reached(student: StudentMessengers): boolean {
                         <span class="tb-list__title">{{ row.displayName }}</span>
                         <span class="tb-list__supporting">{{ why(row) }}</span>
                       </div>
-                      <div class="tb-list__trail">
+                      <div class="tb-list__trail" [class.tb-list__trail--icons]="mobile()">
                         @if (mobile()) {
                           <p-button
                             icon="tb-i tb-i-share"

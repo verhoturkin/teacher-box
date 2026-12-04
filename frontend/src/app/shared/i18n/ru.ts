@@ -10,6 +10,7 @@ export const ru = {
     cancel: 'Отмена',
     today: 'сегодня',
     yesterday: 'вчера',
+    tomorrow: 'завтра',
     close: 'Закрыть',
     save: 'Сохранить',
     delete: 'Удалить',

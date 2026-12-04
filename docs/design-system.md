@@ -173,6 +173,8 @@ Gallery: `/gallery/tokens` (shape, spacing, elevation with their values), `/gall
 
 Gallery: `/gallery/colour` — every role in both themes, severities, the colours of students.
 
+- **List leads by meaning** — payment success, waiting review warning, overdue error, AI tertiary,
+  lesson secondary: §10.
 - **Only roles `--p-md-*`** in styles. Never `--p-surface-N`, `--p-<colour>-N` palettes, Aura tokens
   (`--p-primary-color`, `--p-text-*`, `--p-content-*`, `--p-highlight-*`) or opacity for dimming:
   muted text is on-surface-variant; 38 % only for disabled controls.
@@ -199,6 +201,11 @@ Gallery: `/gallery/colour` — every role in both themes, severities, the colour
 - **Custom roles:** success and warning are M3 custom colours (`customColor`): Aura green 500 /
   amber 500 harmonized with the seed, tones 40 / 100 / 90 / 10 (dark 80 / 20 / 30 / 90). Error is
   the M3 error palette. No info role — info uses tertiary.
+- **Amounts (our decision).** Plus (payment, credit) — `tb-positive` (success); minus (a lesson
+  charge) — plain on-surface; error (`tb-negative`) only for a debt: a negative balance, the
+  «Должники» amounts, the «Долг» figure. A charge is not an error; every ledger and list follows it. Billing KPIs: «Поступило» — success,
+  «Авансы» — tertiary. The balance bar of the student's «Оплачено» card turns warning when the
+  advance covers one lesson or less.
 - **Status = severity = role.** The map status → severity lives in the module's `*-labels.ts`;
   tags, calendar and widgets take it from there:
 
@@ -230,15 +237,19 @@ Gallery: `/gallery/colour` — every role in both themes, severities, the colour
   reference colours (Tailwind 500, red 600; hues about 30° apart), each giving `label-<c>`,
   `on-label-<c>`, `label-<c>-container`, `on-label-<c>-container` of both themes from its Fidelity
   scheme, plus its surface containers lowest / low / high and on-surface(-variant)
-  (`--p-md-label-<c>-surface-*`; no `--tb-*` alias while nothing reads them). Not harmonized with
+  (`--p-md-label-<c>-surface-*`). Not harmonized with
   the portal colour; on-roles moved along the hue to 4.5:1; containers at least ΔE×100 10 apart and
   the colour role 3:1 on list and dialog surfaces (`label-colors.spec.ts`). `data-tb-label="<c>"`
-  (or `tb-label--<c>`) brings `--tb-label`, `--tb-label-container`, `--tb-on-label-container`.
+  (or `tb-label--<c>`) brings `--tb-label`, `--tb-label-container`, `--tb-on-label-container`
+  and the calm `--tb-label-surface` (surface container high) / `--tb-on-label-surface`.
   Teacher only, looked up by id (`TeacherColors`): avatars and group icons take the label container
   and its on-role, a photo keeps its image with a 2 px colour ring; chips of member multiselects
   take the container (`tbChipColors`); rows keep the neutral surface. Dialogs pick the colour in a
-  select «Цвет» with a 20 px swatch («Без цвета» — an outlined empty circle). The calendar use is in
-  [`screens.md`](screens.md#schedule-teacher).
+  select «Цвет» with a 20 px swatch («Без цвета» — an outlined empty circle). Calendar events (our
+  decision, not in M3: M3 has no calendar event) never take the saturated container — ten of them
+  side by side read as a rainbow and hide the status: a planned lesson takes `--tb-label-surface`,
+  every lesson card a 4 dp stripe of `--tb-label`, a month row a dot of it; details in
+  [`screens/schedule.md`](screens/schedule.md).
 - **System bars** (`core/theme/system-bars.ts`): `<meta name="theme-color">` carries the top bar's
   colour for the status bar — light surface-container, dark surface (on a phone page of panes:
   `surface`). The manifest's `theme_color` and `background_color` are the bottom bar's
@@ -452,9 +463,10 @@ Gallery: `/gallery/frame`.
   (standard side sheet ≤ 400 dp). Every pane, side sheets too, is one tone with the same lists. A
   pane is a `surface` sheet with 28 dp corners, 24 dp inner padding (16 on compact); M3 spacers and
   margins between and around panes. From expanded panes stand side by side and each scrolls on its
-  own; below they follow one another and the window scrolls. Focus order = template order = visual
-  order; `label` makes a pane a named region. The shell drops its content padding for a page of
-  panes.
+  own; below they follow one another and the window scrolls: a new page (path or detail query) opens
+  at the top, «Back» returns to the place, a tab or a filter in the query keeps it
+  (`core/routing/page-scroll.ts`). Focus order = template order = visual order; `label` makes a
+  pane a named region. The shell drops its content padding for a page of panes.
 - **Drag handle** (`shared/ui/pane-handle.ts`, M3 drag handle): `tb-pane kind="fixed"` or
   `kind="sheet"` with `resizeKey="<page>"` gets a handle in the spacer on its flexible side while
   the panes stand side by side (none in `single`); a resizable sheet drops its 400 dp cap (360 dp
@@ -514,7 +526,9 @@ Gallery: `/gallery/frame`.
   `tb-figures`) lie under it, 12 px apart; the list group's outer corner is 16 px. The one container
   left is the filled `tb-hero`. *Exception* `tb-section-card` (the assignment editor): an M3
   outlined card — surface-container-lowest, 20 dp corners, 20 dp inside, the title (Title Medium
-  emphasized) 12 px under the top; the cards of a form stand 16 px apart.
+  emphasized, one style for `.p-card-title`, `tb-subtitle` and the field label that titles the card
+  — «Кому», «Задание»; a sub-title such as «Срок» stays Label Large) 12 px under the top; the
+  cards of a form stand 16 px apart.
 - **Header** `tb-page-header`: «Назад» icon button on nested pages (tooltip = destination); h1; «?»
   help if the section has an article; a detail line; actions on the title line (56 px), the main one
   last. On a phone a section page hides its title (kept for screen readers; the top bar names the
@@ -536,8 +550,12 @@ Gallery: `/gallery/frame`.
   under the FAB, start-aligned.
 - **Key figures** `tb-figures`: one tonal block (`--tb-list-item`, corner 16), two columns, each a
   `tb-figure__label` (Label Small, sentence case) over `tb-figure__value` (Headline Small);
-  `tb-figure--wide` spans both. Name — value pairs: `tb-stats` / `tb-stat` (name left, number right,
-  details below).
+  `tb-figure--wide` spans both. Ours (not in M3): the card's title is indented by the block's 16 px
+  padding, so it starts where the figures' text does. Name — value pairs: `tb-stats` / `tb-stat`
+  (name left, number right, details below). Ours: a « · » separator stays inside one text node of one
+  flex item (never a span of its own beside the text in a `tb-list__title`, whose flex gap would make
+  it 8 px on one side only); a lesson card of the calendar has 8 px at the sides, 4 px above and below
+  and 4 px of air to its column.
 - **Hero** `tb-hero` — the filled primary-container card of the nearest lesson, the portal's one
   hero moment; it carries only on-primary-container (links underlined). Layout:
   [`screens.md`](screens.md#nearest-lesson-hero).
@@ -755,7 +773,11 @@ the page rhythm of §7.
     photo cut to a circle, otherwise initials; `size` 1.5rem only in a chip, 2rem in a dense journal
     row, 40 px by default; the account photo is a picture, not an avatar), an icon for things. A
     list whose icon only decorates takes `tb-list--no-phone-lead` (on a phone the icon goes); lists
-    of people keep avatars; `tb-list--no-lead` has no icon at all.
+    of people keep avatars; `tb-list--no-lead` has no icon at all. Our decision: the icon takes
+    its container by meaning — `tb-list__lead--success` payment, `--warning` waiting for review,
+    `--error` overdue, `--tertiary` AI; a lesson and a neutral row keep the secondary one. A student
+    or group colour (`data-tb-label`) wins. An overdue assignment shows a «Просрочено» danger tag in
+    place of «Выдано».
   - `tb-list__text` — `tb-list__title` (Body Large) + `tb-list__supporting` (Body Medium,
     on-surface-variant). The list panes of «Ученики» and «Задания» and the editor's «Материалы» take
     `tb-list--clamp`: at most two lines of each, cut with an ellipsis, the full text in the detail
@@ -765,8 +787,14 @@ the page rhythm of §7.
     trailing column; a list whose rows differ much in it (the students: a debt, a tag or nothing)
     takes `tb-list--own-trail`: each row has its own columns, and a row without `tb-list__trail`
     gives the width to the text.
-  - On a phone (list < 26 rem) row buttons go under the text, full tile width; an amount goes under
-    the text while its icon button stays on the right.
+  - **One place for row buttons** (`$row-buttons` in `styles/_lists.scss`; any button: `p-button`
+    or a link `a[pButton]`): on the right of a wide list; in a narrow one (the list < 26 rem — a
+    phone, a narrow card such as the queue of Today) under the text, from the title's start to the
+    tile's end, the lead keeping its column; buttons keep their own width, the first one at the
+    title. *Ours* (M3 has no stacked list item): 12 px between the text and the buttons
+    (ItemBetweenSpace), the tile's 10 / 16 px paddings. `tb-list__trail--inline` keeps one button
+    beside the text; an amount goes under the text while its icon button stays on the right. No
+    screen places row buttons its own way.
 - **Row interaction:** only rows that open or select as a whole have the hover state layer
   (`tb-list__link` — a title link whose `::before` covers the row, `tb-list__stretched` — a button
   over the row, `tb-list__item--link`); their extra controls (`⋮`) stay above it; static rows have
@@ -993,6 +1021,10 @@ Gallery: `/gallery/states`.
   named by their title; focus **returns** to the opener after a dialog, sheet or menu
   (`core/a11y/focus-return.ts`, `shared/ui/dialog/focus-return.ts`); after a failed login to the
   password field.
+- **A new page** whose focus was lost (the clicked «Войти» left with its page) puts it on its
+  `<main>` without scrolling and without a ring (`core/routing/page-focus.ts`); a focus the page or
+  the user keeps stays. PrimeNG 21 marks every `p-button` `autofocus`, so without it the browser
+  focuses the first button and scrolls to it.
 - «×» of dialogs, sheets and toasts — a 40×40 button «Закрыть». PrimeNG and FullCalendar service
   labels in Russian. Progress bars — `tbProgressLabel`.
 - Links inside text are underlined; navigation, button-links, row title links (`tb-link`) and menu
@@ -1024,8 +1056,20 @@ Gallery: `/gallery/states`.
 - **Language switch** — in «Мой аккаунт» → «Оформление» under the theme: a connected button
   group, each language in its own name, the chosen one `aria-pressed`; on the sign-in and
   invitation pages the `tb-language-picker` row under the card. Switching reloads the page.
-- Numbers, money and dates use the language's locale (`locale()`: `ru-RU`, `en-GB`); fixed formats
-  `dd.MM.yyyy` / `HH:mm` in both languages.
+- Numbers, money and dates use the language's locale (`locale()`: `ru-RU`, `en-GB`); `Intl` gives
+  the month and weekday forms. Money goes through `formatMoney` / `| money`, a negative amount
+  with the real minus «−9 000 ₽», never a hyphen.
+- **Dates — one style** (`shared/dates/day-label.ts`; our decision, M3 publishes no date format):
+  - a day in a list, a card or a status line — `dayLabel`: «сегодня», «завтра», «вчера», else
+    «пт, 4 дек.» / «Fri 4 Dec»; a moment — `dayTime`: «сегодня, 14:36», «пт, 4 дек., 18:00»;
+  - a period (a week, a report) — `dateRange`: «30 нояб. – 6 дек.», «1–7 дек.»;
+  - the year shows only when it is not the current one: «5 дек. 2025 г.»,
+    «28 дек. 2026 г. – 3 янв. 2027 г.»;
+  - records keep the fixed `dd.MM.yyyy` (`HH:mm`): the ledger, receipts, the monthly report, board
+    backups and the administrator's journals — a row there is read as a document, next to others;
+  - a month — `monthLabel` («сентябрь 2026 г.»); a date field shows `formatDate` (`17.08.2026`).
+  The browser's time zone, as the rest of the interface; no `DatePipe` or own `Intl` formatter in
+  a feature for these.
 - **Server texts** ([ADR-0036](adr/0036-server-texts-in-the-users-language.md)): every `/api`
   request carries `Accept-Language` (`core/i18n/language.interceptor.ts`); a language chosen on the
   device is saved to the account after sign-in, and notifications, bot messages and calendars use

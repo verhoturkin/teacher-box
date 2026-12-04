@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core
 import { Button } from 'primeng/button';
 import { Message } from 'primeng/message';
 import { Avatar } from '@shared/ui/avatar';
-import { dayTime } from '@shared/dates/iso-date';
+import { dayTime } from '@shared/dates/day-label';
 import { SHARED_T } from '@shared/i18n/texts';
 import { FailedDelivery, MessengerType } from './data-access/settings.models';
 import { T } from './i18n/texts';

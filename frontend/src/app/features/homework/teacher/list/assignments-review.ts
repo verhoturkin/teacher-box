@@ -1,14 +1,5 @@
-import { DatePipe } from '@angular/common';
 import { ListRow } from '@shared/ui/list-row';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  LOCALE_ID,
-  computed,
-  inject,
-  input,
-  output,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { Button } from 'primeng/button';
 import { Tag } from 'primeng/tag';
 import { injectWindowSize } from '@core/layout/mobile';
@@ -193,7 +184,6 @@ const SHOWN_WORKS_MEDIUM = 2;
 export class AssignmentsReview {
   protected readonly t = T.list;
   protected readonly colors = inject(TeacherColors);
-  private readonly dates = new DatePipe(inject(LOCALE_ID));
   private readonly size = injectWindowSize();
 
   /** The works handed in, waiting for review, oldest first. */
@@ -210,7 +200,7 @@ export class AssignmentsReview {
   );
 
   protected handedIn(work: ReviewQueueItem): string {
-    return work.submittedAt === null ? '' : handedIn(work.submittedAt, this.now(), this.dates);
+    return work.submittedAt === null ? '' : handedIn(work.submittedAt, this.now());
   }
 
   /** Handed in after the due date. */

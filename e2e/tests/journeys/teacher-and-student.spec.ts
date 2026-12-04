@@ -161,10 +161,10 @@ test('a lesson marked in the schedule is charged', async ({ page }) => {
 
   // 0.24.0: the lesson waits for a mark in the queue of Today
   await page.goto('/teacher');
+  // 487.1: review rows start with the student's name too, so look only at the lessons card
   const row = page
-    .locator('ul.tb-queue li')
-    .filter({ hasText: STUDENT_NAME })
-    .filter({ hasText: 'Отметьте занятие' });
+    .locator('.tb-queue__card--lessons ul.tb-queue li')
+    .filter({ hasText: STUDENT_NAME });
   await row.getByRole('button', { name: 'Проведено' }).click();
   await expect(row).toHaveCount(0);
 

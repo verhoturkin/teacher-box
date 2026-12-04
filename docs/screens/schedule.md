@@ -11,8 +11,14 @@ requests and off time. Owner filter chips stay on one row; the rest go to a «mo
   `styles.scss`. `fillHeight` stretches rows and month weeks to the pane, never below their content:
   a low screen scrolls the pane; a phone is unchanged. Day headers are not buttons, so today has no
   circle.
-- **Lesson states** (`styles.scss`): status containers; a marked lesson of a coloured student adds a
-  stripe of the colour; `tb-lesson--unmarked` and `tb-lesson--request` are outlines; busy and off
+- **Lesson states** (`schedule-calendar.scss`; our decision, not in M3): planned — primary container
+  (a group: tertiary); for the teacher a coloured student's or group's planned lesson takes the calm
+  tinted surface of the colour (`--tb-label-surface`, its on-surface text ≥ 4.5:1 in both themes),
+  never the saturated container. Every coloured lesson card has a 4 dp stripe of the colour at its
+  start; in the month the row's dot is the colour. Past statuses by fill and icon before the title:
+  conducted — neutral surface container high with ✓ (`check`), missed — error container with
+  `person_off`, cancelled — surface container highest, struck through, with `event_busy`.
+  `tb-lesson--unmarked` (solid error) and `tb-lesson--request` (dashed) are outlines; busy and off
   time are hatched, and touching periods merge into one block with both captions.
 - **Drag to move** waits for confirm on the dropped card; only confirm saves.
 - **Lesson form** (`lesson-dialog.ts`): weekly repeat 1–4 with an optional end; edits ask «only this
@@ -48,8 +54,9 @@ edit, «⋮» or marks.
   section headings.
 - **Summary** (`lesson-summary-section.ts`, 469.3): only for a started, not cancelled lesson (an
   individual lesson marked missed has none), edited in place. One `tb-list` card like «Итог» and
-  «ДЗ»: the row «Что прошли» (icon `summarize`, supporting «сохранено · HH:mm») opens the field,
-  visible to the lesson's students; the field has a placeholder, not the topic. It saves itself
+  «ДЗ»: the row «Что прошли» (icon `summarize`, supporting «сохранено · HH:mm») opens the field
+  «Запись для учеников» (not the row's words again), visible to the lesson's students; the field has
+  a placeholder, not the topic. It saves itself
   1.5 s after typing stops and at once when the card closes (`EditorAutosave`); no «Сохранить»,
   no send, no «next topic»: the students read it in their history, nothing is pushed. The AI draft
   uses the topic, the teacher's words and the titles of the lesson's linked assignments

@@ -47,7 +47,10 @@ export const LEDGER_PAGE = 20;
       <ul class="tb-list tb-list--no-phone-lead" [attr.aria-label]="t.history">
         @for (entry of visible(); track entry.id) {
           <li tbListRow [class.tb-inactive]="entry.inactive">
-            <span class="tb-list__lead" aria-hidden="true"
+            <span
+              class="tb-list__lead"
+              [class.tb-list__lead--success]="entry.kind !== 'lesson'"
+              aria-hidden="true"
               ><i
                 [class]="
                   entry.kind === 'lesson'
@@ -82,7 +85,7 @@ export const LEDGER_PAGE = 20;
                   </span>
                 </div>
                 <div class="tb-list__trail tb-list__trail--icons tb-list__trail--amount">
-                  <span class="tb-ledger__amount tb-list__amount tb-negative"
+                  <span class="tb-ledger__amount tb-list__amount"
                     >−{{ entry.lesson.price | money: ledger().currency }}</span
                   >
                   @if (editable() && entry.lesson.status !== 'CANCELLED') {

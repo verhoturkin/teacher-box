@@ -32,6 +32,7 @@ import { SearchSample } from './fields/search';
 import { ChipsSample } from './fields/chips';
 import { FieldErrorsSample } from './fields/errors';
 import { SegmentedListSample } from './lists/segmented-list';
+import { RowActionsSample } from './lists/row-actions';
 import { TableSample } from './lists/table';
 import { CardsSample } from './lists/cards';
 import { SwipeSample } from './lists/swipe';
@@ -187,6 +188,7 @@ export const GALLERY_SECTIONS: readonly GallerySection[] = [
     icon: 'tb-i-view_list',
     samples: [
       { path: 'lists/segmented-list.ts', title: 'Segmented list', component: SegmentedListSample },
+      { path: 'lists/row-actions.ts', title: 'Row actions', component: RowActionsSample },
       { path: 'lists/table.ts', title: 'Table', component: TableSample },
       { path: 'lists/cards.ts', title: 'Cards', component: CardsSample },
       { path: 'lists/swipe.ts', title: 'Swipe', component: SwipeSample },

@@ -1,9 +1,9 @@
 import { PaneHeader } from '@shared/ui/panes';
-import { DatePipe, NgTemplateOutlet } from '@angular/common';
+import { dayTime } from '@shared/dates/day-label';
+import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
-  LOCALE_ID,
   computed,
   inject,
   effect,
@@ -47,7 +47,6 @@ import { pageDetail } from '@core/routing/page-detail';
 import { T } from '../i18n/texts';
 import { AssignmentGroups, AssignmentTiles } from './assignment/assignment-students';
 import { QuizMistakes } from './assignment/quiz-mistakes';
-import { TaskLines } from './assignment/task-lines';
 
 type Tab = 'students' | 'task' | 'errors';
 
@@ -456,7 +455,6 @@ export class AssignmentPage {
   protected readonly oneLine = computed(
     () => this.size() !== 'compact' && this.size() !== 'medium',
   );
-  private readonly lines = new TaskLines(new DatePipe(inject(LOCALE_ID)));
   protected readonly busy = new Busy();
 
   /** Route parameter. */
@@ -560,7 +558,7 @@ export class AssignmentPage {
     const due =
       assignment.dueAt === null
         ? this.t.noDueDate.toLocaleLowerCase()
-        : this.t.until(this.lines.date(assignment.dueAt));
+        : this.t.until(dayTime(assignment.dueAt));
     return `${this.t.recipients(assignment.tasks.length)} · ${due}`;
   }
 

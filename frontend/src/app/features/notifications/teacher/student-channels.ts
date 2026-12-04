@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -8,6 +7,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
+import { dayLabel } from '@shared/dates/day-label';
 import { Button } from 'primeng/button';
 import { Snackbar } from '@core/snackbar/snackbar';
 import { LoadState } from '@shared/ui/load-state';
@@ -25,7 +25,7 @@ const ALL_CHANNELS: readonly ChannelType[] = ['TELEGRAM', 'VK', 'MAX'];
  */
 @Component({
   selector: 'tb-student-channels',
-  imports: [Button, DatePipe, LoadStateView],
+  imports: [Button, LoadStateView],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: 'display: block' },
   styles: `
@@ -79,7 +79,7 @@ const ALL_CHANNELS: readonly ChannelType[] = ['TELEGRAM', 'VK', 'MAX'];
                       @if (!channel.enabled) {
                         {{ t.paused }}
                       } @else if (channel.linkedAt !== null) {
-                        {{ t.since((channel.linkedAt | date: 'd MMMM') ?? '') }}
+                        {{ t.since(dayLabel(channel.linkedAt)) }}
                       }
                     } @else {
                       {{ t.notConnected }}
@@ -116,6 +116,7 @@ const ALL_CHANNELS: readonly ChannelType[] = ['TELEGRAM', 'VK', 'MAX'];
   `,
 })
 export class StudentChannels {
+  protected readonly dayLabel = dayLabel;
   protected readonly t = T.studentChannels;
   protected readonly icons = CHANNEL_ICONS;
   protected readonly names = CHANNEL_NAMES;

@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { InputText } from 'primeng/inputtext';
+import { controlValue } from '@shared/forms/control-value';
 import { T } from '../i18n/texts';
 
 /** The longest teacher name the server takes. */
@@ -28,6 +29,7 @@ export const TEACHER_NAME_VALIDATORS = [
         pInputText
         [id]="inputId()"
         [formControl]="control()"
+        [class.p-filled]="!!value()"
         [maxlength]="maxLength"
         autocomplete="name"
         (change)="committed.emit()"
@@ -43,6 +45,7 @@ export class TeacherNameField {
   readonly label = input('');
   readonly committed = output();
 
+  protected readonly value = controlValue(() => this.control());
   protected readonly t = T.account;
   protected readonly maxLength = MAX_TEACHER_NAME_LENGTH;
 }

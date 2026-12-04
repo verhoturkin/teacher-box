@@ -1,4 +1,5 @@
-import { DatePipe, NgTemplateOutlet } from '@angular/common';
+import { NgTemplateOutlet } from '@angular/common';
+import { dayLabel } from '@shared/dates/day-label';
 import { ListRow } from '@shared/ui/list-row';
 import {
   ChangeDetectionStrategy,
@@ -125,7 +126,6 @@ const NUMBER = new Intl.NumberFormat(locale());
     Select,
     Tooltip,
   ],
-  providers: [DatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ng-template #debtorsSection>
@@ -225,7 +225,9 @@ const NUMBER = new Intl.NumberFormat(locale());
             <dl class="tb-ops-figures">
               <div class="tb-ops-figure">
                 <dt class="tb-figure__label">{{ t.income }}</dt>
-                <dd class="tb-figure__value">{{ summary.income | money: summary.currency }}</dd>
+                <dd class="tb-figure__value tb-positive">
+                  {{ summary.income | money: summary.currency }}
+                </dd>
                 <dd class="tb-ops-figure__note">{{ t.payments(paymentsCount()) }}</dd>
               </div>
               <div class="tb-ops-figure">
@@ -243,7 +245,7 @@ const NUMBER = new Intl.NumberFormat(locale());
               </div>
               <div class="tb-ops-figure">
                 <dt class="tb-figure__label">{{ t.prepaid }}</dt>
-                <dd class="tb-figure__value">
+                <dd class="tb-figure__value tb-ops-figure__prepaid">
                   {{ overview()?.totalPrepaid ?? 0 | money: summary.currency }}
                 </dd>
                 <dd class="tb-ops-figure__note">{{ t.students(prepaidStudents()) }}</dd>
@@ -294,7 +296,7 @@ const NUMBER = new Intl.NumberFormat(locale());
                     <span class="tb-ops__lead">
                       <span
                         class="tb-list__lead"
-                        [class.tb-ops__lead--payment]="operation.kind === 'PAYMENT'"
+                        [class.tb-list__lead--success]="operation.kind === 'PAYMENT'"
                         aria-hidden="true"
                         ><i [class]="icon(operation)"></i
                       ></span>
@@ -310,8 +312,10 @@ const NUMBER = new Intl.NumberFormat(locale());
                         [routerLink]="['/teacher/students', operation.studentId]"
                         [queryParams]="paymentsTab"
                         class="tb-list__title tb-list__link"
-                        >{{ title(operation)
-                        }}<span class="tb-ops__who"> · {{ operation.studentName }}</span></a
+                        ><span
+                          >{{ title(operation)
+                          }}<span class="tb-ops__who"> · {{ operation.studentName }}</span></span
+                        ></a
                       >
                       <span class="tb-list__supporting"
                         ><span class="tb-ops__who-compact">{{ operation.studentName }} · </span
@@ -445,6 +449,10 @@ const NUMBER = new Intl.NumberFormat(locale());
       }
     }
 
+    .tb-ops-figure__prepaid {
+      color: var(--p-md-tertiary);
+    }
+
     .tb-ops-figure--debt:not(.tb-ops-figure--debt-none) {
       background: var(--p-md-error-container);
       color: var(--p-md-on-error-container);
@@ -523,11 +531,6 @@ const NUMBER = new Intl.NumberFormat(locale());
       grid-area: lead;
       align-items: center;
       gap: var(--tb-space-3);
-    }
-
-    .tb-ops__lead--payment {
-      background: color-mix(in srgb, var(--p-md-success) 18%, var(--p-md-surface));
-      color: var(--p-md-success);
     }
 
     .tb-ops__amount {
@@ -665,7 +668,6 @@ export class BillingOverviewPage implements OnInit {
   protected readonly colors = inject(TeacherColors);
   protected readonly snackbar = inject(Snackbar);
   private readonly api = inject(BillingApi);
-  private readonly date = inject(DatePipe);
   private readonly destroyRef = inject(DestroyRef);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
@@ -757,9 +759,10 @@ export class BillingOverviewPage implements OnInit {
 
   protected readonly bars = computed<WeekBar[]>(() => {
     const summary = this.summary();
-    const weeks = summary?.weeks ?? [];
-    const top = Math.max(0, ...weeks.map((week) => week.income));
     const today = toIsoDate(new Date());
+    // weeks after today are not drawn (0 ₽ would read as «no income»); a past month is whole
+    const weeks = (summary?.weeks ?? []).filter((week) => week.from <= today);
+    const top = Math.max(0, ...weeks.map((week) => week.income));
     return weeks.map((week) => this.bar(week, top, today, summary?.currency ?? 'RUB'));
   });
 
@@ -879,10 +882,10 @@ export class BillingOverviewPage implements OnInit {
     }
   }
 
-  /** «19.10 · Неравенства»: the day, then the topic or the comment; what is not charged or voided says so. */
+  /** «пн, 19 окт. · Неравенства»: the day, then the topic or the comment; what is not charged or voided says so. */
   protected details(operation: Operation): string {
     return [
-      this.date.transform(operation.date, 'dd.MM'),
+      dayLabel(operation.date),
       operation.note,
       operation.voided && operation.kind === 'PAYMENT' ? this.t.voided : null,
       operation.kind === 'ABSENCE' && operation.amount === 0 ? this.t.free : null,
@@ -901,15 +904,13 @@ export class BillingOverviewPage implements OnInit {
       : formatMoney(0, currency);
   }
 
-  /** «2 занятия · последнее 12.10»: the lessons the debt covers. */
+  /** «2 занятия · последнее пн, 12 окт.»: the lessons the debt covers. */
   protected owedText(row: StudentBalance): string {
     const lessons =
       row.lessonPrice > 0 ? Math.max(1, Math.ceil(-row.balance / row.lessonPrice)) : null;
     return [
       lessons === null ? null : this.t.owed(lessons),
-      row.lastLessonDate === null
-        ? null
-        : this.t.lastLesson(this.date.transform(row.lastLessonDate, 'dd.MM') ?? ''),
+      row.lastLessonDate === null ? null : this.t.lastLesson(dayLabel(row.lastLessonDate)),
     ]
       .filter((part): part is string => part !== null)
       .join(' · ');

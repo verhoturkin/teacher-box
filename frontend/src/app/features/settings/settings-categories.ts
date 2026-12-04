@@ -1,6 +1,5 @@
 import type { AiStatus } from '@features/ai/parts';
-import { locale } from '@core/i18n/language';
-import { toIsoDate } from '@shared/dates/iso-date';
+import { dayTime } from '@shared/dates/day-label';
 import { SHARED_T } from '@shared/i18n/texts';
 import { BackupInfo, MessengerStatus, NotificationsStatus } from './data-access/settings.models';
 import { T } from './i18n/texts';
@@ -37,8 +36,6 @@ export interface CategoryItem {
 }
 
 const t = T.page;
-const TIME = new Intl.DateTimeFormat(locale(), { hour: '2-digit', minute: '2-digit' });
-const DAY = new Intl.DateTimeFormat(locale(), { day: 'numeric', month: 'long' });
 
 /** The first category: the detail of `/teacher/settings` beside the list. */
 export const FIRST_CATEGORY: CategoryItem = {
@@ -116,15 +113,5 @@ export function dataState(backups: readonly BackupInfo[], now = new Date()): str
   if (newest === null) {
     return t.noBackups;
   }
-  const time = TIME.format(newest);
-  const yesterday = new Date(now);
-  yesterday.setDate(now.getDate() - 1);
-  switch (toIsoDate(newest)) {
-    case toIsoDate(now):
-      return t.backupToday(time);
-    case toIsoDate(yesterday):
-      return t.backupYesterday(time);
-    default:
-      return t.backupOn(DAY.format(newest));
-  }
+  return t.backupOn(dayTime(newest, false, now));
 }

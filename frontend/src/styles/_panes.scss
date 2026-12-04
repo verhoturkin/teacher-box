@@ -13,6 +13,11 @@
   background: var(--tb-list-item);
 }
 
+/* Ours: the title of a card with figures starts where the figures' text does (the block's 16 px padding) */
+.p-card:has(.tb-figures) .p-card-title {
+  padding-inline: var(--tb-space-4);
+}
+
 .tb-figure {
   display: flex;
   flex-direction: column;
@@ -162,7 +167,14 @@ tb-pane .p-card:not(.tb-hero, .tb-section-card),
     gap: var(--tb-space-2);
   }
 
-  .p-card-title {
+  /* the title of a card: the p-card header, a `tb-subtitle` of the cards with a head row, and the label
+     of a field that is the whole card («Кому», «Задание»); «Срок» stays a sub-title (Label Large) */
+  .p-card-title,
+  .tb-subtitle,
+  tb-recipients-field > .tb-field > label,
+  tb-markdown-field .tb-field__header > label,
+  #editor-given {
+    color: var(--p-md-on-surface);
     font: var(--tb-type-title-m-emphasized);
     letter-spacing: var(--tb-tracking-title-m-emphasized);
   }
@@ -185,7 +197,14 @@ tb-pane .p-card:not(.tb-hero, .tb-section-card),
     padding: var(--tb-surface-padding);
   }
 
-  .p-card-title {
+  /* the title of a card: the p-card header, a `tb-subtitle` of the cards with a head row, and the label
+     of a field that is the whole card («Кому», «Задание»); «Срок» stays a sub-title (Label Large) */
+  .p-card-title,
+  .tb-subtitle,
+  tb-recipients-field > .tb-field > label,
+  tb-markdown-field .tb-field__header > label,
+  #editor-given {
+    color: var(--p-md-on-surface);
     font: var(--tb-type-title-m-emphasized);
     letter-spacing: var(--tb-tracking-title-m-emphasized);
   }

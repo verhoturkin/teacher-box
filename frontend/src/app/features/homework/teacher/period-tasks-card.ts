@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -8,6 +7,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
+import { dayLabel } from '@shared/dates/day-label';
 import { RouterLink } from '@angular/router';
 import { Card } from 'primeng/card';
 import { Tag } from 'primeng/tag';
@@ -36,7 +36,7 @@ function handedInLate(task: PeriodTask): boolean {
  */
 @Component({
   selector: 'tb-period-tasks-card',
-  imports: [Card, DatePipe, EmptyState, ListRow, LoadStateView, RouterLink, Tag],
+  imports: [Card, EmptyState, ListRow, LoadStateView, RouterLink, Tag],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <p-card [header]="t.title">
@@ -81,9 +81,9 @@ function handedInLate(task: PeriodTask): boolean {
                       >{{ task.title }}</a
                     >
                     <span class="tb-list__supporting">
-                      {{ t.given((task.assignedAt | date: 'dd.MM') ?? '') }} ·
+                      {{ t.given(dayLabel(task.assignedAt)) }} ·
                       @if (task.dueAt !== null) {
-                        {{ t.until((task.dueAt | date: 'dd.MM') ?? '') }}
+                        {{ t.until(dayLabel(task.dueAt)) }}
                       } @else {
                         {{ noDueDate }}
                       }
@@ -123,6 +123,7 @@ function handedInLate(task: PeriodTask): boolean {
   `,
 })
 export class PeriodTasksCard {
+  protected readonly dayLabel = dayLabel;
   protected readonly t = T.periodTasks;
   protected readonly noDueDate = T.noDueDate;
   protected readonly grade = T.grade;

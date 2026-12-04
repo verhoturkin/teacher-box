@@ -16,7 +16,8 @@ import {
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { CORE_T } from '@core/i18n/texts';
-import { GlobalSearch, SearchGroup } from './search';
+import { Avatar } from '@shared/ui/avatar';
+import { GlobalSearch, SearchGroup, highlight } from './search';
 
 const T = CORE_T.search;
 
@@ -50,7 +51,7 @@ function shortcutHint(): string {
  */
 @Component({
   selector: 'tb-global-search',
-  imports: [RouterLink],
+  imports: [RouterLink, Avatar],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '[class.tb-search--full]': 'full()',
@@ -154,12 +155,23 @@ function shortcutHint(): string {
                           (click)="picked()"
                           (mousemove)="active.set(item.index)"
                         >
-                          <i
-                            class="tb-i {{ group.icon }} tb-search__option-icon"
-                            aria-hidden="true"
-                          ></i>
+                          @if (item.entry.avatar; as avatar) {
+                            <tb-avatar
+                              class="tb-search__option-avatar"
+                              [attr.data-tb-label]="avatar.label"
+                              [name]="item.entry.title"
+                              [photo]="avatar.photo"
+                            />
+                          } @else {
+                            <i
+                              class="tb-i {{ group.icon }} tb-search__option-icon"
+                              aria-hidden="true"
+                            ></i>
+                          }
                           <span class="tb-search__option-text">
-                            <span class="tb-search__option-title">{{ item.entry.title }}</span>
+                            <!-- a space between the parts would split the name of the option: no line breaks inside -->
+                            <!-- prettier-ignore -->
+                            <span class="tb-search__option-title">@for (part of parts(item.entry.title); track $index) {@if (part.match) {<mark class="tb-search__mark">{{ part.text }}</mark>} @else {{{ part.text }}}}</span>
                             @if (item.entry.subtitle; as subtitle) {
                               <span class="tb-search__option-subtitle">{{ subtitle }}</span>
                             }
@@ -276,6 +288,10 @@ export class GlobalSearchView {
   /** Ctrl K: the focus into the bar (or the full-screen view on compact — the shell opens it). */
   focus(): void {
     this.field()?.nativeElement.focus();
+  }
+
+  protected parts(title: string) {
+    return highlight(title, this.search.query());
   }
 
   protected optionId(index: number): string {

@@ -135,7 +135,7 @@ describe('AssignmentsPage', () => {
       expect(cards).toHaveLength(3);
       expect(cards[0]).toMatch(/Анна сдано сегодня, \d\d:\d\d Дроби Тест 8 из 10 Проверить$/);
       expect(cards[1]).toMatch(/Борис сдано вчера, \d\d:\d\d С опозданием Дроби Проверить$/);
-      expect(cards[2]).toMatch(/Вера сдано 05\.09 \d\d:\d\d Дроби Проверить$/);
+      expect(cards[2]).toMatch(/Вера сдано сб, 5 сент\., \d\d:\d\d Дроби Проверить$/);
       expect(host.querySelectorAll('.tb-hw__card tb-avatar img')).toHaveLength(1);
     });
 
@@ -216,7 +216,7 @@ describe('AssignmentsPage', () => {
         ),
       ).toEqual(['Учебники: 1', 'Файлы: 2', 'Вопросы: 5', 'Доска']);
       expect(readableText(week)).toContain('Анна, Борис');
-      expect(readableText(week)).toMatch(/04\.09 \d\d:\d\d/);
+      expect(readableText(week)).toMatch(/пт, 4 сент\., \d\d:\d\d/);
       expect(week.querySelector('.tb-error')).toBeNull();
       expect(week.querySelector('.tb-hw__bar')?.getAttribute('aria-label')).toBe('1 из 2');
       expect(readableText(week)).toContain('На проверке: 1');
@@ -224,7 +224,8 @@ describe('AssignmentsPage', () => {
 
       const overdue = row('a-over');
       expect(overdue.querySelector('td:nth-child(3)')?.classList).toContain('tb-error');
-      expect(readableText(overdue)).toContain('Принято 1 из 2');
+      expect(readableText(overdue)).toContain('Просрочено');
+      expect(overdue.querySelector('.tb-list__lead--error')).not.toBeNull();
       expect(overdue.querySelector('.tb-hw__material')).toBeNull();
 
       expect(readableText(row('a-later'))).toContain('А и ещё 2');
@@ -542,7 +543,7 @@ describe('AssignmentsPage', () => {
       ]);
       const cards = [...host.querySelectorAll('.tb-list > li')].map((row) => readableText(row));
       expect(cards[0]).toContain('Давнее');
-      expect(cards[0]).toMatch(/Илья · до 01\.09 \d\d:\d\d/);
+      expect(cards[0]).toMatch(/Илья · до (вчера|вт, 1 сент\.), \d\d:\d\d/);
       expect(cards[0]).toContain('1 из 2');
       expect(cards[1]).toContain('На проверке: 1');
 
@@ -620,7 +621,7 @@ describe('AssignmentsPage with a detail (a page of its own)', () => {
     await fixture.whenStable();
 
     expect(host.querySelector('tb-task-review-page')).not.toBeNull();
-    expect(host.querySelector('table, tb-search-field, tb-segment-group')).toBeNull();
+    expect(host.querySelector('table, tb-search-field')).toBeNull();
     expect(host.querySelector('a[aria-label="Назад"], .tb-page-header__back')).not.toBeNull();
   });
 
@@ -738,7 +739,7 @@ describe('AssignmentsPage with the review side sheet (from large)', () => {
   it('offers the grades 1–5 and «Без оценки», no quick phrases', async () => {
     const { host } = await render();
 
-    const labels = [...host.querySelectorAll('tb-filter-chips .tb-filter-chip')].map((chip) =>
+    const labels = [...host.querySelectorAll('tb-segment-group .tb-segment')].map((chip) =>
       chip.textContent.trim(),
     );
 
@@ -812,9 +813,9 @@ describe('AssignmentsPage with the review side sheet (from large)', () => {
     buttonByText(host, 'Вставить').click();
     await fixture.whenStable();
     expect(requireElement(host, '#sheet-comment', HTMLTextAreaElement).value).toBe('Почти верно');
-    expect(requireElement(host, '.tb-filter-chip--selected', HTMLElement).textContent.trim()).toBe(
-      '4',
-    );
+    expect(
+      requireElement(host, '.tb-segment[aria-pressed="true"]', HTMLElement).textContent.trim(),
+    ).toBe('4');
   });
 
   it('keeps the form when the AI draft fails', async () => {

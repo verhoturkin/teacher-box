@@ -423,7 +423,7 @@ export function nextMonday(date: Date): Date {
     }
 
     .tb-schedule-list > li:has(> .tb-list__trail:not(.tb-list__trail--icons) tb-lesson-actions) {
-      grid-template-areas: 'lead text text' 'trail trail trail';
+      grid-template-areas: 'lead text text' '. trail trail';
     }
 
     .tb-schedule-list > li > .tb-list__trail:not(.tb-list__trail--icons) {

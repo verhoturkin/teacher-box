@@ -17,7 +17,7 @@ describe('money', () => {
   it('formats amounts with fraction digits only when needed', () => {
     expect(normalize(formatMoney(150_000, 'RUB'))).toBe('1 500 ₽');
     expect(normalize(formatMoney(150_050, 'RUB'))).toBe('1 500,50 ₽');
-    expect(normalize(formatMoney(-5_000, 'RUB'))).toBe('-50 ₽');
+    expect(normalize(formatMoney(-5_000, 'RUB'))).toBe('−50 ₽');
   });
 
   it('is available as a pipe', () => {

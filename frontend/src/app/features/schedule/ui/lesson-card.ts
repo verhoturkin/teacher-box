@@ -27,6 +27,7 @@ import {
   formatLessonStart,
   formatLessonTime,
   fromParent,
+  lessonWith,
   parentRequest,
   requestKindLabel,
 } from '../schedule-labels';
@@ -89,6 +90,16 @@ interface OutcomeOption {
       </div>
     }
     <ul class="tb-list tb-list--no-phone-lead">
+      @if (teacher() && item.title !== null) {
+        <li>
+          <span class="tb-list__lead" aria-hidden="true"
+            ><i class="tb-i" [class]="item.groupId === null ? 'tb-i-person' : 'tb-i-group'"></i
+          ></span>
+          <div class="tb-list__text">
+            <span class="tb-list__title">{{ withWhom() }}</span>
+          </div>
+        </li>
+      }
       <li>
         <span class="tb-list__lead" aria-hidden="true"><i class="tb-i tb-i-schedule"></i></span>
         <div class="tb-list__text">
@@ -348,6 +359,7 @@ export class LessonCard {
   readonly planChange = output<ScheduledLesson>();
 
   protected readonly teacher = computed(() => this.role() === 'teacher');
+  protected readonly withWhom = computed(() => lessonWith(this.lesson()));
   protected readonly status = computed(() => STATUS_LABELS[this.lesson().status]);
   protected readonly excused = computed(() => !this.teacher() && excusedFrom(this.lesson()));
   protected readonly time = computed(() => {

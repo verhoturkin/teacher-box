@@ -266,7 +266,7 @@ describe('StudentProfileTab', () => {
     );
 
     expect(field('profile-login').value).toBe('Ещё не выбран');
-    expect(readableText(host)).toContain('Ссылка-приглашение действует до 01.10.2026.');
+    expect(readableText(host)).toContain('Ссылка-приглашение действует до чт, 1 окт., ');
     expect(buttonByText(host, 'Новое приглашение')).toBeTruthy();
   });
 
@@ -278,7 +278,7 @@ describe('StudentProfileTab', () => {
       }),
     );
 
-    expect(readableText(host)).toContain('Ссылка для нового пароля действует до 02.10.2026.');
+    expect(readableText(host)).toContain('Ссылка для нового пароля действует до пт, 2 окт., ');
   });
 
   it('has neither the video meeting nor a link for a deactivated student', async () => {

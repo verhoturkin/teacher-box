@@ -213,19 +213,22 @@
 }
 
 /*
- * In a narrow list (a phone) the trailing buttons go under the row, across its whole width, so two
- * buttons fit in one line even on a 360 px phone (ADR-0021); an amount or a status stays on the
- * right (`tb-list__trail--inline` keeps one button beside the text: «Подключить», sketches
- * PhoneMessengers and StudentPhone). The buttons start at the left edge: the first of them stands still from row to row, so a
- * button with a changing label («Отменить» / «Не приду») keeps its own width.
+ * The one place of a row's action buttons (stage 485.2): on the right of a wide list; in a narrow list
+ * (< 26 rem: a phone, a narrow card) under the text, from the title's start to the tile's end, so two
+ * buttons fit in one line even on a 360 px phone (ADR-0021) and the lead keeps its column. An amount or
+ * a status stays on the right (`tb-list__trail--inline` keeps one button beside the text: «Подключить»,
+ * sketches PhoneMessengers and StudentPhone). Any button counts — `p-button` or a link `a[pButton]`
+ * («Проверить»), so the rows of one card never mix the two places. The buttons start at the title: the
+ * first of them stands still from row to row, so a button with a changing label («Отменить» / «Не приду»)
+ * keeps its own width. M3 publishes no stacked layout; ours: ItemBetweenSpace 12 between the text and
+ * the buttons, the row keeps ItemTop/BottomSpace 10.
  */
+$row-buttons: '> .tb-list__trail:not(.tb-list__trail--icons, .tb-list__trail--inline) :is(.p-button, tb-join-lesson-button)';
+
 @container (max-width: 26rem) {
-  .tb-list
-    > li:has(
-      > .tb-list__trail:not(.tb-list__trail--icons, .tb-list__trail--inline)
-        :is(p-button, tb-join-lesson-button)
-    ) {
-    grid-template-areas: 'lead text text' 'trail trail trail';
+  .tb-list > li:has(#{$row-buttons}) {
+    grid-template-areas: 'lead text text' '. trail trail';
+    row-gap: var(--tb-space-3);
 
     > .tb-list__trail {
       justify-content: flex-start;
@@ -285,11 +288,7 @@
   }
 
   @container (max-width: 26rem) {
-    .tb-list.tb-list--no-phone-lead
-      > li:has(
-        > .tb-list__trail:not(.tb-list__trail--icons, .tb-list__trail--inline)
-          :is(p-button, tb-join-lesson-button)
-      ) {
+    .tb-list.tb-list--no-phone-lead > li:has(#{$row-buttons}) {
       grid-template-areas: 'text text' 'trail trail';
     }
 
@@ -312,11 +311,7 @@
 }
 
 @container (max-width: 26rem) {
-  .tb-list.tb-list--no-lead
-    > li:has(
-      > .tb-list__trail:not(.tb-list__trail--icons, .tb-list__trail--inline)
-        :is(p-button, tb-join-lesson-button)
-    ) {
+  .tb-list.tb-list--no-lead > li:has(#{$row-buttons}) {
     grid-template-areas: 'text text' 'trail trail';
   }
 }
@@ -447,6 +442,9 @@ p-button.tb-list__stretched .p-button {
     --tb-label: var(--p-md-label-#{$label});
     --tb-label-container: var(--p-md-label-#{$label}-container);
     --tb-on-label-container: var(--p-md-on-label-#{$label}-container);
+    /* the calm tinted surface of the colour (calendar events, schedule-calendar.scss) */
+    --tb-label-surface: var(--p-md-label-#{$label}-surface-container-high);
+    --tb-on-label-surface: var(--p-md-on-label-#{$label}-surface);
   }
 }
 
@@ -524,6 +522,18 @@ p-button.tb-list__stretched .p-button {
 .tb-list__lead--accent {
   background: var(--p-md-primary-container);
   color: var(--p-md-on-primary-container);
+}
+
+/*
+ * The lead by meaning (our decision on top of M3 list leading elements): the default secondary tone is a
+ * lesson or a neutral row; payment — success, waiting for review — warning, overdue — error, AI — tertiary.
+ * Each container pairs with its `on-` role.
+ */
+@each $meaning in 'success', 'warning', 'error', 'tertiary' {
+  .tb-list__lead--#{$meaning} {
+    background: var(--p-md-#{$meaning}-container);
+    color: var(--p-md-on-#{$meaning}-container);
+  }
 }
 
 .tb-list__text {

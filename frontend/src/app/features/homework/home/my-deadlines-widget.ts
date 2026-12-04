@@ -1,5 +1,5 @@
-import { DatePipe } from '@angular/common';
 import { ListRow } from '@shared/ui/list-row';
+import { dayLabel, dayTime } from '@shared/dates/day-label';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -27,7 +27,7 @@ const RECENT = 3;
  */
 @Component({
   selector: 'tb-my-deadlines-widget',
-  imports: [ListRow, Button, DatePipe, Tag],
+  imports: [ListRow, Button, Tag],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="tb-hw-section" [attr.aria-labelledby]="'tb-hw-due'">
@@ -52,7 +52,7 @@ const RECENT = 3;
                 <span class="tb-list__title">{{ task.title }}</span>
                 <span class="tb-list__supporting">
                   @if (task.dueAt !== null) {
-                    {{ t.until((task.dueAt | date: 'dd.MM.yyyy HH:mm') ?? '') }}
+                    {{ t.until(dayTime(task.dueAt)) }}
                   } @else {
                     {{ noDueDate }}
                   }
@@ -62,11 +62,24 @@ const RECENT = 3;
                 </span>
               </div>
               <div class="tb-list__trail">
-                <p-button
-                  [label]="task.status === 'RETURNED' && !scope.readOnly ? t.fix : t.openTask"
-                  [severity]="task.status === 'RETURNED' ? 'secondary' : 'primary'"
-                  (onClick)="open(task)"
-                />
+                @if (scope.readOnly) {
+                  <!-- the parent cannot hand in: the whole row opens, no button -->
+                  <p-button
+                    class="tb-list__stretched"
+                    icon="tb-i tb-i-chevron_right"
+                    severity="secondary"
+                    [text]="true"
+                    [rounded]="true"
+                    [ariaLabel]="t.openTask + ': ' + task.title"
+                    (onClick)="open(task)"
+                  />
+                } @else {
+                  <p-button
+                    severity="secondary"
+                    [label]="task.status === 'RETURNED' ? t.fix : t.openTask"
+                    (onClick)="open(task)"
+                  />
+                }
               </div>
             </li>
           }
@@ -83,9 +96,7 @@ const RECENT = 3;
               <div class="tb-list__text">
                 <span class="tb-list__title">{{ task.title }}</span>
                 @if (task.reviewedAt !== null) {
-                  <span class="tb-list__supporting">{{
-                    task.reviewedAt | date: 'dd.MM.yyyy'
-                  }}</span>
+                  <span class="tb-list__supporting">{{ dayLabel(task.reviewedAt) }}</span>
                 }
               </div>
               <div class="tb-list__trail">
@@ -126,6 +137,8 @@ const RECENT = 3;
   `,
 })
 export class MyDeadlinesWidget implements OnInit {
+  protected readonly dayLabel = dayLabel;
+  protected readonly dayTime = dayTime;
   protected readonly overdueLabel = T.overdue;
   protected readonly noDueDate = T.noDueDate;
   protected readonly t = T.deadlines;

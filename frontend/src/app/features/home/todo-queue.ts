@@ -60,9 +60,9 @@ interface Step {
 interface Row {
   readonly key: string;
   readonly kind: 'lesson' | 'request' | 'review';
-  /** What is to do («Проверьте работу»), the name stays in the detail. */
+  /** Who and what: «Вера Орлова · ОГЭ: задание 20», a lesson — its group or student. */
   readonly title: string;
-  /** Who and what: «Вера Орлова · ОГЭ: задание 20». */
+  /** When: the hand-in time or the lesson start; a request — who asked. */
   readonly detail: string;
   readonly icon: string;
   readonly link: string;
@@ -141,7 +141,7 @@ interface QueueCard {
                   />
                 </span>
               } @else {
-                <span class="tb-list__trail tb-queue__actions">
+                <span class="tb-list__trail">
                   @if (row.lessonId; as lessonId) {
                     <p-button
                       [label]="t.held"
@@ -254,7 +254,13 @@ interface QueueCard {
     :host {
       display: flex;
       flex-direction: column;
-      gap: var(--tb-space-4);
+      gap: var(--tb-gap-section);
+    }
+
+    /* the dialog hosts are empty in the flow: out of it, so they add no gap after the last section */
+    :host > tb-dialog,
+    :host > tb-attendance-dialog {
+      position: absolute;
     }
 
     /* M3 large badge: error, Label Small, 16 dp high; ours: it stands after the title of the section */
@@ -285,14 +291,6 @@ interface QueueCard {
       border-radius: var(--tb-shape-full);
       background: var(--p-md-secondary-container);
       color: var(--p-md-on-secondary-container);
-    }
-
-    .tb-queue__actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--tb-space-1);
-      align-items: center;
-      justify-content: flex-end;
     }
 
     .tb-queue__setup {
@@ -374,8 +372,8 @@ export class TodoQueue implements OnInit {
     this.lessons().map((lesson) => ({
       key: `lesson-${lesson.id}`,
       kind: 'lesson',
-      title: T.queue.lessonTitle,
-      detail: `${lessonWith(lesson)} · ${formatLessonStart(lesson.startsAt)}`,
+      title: lessonWith(lesson),
+      detail: formatLessonStart(lesson.startsAt),
       icon: 'tb-i-fact_check',
       link: '/teacher/schedule',
       ...(lesson.groupId === null ? { lessonId: lesson.id } : { groupLesson: lesson }),
@@ -397,8 +395,8 @@ export class TodoQueue implements OnInit {
     this.reviews().map((item) => ({
       key: `review-${item.taskId}-${item.assignmentId}`,
       kind: 'review',
-      title: T.queue.reviewTitle,
-      detail: `${item.studentName} · ${item.title}`,
+      title: `${item.studentName} · ${item.title}`,
+      detail: item.submittedAt === null ? '' : formatLessonStart(item.submittedAt),
       icon: 'tb-i-rate_review',
       link: '/teacher/homework/review',
     })),

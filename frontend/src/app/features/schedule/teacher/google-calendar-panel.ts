@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -7,6 +6,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
+import { dayLabel, dayTime } from '@shared/dates/day-label';
 import {
   FormControl,
   FormGroup,
@@ -65,7 +65,6 @@ export const AUTHORIZATION_RESULTS: Readonly<Record<string, { severity: Severity
   selector: 'tb-google-calendar-panel',
   imports: [
     HelpButton,
-    DatePipe,
     FormsModule,
     ReactiveFormsModule,
     Button,
@@ -103,15 +102,13 @@ export const AUTHORIZATION_RESULTS: Readonly<Record<string, { severity: Severity
                 <i class="tb-i tb-i-sync tb-tile__icon" aria-hidden="true"></i>
                 <span class="tb-tile__text">
                   <b>{{ t.about }}</b>
-                  <span>{{ t.since((status.connectedAt | date: 'dd.MM.yyyy HH:mm') ?? '') }}</span>
+                  <span>{{ t.since(dayLabel(status.connectedAt)) }}</span>
                 </span>
                 <p-tag [value]="t.connected" severity="success" />
               </div>
             </div>
             @if (status.lastSyncAt !== null) {
-              <small class="tb-muted">{{
-                t.lastSync((status.lastSyncAt | date: 'dd.MM.yyyy HH:mm') ?? '')
-              }}</small>
+              <small class="tb-muted">{{ t.lastSync(dayTime(status.lastSyncAt)) }}</small>
             }
             @if (status.busyEnabled) {
               <p class="tb-muted">{{ t.busyShown }}</p>
@@ -261,6 +258,8 @@ export const AUTHORIZATION_RESULTS: Readonly<Record<string, { severity: Severity
   `,
 })
 export class GoogleCalendarPanel implements OnInit {
+  protected readonly dayLabel = dayLabel;
+  protected readonly dayTime = dayTime;
   protected readonly c = SHARED_T.common;
   protected readonly t = T.google;
   protected readonly actions = new Busy();

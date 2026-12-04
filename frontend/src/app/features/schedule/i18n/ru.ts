@@ -72,8 +72,6 @@ export const ru = {
     sent: 'Учитель получит ваш запрос',
   },
   clock: {
-    today: 'Сегодня',
-    tomorrow: 'Завтра',
     live: 'Идёт сейчас',
     in: (minutes: number) => `через ${String(minutes)} мин`,
     left: (minutes: number) => `ещё ${String(minutes)} мин`,
@@ -239,16 +237,16 @@ export const ru = {
   lessonSummary: {
     title: 'Итоги',
     covered: 'Что прошли',
+    text: 'Запись для учеников',
     coveredHint: 'Видно ученикам этого занятия, сохраняется само.',
-    coveredPlaceholder: 'Например: разобрали Past Simple, упражнения 1–4.',
+    coveredPlaceholder: 'Например: разобрали дроби, задачи 1–4.',
     savedAt: (time: string) => `сохранено · ${time}`,
     failed: 'Не удалось сохранить итоги',
     draft: 'Черновик',
     draftRun: 'Составить',
     draftAgain: 'Ещё раз',
     draftWords: 'Коротко своими словами',
-    draftPlaceholder:
-      'Что вы хотите отметить? Например: разобрали Past Simple, ошибки в неправильных глаголах.',
+    draftPlaceholder: 'Что вы хотите отметить? Например: разобрали дроби, ошибки при сокращении.',
     draftNeedsInput: 'Укажите тему урока или напишите пару слов о нём.',
     draftFailed: 'Не удалось составить черновик',
     byPlan: 'По плану',

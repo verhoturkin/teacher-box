@@ -9,6 +9,7 @@ import { searchSources } from './search-sources';
 describe('searchSources', () => {
   let http: HttpTestingController;
   let sources: readonly SearchSource[];
+  let groups: object[] = [];
 
   beforeEach(async () => {
     TestBed.configureTestingModule({
@@ -29,6 +30,9 @@ describe('searchSources', () => {
     }
     const result = firstValueFrom(source.load());
     http.expectOne((req) => req.url === url).flush(body);
+    if (group === 'students') {
+      http.expectOne('/api/teacher/groups').flush(groups);
+    }
     return result;
   }
 
@@ -42,7 +46,12 @@ describe('searchSources', () => {
     ]);
   });
 
-  it('lists the students that are not deactivated, findable by login, e-mail and phone', async () => {
+  it('lists the students that are not deactivated, with their groups as the second line, findable by login, e-mail and phone', async () => {
+    groups = [
+      { id: 'g1', name: 'ОГЭ', archivedAt: null, members: [{ id: 's1' }] },
+      { id: 'g2', name: '9Б', archivedAt: null, members: [{ id: 's1' }] },
+      { id: 'g3', name: 'Старая', archivedAt: '2026-01-01T00:00:00Z', members: [{ id: 's2' }] },
+    ];
     const found = await entries('students', '/api/teacher/students', [
       {
         id: 's1',
@@ -51,8 +60,19 @@ describe('searchSources', () => {
         login: 'anna',
         phone: '+7 900',
         status: 'ACTIVE',
+        avatar: '/a.png',
+        color: 'BLUE',
       },
-      { id: 's2', displayName: 'Борис', email: null, login: null, phone: null, status: 'INVITED' },
+      {
+        id: 's2',
+        displayName: 'Борис',
+        email: null,
+        login: null,
+        phone: null,
+        status: 'INVITED',
+        avatar: null,
+        color: null,
+      },
       {
         id: 's3',
         displayName: 'Вера',
@@ -60,6 +80,8 @@ describe('searchSources', () => {
         login: null,
         phone: null,
         status: 'DEACTIVATED',
+        avatar: null,
+        color: null,
       },
     ]);
 
@@ -68,7 +90,8 @@ describe('searchSources', () => {
         id: 's1',
         group: 'students',
         title: 'Анна',
-        subtitle: 'a@x.io',
+        subtitle: 'ОГЭ, 9Б',
+        avatar: { photo: '/a.png', label: 'blue' },
         link: ['/teacher/students', 's1'],
         keywords: ['anna', 'a@x.io', '+7 900'],
       },
@@ -77,6 +100,7 @@ describe('searchSources', () => {
         group: 'students',
         title: 'Борис',
         subtitle: null,
+        avatar: { photo: null, label: null },
         link: ['/teacher/students', 's2'],
         keywords: [],
       },

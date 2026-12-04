@@ -1,6 +1,7 @@
 import { Injector, inject } from '@angular/core';
-import { map } from 'rxjs';
+import { forkJoin, map } from 'rxjs';
 import { quietContext } from '@core/http/api-error.interceptor';
+import { labelKey } from '@core/theme/label-colors';
 import { SearchEntry, SearchSource } from '@core/search/search';
 
 const MATERIALS = ['/teacher/materials'];
@@ -29,15 +30,31 @@ export async function searchSources(): Promise<readonly SearchSource[]> {
     {
       group: 'students',
       load: () =>
-        identityApi.listStudents(quietContext()).pipe(
-          map((students) =>
+        // the student has no group field: the groups name whose member they are
+        forkJoin([
+          identityApi.listStudents(quietContext()),
+          identityApi.listGroups(quietContext()),
+        ]).pipe(
+          map(([students, groups]) =>
             students
               .filter((student) => student.status !== 'DEACTIVATED')
               .map<SearchEntry>((student) => ({
                 id: student.id,
                 group: 'students',
                 title: student.displayName,
-                subtitle: student.email ?? student.login,
+                subtitle:
+                  groups
+                    .filter(
+                      (group) =>
+                        group.archivedAt === null &&
+                        group.members.some((member) => member.id === student.id),
+                    )
+                    .map((group) => group.name)
+                    .join(', ') || null,
+                avatar: {
+                  photo: student.avatar,
+                  label: student.color === null ? null : labelKey(student.color),
+                },
                 link: ['/teacher/students', student.id],
                 keywords: [student.login, student.email, student.phone].filter(
                   (word): word is string => !!word,

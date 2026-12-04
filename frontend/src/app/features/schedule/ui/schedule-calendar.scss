@@ -207,10 +207,15 @@
   --fc-classic-event-contrast: var(--p-md-on-tertiary-container);
 }
 
-/* The containers of the roles (ADR-0023): conducted — success, missed — error */
+/*
+ * Status by fill and icon (our decision, not in M3): a conducted lesson is past and calm — a neutral
+ * surface with a ✓; missed keeps the error container and a «person off» icon; cancelled is the highest
+ * surface, struck through, with an «event busy» icon. The icon stands before the title (the week card and
+ * the month row both end their content with it), so the status never rests on colour alone.
+ */
 .tb-lesson--conducted {
-  --fc-classic-event: var(--p-md-success-container);
-  --fc-classic-event-contrast: var(--p-md-on-success-container);
+  --fc-classic-event: var(--p-md-surface-container-high);
+  --fc-classic-event-contrast: var(--p-md-on-surface-variant);
 }
 
 .tb-lesson--missed {
@@ -224,18 +229,45 @@
   text-decoration: line-through;
 }
 
-/*
- * The colour of the student or the group (the teacher's calendar): a planned lesson takes the container of the
- * colour; a conducted, missed or cancelled one keeps the container of its status and gets a 4 px stripe of the
- * colour at its start, so the status stays readable (our decision, not in M3).
- */
-.tb-lesson--scheduled.tb-label {
-  --fc-classic-event: var(--tb-label-container);
-  --fc-classic-event-contrast: var(--tb-on-label-container);
+:is(.tb-lesson--conducted, .tb-lesson--missed, .tb-lesson--cancelled)
+  > :last-child
+  > :last-child::before {
+  @include icon-font;
+  margin-inline-end: var(--tb-space-1);
+  font-size: 0.875rem;
+  vertical-align: -0.125rem;
 }
 
-.tb-label:not(.tb-lesson--scheduled) {
+.tb-lesson--conducted > :last-child > :last-child::before {
+  @include glyph('tb-i-check');
+}
+
+.tb-lesson--missed > :last-child > :last-child::before {
+  @include glyph('tb-i-person_off');
+}
+
+.tb-lesson--cancelled > :last-child > :last-child::before {
+  @include glyph('tb-i-event_busy');
+}
+
+/*
+ * The colour of the student or the group (the teacher's calendar; our decision, not in M3): ten saturated
+ * containers side by side read as a rainbow and drown the status, so a planned lesson takes the calm tinted
+ * surface of the colour (surface container high of the static colour, its on-surface text: 4.5:1 in both
+ * themes) and every lesson has a 4 dp stripe of the colour at its start; the other statuses keep their
+ * fill above. In the month a lesson is a row with a dot: the dot is the colour, no stripe.
+ */
+.tb-lesson--scheduled.tb-label {
+  --fc-classic-event: var(--tb-label-surface);
+  --fc-classic-event-contrast: var(--tb-on-label-surface);
+}
+
+.tb-label.tb-cal-card {
   box-shadow: inset 4px 0 0 var(--tb-label);
+}
+
+.tb-label:not(.tb-cal-card) {
+  --fc-classic-event: var(--tb-label);
 }
 
 /* A requested change waits for an answer: a dashed `outline` (spec §7), 3:1 to the card */
@@ -498,6 +530,18 @@ full-calendar [role='gridcell']:has(.tb-lesson--moving) {
   border-radius: var(--tb-shape-sm);
   font: var(--tb-type-label-m);
   letter-spacing: var(--tb-tracking-label-m);
+  /* our decision (not in M3): 4 px of air to the column edge and to a neighbour beside */
+  margin-inline: var(--tb-space-1);
+
+  /* the content of a card (FullCalendar's classes are hashed): 8 px at the sides, 4 px above and below,
+     its own 2 px paddings of the time and the title dropped so a one-hour card still holds both lines */
+  > :first-child {
+    padding: var(--tb-space-1) var(--tb-space-2);
+
+    > * {
+      padding: 0;
+    }
+  }
 }
 
 .tb-cal-pill.tb-cal-pill {

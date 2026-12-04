@@ -115,7 +115,7 @@ describe('StudentGuardiansCard', () => {
     expect(rows.length).toBe(2);
     expect(rows[0]?.textContent).toContain('Анна');
     expect(rows[0]?.textContent).toContain('Входит как anna');
-    expect(rows[1]?.textContent).toContain('Приглашение до 01.12.2026');
+    expect(rows[1]?.textContent).toContain('Приглашение до вт, 1 дек., ');
     expect(iconButton('Сбросить пароль: Анна')).toBeTruthy();
     expect(iconButton('Новое приглашение: Олег')).toBeTruthy();
     // two parents: no room for a third
@@ -131,7 +131,7 @@ describe('StudentGuardiansCard', () => {
       aGuardian({ id: 'guardian-2', displayName: 'Олег', status: 'INVITED', login: null }),
     ]);
 
-    expect(host.textContent).toContain('Ссылка для нового пароля до 01.12.2026');
+    expect(host.textContent).toContain('Ссылка для нового пароля до вт, 1 дек., ');
     expect(host.textContent).toContain('Приглашён, ссылки нет');
   });
 
@@ -260,7 +260,7 @@ describe('StudentGuardiansCard', () => {
       .flush({ token: 'reset', purpose: 'PASSWORD_RESET', expiresAt: '2026-12-01T10:00:00Z' });
     await fixture.whenStable();
 
-    expect(host.textContent).toContain('Ссылка для нового пароля до 01.12.2026');
+    expect(host.textContent).toContain('Ссылка для нового пароля до вт, 1 дек., ');
     expect(bodyText()).toContain('по ней он задаст новый пароль');
   });
 

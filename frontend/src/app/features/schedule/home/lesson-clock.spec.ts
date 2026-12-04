@@ -29,7 +29,7 @@ describe('lessonTime', () => {
 
   it('says tomorrow the day before and the weekday with the date later', () => {
     expect(timeAt(at(2026, 9, 30, 23, 30)).day).toBe('Завтра');
-    expect(timeAt(at(2026, 9, 28, 10)).day).toBe('чт, 01.10');
+    expect(timeAt(at(2026, 9, 28, 10)).day).toBe('Чт, 1 окт.');
   });
 
   it('shows how much is left while the lesson runs', () => {

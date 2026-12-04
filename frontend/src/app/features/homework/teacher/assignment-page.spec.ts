@@ -106,7 +106,7 @@ describe('AssignmentPage', () => {
       const { host, fixture } = await render();
       const header = readableText(host);
 
-      expect(header).toContain('2 ученика · до 10.09.2026');
+      expect(header).toContain('2 ученика · до чт, 10 сент., ');
       const edit = buttonByText(host, 'Изменить');
       expect(edit.classList.contains('p-button-outlined')).toBe(true);
       const review = buttonByText(host, 'Проверить 1 работу');
@@ -236,7 +236,9 @@ describe('AssignmentPage', () => {
         /^А Анна Сдано вчера, \d\d:\d\d На проверке Ответ: 12 и 7 Тест 8 из 10 1 файл Проверить$/,
       );
       expect(tiles[1]).toBe('В Вера Принято вчера · оценка 4 Принято Хорошо Открыть');
-      expect(tiles[2]).toBe('Г Гена Отправлено на доработку 03.09 На доработке Напомнить Открыть');
+      expect(tiles[2]).toBe(
+        'Г Гена Отправлено на доработку чт, 3 сент. На доработке Напомнить Открыть',
+      );
       // no «Просрочено» tag: the status line says it
       expect(tiles[3]).toMatch(
         /^Б Борис Просрочено на \d+ д(ень|ня|ней) Выдано Напомнить Открыть$/,
@@ -277,6 +279,7 @@ describe('AssignmentPage', () => {
       const open = host.querySelector('button[aria-label="Открыть: Борис"]');
 
       expect(review?.getAttribute('aria-label')).toBe('Проверить: Анна');
+      expect(review?.classList.contains('p-button-secondary')).toBe(true);
       expect(open?.getAttribute('aria-label')).toBe('Открыть: Борис');
       expect(host.querySelector('.tb-asg-tile__preview')?.textContent).toBe('Ответ: 12 и 7');
       fixture.destroy();
@@ -584,7 +587,7 @@ describe('AssignmentPage', () => {
       expect(readableText(requireElement(students, 'h2', HTMLElement))).toBe('Ученики · 5');
       expect(heads).toEqual(['Проверить · 1', 'На доработке · 1', 'Ждут сдачи · 2', 'Принято · 1']);
       expect(rows('review')[0]).toMatch(/^А Анна Сдано вчера, \d\d:\d\d · Тест 8 из 10 Проверить$/);
-      expect(rows('returned')).toEqual(['Г Гена Отправлено на доработку 03.09 Напомнить']);
+      expect(rows('returned')).toEqual(['Г Гена Отправлено на доработку чт, 3 сент. Напомнить']);
       expect(rows('waiting')).toHaveLength(2);
       expect(rows('accepted')).toEqual(['В Вера Принято вчера · оценка 4 Открыть']);
 

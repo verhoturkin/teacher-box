@@ -1,6 +1,8 @@
 /**
  * Capture real UI against an EMPTY, disposable local instance (never production).
- * Start backend with TEACHERBOX_DATA_DIR pointing to a fresh directory and the password below;
+ * Start backend with TEACHERBOX_DATA_DIR pointing to a fresh directory and the password below,
+ * and TEACHERBOX_SECURITY_AUTH_RATE_LIMIT_REQUESTS=0 (the run signs in and refreshes more often
+ * than the default 30 auth requests a minute, which sends it to /login half-way);
  * start frontend on :4200, then run: node scripts/readme-screenshots.mjs
  * Requires e2e/npm ci, JDK 25 backend, and Chromium (CHROMIUM_PATH overrides its location).
  * Set DEMO_CAPTURE_ONLY=1 to recapture the already seeded instance.
@@ -697,7 +699,9 @@ try {
     .fill(
       "Верное решение! Корни проверены подстановкой. В задаче со звёздочкой попробуй применить теорему Виета — обсудим на занятии.",
     );
-  await page.getByRole("button", { name: "5", exact: true }).click();
+  const grade = page.getByRole("button", { name: "5", exact: true });
+  await grade.click();
+  await expect(grade).toHaveAttribute("aria-pressed", "true");
   await page.screenshot({
     path: `${out}homework-review.png`,
     animations: "disabled",

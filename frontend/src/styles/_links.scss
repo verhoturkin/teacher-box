@@ -59,6 +59,12 @@ p-button.tb-button-steady .p-button {
   outline: none !important;
 }
 
+/* ours: the page start that takes the focus after a navigation (core/routing/page-focus.ts) is not
+ * a control and draws no ring around the whole page */
+main:focus {
+  outline: none;
+}
+
 /*
  * Links: the primary color, underlined on hover, the focus ring from the keyboard; links styled as
  * buttons stay buttons, menu items (the navigation, the user menu) are highlighted by the

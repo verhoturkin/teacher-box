@@ -1,5 +1,5 @@
-import { DatePipe } from '@angular/common';
 import { ListRow } from '@shared/ui/list-row';
+import { dayLabel } from '@shared/dates/day-label';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -39,7 +39,7 @@ export function byUrgency(a: MyTask, b: MyTask): number {
  */
 @Component({
   selector: 'tb-student-tasks-card',
-  imports: [ListRow, Card, DatePipe, EmptyState, LoadStateView, RouterLink, Tag],
+  imports: [ListRow, Card, EmptyState, LoadStateView, RouterLink, Tag],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <p-card [header]="t.title">
@@ -52,7 +52,8 @@ export function byUrgency(a: MyTask, b: MyTask): number {
               <li tbListRow>
                 <span
                   class="tb-list__lead"
-                  [class.tb-list__lead--accent]="task.overdue"
+                  [class.tb-list__lead--error]="task.overdue"
+                  [class.tb-list__lead--warning]="!task.overdue && task.status === 'SUBMITTED'"
                   aria-hidden="true"
                   ><i class="tb-i tb-i-assignment"></i
                 ></span>
@@ -64,26 +65,35 @@ export function byUrgency(a: MyTask, b: MyTask): number {
                   >
                   <span class="tb-list__supporting">
                     @if (task.dueAt !== null) {
-                      {{ t.until((task.dueAt | date: 'dd.MM.yyyy') ?? '') }}
+                      {{ t.until(dayLabel(task.dueAt)) }}
                     } @else {
                       {{ noDueDate }}
-                    }
-                    @if (task.overdue) {
-                      · {{ overdue }}
                     }
                   </span>
                 </div>
                 <div class="tb-list__trail">
-                  <p-tag
-                    [value]="statusLabels[task.status]"
-                    [severity]="statusSeverities[task.status]"
-                  />
+                  @if (task.overdue) {
+                    <p-tag [value]="overdue" severity="danger" />
+                  } @else {
+                    <p-tag
+                      [value]="statusLabels[task.status]"
+                      [severity]="statusSeverities[task.status]"
+                    />
+                  }
                 </div>
               </li>
             }
           </ul>
           @if (more() > 0) {
-            <p class="tb-muted tb-student-tasks__more">{{ t.more(more()) }}</p>
+            <p class="tb-student-tasks__more">
+              <a
+                class="tb-link"
+                [routerLink]="[]"
+                [queryParams]="{ tab: 'homework' }"
+                queryParamsHandling="merge"
+                >{{ t.more(more()) }}</a
+              >
+            </p>
           }
         }
       </tb-load-state>
@@ -96,6 +106,7 @@ export function byUrgency(a: MyTask, b: MyTask): number {
   `,
 })
 export class StudentTasksCard {
+  protected readonly dayLabel = dayLabel;
   protected readonly t = T.studentTasks;
   protected readonly overdue = T.overdue;
   protected readonly noDueDate = T.noDueDate;

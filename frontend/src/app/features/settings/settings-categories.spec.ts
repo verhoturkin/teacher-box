@@ -70,10 +70,10 @@ describe('settings categories', () => {
           backup(new Date(2026, 9, 1, 3, 0).toISOString()),
           backup(new Date(2026, 9, 2, 3, 0).toISOString()),
         ],
-        'Копия сегодня в 03:00',
+        'Копия сегодня, 03:00',
       ],
-      [[backup(new Date(2026, 9, 1, 3, 30).toISOString())], 'Копия вчера в 03:30'],
-      [[backup(new Date(2026, 8, 12, 3, 0).toISOString())], 'Копия 12 сентября'],
+      [[backup(new Date(2026, 9, 1, 3, 30).toISOString())], 'Копия вчера, 03:30'],
+      [[backup(new Date(2026, 8, 12, 3, 0).toISOString())], 'Копия сб, 12 сент., 03:00'],
       [[], 'Копий пока нет'],
     ])('%j → %s', (backups, state) => {
       expect(dataState(backups, now)).toBe(state);

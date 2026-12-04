@@ -65,7 +65,7 @@ describe('ResetCard', () => {
     await fixture.whenStable();
 
     expect(bodyText()).toContain('Восстановить из копии?');
-    expect(bodyText()).toContain('25 сентября');
+    expect(bodyText()).toContain('пт, 25 сент.');
   });
 
   it('says when there is nothing to restore from', async () => {

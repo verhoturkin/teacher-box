@@ -1,13 +1,5 @@
-import { DatePipe } from '@angular/common';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  LOCALE_ID,
-  computed,
-  inject,
-  input,
-  model,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, model } from '@angular/core';
+import { dayTime } from '@shared/dates/day-label';
 import { FormsModule } from '@angular/forms';
 import { DateTimeField } from '@shared/ui/date-time-field';
 import { FieldErrors } from '@shared/ui/field-errors';
@@ -72,7 +64,6 @@ export function dueAtOf(choice: Due, lesson: Date | null, picked: Date | null): 
 })
 export class DueChips {
   protected readonly t = T.create;
-  private readonly dates = new DatePipe(inject(LOCALE_ID));
 
   /** The next lesson of the chosen students; none — the chip is hidden. */
   readonly lesson = input<Date | null>(null);
@@ -88,7 +79,7 @@ export class DueChips {
         : [
             {
               value: 'lesson' as const,
-              label: T.create.nextLesson(this.dates.transform(lesson, 'EEE dd.MM, HH:mm') ?? ''),
+              label: T.create.nextLesson(dayTime(lesson)),
             },
           ]),
       { value: 'week', label: T.create.inWeek },

@@ -80,8 +80,8 @@ The header shows the title, the number of students with the deadline, “Edit”
 button opens the first submission; “Next” in the review panel moves on to the following one. The “⋮” menu holds “Create copy”, “Add to board”, “Open \
 board” (once the assignment is on a board) and “Delete…”.
 
-Each student has a card on the left: when they handed in (“Handed in today at 09:12”, “Accepted yesterday · grade 4”, “Sent back for revision on \
-28.10”), the status, the start of the answer, the quiz score and the number of files. “Review” opens a submission that has been handed in; “Open” \
+Each student has a card on the left: when they handed in (“Handed in today, 09:12”, “Accepted yesterday · grade 4”, “Sent back for revision \
+Wed 28 Oct”), the status, the start of the answer, the quiz score and the number of files. “Review” opens a submission that has been handed in; “Open” \
 opens any other, and “Remind” (for students who have not handed in or are revising) sends the student a notification — no more than once an hour. \
 Counts above the cards show how many are accepted, waiting for review and sent back. “Assign to more” gives the work to other students or groups.
 

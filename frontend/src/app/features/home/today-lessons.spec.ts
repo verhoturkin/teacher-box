@@ -4,6 +4,7 @@ import { aBoard } from '@testing/boards-fixtures';
 import { hostElement, readableText } from '@testing/dom';
 import { at, groupLesson, scheduledLesson } from '@testing/schedule-fixtures';
 import { testProviders } from '@testing/setup';
+import { TeacherColors } from '@features/identity/parts';
 import type { ScheduledLesson } from '@features/schedule/parts';
 import { TodayLessons } from './today-lessons';
 
@@ -73,6 +74,16 @@ describe('TodayLessons', () => {
     expect(host.querySelector('a.tb-board-chip[href="/teacher/boards/board-1"]')).not.toBeNull();
     expect(text).toContain('Начать урок');
     expect(text).not.toContain('Следующее');
+  });
+
+  it("colours the avatars with the student's colour", async () => {
+    TestBed.inject(TeacherColors).rememberStudent({ id: 's-1', color: 'BLUE' });
+    const host = await render([next, { ...done, studentId: 's-2' }], next);
+    backend.expectOne('/api/teacher/boards?studentId=s-1').flush([]);
+
+    const avatars = host.querySelectorAll('tb-avatar');
+    expect(avatars[0]?.getAttribute('data-tb-label')).toBeNull();
+    expect(avatars[1]?.getAttribute('data-tb-label')).toBe('blue');
   });
 
   it('splits into the hero (only the expanded lesson, no title) and the rest beside it', async () => {

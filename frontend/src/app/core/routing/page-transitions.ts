@@ -112,18 +112,27 @@ function paneFrame(document: Document): string | null {
 
 let running: ViewTransition | null = null;
 
+/** The query parameters that choose the page's detail (`data-tb-detail-params`, «Материалы»). */
+export function detailParams(document: Document): string[] {
+  return (
+    document
+      .querySelector('.tb-shell__content [data-tb-detail-params]')
+      ?.getAttribute('data-tb-detail-params') ?? ''
+  ).split(' ');
+}
+
 /**
  * `onViewTransitionCreated` of `withViewTransitions`: marks `<html>` with the motion for the CSS, or
  * skips the transition when the page stays. With less motion the CSS keeps only the fades (ADR-0066).
  */
 export function startPageTransition({ transition, from, to }: ViewTransitionInfo): void {
   const document = inject(DOCUMENT);
-  const detailParams = (
-    document
-      .querySelector('.tb-shell__content [data-tb-detail-params]')
-      ?.getAttribute('data-tb-detail-params') ?? ''
-  ).split(' ');
-  const motion = pageMotion(from, to, document.querySelector(SIDE_BY_SIDE) !== null, detailParams);
+  const motion = pageMotion(
+    from,
+    to,
+    document.querySelector(SIDE_BY_SIDE) !== null,
+    detailParams(document),
+  );
   if (motion === null) {
     transition.skipTransition();
     return;

@@ -135,7 +135,8 @@
 /* the results scroll under the bar row, inside the container */
 .tb-search__results {
   box-sizing: border-box;
-  max-height: min(32rem, 70vh);
+  /* ours (M3 publishes no height for the docked view): 40 rem, 5 groups of results before it scrolls */
+  max-height: min(40rem, 80vh);
   padding: 0 var(--tb-space-2) var(--tb-space-2);
   overflow-y: auto;
 }
@@ -223,6 +224,13 @@
   letter-spacing: var(--tb-tracking-body-l);
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* the matched part: bolder, not a yellow marker (the name stays readable on the active container) */
+.tb-search__mark {
+  background: transparent;
+  color: inherit;
+  font-weight: 600;
 }
 
 .tb-search__option-subtitle {

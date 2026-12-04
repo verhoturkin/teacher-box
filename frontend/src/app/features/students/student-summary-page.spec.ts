@@ -72,7 +72,7 @@ describe('StudentSummaryPage', () => {
     expect(tasks.request.params.get('to')).toBe('2026-10-31');
     expect(text()).toContain('Итоги за период');
     expect(text()).toContain('Мария');
-    expect(text()).toContain('Мария: итоги с 01.10.2026 по 31.10.2026');
+    expect(text()).toContain('Мария: итоги за 1–31 окт.');
     expect(text()).toContain('Проведено');
     expect(text()).toContain('Выдано');
     expect(text()).toContain('Составить с ИИ');

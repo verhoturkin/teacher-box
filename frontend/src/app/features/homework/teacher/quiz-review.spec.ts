@@ -78,9 +78,9 @@ describe('quiz in the task review', () => {
 
   /** A grade chip of the review form by its exact label. */
   function chip(host: HTMLElement, label: string): HTMLButtonElement {
-    const found = [...host.querySelectorAll<HTMLButtonElement>('.tb-filter-chip')].find(
-      (button) => button.textContent.trim() === label,
-    );
+    const found = [
+      ...host.querySelectorAll<HTMLButtonElement>('tb-segment-group .tb-segment'),
+    ].find((button) => button.textContent.trim() === label);
     if (found === undefined) {
       throw new Error(`Chip "${label}" not found`);
     }
@@ -89,7 +89,7 @@ describe('quiz in the task review', () => {
 
   /** The grade chosen in the review form. */
   function grade(host: HTMLElement): string | undefined {
-    return host.querySelector('.tb-filter-chip--selected')?.textContent.trim();
+    return host.querySelector('.tb-segment[aria-pressed="true"]')?.textContent.trim();
   }
 
   it('shows the score, the wrong answers with the key, the right ones on demand, and suggests the grade', async () => {

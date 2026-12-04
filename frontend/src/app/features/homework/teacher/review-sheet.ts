@@ -20,8 +20,8 @@ import { AiContextChips, AiModelPick } from '@features/ai/parts';
 import { ToBoardDialog } from '@features/boards/parts';
 import { SHARED_T } from '@shared/i18n/texts';
 import { FieldErrors, revealErrors } from '@shared/ui/field-errors';
-import { FilterChip, FilterChips } from '@shared/ui/filter-chips';
 import { ModalDrawer } from '@shared/ui/modal-drawer';
+import { Segment, SegmentGroup } from '@shared/ui/segment-group';
 import { ReviewDecision, TaskDetails } from '../data-access/homework.models';
 import { T } from '../i18n/texts';
 
@@ -37,7 +37,7 @@ export interface NextWork {
  * The review of a work (sketches 14, 15, 16): from large the side sheet beside the work, «Проверка» and the
  * close button; below large (`inline`) the same form under the answer; on a phone (`compact`) the floating
  * toolbar with the form in a bottom sheet. The form: the AI draft («Вставить» takes it), the comment, the
- * grade as chips («1 · 2 · 3 · 4 · 5 · 8 из 10 · Без оценки»), the decision — «На доработку»
+ * grade as a connected button group («1 · 2 · 3 · 4 · 5 · 8 из 10 · Без оценки»), the decision — «На доработку»
  * (tonal) and «Принять» (filled) — and «После этого откроется: <student>».
  */
 @Component({
@@ -53,7 +53,7 @@ export interface NextWork {
     ButtonIcon,
     Textarea,
     FieldErrors,
-    FilterChips,
+    SegmentGroup,
     ToBoardDialog,
     AiContextChips,
     AiModelPick,
@@ -207,16 +207,16 @@ export interface NextWork {
           </div>
         }
 
-        <div class="tb-sheet__field">
+        <div class="tb-field">
           <label for="sheet-comment">{{ t.comment }}</label>
           <textarea pTextarea id="sheet-comment" formControlName="comment" rows="6"></textarea>
         </div>
 
         <div class="tb-sheet__field">
           <span class="tb-sheet__label" aria-hidden="true">{{ t.grade }}</span>
-          <tb-filter-chips
+          <tb-segment-group
             [label]="t.grade"
-            [chips]="grades()"
+            [segments]="grades()"
             [value]="gradeValue()"
             (valueChange)="setGrade($event)"
           />
@@ -395,10 +395,9 @@ export interface NextWork {
     .tb-sheet__field {
       display: flex;
       flex-direction: column;
-      gap: var(--tb-space-1);
+      gap: var(--tb-space-2);
     }
 
-    .tb-sheet__field label,
     .tb-sheet__label {
       color: var(--p-md-on-surface-variant);
       font: var(--tb-type-label-m);
@@ -483,7 +482,7 @@ export class ReviewSheet {
   protected readonly commentValue = this.reviewForm.commentValue;
   protected readonly gradeValue = this.reviewForm.gradeValue;
   /** «1 · 2 · 3 · 4 · 5 · 8 из 10 · Без оценки»: the quiz score and a grade set before join the usual ones. */
-  protected readonly grades = computed<FilterChip<string>[]>(() => {
+  protected readonly grades = computed<Segment<string>[]>(() => {
     const task = this.task();
     const values = [
       '1',

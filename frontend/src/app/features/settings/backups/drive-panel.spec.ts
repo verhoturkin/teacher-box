@@ -170,7 +170,7 @@ describe('DrivePanel', () => {
     const text = readableText(host);
     expect(text).toContain('Google Диск подключён');
     expect(text).toContain('teacher@example.com');
-    expect(text).toContain(`Последняя копия в Диске: 12.10.2026`);
+    expect(text).toContain(`Последняя копия в Диске: пн, 12 окт., `);
     expect(text).toContain('quota exceeded');
     expect(text).toContain('2,5 МБ · есть на сервере');
     expect(buttonByText(host, `Перенести на сервер: ${other.name}`).disabled).toBe(true);

@@ -115,9 +115,9 @@ describe('BackupsCard', () => {
     }));
     const host = await render('teacher', copies);
 
-    expect(readableText(host)).toContain('Последняя копия — 24 сентября');
+    expect(readableText(host)).toContain('Последняя копия — чт, 24 сент.');
     expect(host.querySelectorAll('li')).toHaveLength(3);
-    expect(host.querySelector('li')?.textContent).toContain('24 сентября');
+    expect(host.querySelector('li')?.textContent).toContain('Чт, 24 сент.');
     buttonByText(host, 'Все 4 копии').click();
     await fixture.whenStable();
     expect(host.querySelectorAll('li')).toHaveLength(4);

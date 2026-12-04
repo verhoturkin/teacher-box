@@ -1,4 +1,5 @@
 import { DestroyRef, Signal, computed, effect, inject, signal, untracked } from '@angular/core';
+import { dayLabel } from '@shared/dates/day-label';
 import { locale } from '@core/i18n/language';
 import { ScheduledLesson } from '../data-access/schedule.models';
 import { T } from '../i18n/texts';
@@ -22,29 +23,14 @@ export interface LessonTime {
 /** Within this many minutes of the start the tile counts down instead of showing the duration. */
 const SOON_MINUTES = 60;
 const MINUTE_MS = 60_000;
-const DAY_MS = 86_400_000;
 /** The tile shows minutes: a few ticks a minute keep it on time. */
 const TICK_MS = 15_000;
 
 const TIME = new Intl.DateTimeFormat(locale(), { hour: '2-digit', minute: '2-digit' });
-const DAY = new Intl.DateTimeFormat(locale(), {
-  weekday: 'short',
-  day: '2-digit',
-  month: '2-digit',
-});
-
-function midnight(date: Date): number {
-  return new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
-}
-
-/** «Сегодня», «Завтра» or «чт, 16.10». */
+/** «Сегодня», «Завтра» or «Чт, 16 окт.». */
 export function dayCaption(start: Date, now: Date): string {
-  // rounded: a day with a DST change is 23 or 25 hours long
-  const days = Math.round((midnight(start) - midnight(now)) / DAY_MS);
-  if (days === 0) {
-    return T.clock.today;
-  }
-  return days === 1 ? T.clock.tomorrow : DAY.format(start);
+  const day = dayLabel(start, now);
+  return day.charAt(0).toUpperCase() + day.slice(1);
 }
 
 /** Whole minutes until the moment, at least one. */

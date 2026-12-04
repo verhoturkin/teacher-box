@@ -91,6 +91,9 @@ describe('LedgerList', () => {
     expect(text[3]).toContain('−1 500 ₽');
     expect(hostElement(fixture).querySelectorAll('.tb-list > li.tb-inactive')).toHaveLength(2);
     expect(hostElement(fixture).querySelector('button')).toBeNull();
+    // colour rule: plus — success, a charge — on-surface, never error
+    expect(hostElement(fixture).querySelectorAll('.tb-ledger__amount.tb-positive')).toHaveLength(1);
+    expect(hostElement(fixture).querySelector('.tb-negative')).toBeNull();
   });
 
   it('lets the teacher cancel lessons and void payments', async () => {

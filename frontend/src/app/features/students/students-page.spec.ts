@@ -266,7 +266,7 @@ describe('StudentsPage', () => {
       expect(boris).toContain('Борис');
       expect(boris).toMatch(/нет занятий · аванс 1\s500 ₽/);
       expect(boris).toContain('Приглашён');
-      expect(maria).toMatch(/Мария (сегодня|завтра) \d\d:\d\d/);
+      expect(maria).toMatch(/Мария (сегодня|завтра), \d\d:\d\d/);
       // the debt stands on the right in error, read out as «Долг»
       expect(maria).toMatch(/Долг 3\s000 ₽/);
       expect(maria).not.toContain('Активен');
@@ -620,7 +620,7 @@ describe('StudentsPage', () => {
       await load([BORIS]);
 
       const tag = fixture.debugElement.query(By.css('li p-tag'));
-      expect(tag.injector.get(Tooltip).content).toBe('Приглашение до 01.10.2026');
+      expect(tag.injector.get(Tooltip).content).toMatch(/^Приглашение до чт, 1 окт\., \d\d:\d\d$/);
     });
 
     it('keeps student actions in Profile and removes the card menu', async () => {

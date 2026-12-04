@@ -1,14 +1,5 @@
-import { DatePipe } from '@angular/common';
 import { ListRow } from '@shared/ui/list-row';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  LOCALE_ID,
-  computed,
-  inject,
-  input,
-  output,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { Button, ButtonDirective, ButtonLabel } from 'primeng/button';
 import { TeacherColors } from '@features/identity/parts';
 import { Avatar } from '@shared/ui/avatar';
@@ -51,8 +42,10 @@ const GROUPS: readonly Omit<StudentGroup, 'tasks'>[] = [
           [id]="'tb-asg-group-' + group.key"
         >
           <i class="tb-i {{ group.icon }}" aria-hidden="true"></i>
-          {{ group.label }}
-          <span class="tb-asg-group__count">· {{ group.tasks.length }}</span>
+          <span
+            >{{ group.label }}
+            <span class="tb-asg-group__count">· {{ group.tasks.length }}</span></span
+          >
         </h3>
         <ul class="tb-list tb-list--clamp tb-list--own-trail">
           @for (task of group.tasks; track task.taskId) {
@@ -82,6 +75,7 @@ const GROUPS: readonly Omit<StudentGroup, 'tasks'>[] = [
               <div class="tb-list__trail tb-list__trail--icons">
                 @if (task.status === 'SUBMITTED') {
                   <p-button
+                    severity="secondary"
                     [label]="t.review"
                     [ariaLabel]="t.action(t.review, task.studentName)"
                     (onClick)="open.emit(task.taskId)"
@@ -155,7 +149,7 @@ const GROUPS: readonly Omit<StudentGroup, 'tasks'>[] = [
 export class AssignmentGroups {
   protected readonly t = T.page;
   protected readonly colors = inject(TeacherColors);
-  protected readonly lines = new TaskLines(new DatePipe(inject(LOCALE_ID)));
+  protected readonly lines = new TaskLines();
 
   readonly tasks = input.required<readonly TaskSummary[]>();
   readonly dueAt = input.required<string | null>();
@@ -342,7 +336,7 @@ export class AssignmentGroups {
 export class AssignmentTiles {
   protected readonly t = T.page;
   protected readonly colors = inject(TeacherColors);
-  protected readonly lines = new TaskLines(new DatePipe(inject(LOCALE_ID)));
+  protected readonly lines = new TaskLines();
 
   readonly tasks = input.required<readonly TaskSummary[]>();
   readonly dueAt = input.required<string | null>();

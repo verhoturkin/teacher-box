@@ -68,11 +68,8 @@ import { T } from '../i18n/texts';
       </li>
       @if (!byPlan() || offPlanOpen()) {
         <li class="tb-lesson-summary__body">
-          <div class="tb-lesson-summary__tools">
-            <span class="tb-hint" id="lesson-summary-hint">{{
-              byPlan() ? t.offPlanHint : t.coveredHint
-            }}</span>
-            @if (aiEnabled() && !byPlan()) {
+          @if (aiEnabled() && !byPlan()) {
+            <div class="tb-lesson-summary__tools">
               <p-button
                 [label]="t.draft"
                 icon="tb-i tb-i-auto_awesome"
@@ -82,8 +79,8 @@ import { T } from '../i18n/texts';
                 aria-controls="lesson-summary-draft"
                 (onClick)="draftOpen.set(!draftOpen())"
               />
-            }
-          </div>
+            </div>
+          }
           @if (aiEnabled() && !byPlan() && draftOpen()) {
             <div class="tb-lesson-summary__draft" id="lesson-summary-draft">
               <label for="lesson-summary-words">{{ t.draftWords }}</label>
@@ -113,17 +110,22 @@ import { T } from '../i18n/texts';
               </div>
             </div>
           }
-          <textarea
-            pTextarea
-            id="lesson-summary-text"
-            [attr.aria-label]="t.covered"
-            aria-describedby="lesson-summary-hint"
-            rows="4"
-            maxlength="4000"
-            [placeholder]="byPlan() ? t.draftPlanPlaceholder : t.coveredPlaceholder"
-            [ngModel]="summary()"
-            (ngModelChange)="type($event)"
-          ></textarea>
+          <div class="tb-field">
+            <label for="lesson-summary-text">{{ byPlan() ? t.offPlan : t.text }}</label>
+            <textarea
+              pTextarea
+              id="lesson-summary-text"
+              aria-describedby="lesson-summary-hint"
+              rows="4"
+              maxlength="4000"
+              [placeholder]="byPlan() ? t.draftPlanPlaceholder : t.coveredPlaceholder"
+              [ngModel]="summary()"
+              (ngModelChange)="type($event)"
+            ></textarea>
+            <small class="tb-hint" id="lesson-summary-hint">{{
+              byPlan() ? t.offPlanHint : t.coveredHint
+            }}</small>
+          </div>
         </li>
       }
     </ul>
@@ -142,13 +144,9 @@ import { T } from '../i18n/texts';
       row-gap: var(--tb-space-2);
     }
 
-    /* the hint of the field and «Черновик» share a line */
     .tb-lesson-summary__tools {
       display: flex;
-      flex-wrap: wrap;
-      gap: var(--tb-space-2);
-      align-items: center;
-      justify-content: space-between;
+      justify-content: flex-end;
     }
 
     /* the toggle row keeps its own columns, as «Итог» does in the lesson card */
