@@ -57,7 +57,7 @@ the list-detail screens and the side nav. Patch release; no ADR expected (489.4 
   explanatory paragraph goes (it stays in help). Entry: `features/meetings/settings/`
   (`meetings-settings-panel.ts`), `features/meetings/i18n/ru.ts` (`'Видеовстреча'`, `link`),
   `features/students/student-profile-tab.ts`; wiki and `docs/screens.md`.
-- [ ] 489.7 *simple* — Side nav brand: a long portal name («Английский с Аленой») wraps. A name
+- [x] 489.7 *simple* — Side nav brand: a long portal name («Английский с Аленой») wraps. A name
   that doesn't fit one line is set one step smaller (title-medium instead of the current role);
   still at most two lines. Entry: `core/layout/side-nav.ts` (`tb-side-nav__brand-name`),
   `core/layout/side-nav.scss`.

@@ -409,7 +409,8 @@ M3 breakpoints (600 / 840 / 1200 / 1600 px, ADR-0048) as em ranges, the same in 
   the full window height (sticky, `z-index` 1001 so the «Создать» list paints over the page); its
   brand stands in the row of the top strip, which starts where the rail ends (`--tb-rail-width`).
   - Brand: the portal logo (`tb-portal-logo round`) and name, plain text, not a link; expanded rail
-    28 px logo + name in Title Large emphasized, wrapping; collapsed rail the 40 px logo, name
+    28 px logo + name in Title Large emphasized (a name over 14 characters: Title Medium
+    emphasized, two lines at most, the full name in `title`); collapsed rail the 40 px logo, name
     `tb-sr-only`.
   - Items: the pill indicator in secondary-container moves on `--tb-spring-fast-spatial`; the
     active icon is filled (`'FILL' 1` on `--tb-spring-fast-effects`), the active label Label Medium

@@ -44,6 +44,16 @@
   }
 }
 
+/* ours: a name that does not fit one line is Title Medium emphasized, two lines at most (the full name is in title) */
+.tb-side-nav__brand-name--long:not(.tb-sr-only) {
+  display: -webkit-box;
+  font: var(--tb-type-title-m-emphasized);
+  letter-spacing: var(--tb-tracking-title-m-emphasized);
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
 .tb-side-nav__list {
   display: flex;
   flex-direction: column;

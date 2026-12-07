@@ -1,4 +1,6 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Portal } from '@core/portal/portal';
 import { Router, provideRouter } from '@angular/router';
 import { hostElement, requireElement } from '@testing/dom';
 import { testProvidersWithRouter } from '@testing/setup';
@@ -85,6 +87,24 @@ describe('SideNav', () => {
     expect(brand.querySelector('a, button')).toBeNull();
     expect(brand.closest('a, button')).toBeNull();
     expect(brand.querySelector('.tb-side-nav__brand-name')?.classList).not.toContain('tb-sr-only');
+  });
+
+  it('sets a long portal name one step smaller and keeps a short one (title in full)', async () => {
+    const short = await render(false);
+    const shortName = requireElement(short, '.tb-side-nav__brand-name', HTMLElement);
+    expect(shortName.classList).not.toContain('tb-side-nav__brand-name--long');
+    fixture.destroy();
+    TestBed.resetTestingModule();
+
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: Portal, useValue: { name: signal('Английский с Аленой'), logo: signal(null) } },
+      ],
+    });
+    const long = await render(false);
+    const longName = requireElement(long, '.tb-side-nav__brand-name', HTMLElement);
+    expect(longName.classList).toContain('tb-side-nav__brand-name--long');
+    expect(longName.title).toBe('Английский с Аленой');
   });
 
   it('ends with Настройки and Справка after a spacer, marking the current one', async () => {
