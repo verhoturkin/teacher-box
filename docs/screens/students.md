@@ -43,11 +43,14 @@
   waiting for review «2 задания на проверке» (`homework/teacher/student-review-chip.ts`); a chip
   with nothing to show, or whose read failed, is absent. *Ours* (**M3** puts assist chips after
   the primary content and lets one show supplemental information).
-- The «Связь» card of Профиль (488.11): the messengers (`student-channels.ts`) and,
-  under the label «Видеовстреча», the video room (`RoomPanel` with `bare`); with no messenger
-  connected it is one row «Мессенджер не подключён» with the action «Отправить ссылку на
-  подключение» (not three rows «Не подключён»); with at least one connected, all three messengers
-  are listed and the button stays below.
+- The «Связь» card of Профиль (488.11): the messengers (`student-channels.ts`) and the video
+  room (`RoomPanel` with `bare`, 489.6) — one row like the messenger row: the icon, «Комната
+  портала» (calls on), the external link's host or «Ссылка на видеовстречу не задана», the
+  actions «Отправить ученику» and «Своя ссылка»; the link field (copy, replace, remove) shows only
+  after «Своя ссылка» or while a link is set; the group's «Видеовстреча» card holds the same row.
+  With no messenger connected it is one row «Мессенджер не подключён» with the action «Отправить
+  ссылку на подключение» (not three rows «Не подключён»); with at least one connected, all three
+  messengers are listed and the button stays below.
 
 ## Student tabs (`card-tabs.ts`, `CARD_TABS`, `?tab=`)
 

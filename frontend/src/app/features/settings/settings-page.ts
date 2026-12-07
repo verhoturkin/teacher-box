@@ -20,7 +20,7 @@ import { Card } from 'primeng/card';
 import { TagsPanel } from '@features/identity/parts';
 import { MeetingsSettingsPanel } from '@features/meetings/parts';
 import { MessengersSettingsPanel } from '@features/notifications/parts';
-import { CalendarFeedPanel, GoogleCalendarPanel } from '@features/schedule/parts';
+import { GoogleCalendarPanel } from '@features/schedule/parts';
 import { SHARED_T } from '@shared/i18n/texts';
 import { Confirm } from '@shared/ui/confirm';
 import { Pane, Panes } from '@shared/ui/panes';
@@ -64,7 +64,6 @@ import { T } from './i18n/texts';
     Card,
     LessonSettings,
     GoogleCalendarPanel,
-    CalendarFeedPanel,
     MeetingsSettingsPanel,
     MessengersSettingsPanel,
     FailedDeliveriesCard,
@@ -179,7 +178,6 @@ import { T } from './i18n/texts';
               ><tb-meetings-settings-panel
             /></p-card>
             <tb-google-calendar-panel />
-            <tb-calendar-feed-panel />
           </div>
         }
         @case ('students') {

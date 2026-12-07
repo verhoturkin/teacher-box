@@ -19,8 +19,11 @@ the list alone. The account is not a category: it has its own page ([cabinet](ca
   time-zone select shows region and current offset (*ours*: browsers have no localised zone names),
   the device's zone first. The currency locks once a charge or payment exists. Reminders are chips,
   longest first, at most three. Numbers save on leaving the field or Enter; a refused value returns
-  to the saved one. Google Calendar (`schedule/teacher/google-calendar-panel.ts`) shows only its
-  state: connected — the account, sync and «Отключить»; not connected — one line, the last error and
+  to the saved one. One card «Занятия в вашем календаре»
+  (`schedule/teacher/google-calendar-panel.ts`, 489.4) holds two options, each a Title Small heading with a one-line lead, split by an
+  outline-variant divider: Google Calendar (lessons at once) and the subscription link (any
+  calendar, refreshed with a delay; `tb-calendar-feed-panel` embedded, no card of its own — the
+  cabinet keeps it as a card «Подписка на календарь»). Google Calendar shows only its state: connected — the account, sync and «Отключить»; not connected — one line, the last error and
   «Подключить Google», which opens a form dialog with the Google Cloud steps, the redirect URI and
   the OAuth client; once the client is saved the same button goes to Google's consent page.
 - **Students** (`identity/tags/tags-panel.ts`, ADR-0055, board 16): reorderable tags (drag or arrow

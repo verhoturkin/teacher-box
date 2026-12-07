@@ -271,6 +271,7 @@ test('a Telemost room and a board reach the student', async ({ page, browser, re
   await expect(page).toHaveURL(/\?tab=profile$/);
   const room = page.locator('tb-room-panel');
   // 0.8.0: no Telemost API — the teacher pastes the link of the meeting
+  await room.getByRole('button', { name: 'Своя ссылка' }).click();
   await room.locator('#room-link').fill('https://telemost.yandex.ru/j/12000000000001');
   await room.getByRole('button', { name: 'Добавить ссылку' }).click();
   await expect(room.getByRole('link', { name: /telemost/ })).toBeVisible();

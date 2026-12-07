@@ -142,6 +142,12 @@ export function startPageTransition({ transition, from, to }: ViewTransitionInfo
   setOrRemove(root, PAGE_CLIP_PROPERTY, paneFrame(document));
   setOrRemove(root, PAGE_SURFACE_PROPERTY, paneSurface(document));
   running = transition;
+  // the surface stays only if the new page is one pane too: else it fills the spacer of a split page
+  void transition.updateCallbackDone.then(() => {
+    if (running === transition && paneSurface(document) === null) {
+      root.style.removeProperty(PAGE_SURFACE_PROPERTY);
+    }
+  });
   void transition.finished.finally(() => {
     if (running === transition) {
       running = null;

@@ -140,7 +140,7 @@ test('the sections have their icons and the phone bar leads with the daily ones'
     1,
   );
   await expect(
-    nav.getByRole('link', { name: 'Материалы' }).locator('.tb-i-library_books'),
+    nav.getByRole('link', { name: 'Материалы' }).locator('.tb-i-folder_open'),
   ).toHaveCount(1);
 
   await page.setViewportSize(PHONE);

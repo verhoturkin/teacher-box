@@ -116,7 +116,7 @@ function inputOf(value: ProfileValue): StudentProfileInput {
     }
     <!-- the form and what applies at once in one grid, so the two columns balance (488.11a) -->
     <div tbFieldErrors class="tb-settings-grid" [formGroup]="form">
-      <p-card [header]="t.contacts">
+      <p-card [header]="t.contacts" styleClass="tb-section-card tb-section-card--flow">
         <div class="tb-form">
           <div class="tb-field tb-field--required">
             <label for="profile-name">{{ f.name }}</label>
@@ -153,7 +153,7 @@ function inputOf(value: ProfileValue): StudentProfileInput {
         </div>
       </p-card>
 
-      <p-card [header]="t.lessons">
+      <p-card [header]="t.lessons" styleClass="tb-section-card tb-section-card--flow">
         <div class="tb-form">
           <div class="tb-field">
             <label for="profile-topic">{{ f.defaultTopic }}</label>
@@ -177,7 +177,7 @@ function inputOf(value: ProfileValue): StudentProfileInput {
         </div>
       </p-card>
 
-      <p-card [header]="t.note">
+      <p-card [header]="t.note" styleClass="tb-section-card tb-section-card--flow">
         <div class="tb-field">
           <label for="profile-note">{{ f.note }}</label>
           <textarea
@@ -192,17 +192,16 @@ function inputOf(value: ProfileValue): StudentProfileInput {
 
       <tb-student-price-card [studentId]="row.id" />
 
-      <p-card [header]="t.connection">
+      <p-card [header]="t.connection" styleClass="tb-section-card tb-section-card--flow">
         <tb-student-channels [studentId]="row.id" />
         @if (roomOwner(); as owner) {
-          <p class="tb-section-label tb-profile-video">{{ t.video }}</p>
           <tb-room-panel [owner]="owner" [bare]="true" />
         }
       </p-card>
 
       <tb-student-guardians-card [student]="row" />
 
-      <p-card [header]="t.access">
+      <p-card [header]="t.access" styleClass="tb-section-card tb-section-card--flow">
         <div class="tb-form">
           <div class="tb-field">
             <label for="profile-login">{{ f.login }}</label>
@@ -254,10 +253,6 @@ function inputOf(value: ProfileValue): StudentProfileInput {
   styles: `
     p {
       margin: 0;
-    }
-
-    .tb-profile-video {
-      margin-block: var(--tb-space-4) var(--tb-space-2);
     }
   `,
 })

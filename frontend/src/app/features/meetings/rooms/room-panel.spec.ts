@@ -63,8 +63,13 @@ describe('RoomPanel', () => {
 
   it('saves a pasted link', async () => {
     const panel = await show([aRoom({ ownerId: 'other' })]);
-    expect(host.textContent).toContain('ученик приходит');
-    expect(host.textContent).not.toContain('Телемост');
+    expect(host.textContent).toContain('Ссылка на видеовстречу не задана');
+    expect(() => buttonByText(host, 'Отправить ученику')).toThrow();
+
+    expect(host.querySelector('#room-link')).toBeNull();
+    buttonByText(host, 'Своя ссылка').click();
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(host.querySelector('#room-link'));
 
     panel.link.setValue('zoom');
     await fixture.whenStable();
@@ -83,12 +88,16 @@ describe('RoomPanel', () => {
     });
     request.flush(aRoom({ ownerId: 's-1', telemost: false, joinUrl: 'https://zoom.us/j/1' }));
     await fixture.whenStable();
-    expect(host.textContent).toContain('https://zoom.us/j/1');
-    expect(panel.link.value).toBe('');
+    expect(host.querySelector('.tb-list__title')?.textContent.trim()).toBe('zoom.us');
+    expect(host.querySelector('a')?.getAttribute('href')).toBe('https://zoom.us/j/1');
+    expect(panel.link.value).toBe('https://zoom.us/j/1');
+    expect(buttonByText(host, 'Заменить ссылку').disabled).toBe(true);
   });
 
   it('saves the link with Enter', async () => {
     const panel = await show([]);
+    buttonByText(host, 'Своя ссылка').click();
+    await fixture.whenStable();
     panel.link.setValue('https://zoom.us/j/2');
     host
       .querySelector('#room-link')
@@ -103,6 +112,7 @@ describe('RoomPanel', () => {
     const copy = vi.spyOn(TestBed.inject(Clipboard), 'copy').mockReturnValue(true);
     await show([room]);
     expect(host.textContent).toContain('Заменить ссылку');
+    expect(() => buttonByText(host, 'Своя ссылка')).toThrow();
 
     buttonByText(host, 'Копировать ссылку').click();
     expect(copy).toHaveBeenCalledWith(room.joinUrl);
@@ -115,8 +125,9 @@ describe('RoomPanel', () => {
     buttonByText(host, 'Удалить ссылку').click();
     backend.expectOne({ method: 'DELETE', url: '/api/teacher/meetings/rooms/s-1' }).flush(null);
     await fixture.whenStable();
-    expect(host.textContent).not.toContain('Удалить ссылку');
-    expect(host.textContent).toContain('Добавить ссылку');
+    expect(() => buttonByText(host, 'Удалить ссылку')).toThrow();
+    expect(host.querySelector('#room-link')).toBeNull();
+    expect(buttonByText(host, 'Своя ссылка')).toBeTruthy();
   });
 
   it('explains why the link was not saved', async () => {
@@ -171,7 +182,8 @@ describe('RoomPanel', () => {
   it('uses the room of the portal without a link and sends its link', async () => {
     await show([], MARIA, 'OK');
 
-    expect(host.textContent).toContain('Уроки идут в комнате портала');
+    expect(host.textContent).toContain('Комната портала');
+    expect(host.querySelector('#room-link')).toBeNull();
     buttonByText(host, 'Отправить ученику').click();
     backend.expectOne('/api/teacher/meetings/rooms/s-1/share').flush({ recipients: 1 });
     expect(add).toHaveBeenCalledWith(
@@ -179,10 +191,11 @@ describe('RoomPanel', () => {
     );
   });
 
-  it('says that a link replaces the room of the portal', async () => {
-    await show([aRoom({ ownerId: 's-1' })], MARIA, 'OK');
+  it('names an external link by its host, or by the link itself', async () => {
+    await show([aRoom({ ownerId: 's-1', joinUrl: 'https://[bad' })], MARIA, 'OK');
 
-    expect(host.textContent).toContain('эта ссылка заменяет комнату портала');
+    expect(host.textContent).not.toContain('Комната портала');
+    expect(host.querySelector('.tb-list__title')?.textContent.trim()).toBe('https://[bad');
   });
 
   it('works as with calls off when their status is unknown', async () => {
@@ -194,6 +207,6 @@ describe('RoomPanel', () => {
       .flush(null, { status: 500, statusText: 'Error' });
     await fixture.whenStable();
 
-    expect(host.textContent).toContain('Постоянная ссылка');
+    expect(host.textContent).toContain('Ссылка на видеовстречу не задана');
   });
 });

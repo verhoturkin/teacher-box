@@ -32,7 +32,13 @@ import { NavItem, injectUrl, isNavActive } from './nav-item';
     <div class="tb-side-nav__brand">
       <tb-portal-logo [size]="rail() ? '2.5rem' : '1.75rem'" round />
       <!-- the 96 px rail shows the logo alone; the name stays for screen readers -->
-      <span class="tb-side-nav__brand-name" [class.tb-sr-only]="rail()">{{ portalName() }}</span>
+      <span
+        class="tb-side-nav__brand-name"
+        [class.tb-side-nav__brand-name--long]="portalName().length > longName"
+        [class.tb-sr-only]="rail()"
+        [attr.title]="portalName()"
+        >{{ portalName() }}</span
+      >
     </div>
     <!-- the main action of the area under the brand: the teacher's «Создать» (ADR-0048) -->
     <ng-content />
@@ -94,6 +100,8 @@ export class SideNav {
   protected readonly userName = computed(() => this.auth.user()?.displayName ?? '');
   protected readonly userAvatar = computed(() => this.auth.user()?.avatar ?? null);
   protected readonly portalName = inject(Portal).name;
+  /** A name longer than this does not fit one line at Title Large (172 px) and is set one step smaller. */
+  protected readonly longName = 14;
   /** The sections, then the bottom group, each when it has links. */
   protected readonly groups = computed(() =>
     [

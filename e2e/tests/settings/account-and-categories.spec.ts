@@ -176,7 +176,9 @@ test('the lessons category holds time, price, calls, Google Calendar and the sub
   await expect(page.locator('#default-price')).toContainText('Цена занятия');
   await expect(page.locator('#meetings')).toBeVisible();
   await expect(page.locator('#google')).toBeVisible();
-  await expect(page.locator('tb-calendar-feed-panel')).toContainText('Подписка на календарь');
+  // 489.4: one card holds both ways — Google Calendar and the subscription link
+  await expect(page.locator('#google')).toContainText('Занятия в вашем календаре');
+  await expect(page.locator('#google tb-calendar-feed-panel')).toContainText('Получить ссылку');
 
   // 234.2: the schedule no longer holds the subscription
   await page.goto('/teacher/schedule');

@@ -134,7 +134,7 @@ describe('StudentProfileTab', () => {
     // the messengers and the video meeting in one card
     const contact = requireElement(host, 'tb-student-channels', HTMLElement).closest('p-card');
     expect(contact?.querySelector('tb-room-panel')).not.toBeNull();
-    expect(contact?.textContent).toContain('Видеовстреча');
+    expect(contact?.textContent).toContain('Ссылка на видеовстречу не задана');
   });
 
   it('shows «Отмена» · «Сохранить» only while the form differs, «Отмена» brings back the saved student', async () => {
@@ -373,7 +373,7 @@ describe('StudentProfileTab', () => {
   it('has neither the video meeting nor a link nor a new course for a deactivated student', async () => {
     await render(aStudent({ id: 's-1', status: 'DEACTIVATED' }));
 
-    expect(readableText(host)).not.toContain('Видеовстреча');
+    expect(host.querySelector('tb-room-panel')).toBeNull();
     expect(courseControl().disabled).toBe(true);
     expect(readableText(host)).toContain('Доступ отключён');
     expect(() => buttonByText(host, 'Сбросить пароль')).toThrow();

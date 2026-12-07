@@ -70,7 +70,7 @@ type InviteKind = 'NEW' | 'EXISTING';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let row = student();
-    <p-card [header]="t.title">
+    <p-card [header]="t.title" styleClass="tb-section-card tb-section-card--flow">
       <div class="tb-guardians">
         <p class="tb-muted">{{ t.hint }}</p>
         <tb-load-state [state]="state" [what]="t.what" [compact]="true" (retry)="load()">

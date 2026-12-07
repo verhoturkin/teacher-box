@@ -36,6 +36,7 @@ import { openedOnce } from '@shared/ui/dialog/opened-once';
 import { guardUnsaved } from '@core/routing/unsaved-changes';
 import { Snackbar } from '@core/snackbar/snackbar';
 import { Busy } from '@shared/ui/busy';
+import { CalendarFeedPanel } from '../ui/calendar-feed-panel';
 import { T } from '../i18n/texts';
 import { SHARED_T } from '@shared/i18n/texts';
 
@@ -57,13 +58,15 @@ export const AUTHORIZATION_RESULTS: Readonly<Record<string, { severity: Severity
   };
 
 /**
- * The teacher's Google Calendar as a state: connected — the account, sync and disconnecting; not
+ * The teacher's «Занятия в вашем календаре» card: two options — Google Calendar and the
+ * subscription link (`tb-calendar-feed-panel`, embedded). Google Calendar as a state: connected — the account, sync and disconnecting; not
  * connected — one line and «Подключить Google», which opens the Google Cloud steps and the OAuth
  * client in a dialog (once the client is saved, it goes to Google's consent page).
  */
 @Component({
   selector: 'tb-google-calendar-panel',
   imports: [
+    CalendarFeedPanel,
     HelpButton,
     FormsModule,
     ReactiveFormsModule,
@@ -85,90 +88,101 @@ export const AUTHORIZATION_RESULTS: Readonly<Record<string, { severity: Severity
       <ng-template #title>
         <div class="tb-card-title">
           <span class="tb-card-title__text"
-            >{{ t.title }} <tb-help-button topic="teacher/calendars"
+            >{{ tc.title }} <tb-help-button topic="teacher/calendars"
           /></span>
         </div>
       </ng-template>
-      @if (result(); as result) {
-        <p-message [severity]="result.severity" styleClass="tb-form-message">{{
-          result.text
-        }}</p-message>
-      }
-      @if (status(); as status) {
-        @switch (status.status) {
-          @case ('CONNECTED') {
-            <div class="tb-tiles tb-google-state">
-              <div class="tb-tile">
-                <i class="tb-i tb-i-sync tb-tile__icon" aria-hidden="true"></i>
-                <span class="tb-tile__text">
-                  <b>{{ t.about }}</b>
-                  <span>{{ t.since(dayLabel(status.connectedAt)) }}</span>
-                </span>
-                <p-tag [value]="t.connected" severity="success" />
+      <section class="tb-calendar-option" aria-labelledby="calendar-google-title">
+        <h3 class="tb-calendar-option__title" id="calendar-google-title">{{ t.title }}</h3>
+        <p class="tb-muted">{{ tc.googleLead }}</p>
+        @if (result(); as result) {
+          <p-message [severity]="result.severity" styleClass="tb-form-message">{{
+            result.text
+          }}</p-message>
+        }
+        @if (status(); as status) {
+          @switch (status.status) {
+            @case ('CONNECTED') {
+              <div class="tb-tiles tb-google-state">
+                <div class="tb-tile">
+                  <i class="tb-i tb-i-sync tb-tile__icon" aria-hidden="true"></i>
+                  <span class="tb-tile__text">
+                    <b>{{ t.about }}</b>
+                    <span>{{ t.since(dayLabel(status.connectedAt)) }}</span>
+                  </span>
+                  <p-tag [value]="t.connected" severity="success" />
+                </div>
               </div>
-            </div>
-            @if (status.lastSyncAt !== null) {
-              <small class="tb-muted">{{ t.lastSync(dayTime(status.lastSyncAt)) }}</small>
-            }
-            @if (status.busyEnabled) {
-              <p class="tb-muted">{{ t.busyShown }}</p>
-            }
-            @if (status.lastError !== null) {
-              <p class="tb-error">{{ status.lastError }}</p>
-            }
-            <div class="tb-actions">
-              <p-button
-                [label]="t.sync"
-                icon="tb-i tb-i-refresh"
-                severity="secondary"
-                [loading]="pending()"
-                (onClick)="sync()"
-              />
-              <p-button
-                [label]="t.disconnect"
-                severity="danger"
-                [text]="true"
-                [loading]="actions.is('disconnect')"
-                (onClick)="disconnect()"
-              />
-            </div>
-          }
-          @default {
-            @if (status.status === 'NEEDS_RECONNECT') {
-              <p-message severity="warn" styleClass="tb-form-message">{{ t.reconnect }}</p-message>
-            }
-            @if (status.clientConfigured) {
-              <p>{{ t.willCreate(portalName()) }}</p>
-              <label class="tb-switch" for="google-busy">
-                <p-checkbox [(ngModel)]="busy" [binary]="true" inputId="google-busy" />
-                <span>{{ t.showBusy }}</span>
-              </label>
-            } @else {
-              <p class="tb-muted">{{ t.notConnected }}</p>
-            }
-            @if (status.lastError !== null) {
-              <p class="tb-error">{{ status.lastError }}</p>
-            }
-            <div class="tb-actions">
-              <p-button
-                [label]="t.connect"
-                severity="secondary"
-                icon="tb-i tb-i-link"
-                [loading]="pending()"
-                (onClick)="status.clientConfigured ? connect() : setupOpen.set(true)"
-              />
-              @if (status.clientConfigured) {
-                <p-button
-                  [label]="t.editClient"
-                  severity="secondary"
-                  [text]="true"
-                  (onClick)="setupOpen.set(true)"
-                />
+              @if (status.lastSyncAt !== null) {
+                <small class="tb-muted">{{ t.lastSync(dayTime(status.lastSyncAt)) }}</small>
               }
-            </div>
+              @if (status.busyEnabled) {
+                <p class="tb-muted">{{ t.busyShown }}</p>
+              }
+              @if (status.lastError !== null) {
+                <p class="tb-error">{{ status.lastError }}</p>
+              }
+              <div class="tb-actions">
+                <p-button
+                  [label]="t.sync"
+                  icon="tb-i tb-i-refresh"
+                  severity="secondary"
+                  [loading]="pending()"
+                  (onClick)="sync()"
+                />
+                <p-button
+                  [label]="t.disconnect"
+                  severity="danger"
+                  [text]="true"
+                  [loading]="actions.is('disconnect')"
+                  (onClick)="disconnect()"
+                />
+              </div>
+            }
+            @default {
+              @if (status.status === 'NEEDS_RECONNECT') {
+                <p-message severity="warn" styleClass="tb-form-message">{{
+                  t.reconnect
+                }}</p-message>
+              }
+              @if (status.clientConfigured) {
+                <p>{{ t.willCreate(portalName()) }}</p>
+                <label class="tb-switch" for="google-busy">
+                  <p-checkbox [(ngModel)]="busy" [binary]="true" inputId="google-busy" />
+                  <span>{{ t.showBusy }}</span>
+                </label>
+              } @else {
+                <p class="tb-muted">{{ t.notConnected }}</p>
+              }
+              @if (status.lastError !== null) {
+                <p class="tb-error">{{ status.lastError }}</p>
+              }
+              <div class="tb-actions">
+                <p-button
+                  [label]="t.connect"
+                  severity="secondary"
+                  icon="tb-i tb-i-link"
+                  [loading]="pending()"
+                  (onClick)="status.clientConfigured ? connect() : setupOpen.set(true)"
+                />
+                @if (status.clientConfigured) {
+                  <p-button
+                    [label]="t.editClient"
+                    severity="secondary"
+                    [text]="true"
+                    (onClick)="setupOpen.set(true)"
+                  />
+                }
+              </div>
+            }
           }
         }
-      }
+      </section>
+      <section class="tb-calendar-option" aria-labelledby="calendar-feed-title">
+        <h3 class="tb-calendar-option__title" id="calendar-feed-title">{{ tc.feedTitle }}</h3>
+        <p class="tb-muted">{{ tc.feedLead }}</p>
+        <tb-calendar-feed-panel [embedded]="true" />
+      </section>
     </p-card>
     @if (setupBuilt()) {
       <tb-dialog
@@ -236,6 +250,24 @@ export const AUTHORIZATION_RESULTS: Readonly<Record<string, { severity: Severity
     }
   `,
   styles: `
+    /* the two options of the card, split by an outline-variant divider (M3 divider in a card) */
+    .tb-calendar-option + .tb-calendar-option {
+      margin-top: var(--tb-space-3);
+      padding-top: var(--tb-space-4);
+      border-top: 1px solid var(--p-md-outline-variant);
+    }
+
+    .tb-calendar-option__title {
+      margin: 0;
+      color: var(--p-md-on-surface);
+      font: var(--tb-type-title-s);
+      letter-spacing: var(--tb-tracking-title-s);
+    }
+
+    .tb-calendar-option > .tb-muted:first-of-type {
+      margin: var(--tb-space-1) 0 var(--tb-space-3);
+    }
+
     .tb-google-state {
       margin-bottom: var(--tb-space-3);
     }
@@ -262,6 +294,7 @@ export class GoogleCalendarPanel implements OnInit {
   protected readonly dayTime = dayTime;
   protected readonly c = SHARED_T.common;
   protected readonly t = T.google;
+  protected readonly tc = T.calendars;
   protected readonly actions = new Busy();
   private readonly api = inject(ScheduleApi);
   private readonly navigation = inject(ExternalNavigation);

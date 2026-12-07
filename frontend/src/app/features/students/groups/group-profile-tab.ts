@@ -84,7 +84,7 @@ function trimmed(value: DetailsValue): {
     }
     <!-- the form and what applies at once in one grid, so the two columns balance (488.11a) -->
     <div tbFieldErrors class="tb-settings-grid" [formGroup]="form">
-      <p-card [header]="t.group">
+      <p-card [header]="t.group" styleClass="tb-section-card tb-section-card--flow">
         <div class="tb-form">
           <div class="tb-field tb-field--required">
             <label for="group-profile-name">{{ f.name }}</label>
@@ -99,7 +99,7 @@ function trimmed(value: DetailsValue): {
         </div>
       </p-card>
 
-      <p-card [header]="p.lessons">
+      <p-card [header]="p.lessons" styleClass="tb-section-card tb-section-card--flow">
         <div class="tb-form">
           <div class="tb-field">
             <label for="group-profile-topic">{{ f.defaultTopic }}</label>

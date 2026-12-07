@@ -1626,6 +1626,77 @@ const ONE_FORM: Readonly<Record<string, readonly (readonly [string, string, stri
   ],
 };
 
+/** Google Calendar and the subscription link in one card «Занятия в вашем календаре» (489.4): [topic, baseline, now]. */
+const CALENDAR_CARD: Readonly<Record<string, readonly (readonly [string, string, string])[]>> = {
+  'teacher.ru': [
+    [
+      'calendars',
+      '## Подписка на календарь (любой календарь)\n\n«Настройки» → «Занятия» → «Подписка на календарь» → «Получить ссылку».',
+      '«Настройки» → «Занятия» → «Занятия в вашем календаре» — два способа. Google Календарь: занятия появляются сразу, переносы и отмены приходят следом. Ссылка-подписка: подходит для любого календаря — Apple, Outlook, на телефоне, но календарь забирает изменения с задержкой.\n\n## Ссылка-подписка (любой календарь)\n\nВ карточке «Занятия в вашем календаре» → «Ссылка-подписка» → «Получить ссылку».',
+    ],
+    [
+      'calendars',
+      '«Настройки» → «Занятия» → «Google Календарь» → «Подключить Google».',
+      'В карточке «Занятия в вашем календаре» → «Google Календарь» → «Подключить Google».',
+    ],
+    [
+      'settings',
+      '«Google Календарь» и «Подписка на календарь» ([Календари](/teacher/help/calendars)).',
+      '«Занятия в вашем календаре» — Google Календарь или ссылка-подписка ([Календари](/teacher/help/calendars)).',
+    ],
+  ],
+  'teacher.en': [
+    [
+      'calendars',
+      '## Calendar subscriptions\n\nOpen “Settings” → “Lessons” → “Calendar subscription” and choose “Get subscription link”.',
+      'Open “Settings” → “Lessons” → “Lessons in your calendar”. It offers two ways. Google Calendar: lessons appear at once, and moves and cancellations follow. Subscription link: works in any calendar — Apple, Outlook, on your phone — but the calendar fetches changes with a delay.\n\n## Subscription link\n\nIn the “Lessons in your calendar” card, under “Subscription link”, choose “Get subscription link”.',
+    ],
+    [
+      'calendars',
+      'Open “Settings” → “Lessons” → “Google Calendar” and click “Connect Google”.',
+      'In the “Lessons in your calendar” card, under “Google Calendar”, click “Connect Google”.',
+    ],
+    [
+      'settings',
+      'meetings), Google Calendar and the calendar subscription (see',
+      'meetings), and “Lessons in your calendar” — Google Calendar or a subscription link (see',
+    ],
+  ],
+};
+
+/** The video meeting of «Связь» is one row (489.6): [topic, baseline, now]. */
+const VIDEO_ROW: Readonly<Record<string, readonly (readonly [string, string, string])[]>> = {
+  'teacher.ru': [
+    [
+      'meetings',
+      '«Ученики» → ученик → вкладка «Профиль» его карточки → «Видеовстреча»; у группы — так же, вкладка «Профиль» её карточки. Действия в этом блоке сохраняются сразу',
+      '«Ученики» → ученик → вкладка «Профиль» его карточки → карточка «Связь», строка видеовстречи; у группы — вкладка «Профиль» её карточки → «Видеовстреча». Действия в этом блоке сохраняются сразу',
+    ],
+    [
+      'meetings',
+      'Создайте встречу в Телемосте, Zoom или другом сервисе, вставьте ссылку и нажмите «Добавить ссылку».',
+      'Создайте встречу в Телемосте, Zoom или другом сервисе, нажмите «Своя ссылка», вставьте ссылку и нажмите «Добавить ссылку». Пока ссылка задана, в строке стоит адрес сервиса, а под ней — поле со ссылкой: там её можно скопировать, заменить или удалить.',
+    ],
+    [
+      'calls',
+      'вкладка «Профиль» → «Видеовстреча» (у группы — так же, на вкладке «Профиль» её карточки).',
+      'вкладка «Профиль» → «Связь» (у группы — карточка «Видеовстреча» на вкладке «Профиль»).',
+    ],
+  ],
+  'teacher.en': [
+    [
+      'meetings',
+      'then open “Profile” → “Video meeting”. Create a meeting in your video service, paste its link and choose “Add link”.',
+      'then open “Profile”: a student’s video meeting is a row of the “Contact” card, a group’s is the “Video meeting” card. Create a meeting in your video service, choose “Own link”, paste its link and choose “Add link”. While a link is set, the row shows the service’s address and the link field stays below it, where you can copy, replace or remove the link.',
+    ],
+    [
+      'calls',
+      'remove it from the student or group’s Profile tab under “Video meeting”.',
+      'remove it on the student’s Profile tab under “Contact” (for a group, under “Video meeting”).',
+    ],
+  ],
+};
+
 const FRAME_TOOL: Readonly<Record<string, readonly (readonly [string, string, string])[]>> = {
   'teacher.ru': [
     [
@@ -1767,6 +1838,8 @@ describe('help articles after the split into one file per topic', () => {
       ...(MORE_COLOURS[name] ?? []),
       ...(NO_OVERVIEW[name] ?? []),
       ...(ONE_FORM[name] ?? []),
+      ...(CALENDAR_CARD[name] ?? []),
+      ...(VIDEO_ROW[name] ?? []),
     ]) {
       // several reviews of one topic apply in turn
       const reviewed = expected[topic];

@@ -40,7 +40,7 @@ export function studentMenu(openTasks: NavItem['count'], payments = true): NavIt
     },
     {
       label: CORE_T.nav.materials,
-      icon: 'tb-i tb-i-library_books',
+      icon: 'tb-i tb-i-folder_open',
       routerLink: '/cabinet/materials',
     },
     {

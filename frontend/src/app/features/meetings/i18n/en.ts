@@ -187,15 +187,10 @@ export const en: Translation<typeof ru> = {
     sendGroup: 'Send to the group',
     sendStudent: 'Send to the student',
     remove: 'Delete link',
-    replacesRoom:
-      'Lessons will use this link instead of the portal room. Remove the link to use portal calls again.',
-    portalRoom:
-      'Lessons use the portal room. Its link appears in reminders, the calendar and the “Join lesson” button. Add an external meeting link to use another service.',
-    permanentGroup:
-      'The group uses this link for every lesson. It appears in reminders, the calendar and the “Join lesson” button.',
-    permanentStudent:
-      'The student uses this link for every lesson. It appears in reminders, the calendar and the “Join lesson” button.',
-    link: 'Meeting link',
+    portal: 'Portal room',
+    none: 'No video meeting link',
+    custom: 'Own link',
+    link: 'Video meeting link',
     add: 'Add link',
     replace: 'Replace link',
     invalid: 'The link must start with http:// or https://',

@@ -157,7 +157,6 @@ export const en: Translation<typeof ru> = {
     deactivated: 'This account is deactivated. Use the button below to restore access.',
     unsaved: 'You have unsaved changes',
     connection: 'Contact',
-    video: 'Video meeting',
   },
   summary: {
     title: 'Period summary',
