@@ -1664,6 +1664,39 @@ const CALENDAR_CARD: Readonly<Record<string, readonly (readonly [string, string,
   ],
 };
 
+/** The video meeting of «Связь» is one row (489.6): [topic, baseline, now]. */
+const VIDEO_ROW: Readonly<Record<string, readonly (readonly [string, string, string])[]>> = {
+  'teacher.ru': [
+    [
+      'meetings',
+      '«Ученики» → ученик → вкладка «Профиль» его карточки → «Видеовстреча»; у группы — так же, вкладка «Профиль» её карточки. Действия в этом блоке сохраняются сразу',
+      '«Ученики» → ученик → вкладка «Профиль» его карточки → карточка «Связь», строка видеовстречи; у группы — вкладка «Профиль» её карточки → «Видеовстреча». Действия в этом блоке сохраняются сразу',
+    ],
+    [
+      'meetings',
+      'Создайте встречу в Телемосте, Zoom или другом сервисе, вставьте ссылку и нажмите «Добавить ссылку».',
+      'Создайте встречу в Телемосте, Zoom или другом сервисе, нажмите «Своя ссылка», вставьте ссылку и нажмите «Добавить ссылку». Пока ссылка задана, в строке стоит адрес сервиса, а под ней — поле со ссылкой: там её можно скопировать, заменить или удалить.',
+    ],
+    [
+      'calls',
+      'вкладка «Профиль» → «Видеовстреча» (у группы — так же, на вкладке «Профиль» её карточки).',
+      'вкладка «Профиль» → «Связь» (у группы — карточка «Видеовстреча» на вкладке «Профиль»).',
+    ],
+  ],
+  'teacher.en': [
+    [
+      'meetings',
+      'then open “Profile” → “Video meeting”. Create a meeting in your video service, paste its link and choose “Add link”.',
+      'then open “Profile”: a student’s video meeting is a row of the “Contact” card, a group’s is the “Video meeting” card. Create a meeting in your video service, choose “Own link”, paste its link and choose “Add link”. While a link is set, the row shows the service’s address and the link field stays below it, where you can copy, replace or remove the link.',
+    ],
+    [
+      'calls',
+      'remove it from the student or group’s Profile tab under “Video meeting”.',
+      'remove it on the student’s Profile tab under “Contact” (for a group, under “Video meeting”).',
+    ],
+  ],
+};
+
 const FRAME_TOOL: Readonly<Record<string, readonly (readonly [string, string, string])[]>> = {
   'teacher.ru': [
     [
@@ -1806,6 +1839,7 @@ describe('help articles after the split into one file per topic', () => {
       ...(NO_OVERVIEW[name] ?? []),
       ...(ONE_FORM[name] ?? []),
       ...(CALENDAR_CARD[name] ?? []),
+      ...(VIDEO_ROW[name] ?? []),
     ]) {
       // several reviews of one topic apply in turn
       const reviewed = expected[topic];

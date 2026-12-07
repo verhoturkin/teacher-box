@@ -40,8 +40,8 @@ In other browsers and on a phone, the call stays in the full window; open the po
 
 ## External meeting links
 
-An external link, such as Telemost or Zoom, takes precedence over the portal room. To use portal calls again, remove it from the student or group’s \
-Profile tab under “Video meeting”. See [Video meetings](/teacher/help/meetings).
+An external link, such as Telemost or Zoom, takes precedence over the portal room. To use portal calls again, remove it on the student’s Profile tab \
+under “Contact” (for a group, under “Video meeting”). See [Video meetings](/teacher/help/meetings).
 
 The administrator must configure the call server before portal calls are available.
 `,

@@ -51,7 +51,7 @@ the list-detail screens and the side nav. Patch release; no ADR expected (489.4 
   (`tb-i-library_books`) icons look alike. Pick a distinct Material Symbol for Материалы (e.g.
   `folder_open` / `book_2`), add it to the icon subset if missing. Entry:
   `core/layout/teacher-layout.ts`, `core/layout/family-layout.ts`, the `tb-i` icon font.
-- [ ] 489.6 *complex* — Student «Связь» card: the video meeting becomes one row like the messenger
+- [x] 489.6 *complex* — Student «Связь» card: the video meeting becomes one row like the messenger
   row — icon + «Комната портала» (or the external link's host) and actions «Отправить ученику» /
   «Своя ссылка»; the link field shows only after «Своя ссылка» (or when a link is set); the
   explanatory paragraph goes (it stays in help). Entry: `features/meetings/settings/`

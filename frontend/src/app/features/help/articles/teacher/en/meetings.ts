@@ -9,8 +9,9 @@ built-in [call room](/teacher/help/calls).
 
 ## Add or remove a link
 
-Open “Students”, select the student or group, then open “Profile” → “Video meeting”. Create a meeting in your video service, paste its link and \
-choose “Add link”. Changes in this section are saved immediately.
+Open “Students”, select the student or group, then open “Profile”: a student’s video meeting is a row of the “Contact” card, a group’s is the \
+“Video meeting” card. Create a meeting in your video service, choose “Own link”, paste its link and choose “Add link”. While a link is set, \
+the row shows the service’s address and the link field stays below it, where you can copy, replace or remove the link. Changes in this section are saved immediately.
 
 “Send to student” sends the link to the student’s account and connected messaging app. Without an external link, it sends the portal room link. \
 Remove the external link to return to portal calls.

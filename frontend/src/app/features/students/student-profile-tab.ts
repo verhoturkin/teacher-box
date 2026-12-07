@@ -195,7 +195,6 @@ function inputOf(value: ProfileValue): StudentProfileInput {
       <p-card [header]="t.connection" styleClass="tb-section-card tb-section-card--flow">
         <tb-student-channels [studentId]="row.id" />
         @if (roomOwner(); as owner) {
-          <p class="tb-section-label tb-profile-video">{{ t.video }}</p>
           <tb-room-panel [owner]="owner" [bare]="true" />
         }
       </p-card>
@@ -254,10 +253,6 @@ function inputOf(value: ProfileValue): StudentProfileInput {
   styles: `
     p {
       margin: 0;
-    }
-
-    .tb-profile-video {
-      margin-block: var(--tb-space-4) var(--tb-space-2);
     }
   `,
 })
