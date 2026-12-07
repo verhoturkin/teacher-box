@@ -22,6 +22,46 @@ release tag keep it (`git show vX.Y.Z:docs/PLAN.md`).
 - **Releasing** (skill `release`): in the release commit delete the whole section, moving
   unfinished items to Backlog. This file keeps only unreleased work and the Backlog.
 
+## Next release
+
+Goals: UI audit bugs of 2026-12-07 on the teacher's screens — the student card, Settings,
+the list-detail screens and the side nav. Patch release; no ADR expected (489.4 and 489.6 update
+`docs/screens.md`, the wiki and help articles).
+
+### 489. UI audit bugs (F)
+
+- [ ] 489.1 *simple* — Student card: on scroll the floating label of a filled field
+  («Имя и фамилия») draws over the sticky tabs. Give the tab bar an opaque surface and a stacking
+  context above the content. Entry: `features/students/card-tabs.ts`, `student-card.ts`.
+- [ ] 489.2 *simple* — Student profile tab: its field-group cards are filled without an outline,
+  unlike the Settings cards. Use the one outlined card style of Settings (`docs/design-system.md`
+  cards). Entry: `features/students/student-profile-tab.ts`, `student-guardians-card.ts`,
+  `features/settings/portal-settings-card.ts` (the reference).
+- [ ] 489.3 *complex* — Materials and Students (list-detail): on first render one wide pane shows,
+  then the divider with its handle appears. Render the final layout from the first frame (layout
+  state known before paint, no late class/signal). Entry: `shared/ui/panes.ts`
+  (`injectListDetail`), `features/materials/materials-page.ts`, `features/students/students-page.ts`.
+- [ ] 489.4 *complex* — Settings: merge «Google Календарь» and «Подписка на календарь» into one
+  card «Занятия в вашем календаре» with two options: Google Calendar (lessons appear at once,
+  changes follow) and a subscription link (any calendar — Apple, Outlook, phone; updates with a
+  delay). Texts ru/en, wiki and help articles `calendars`/`settings`. Entry:
+  `features/schedule/i18n/ru.ts` (`title: 'Google Календарь'`, `'Подписка на календарь'`) and
+  their cards in `features/schedule/`.
+- [ ] 489.5 *simple* — Side nav: «Задания» (`tb-i-assignment`) and «Материалы»
+  (`tb-i-library_books`) icons look alike. Pick a distinct Material Symbol for Материалы (e.g.
+  `folder_open` / `book_2`), add it to the icon subset if missing. Entry:
+  `core/layout/teacher-layout.ts`, `core/layout/family-layout.ts`, the `tb-i` icon font.
+- [ ] 489.6 *complex* — Student «Связь» card: the video meeting becomes one row like the messenger
+  row — icon + «Комната портала» (or the external link's host) and actions «Отправить ученику» /
+  «Своя ссылка»; the link field shows only after «Своя ссылка» (or when a link is set); the
+  explanatory paragraph goes (it stays in help). Entry: `features/meetings/settings/`
+  (`meetings-settings-panel.ts`), `features/meetings/i18n/ru.ts` (`'Видеовстреча'`, `link`),
+  `features/students/student-profile-tab.ts`; wiki and `docs/screens.md`.
+- [ ] 489.7 *simple* — Side nav brand: a long portal name («Английский с Аленой») wraps. A name
+  that doesn't fit one line is set one step smaller (title-medium instead of the current role);
+  still at most two lines. Entry: `core/layout/side-nav.ts` (`tb-side-nav__brand-name`),
+  `core/layout/side-nav.scss`.
+
 ## Backlog
 
 Feature proposals with detailed plans (progress report, packages, invoices, parents, quizzes,
