@@ -22,10 +22,10 @@ release tag keep it (`git show vX.Y.Z:docs/PLAN.md`).
 - **Releasing** (skill `release`): in the release commit delete the whole section, moving
   unfinished items to Backlog. This file keeps only unreleased work and the Backlog.
 
-## Next release
+## v1.3.0
 
 Goals: UI audit bugs of 2026-12-07 on the teacher's screens — the student card, Settings,
-the list-detail screens and the side nav. Patch release; no ADR expected (489.4 and 489.6 update
+the list-detail screens and the side nav. Minor release (489.4 and 489.6 change screens); no ADR (489.4 and 489.6 update
 `docs/screens.md`, the wiki and help articles).
 
 ### 489. UI audit bugs (F)
@@ -61,6 +61,12 @@ the list-detail screens and the side nav. Patch release; no ADR expected (489.4 
   that doesn't fit one line is set one step smaller (title-medium instead of the current role);
   still at most two lines. Entry: `core/layout/side-nav.ts` (`tb-side-nav__brand-name`),
   `core/layout/side-nav.scss`.
+
+### 490. Release 1.3.0
+
+- [ ] 490.1 *complex* — Skill `release` for 1.3.0: help articles and screenshots of the changed
+  screens (Settings calendar card, student «Связь», side nav), E2E spec, CHANGELOG, version bump,
+  delete this section from the plan.
 
 ## Backlog
 
