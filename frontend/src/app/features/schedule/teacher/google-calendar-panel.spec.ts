@@ -17,6 +17,7 @@ import { GoogleCalendarStatus } from '../data-access/schedule.models';
 import { GoogleCalendarPanel } from './google-calendar-panel';
 import { testProviders } from '@testing/setup';
 import { portalInfo } from '@testing/portal-fixtures';
+import { calendarFeed } from '@testing/schedule-fixtures';
 
 function googleStatus(overrides: Partial<GoogleCalendarStatus> = {}): GoogleCalendarStatus {
   return {
@@ -67,9 +68,26 @@ describe('GoogleCalendarPanel', () => {
   async function render(status: GoogleCalendarStatus): Promise<HTMLElement> {
     fixture.detectChanges();
     backend.expectOne('/api/teacher/schedule/google').flush(status);
+    backend.expectOne('/api/me/schedule/feed').flush(calendarFeed());
     await fixture.whenStable();
     return hostElement(fixture);
   }
+
+  it('merges Google Calendar and the subscription link into one card', async () => {
+    setUp();
+    const host = await render(googleStatus());
+    const text = readableText(host);
+
+    expect(text).toContain('Занятия в вашем календаре');
+    expect(text).toContain('Занятия появляются сразу');
+    expect(text).toContain('Ссылка-подписка');
+    expect(text).toContain('Подходит для любого календаря');
+    // the embedded subscription has no card and no lead of its own
+    expect(text).not.toContain('Подписка на календарь');
+    expect(text).not.toContain('Занятия могут появляться в календаре на телефоне');
+    expect(host.querySelectorAll('.p-card')).toHaveLength(1);
+    expect(buttonByText(host, 'Получить ссылку')).toBeTruthy();
+  });
 
   it('shows one line until the teacher opens the setup dialog, then saves the client', async () => {
     setUp();

@@ -41,7 +41,7 @@ the list-detail screens and the side nav. Patch release; no ADR expected (489.4 
   then the divider with its handle appears. Render the final layout from the first frame (layout
   state known before paint, no late class/signal). Entry: `shared/ui/panes.ts`
   (`injectListDetail`), `features/materials/materials-page.ts`, `features/students/students-page.ts`.
-- [ ] 489.4 *complex* — Settings: merge «Google Календарь» and «Подписка на календарь» into one
+- [x] 489.4 *complex* — Settings: merge «Google Календарь» and «Подписка на календарь» into one
   card «Занятия в вашем календаре» with two options: Google Calendar (lessons appear at once,
   changes follow) and a subscription link (any calendar — Apple, Outlook, phone; updates with a
   delay). Texts ru/en, wiki and help articles `calendars`/`settings`. Entry:

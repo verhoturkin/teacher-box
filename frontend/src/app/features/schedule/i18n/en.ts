@@ -436,6 +436,13 @@ export const en: Translation<typeof ru> = {
     disable: 'Disable subscription',
     copied: 'Link copied',
   },
+  calendars: {
+    title: 'Lessons in your calendar',
+    googleLead: 'Lessons appear at once, and moves and cancellations follow.',
+    feedTitle: 'Subscription link',
+    feedLead:
+      'Works in any calendar — Apple, Outlook, on your phone. The calendar fetches changes by itself, with a delay.',
+  },
   page: {
     title: 'Schedule',
     lesson: 'Lesson',

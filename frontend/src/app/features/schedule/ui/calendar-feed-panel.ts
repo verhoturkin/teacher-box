@@ -6,8 +6,10 @@ import {
   OnInit,
   computed,
   inject,
+  input,
   signal,
 } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { Button } from 'primeng/button';
 import { CopyField } from '@shared/ui/copy-field';
 import { Card } from 'primeng/card';
@@ -21,14 +23,22 @@ import { T } from '../i18n/texts';
 
 /**
  * Subscription to the schedule from Google, Apple or Yandex Calendar by a secret link. The link is
- * shown once, right after it is created; a new link replaces the old one.
+ * shown once, right after it is created; a new link replaces the old one. `embedded` — an option of
+ * the teacher's «Занятия в вашем календаре» card: no card and no lead of its own.
  */
 @Component({
   selector: 'tb-calendar-feed-panel',
-  imports: [Button, Card, CopyField, LoadStateView],
+  imports: [Button, Card, CopyField, LoadStateView, NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <p-card [header]="t.title" styleClass="tb-section-card">
+    @if (embedded()) {
+      <ng-container [ngTemplateOutlet]="content" />
+    } @else {
+      <p-card [header]="t.title" styleClass="tb-section-card">
+        <ng-container [ngTemplateOutlet]="content" />
+      </p-card>
+    }
+    <ng-template #content>
       <tb-load-state [state]="state" [what]="t.what" [compact]="true" (retry)="load()">
         @if (feed(); as feed) {
           @if (url(); as link) {
@@ -53,7 +63,7 @@ import { T } from '../i18n/texts';
             <small class="tb-muted">{{ t.refresh }}</small>
           } @else if (feed.enabled) {
             <p class="tb-muted">{{ t.created(dayLabel(feed.createdAt)) }}</p>
-          } @else {
+          } @else if (!embedded()) {
             <p class="tb-muted">{{ family ? t.familyAbout : t.about }}</p>
           }
           <div class="tb-actions">
@@ -76,7 +86,7 @@ import { T } from '../i18n/texts';
           </div>
         }
       </tb-load-state>
-    </p-card>
+    </ng-template>
   `,
   styles: `
     .tb-feed-help {
@@ -92,6 +102,7 @@ import { T } from '../i18n/texts';
 export class CalendarFeedPanel implements OnInit {
   protected readonly dayLabel = dayLabel;
   protected readonly t = T.feed;
+  readonly embedded = input(false);
   /** The parent's link: the lessons of all the children (ADR-0069). */
   protected readonly family = inject(API_SCOPE).readOnly;
   protected readonly busy = new Busy();

@@ -16,8 +16,8 @@ the currency (fixed once the first charge or payment is recorded), and the lengt
 [Payments](/teacher/help/billing)), and your working hours: the calendar shows them, and free times to move a lesson are \
 offered within them. Under “Rules”, when a cancellation counts as late, up to three lesson reminders for students (“Add” to choose \
 when, “×” to remove one), how many hours before a homework deadline to remind students, and how many weeks ahead to create repeating lessons. Each \
-field saves as soon as you leave it or press Enter. Also [calls](/teacher/help/calls) and [external video meetings](/teacher/help/meetings), Google \
-Calendar and the calendar subscription (see [Calendars](/teacher/help/calendars)).
+field saves as soon as you leave it or press Enter. Also [calls](/teacher/help/calls) and [external video meetings](/teacher/help/meetings), and “Lessons \
+in your calendar” — Google Calendar or a subscription link (see [Calendars](/teacher/help/calendars)).
 - **Messengers:** bots, what the bot can do and students’ connections (for example, 5 of 7). Failed deliveries appear first when present; the \
 administrator can retry them. See [Notifications and bots](/teacher/help/notifications).
 - **AI assistant:** connections and models, usage by model and the limit, recent requests, my prompts and system prompts. See [AI \

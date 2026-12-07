@@ -1626,6 +1626,44 @@ const ONE_FORM: Readonly<Record<string, readonly (readonly [string, string, stri
   ],
 };
 
+/** Google Calendar and the subscription link in one card «Занятия в вашем календаре» (489.4): [topic, baseline, now]. */
+const CALENDAR_CARD: Readonly<Record<string, readonly (readonly [string, string, string])[]>> = {
+  'teacher.ru': [
+    [
+      'calendars',
+      '## Подписка на календарь (любой календарь)\n\n«Настройки» → «Занятия» → «Подписка на календарь» → «Получить ссылку».',
+      '«Настройки» → «Занятия» → «Занятия в вашем календаре» — два способа. Google Календарь: занятия появляются сразу, переносы и отмены приходят следом. Ссылка-подписка: подходит для любого календаря — Apple, Outlook, на телефоне, но календарь забирает изменения с задержкой.\n\n## Ссылка-подписка (любой календарь)\n\nВ карточке «Занятия в вашем календаре» → «Ссылка-подписка» → «Получить ссылку».',
+    ],
+    [
+      'calendars',
+      '«Настройки» → «Занятия» → «Google Календарь» → «Подключить Google».',
+      'В карточке «Занятия в вашем календаре» → «Google Календарь» → «Подключить Google».',
+    ],
+    [
+      'settings',
+      '«Google Календарь» и «Подписка на календарь» ([Календари](/teacher/help/calendars)).',
+      '«Занятия в вашем календаре» — Google Календарь или ссылка-подписка ([Календари](/teacher/help/calendars)).',
+    ],
+  ],
+  'teacher.en': [
+    [
+      'calendars',
+      '## Calendar subscriptions\n\nOpen “Settings” → “Lessons” → “Calendar subscription” and choose “Get subscription link”.',
+      'Open “Settings” → “Lessons” → “Lessons in your calendar”. It offers two ways. Google Calendar: lessons appear at once, and moves and cancellations follow. Subscription link: works in any calendar — Apple, Outlook, on your phone — but the calendar fetches changes with a delay.\n\n## Subscription link\n\nIn the “Lessons in your calendar” card, under “Subscription link”, choose “Get subscription link”.',
+    ],
+    [
+      'calendars',
+      'Open “Settings” → “Lessons” → “Google Calendar” and click “Connect Google”.',
+      'In the “Lessons in your calendar” card, under “Google Calendar”, click “Connect Google”.',
+    ],
+    [
+      'settings',
+      'meetings), Google Calendar and the calendar subscription (see',
+      'meetings), and “Lessons in your calendar” — Google Calendar or a subscription link (see',
+    ],
+  ],
+};
+
 const FRAME_TOOL: Readonly<Record<string, readonly (readonly [string, string, string])[]>> = {
   'teacher.ru': [
     [
@@ -1767,6 +1805,7 @@ describe('help articles after the split into one file per topic', () => {
       ...(MORE_COLOURS[name] ?? []),
       ...(NO_OVERVIEW[name] ?? []),
       ...(ONE_FORM[name] ?? []),
+      ...(CALENDAR_CARD[name] ?? []),
     ]) {
       // several reviews of one topic apply in turn
       const reviewed = expected[topic];
