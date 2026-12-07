@@ -37,7 +37,7 @@ the list-detail screens and the side nav. Patch release; no ADR expected (489.4 
   unlike the Settings cards. Use the one outlined card style of Settings (`docs/design-system.md`
   cards). Entry: `features/students/student-profile-tab.ts`, `student-guardians-card.ts`,
   `features/settings/portal-settings-card.ts` (the reference).
-- [ ] 489.3 *complex* — Materials and Students (list-detail): on first render one wide pane shows,
+- [x] 489.3 *complex* — Materials and Students (list-detail): on first render one wide pane shows,
   then the divider with its handle appears. Render the final layout from the first frame (layout
   state known before paint, no late class/signal). Entry: `shared/ui/panes.ts`
   (`injectListDetail`), `features/materials/materials-page.ts`, `features/students/students-page.ts`.

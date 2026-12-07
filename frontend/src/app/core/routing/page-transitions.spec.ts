@@ -180,6 +180,29 @@ describe('page transitions', () => {
     expect(root.style.getPropertyValue(PAGE_SURFACE_PROPERTY)).toBe('');
   });
 
+  it('drops the surface of one pane when the new page splits into panes', async () => {
+    const content = document.createElement('div');
+    content.className = 'tb-shell__content';
+    content.innerHTML = '<tb-panes><tb-pane style="background: rgb(1, 2, 3)"></tb-pane></tb-panes>';
+    document.body.append(content);
+    const view = transition();
+    const from = await snapshot('/teacher/billing');
+    const to = await snapshot('/teacher/help');
+    runInInjectionContext(TestBed.inject(Injector), () => {
+      startPageTransition({ transition: view, from, to });
+    });
+    const root = document.documentElement;
+    expect(root.style.getPropertyValue(PAGE_SURFACE_PROPERTY)).toBe('rgb(1, 2, 3)');
+    // the new page renders before the update callback is done: the list beside the detail
+    content.innerHTML = '<tb-panes><tb-pane></tb-pane><tb-pane></tb-pane></tb-panes>';
+    await view.updateCallbackDone;
+    await Promise.resolve();
+    content.remove();
+    expect(root.style.getPropertyValue(PAGE_SURFACE_PROPERTY)).toBe('');
+    view.skipTransition();
+    await view.finished;
+  });
+
   it('fades only the detail pane beside the list', async () => {
     const content = document.createElement('div');
     content.className = 'tb-shell__content';
