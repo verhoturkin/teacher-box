@@ -32,7 +32,7 @@ import { T } from '../i18n/texts';
   imports: [ReactiveFormsModule, Button, Card, InputNumber, LoadStateView],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <p-card [header]="t.lessonPrice">
+    <p-card [header]="t.lessonPrice" styleClass="tb-section-card tb-section-card--flow">
       <tb-load-state [state]="state" [what]="t.what" [compact]="true" (retry)="load()">
         <form class="tb-form" [formGroup]="form" (ngSubmit)="save()">
           <div class="tb-field">
