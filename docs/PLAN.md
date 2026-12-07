@@ -30,7 +30,7 @@ the list-detail screens and the side nav. Patch release; no ADR expected (489.4 
 
 ### 489. UI audit bugs (F)
 
-- [ ] 489.1 *simple* — Student card: on scroll the floating label of a filled field
+- [x] 489.1 *simple* — Student card: on scroll the floating label of a filled field
   («Имя и фамилия») draws over the sticky tabs. Give the tab bar an opaque surface and a stacking
   context above the content. Entry: `features/students/card-tabs.ts`, `student-card.ts`.
 - [ ] 489.2 *simple* — Student profile tab: its field-group cards are filled without an outline,
