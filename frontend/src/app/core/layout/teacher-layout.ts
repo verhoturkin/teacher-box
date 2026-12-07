@@ -21,7 +21,7 @@ export const TEACHER_MENU: NavItem[] = [
   { label: CORE_T.nav.homework, icon: 'tb-i tb-i-assignment', routerLink: '/teacher/homework' },
   {
     label: CORE_T.nav.materials,
-    icon: 'tb-i tb-i-library_books',
+    icon: 'tb-i tb-i-folder_open',
     routerLink: '/teacher/materials',
   },
   {

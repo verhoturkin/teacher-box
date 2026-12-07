@@ -47,7 +47,7 @@ the list-detail screens and the side nav. Patch release; no ADR expected (489.4 
   delay). Texts ru/en, wiki and help articles `calendars`/`settings`. Entry:
   `features/schedule/i18n/ru.ts` (`title: 'Google Календарь'`, `'Подписка на календарь'`) and
   their cards in `features/schedule/`.
-- [ ] 489.5 *simple* — Side nav: «Задания» (`tb-i-assignment`) and «Материалы»
+- [x] 489.5 *simple* — Side nav: «Задания» (`tb-i-assignment`) and «Материалы»
   (`tb-i-library_books`) icons look alike. Pick a distinct Material Symbol for Материалы (e.g.
   `folder_open` / `book_2`), add it to the icon subset if missing. Entry:
   `core/layout/teacher-layout.ts`, `core/layout/family-layout.ts`, the `tb-i` icon font.
