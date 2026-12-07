@@ -44,7 +44,7 @@ const ROOM_LINK_PATTERN = /^\s*https?:\/\/\S+\s*$/;
       @if (bare()) {
         <div class="tb-form"><ng-container [ngTemplateOutlet]="body" /></div>
       } @else {
-        <p-card [header]="t.title">
+        <p-card [header]="t.title" styleClass="tb-section-card tb-section-card--flow">
           <div class="tb-form"><ng-container [ngTemplateOutlet]="body" /></div>
         </p-card>
       }
