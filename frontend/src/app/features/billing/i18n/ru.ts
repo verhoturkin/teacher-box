@@ -80,7 +80,6 @@ export const ru = {
     free: 'без списания',
     voided: 'аннулирована',
     byStudents: 'По ученикам',
-    allInStudents: 'Все в Учениках',
     debtors: 'Должники',
     noDebtors: 'Должников нет',
     remind: 'Напомнить',

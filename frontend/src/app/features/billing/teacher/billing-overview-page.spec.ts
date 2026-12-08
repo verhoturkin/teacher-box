@@ -87,7 +87,7 @@ describe('BillingOverviewPage', () => {
     );
     backend
       .expectOne(matching('/api/teacher/billing/operations', { month: MONTH }))
-      .flush(operations([LESSON, PAID, SKIPPED], MONTH));
+      .flush(operations([LESSON, PAID], MONTH));
     await page.whenStable();
   }
 
@@ -133,12 +133,22 @@ describe('BillingOverviewPage', () => {
   });
 
   it('lists the operations of the month', () => {
-    expect(journal()).toHaveLength(3);
+    expect(journal()).toHaveLength(2);
     expect(journal()[0]).toContain('Занятие · Иван');
     expect(journal()[0]).toContain('сб, 19 сент. · Дроби');
     expect(journal()[0]).toContain('−1 500 ₽');
     expect(journal()[1]).toContain('Оплата · Мария');
     expect(journal()[1]).toContain('+6 000 ₽');
+  });
+
+  it('lists cancelled charges only behind the toggle', async () => {
+    host.querySelector<HTMLInputElement>('.tb-ops__cancelled input')?.click();
+    backend
+      .expectOne(matching('/api/teacher/billing/operations', { month: MONTH, cancelled: 'true' }))
+      .flush(operations([LESSON, PAID, SKIPPED], MONTH));
+    await fixture.whenStable();
+
+    expect(journal()).toHaveLength(3);
     expect(journal()[2]).toContain('Отмена · Иван Петров');
     expect(journal()[2]).toContain('без списания');
   });
@@ -155,7 +165,7 @@ describe('BillingOverviewPage', () => {
 
     buttonByText(host, 'Все').click();
     await fixture.whenStable();
-    expect(journal()).toHaveLength(3);
+    expect(journal()).toHaveLength(2);
   });
 
   it('narrows the journal to a student', async () => {
@@ -186,9 +196,6 @@ describe('BillingOverviewPage', () => {
     expect(pane).not.toContain('хватит на 6');
     expect(host.querySelectorAll('.tb-ops__week')).toHaveLength(2);
     expect(text()).toContain('12 000');
-    expect(requireElement(host, '.tb-ops__all', HTMLAnchorElement).getAttribute('href')).toBe(
-      '/teacher/students',
-    );
   });
 
   it('draws the weeks up to the current one only, a past month whole', async () => {

@@ -1721,6 +1721,12 @@ const HIDDEN_CANCELLED: Readonly<Record<string, readonly (readonly [string, stri
       'остальные — по кнопке «Показать ещё».',
       'остальные — по кнопке «Показать ещё». Снятые начисления в истории не видны: они не влияли на баланс; переключатель «Показать отменённые» над списком вернёт их. Аннулированные оплаты остаются в истории всегда; ученик и родитель снятых начислений не видят.',
     ],
+    [
+      'billing',
+      'пропуск без списания — «0 ₽». Кнопки',
+      'пропуск без списания — «0 ₽»; занятия, отменённые повторной отметкой, скрыты — переключатель «Показать отменённые» рядом с кнопками вернёт их. Кнопки',
+    ],
+    ['billing', ' «Все в Учениках» открывает список учеников.', ''],
   ],
   'teacher.en': [
     [
@@ -1728,6 +1734,12 @@ const HIDDEN_CANCELLED: Readonly<Record<string, readonly (readonly [string, stri
       'choose “Show more” for older entries.',
       'choose “Show more” for older entries. Removed charges never changed the balance, so the history hides them; the “Show cancelled” switch above the list brings them back. Voided payments always stay. Students and parents never see removed charges.',
     ],
+    [
+      'billing',
+      'an excused absence has no charge. Filter by',
+      'an excused absence has no charge. Lessons cancelled by a re-marked outcome are hidden; the “Show cancelled” switch beside the filters lists them. Filter by',
+    ],
+    ['billing', ', or choose “View all students”', ''],
   ],
 };
 

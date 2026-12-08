@@ -108,20 +108,24 @@ class TeacherBillingController {
      * The journal of a month: payments, lessons and absences, newest first.
      *
      * @param month {@code yyyy-MM}; default: the current month
+     * @param cancelled also list lessons cancelled by a re-marked outcome; default: no
      */
     @GetMapping("/operations")
     Operations operations(@RequestParam(required = false) @Nullable YearMonth month,
             @RequestParam(required = false) @Nullable OperationKind kind,
-            @RequestParam(required = false) @Nullable UUID studentId) {
-        return queries.operations(month == null ? queries.currentMonth() : month, kind, studentId);
+            @RequestParam(required = false) @Nullable UUID studentId,
+            @RequestParam(defaultValue = "false") boolean cancelled) {
+        return queries.operations(month == null ? queries.currentMonth() : month, kind, studentId, cancelled);
     }
 
     /** The same journal as a CSV download (for the teacher's spreadsheet). */
     @GetMapping("/operations.csv")
     ResponseEntity<byte[]> operationsCsv(@RequestParam(required = false) @Nullable YearMonth month,
             @RequestParam(required = false) @Nullable OperationKind kind,
-            @RequestParam(required = false) @Nullable UUID studentId) {
-        Operations journal = queries.operations(month == null ? queries.currentMonth() : month, kind, studentId);
+            @RequestParam(required = false) @Nullable UUID studentId,
+            @RequestParam(defaultValue = "false") boolean cancelled) {
+        Operations journal = queries.operations(month == null ? queries.currentMonth() : month, kind, studentId,
+                cancelled);
         return ResponseEntity.ok()
                 .contentType(MediaType.parseMediaType("text/csv;charset=UTF-8"))
                 .header(HttpHeaders.CONTENT_DISPOSITION,

@@ -44,7 +44,7 @@ it only on request. Voided payments stay visible to everyone (money really moved
   notice otherwise (`BillingNotices`, `ScheduleListener`); module test with the revoke-and-recharge
   scenario. Update `docs/modules/billing.md`.
 
-- [ ] 490.3 **F B** *simple* — the teacher's operations journal on «Оплаты»
+- [x] 490.3 **F B** *simple* — the teacher's operations journal on «Оплаты»
   (`billing/teacher/billing-overview-page.ts`, `GET /api/teacher/billing/operations`,
   `BillingQueryService.operations`) still lists cancelled charges as «Отмена · … · без списания»,
   0 ₽, also under the «Пропуски» chip. Hide `CANCELLED` lessons by default and show them with the

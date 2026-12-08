@@ -81,7 +81,6 @@ export const en: Translation<typeof ru> = {
     free: 'not charged',
     voided: 'voided',
     byStudents: 'By student',
-    allInStudents: 'View all students',
     debtors: 'Outstanding balances',
     noDebtors: 'No outstanding balances',
     remind: 'Send reminder',

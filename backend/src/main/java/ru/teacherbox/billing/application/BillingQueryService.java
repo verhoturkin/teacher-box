@@ -148,12 +148,15 @@ public class BillingQueryService {
      *
      * @param kind      {@code null}: all kinds
      * @param studentId {@code null}: all students
+     * @param withCancelled whether lessons cancelled by a re-marked outcome are listed (0 charge, no money moved)
      */
-    public Operations operations(YearMonth month, @Nullable OperationKind kind, @Nullable UUID studentId) {
+    public Operations operations(YearMonth month, @Nullable OperationKind kind, @Nullable UUID studentId,
+            boolean withCancelled) {
         LocalDate from = month.atDay(1);
         LocalDate to = month.atEndOfMonth();
         List<Lesson> monthLessons = lessons.findBetween(from, to).stream()
                 .filter(lesson -> studentId == null || lesson.studentId().equals(studentId))
+                .filter(lesson -> withCancelled || lesson.status() != LessonStatus.CANCELLED)
                 .toList();
         List<Payment> monthPayments = payments.findBetween(from, to).stream()
                 .filter(payment -> studentId == null || payment.studentId().equals(studentId))

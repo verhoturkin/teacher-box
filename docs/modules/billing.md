@@ -88,13 +88,14 @@ record a payment, record a lesson, the student's payments; a guardian's «Бал
 
 ### Operations journal
 
-`GET /api/teacher/billing/operations?month=yyyy-MM&kind=&studentId=` (teacher only, student 403;
+`GET /api/teacher/billing/operations?month=yyyy-MM&kind=&studentId=&cancelled=` (teacher only, student 403;
 month defaults to the current one) — one flat list of the month, newest first, built from billing's
 own `lessons` and `payments` (no cross-module reads). `kind`: `PAYMENT` (amount +), `LESSON`
-(conducted, amount −charge), `ABSENCE` (missed — charged, or cancelled — amount 0, `voided`). A
+(conducted, amount −charge), `ABSENCE` (missed — charged; cancelled — amount 0, `voided` — listed only
+with `cancelled=true`, default false; the teacher's «Показать отменённые» toggle). A
 voided payment stays in the list with `voided: true` and amount 0.
 
-`GET /api/teacher/billing/operations.csv` (same parameters and access) — the same filtered journal
+`GET /api/teacher/billing/operations.csv` (same parameters, `cancelled` included, and access) — the same filtered journal
 as a download `operations-<yyyy-MM>.csv`: UTF-8 with a BOM, `;` separator, CRLF, columns date
 (instance time zone), student, kind, amount in currency units with a decimal comma, comment, voided.
 Fields holding `;`, quotes or line breaks are quoted; texts starting with `= + - @` get a leading

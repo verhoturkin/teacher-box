@@ -15,12 +15,13 @@ Completed lessons and absences without notice are charged at the student or grou
 
 Use the arrows beside the month to move through your history. The summary shows payments received, lesson charges, outstanding balances and credit.
 
-Transactions list payments, lessons and absences. A payment adds to the balance; a charge reduces it; an excused absence has no charge. Filter by \
+Transactions list payments, lessons and absences. A payment adds to the balance; a charge reduces it; an excused absence has no charge. \
+Lessons cancelled by a re-marked outcome are hidden; the “Show cancelled” switch beside the filters lists them. Filter by \
 All, Payments, Lessons or Absences, and optionally choose a student. The month and filters are kept in the address, so reloading or going back \
 preserves them.
 
 “By student” lists outstanding balances with “Send reminder”, students whose credit covers two lessons or fewer, and weekly payment totals. Select a \
-name to open their Payments tab, or choose “View all students”. On a phone, these sections appear below the monthly figures.
+name to open their Payments tab. On a phone, these sections appear below the monthly figures.
 
 ## Record a payment
 
