@@ -97,9 +97,7 @@ import { PAYMENTS_TAB } from '../card-link';
               <div class="tb-figure">
                 <dt class="tb-figure__label">{{ t.lessons }}</dt>
                 <dd class="tb-figure__value">{{ report.conductedLessons }}</dd>
-                <small class="tb-muted">{{
-                  t.missedAndCancelled(report.missedLessons, report.cancelledLessons)
-                }}</small>
+                <small class="tb-muted">{{ t.missed(report.missedLessons) }}</small>
               </div>
             </dl>
 
@@ -160,7 +158,7 @@ import { PAYMENTS_TAB } from '../card-link';
                     </tr>
                   </ng-template>
                   <ng-template #body let-entry [tbRowType]="report.lessons">
-                    <tr [class.tb-inactive]="entry.lesson.status === 'CANCELLED'">
+                    <tr>
                       <td [attr.data-label]="t.date">
                         {{ entry.lesson.date | date: 'dd.MM.yyyy' }}
                       </td>

@@ -79,13 +79,12 @@ class ReportsIntegrationTests {
                     assertThat(json).extractingPath("$.charged").isEqualTo(300_000);
                     assertThat(json).extractingPath("$.conductedLessons").isEqualTo(1);
                     assertThat(json).extractingPath("$.missedLessons").isEqualTo(1);
-                    assertThat(json).extractingPath("$.cancelledLessons").isEqualTo(1);
                     assertThat(json).extractingPath("$.students[*].displayName").asArray()
                             .containsExactly("Анна-отчёт");
                     assertThat(json).extractingPath("$.students[0].chargedLessons").isEqualTo(2);
-                    assertThat(json).extractingPath("$.lessons.length()").isEqualTo(3);
-                    assertThat(json).extractingPath("$.lessons[0].studentName").isEqualTo("Борис-отчёт");
-                    assertThat(json).extractingPath("$.lessons[0].studentAvatar").isEqualTo("/api/public/avatars/boris");
+                    assertThat(json).extractingPath("$.lessons.length()").isEqualTo(2);
+                    assertThat(json).extractingPath("$.lessons[*].studentName").asArray()
+                            .containsOnly("Анна-отчёт");
                     assertThat(json).extractingPath("$.payments.length()").isEqualTo(2);
                     assertThat(json).extractingPath("$.payments[*].studentAvatar").asArray()
                             .containsExactlyInAnyOrder("/api/public/avatars/boris", null);

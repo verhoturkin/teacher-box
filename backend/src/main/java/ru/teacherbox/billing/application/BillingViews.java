@@ -148,7 +148,6 @@ public final class BillingViews {
             long charged,
             int conductedLessons,
             int missedLessons,
-            int cancelledLessons,
             List<MonthlyStudentRow> students,
             List<JournalLesson> lessons,
             List<JournalPayment> payments) {
@@ -190,18 +189,17 @@ public final class BillingViews {
         PAYMENT,
         /** A conducted lesson (charged). */
         LESSON,
-        /** A missed lesson (charged) or a cancelled one (not charged). */
+        /** A missed lesson (charged). */
         ABSENCE
     }
 
     /**
      * A row of the month journal.
      *
-     * @param amount        signed minor units: a payment is positive, a charge negative, a free absence and a
-     *                      voided payment zero
+     * @param amount        signed minor units: a payment is positive, a charge negative, a voided payment zero
      * @param status        lesson status; {@code null} for a payment
      * @param note          lesson topic or payment comment
-     * @param voided        a voided payment or a cancelled lesson
+     * @param voided        a voided payment
      * @param studentAvatar address of the photo of the student; {@code null}: none
      */
     public record Operation(

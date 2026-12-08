@@ -11,12 +11,11 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { EMPTY, Subject, catchError, forkJoin, switchMap } from 'rxjs';
 import { Button, ButtonDirective, ButtonIcon, ButtonLabel } from 'primeng/button';
 import { Select } from 'primeng/select';
-import { ToggleSwitch } from 'primeng/toggleswitch';
 import { Tooltip } from 'primeng/tooltip';
 import { quietContext } from '@core/http/api-error.interceptor';
 import { locale } from '@core/i18n/language';
@@ -122,10 +121,8 @@ const NUMBER = new Intl.NumberFormat(locale());
     Pane,
     Panes,
     PaymentDialog,
-    FormsModule,
     ReactiveFormsModule,
     RouterLink,
-    ToggleSwitch,
     Select,
     Tooltip,
   ],
@@ -268,14 +265,6 @@ const NUMBER = new Intl.NumberFormat(locale());
                   [value]="filter()"
                   (valueChange)="setFilter($event)"
                 />
-                <label class="tb-ops__cancelled" for="ops-show-cancelled">
-                  <p-toggleswitch
-                    inputId="ops-show-cancelled"
-                    [ngModel]="showCancelled()"
-                    (ngModelChange)="setShowCancelled($event)"
-                  />
-                  {{ ledgerT.showCancelled }}
-                </label>
                 <p-select
                   [formControl]="studentControl"
                   [options]="students()"
@@ -526,14 +515,6 @@ const NUMBER = new Intl.NumberFormat(locale());
       letter-spacing: var(--tb-tracking-title-l-emphasized);
     }
 
-    .tb-ops__cancelled {
-      display: inline-flex;
-      align-items: center;
-      gap: var(--tb-space-2);
-      font: var(--tb-type-label-l);
-      letter-spacing: var(--tb-tracking-label-l);
-    }
-
     .tb-ops__list,
     .tb-ops__people {
       --tb-list-outer: var(--tb-shape-lg);
@@ -699,7 +680,6 @@ export class BillingOverviewPage implements OnInit {
   protected readonly month = signal(monthFrom(this.fromUrl.get('month')));
   protected readonly filter = signal<OperationsFilter>(filterFrom(this.fromUrl.get('kind')));
   readonly studentControl = new FormControl<string | null>(this.fromUrl.get('student'));
-  protected readonly showCancelled = signal(false);
   private readonly chosenStudent = signal<string | null>(this.fromUrl.get('student'));
   private readonly narrow = new Subject<void>();
 
@@ -723,7 +703,7 @@ export class BillingOverviewPage implements OnInit {
   );
 
   private readonly narrowedBy = computed(
-    () => this.filter() !== 'all' || this.chosenStudent() !== null || this.showCancelled(),
+    () => this.filter() !== 'all' || this.chosenStudent() !== null,
   );
   protected readonly list = computed<Operation[]>(
     () => (this.narrowedBy() ? (this.narrowed() ?? this.all()) : this.all())?.operations ?? [],
@@ -803,7 +783,6 @@ export class BillingOverviewPage implements OnInit {
               this.month(),
               filter === 'all' ? undefined : KINDS[filter],
               this.chosenStudent() ?? undefined,
-              this.showCancelled(),
             )
             .pipe(catchError(() => EMPTY));
         }),
@@ -822,12 +801,6 @@ export class BillingOverviewPage implements OnInit {
   protected setFilter(filter: OperationsFilter): void {
     this.filter.set(filter);
     writeQuery(this.router, this.route, { kind: filter === 'all' ? null : filter });
-    this.narrow.next();
-  }
-
-  /** Lists the charges a re-marked outcome cancelled too (they never counted). */
-  protected setShowCancelled(show: boolean): void {
-    this.showCancelled.set(show);
     this.narrow.next();
   }
 
@@ -900,17 +873,16 @@ export class BillingOverviewPage implements OnInit {
       case 'LESSON':
         return this.t.lesson;
       case 'ABSENCE':
-        return operation.status === 'CANCELLED' ? this.t.cancelledLesson : this.t.absence;
+        return this.t.absence;
     }
   }
 
-  /** «пн, 19 окт. · Неравенства»: the day, then the topic or the comment; what is not charged or voided says so. */
+  /** «пн, 19 окт. · Неравенства»: the day, then the topic or the comment; a voided payment says so. */
   protected details(operation: Operation): string {
     return [
       dayLabel(operation.date),
       operation.note,
       operation.voided && operation.kind === 'PAYMENT' ? this.t.voided : null,
-      operation.kind === 'ABSENCE' && operation.amount === 0 ? this.t.free : null,
     ]
       .filter((part): part is string => part !== null && part !== '')
       .join(' · ');

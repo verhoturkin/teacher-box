@@ -15,8 +15,8 @@ Completed lessons and absences without notice are charged at the student or grou
 
 Use the arrows beside the month to move through your history. The summary shows payments received, lesson charges, outstanding balances and credit.
 
-Transactions list payments, lessons and absences. A payment adds to the balance; a charge reduces it; an excused absence has no charge. \
-Lessons cancelled by a re-marked outcome are hidden; the “Show cancelled” switch beside the filters lists them. Filter by \
+Transactions list payments, lessons and absences. A payment adds to the balance; a charge reduces it. \
+Lessons cancelled by a re-marked outcome are never shown. Filter by \
 All, Payments, Lessons or Absences, and optionally choose a student. The month and filters are kept in the address, so reloading or going back \
 preserves them.
 
@@ -41,8 +41,7 @@ do](/teacher/help/bot).
 Change a student or group’s price on their Profile tab. Past lessons keep the price they were charged at.
 
 The Payments tab shows balance, total charges, total payments and history. Use the cross beside a transaction to remove a lesson charge or void a \
-payment. The record remains in the history. The latest 20 entries appear first; choose “Show more” for older entries. Removed charges never changed the balance, so the history hides them; \
-the “Show cancelled” switch above the list brings them back. \
+payment. The record remains in the history. The latest 20 entries appear first; choose “Show more” for older entries. Removed charges never changed the balance, so the history hides them. \
 Voided payments always stay. Students and parents never see removed charges.
 
 For a lesson outside the schedule, add it with its original date and mark it Completed, or use “Add a lesson” in the bot.

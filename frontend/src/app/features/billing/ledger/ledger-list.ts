@@ -79,16 +79,13 @@ export const LEDGER_PAGE = 20;
                     @if (entry.lesson.topic) {
                       · {{ entry.lesson.topic }}
                     }
-                    @if (entry.lesson.cancelReason) {
-                      ({{ entry.lesson.cancelReason }})
-                    }
                   </span>
                 </div>
                 <div class="tb-list__trail tb-list__trail--icons tb-list__trail--amount">
                   <span class="tb-ledger__amount tb-list__amount"
                     >−{{ entry.lesson.price | money: ledger().currency }}</span
                   >
-                  @if (editable() && entry.lesson.status !== 'CANCELLED') {
+                  @if (editable()) {
                     <p-button
                       icon="tb-i tb-i-close"
                       [text]="true"
@@ -205,8 +202,6 @@ export class LedgerList {
   readonly ledger = input.required<StudentLedger>();
   /** Teacher mode: lessons can be cancelled and payments voided. */
   readonly editable = input(false);
-  /** Cancelled charges are hidden unless the teacher asks for them. */
-  readonly showCancelled = input(false);
   readonly cancelLesson = output<Lesson>();
   readonly voidPayment = output<Payment>();
   /** The id of the payment whose receipt is being saved. */
@@ -250,7 +245,7 @@ export class LedgerList {
 
   protected readonly lessonStatusLabels = LESSON_STATUS_LABELS;
   protected readonly lessonStatusHints = LESSON_STATUS_HINTS;
-  protected readonly entries = computed(() => ledgerEntries(this.ledger(), this.showCancelled()));
+  protected readonly entries = computed(() => ledgerEntries(this.ledger()));
   private readonly shown = signal(LEDGER_PAGE);
   protected readonly visible = computed(() => this.entries().slice(0, this.shown()));
 

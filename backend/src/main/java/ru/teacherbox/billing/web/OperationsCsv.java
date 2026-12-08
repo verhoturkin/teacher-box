@@ -8,7 +8,6 @@ import java.util.StringJoiner;
 import org.jspecify.annotations.Nullable;
 import ru.teacherbox.billing.application.BillingViews.Operation;
 import ru.teacherbox.billing.application.BillingViews.Operations;
-import ru.teacherbox.billing.domain.LessonStatus;
 
 /** The journal as a spreadsheet-friendly CSV: UTF-8 with a BOM, {@code ;} separator, decimal comma. */
 final class OperationsCsv {
@@ -39,7 +38,7 @@ final class OperationsCsv {
         return switch (row.kind()) {
             case PAYMENT -> "Оплата";
             case LESSON -> "Урок";
-            case ABSENCE -> row.status() == LessonStatus.CANCELLED ? "Отмена" : "Пропуск";
+            case ABSENCE -> "Пропуск";
         };
     }
 

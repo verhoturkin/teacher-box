@@ -111,7 +111,6 @@ export interface MonthlyReport {
   readonly charged: number;
   readonly conductedLessons: number;
   readonly missedLessons: number;
-  readonly cancelledLessons: number;
   readonly students: MonthlyStudentRow[];
   readonly lessons: JournalLesson[];
   readonly payments: JournalPayment[];

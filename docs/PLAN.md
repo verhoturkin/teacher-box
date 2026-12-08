@@ -55,6 +55,8 @@ it only on request. Voided payments stay visible to everyone (money really moved
   remove the «Все в Учениках» link from the «По ученикам» pane header (it only opens the students
   section). Tests, `docs/modules/billing.md` (operations journal), help article «Оплаты» in both
   languages.
+  *Toggle dropped on 2026-12-08 (490.1, 490.3): cancelled charges are never shown — not in the
+  journal, the student history, the CSV or the monthly report.*
 
 ### Stage 491 — the roster's «нет занятий»
 

@@ -21,18 +21,17 @@ describe('ledgerEntries', () => {
       ledger({
         lessons: [
           lesson({ id: 'old', date: '2026-09-01' }),
-          lesson({ id: 'late', date: '2026-09-05', status: 'CANCELLED' }),
+          lesson({ id: 'late', date: '2026-09-05' }),
         ],
         payments: [payment({ id: 'pay', paidOn: '2026-09-03', voidedAt: '2026-09-04T00:00:00Z' })],
       }),
-      true,
     );
 
     expect(entries.map((entry) => entry.id)).toEqual(['late', 'pay', 'old']);
-    expect(entries.map((entry) => entry.inactive)).toEqual([true, true, false]);
+    expect(entries.map((entry) => entry.inactive)).toEqual([false, true, false]);
   });
 
-  it('leaves cancelled charges out unless asked, voided payments stay', () => {
+  it('never lists cancelled charges, voided payments stay', () => {
     const source = ledger({
       lessons: [lesson({ id: 'ok' }), lesson({ id: 'gone', status: 'CANCELLED' })],
       payments: [payment({ id: 'pay', voidedAt: '2026-09-04T00:00:00Z' })],
@@ -43,7 +42,6 @@ describe('ledgerEntries', () => {
         .map((entry) => entry.id)
         .sort(),
     ).toEqual(['ok', 'pay']);
-    expect(ledgerEntries(source, true)).toHaveLength(3);
   });
 
   it('orders entries of the same day by creation time', () => {
@@ -81,38 +79,33 @@ describe('LedgerList', () => {
         lessons: [
           lesson({ id: 'l1', date: '2026-09-01' }),
           lesson({ id: 'l2', date: '2026-09-02', status: 'MISSED', topic: null }),
-          lesson({ id: 'l3', date: '2026-09-04', status: 'CANCELLED', cancelReason: 'болел' }),
         ],
         payments: [
           payment({ paidOn: '2026-09-03', voidedAt: '2026-09-03T12:00:00Z', voidReason: 'ошибка' }),
         ],
       }),
     );
-    fixture.componentRef.setInput('showCancelled', true);
     await fixture.whenStable();
 
     const text = rows();
-    expect(text[0]).toContain('04.09.2026');
-    expect(text[0]).toContain('Отменено');
-    expect(text[0]).toContain('04.09.2026 · Дроби (болел)');
-    expect(text[1]).toContain('Оплата');
-    expect(text[1]).not.toContain('Перевод');
-    expect(text[1]).toContain('Аннулирована');
-    expect(text[1]).toContain('+5 000 ₽');
-    expect(text[2]).toContain('Пропуск');
+    expect(text[0]).toContain('Оплата');
+    expect(text[0]).not.toContain('Перевод');
+    expect(text[0]).toContain('Аннулирована');
+    expect(text[0]).toContain('+5 000 ₽');
+    expect(text[1]).toContain('Пропуск');
     expect(
       hostElement(fixture).querySelector('p-tag[title="Пропуск (оплачивается)"]'),
     ).not.toBeNull();
-    expect(text[3]).toContain('Дроби');
-    expect(text[3]).toContain('−1 500 ₽');
-    expect(hostElement(fixture).querySelectorAll('.tb-list > li.tb-inactive')).toHaveLength(2);
+    expect(text[2]).toContain('Дроби');
+    expect(text[2]).toContain('−1 500 ₽');
+    expect(hostElement(fixture).querySelectorAll('.tb-list > li.tb-inactive')).toHaveLength(1);
     expect(hostElement(fixture).querySelector('button')).toBeNull();
     // colour rule: plus — success, a charge — on-surface, never error
     expect(hostElement(fixture).querySelectorAll('.tb-ledger__amount.tb-positive')).toHaveLength(1);
     expect(hostElement(fixture).querySelector('.tb-negative')).toBeNull();
   });
 
-  it('hides cancelled charges by default', async () => {
+  it('hides cancelled charges', async () => {
     fixture.componentRef.setInput(
       'ledger',
       ledger({ lessons: [lesson({ status: 'CANCELLED' })], payments: [] }),

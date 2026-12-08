@@ -44,7 +44,7 @@ class OperationsIntegrationTests {
     }
 
     @Test
-    void theJournalListsPaymentsLessonsAndAbsencesOfTheMonthNewestFirst() {
+    void theJournalListsPaymentsLessonsAndAbsencesOfTheMonthNewestFirstWithoutCancelledOnes() {
         UUID anna = directory.addStudent("Анна Журнал");
         directory.setAvatar(anna, "/api/public/avatars/anna");
         lesson(anna, "2031-03-05", LessonStatus.CONDUCTED);
@@ -71,11 +71,6 @@ class OperationsIntegrationTests {
                     assertThat(json).extractingPath("$.operations[0].studentAvatar")
                             .isEqualTo("/api/public/avatars/anna");
                 });
-        assertThat(mvc.get().uri(OPERATIONS).param("month", MONTH).param("cancelled", "true")
-                .with(teacher(directory.teacherId())))
-                .hasStatusOk()
-                .bodyJson().extractingPath("$.operations[?(@.studentId == '" + anna + "')].date")
-                .asArray().containsExactly("2031-03-16", "2031-03-12", "2031-03-10", "2031-03-05");
     }
 
     @Test

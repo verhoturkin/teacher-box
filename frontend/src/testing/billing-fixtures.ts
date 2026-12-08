@@ -96,7 +96,6 @@ export function monthlyReport(overrides: Partial<MonthlyReport> = {}): MonthlyRe
     charged: 300_000,
     conductedLessons: 1,
     missedLessons: 1,
-    cancelledLessons: 1,
     students: [
       {
         studentId: 's-1',
@@ -116,11 +115,6 @@ export function monthlyReport(overrides: Partial<MonthlyReport> = {}): MonthlyRe
         studentName: 'Иван Петров',
         studentAvatar: null,
         lesson: lesson({ id: 'l-2', status: 'MISSED', topic: null }),
-      },
-      {
-        studentName: 'Иван Петров',
-        studentAvatar: null,
-        lesson: lesson({ id: 'l-3', status: 'CANCELLED' }),
       },
     ],
     payments: [{ studentName: 'Иван Петров', studentAvatar: null, payment: payment() }],

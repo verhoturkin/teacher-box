@@ -51,13 +51,6 @@ const PAID = operation({
   note: 'наличные',
   date: '2026-09-18',
 });
-const SKIPPED = operation({
-  id: 'o-3',
-  kind: 'ABSENCE',
-  status: 'CANCELLED',
-  amount: 0,
-  date: '2026-09-16',
-});
 
 function matching(path: string, params: Record<string, string> = {}) {
   return (request: HttpRequest<unknown>): boolean =>
@@ -139,18 +132,6 @@ describe('BillingOverviewPage', () => {
     expect(journal()[0]).toContain('−1 500 ₽');
     expect(journal()[1]).toContain('Оплата · Мария');
     expect(journal()[1]).toContain('+6 000 ₽');
-  });
-
-  it('lists cancelled charges only behind the toggle', async () => {
-    host.querySelector<HTMLInputElement>('.tb-ops__cancelled input')?.click();
-    backend
-      .expectOne(matching('/api/teacher/billing/operations', { month: MONTH, cancelled: 'true' }))
-      .flush(operations([LESSON, PAID, SKIPPED], MONTH));
-    await fixture.whenStable();
-
-    expect(journal()).toHaveLength(3);
-    expect(journal()[2]).toContain('Отмена · Иван Петров');
-    expect(journal()[2]).toContain('без списания');
   });
 
   it('asks the server for one kind of operations when a chip is chosen', async () => {

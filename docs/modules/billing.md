@@ -18,9 +18,8 @@ Lessons charged to students, payments, balance, reports, prices. Depends on: `sh
 - **Charges come from `schedule`:** `LessonCompleted` (conducted / missed-and-paid, per participant
   with its `completionId`) → a charge at the student's price, or the group's price for a group
   lesson; the `completionId` is remembered so redelivery does not double-charge.
-  `LessonCompletionRevoked` cancels the charge (the record stays in history as cancelled; the student's and
-  guardian's history leaves cancelled charges out, the teacher's shows them behind «Показать
-  отменённые», voided payments always stay).
+  `LessonCompletionRevoked` cancels the charge (the record stays in the database as cancelled, but no
+  history, journal or report shows cancelled charges; voided payments always stay).
 - **Re-marked outcome:** a changed mark comes as `LessonCompletionRevoked` with `replacedBy` and a
   `LessonCompleted` with `replaces` (one schedule transaction; billing gets them in any order).
   The revoke is skipped; the new charge cancels the old one in its own transaction and publishes
@@ -88,14 +87,13 @@ record a payment, record a lesson, the student's payments; a guardian's «Бал
 
 ### Operations journal
 
-`GET /api/teacher/billing/operations?month=yyyy-MM&kind=&studentId=&cancelled=` (teacher only, student 403;
+`GET /api/teacher/billing/operations?month=yyyy-MM&kind=&studentId=` (teacher only, student 403;
 month defaults to the current one) — one flat list of the month, newest first, built from billing's
 own `lessons` and `payments` (no cross-module reads). `kind`: `PAYMENT` (amount +), `LESSON`
-(conducted, amount −charge), `ABSENCE` (missed — charged; cancelled — amount 0, `voided` — listed only
-with `cancelled=true`, default false; the teacher's «Показать отменённые» toggle). A
+(conducted, amount −charge), `ABSENCE` (missed — charged). Cancelled lessons are never listed. A
 voided payment stays in the list with `voided: true` and amount 0.
 
-`GET /api/teacher/billing/operations.csv` (same parameters, `cancelled` included, and access) — the same filtered journal
+`GET /api/teacher/billing/operations.csv` (same parameters and access) — the same filtered journal
 as a download `operations-<yyyy-MM>.csv`: UTF-8 with a BOM, `;` separator, CRLF, columns date
 (instance time zone), student, kind, amount in currency units with a decimal comma, comment, voided.
 Fields holding `;`, quotes or line breaks are quoted; texts starting with `= + - @` get a leading

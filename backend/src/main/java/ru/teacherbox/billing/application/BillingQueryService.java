@@ -144,19 +144,18 @@ public class BillingQueryService {
     }
 
     /**
-     * Payments, lessons and absences of a month, newest first.
+     * Payments, lessons and absences of a month, newest first. Cancelled lessons (0 charge, no money moved) are
+     * kept in the database but never listed.
      *
      * @param kind      {@code null}: all kinds
      * @param studentId {@code null}: all students
-     * @param withCancelled whether lessons cancelled by a re-marked outcome are listed (0 charge, no money moved)
      */
-    public Operations operations(YearMonth month, @Nullable OperationKind kind, @Nullable UUID studentId,
-            boolean withCancelled) {
+    public Operations operations(YearMonth month, @Nullable OperationKind kind, @Nullable UUID studentId) {
         LocalDate from = month.atDay(1);
         LocalDate to = month.atEndOfMonth();
         List<Lesson> monthLessons = lessons.findBetween(from, to).stream()
                 .filter(lesson -> studentId == null || lesson.studentId().equals(studentId))
-                .filter(lesson -> withCancelled || lesson.status() != LessonStatus.CANCELLED)
+                .filter(lesson -> lesson.status() != LessonStatus.CANCELLED)
                 .toList();
         List<Payment> monthPayments = payments.findBetween(from, to).stream()
                 .filter(payment -> studentId == null || payment.studentId().equals(studentId))
@@ -178,7 +177,7 @@ public class BillingQueryService {
         OperationKind kind = lesson.status() == LessonStatus.CONDUCTED ? OperationKind.LESSON : OperationKind.ABSENCE;
         return new Operation(kind, lesson.id(), lesson.studentId(), nameOf(students, lesson.studentId()),
                 avatarOf(students, lesson.studentId()), lesson.date(), -lesson.charge().amountMinor(), lesson.status(),
-                lesson.topic(), lesson.status() == LessonStatus.CANCELLED, lesson.createdAt());
+                lesson.topic(), false, lesson.createdAt());
     }
 
     private static Operation operationOf(Payment payment, Map<UUID, StudentSummary> students) {
@@ -213,7 +212,9 @@ public class BillingQueryService {
     public MonthlyReport monthlyReport(YearMonth month) {
         LocalDate from = month.atDay(1);
         LocalDate to = month.atEndOfMonth();
-        List<Lesson> monthLessons = lessons.findBetween(from, to);
+        List<Lesson> monthLessons = lessons.findBetween(from, to).stream()
+                .filter(lesson -> lesson.status() != LessonStatus.CANCELLED)
+                .toList();
         List<Payment> monthPayments = payments.findBetween(from, to);
         Map<UUID, StudentSummary> students = studentsOf(Stream.concat(
                 monthLessons.stream().map(Lesson::studentId), monthPayments.stream().map(Payment::studentId))
@@ -246,7 +247,6 @@ public class BillingQueryService {
                 rows.stream().mapToLong(MonthlyStudentRow::charged).sum(),
                 count(monthLessons, LessonStatus.CONDUCTED),
                 count(monthLessons, LessonStatus.MISSED),
-                count(monthLessons, LessonStatus.CANCELLED),
                 rows,
                 monthLessons.stream()
                         .map(lesson -> new JournalLesson(nameOf(students, lesson.studentId()),
