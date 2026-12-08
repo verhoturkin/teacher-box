@@ -44,6 +44,18 @@ it only on request. Voided payments stay visible to everyone (money really moved
   notice otherwise (`BillingNotices`, `ScheduleListener`); module test with the revoke-and-recharge
   scenario. Update `docs/modules/billing.md`.
 
+- [ ] 490.3 **F B** *simple* — the teacher's operations journal on «Оплаты»
+  (`billing/teacher/billing-overview-page.ts`, `GET /api/teacher/billing/operations`,
+  `BillingQueryService.operations`) still lists cancelled charges as «Отмена · … · без списания»,
+  0 ₽, also under the «Пропуски» chip. Hide `CANCELLED` lessons by default and show them with the
+  same «Показать отменённые» toggle as the student history (490.1): place it neatly next to the
+  filter chips (chip row on wide screens, wrapping on compact) with the `m3-expressive` skill, not
+  as a separate bar; «Пропуски» then means charged absences only. The CSV export
+  (`operations.csv`) follows the toggle (a query parameter, default without cancelled). Also
+  remove the «Все в Учениках» link from the «По ученикам» pane header (it only opens the students
+  section). Tests, `docs/modules/billing.md` (operations journal), help article «Оплаты» in both
+  languages.
+
 ### Stage 491 — the roster's «нет занятий»
 
 - [x] 491.1 **F** *simple* — the students list says «нет занятий» for a student who has conducted
