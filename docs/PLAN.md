@@ -46,7 +46,7 @@ it only on request. Voided payments stay visible to everyone (money really moved
 
 ### Stage 491 — the roster's «нет занятий»
 
-- [ ] 491.1 **F** *simple* — the students list says «нет занятий» for a student who has conducted
+- [x] 491.1 **F** *simple* — the students list says «нет занятий» for a student who has conducted
   lessons but none ahead (found in the 490 browser check): the line is the nearest upcoming lesson
   (`features/students/students-page.ts` `nextLine`, text `noLessons` in `students/i18n/{ru,en}.ts`),
   so the wording is wrong, not the data. Say «нет запланированных занятий» / «no lessons scheduled»

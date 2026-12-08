@@ -200,7 +200,7 @@ export const en: Translation<typeof ru> = {
     tagNotFoundHint: 'You set a value on the student’s card, on the Tags tab.',
     resetFilter: 'Clear filter',
     createGroup: 'Create group',
-    noLessons: 'no lessons',
+    noLessons: 'no lessons scheduled',
     prepaid: (amount: string) => `credit: ${amount}`,
     debt: (amount: string) => `Amount due: ${amount}`,
     all: 'All students',

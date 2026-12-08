@@ -267,7 +267,7 @@ describe('StudentsPage', () => {
       const [boris, maria, group, ...rest] = rows();
       expect(rest).toEqual([]);
       expect(boris).toContain('Борис');
-      expect(boris).toMatch(/нет занятий · аванс 1\s500 ₽/);
+      expect(boris).toMatch(/нет запланированных занятий · аванс 1\s500 ₽/);
       expect(boris).toContain('Приглашён');
       expect(maria).toMatch(/Мария (сегодня|завтра), \d\d:\d\d/);
       // the debt stands on the right in error, read out as «Долг»
@@ -277,7 +277,7 @@ describe('StudentsPage', () => {
         /^[-−]3\s000\s₽$/,
       );
       expect(group).toContain('ОГЭ 9 класс');
-      expect(group).toContain('2 участника · нет занятий');
+      expect(group).toContain('2 участника · нет запланированных занятий');
       expect(group).not.toContain('Мария');
       expect(host.querySelectorAll('ul.tb-list .tb-list__lead .tb-i-group')).toHaveLength(1);
       expect(host.textContent).toMatch(/2\sученика · 1\sгруппа/);
@@ -494,7 +494,7 @@ describe('StudentsPage', () => {
       pick('B1');
       await fixture.whenStable();
 
-      expect(rows()).toEqual(['М Мария нет занятий']);
+      expect(rows()).toEqual(['М Мария нет запланированных занятий']);
       expect(menuChip()?.textContent).toContain('Уровень: B1');
       expect(menuChip()?.classList).toContain('tb-filter-chip--selected');
       expect(TestBed.inject(Router).url).toContain('tag=b1');
@@ -520,7 +520,7 @@ describe('StudentsPage', () => {
     it('forgets a value of the address that no tag has', async () => {
       await open('/?tag=gone');
       await load([TAGGED], [], {}, [LEVEL]);
-      expect(rows()).toEqual(['М Мария нет занятий']);
+      expect(rows()).toEqual(['М Мария нет запланированных занятий']);
       expect(TestBed.inject(Router).url).not.toContain('tag=');
     });
 
@@ -770,7 +770,9 @@ describe('StudentsPage', () => {
         .flush({ ...OGE, members: [OGE.members[0]], version: 1 });
       await fixture.whenStable();
 
-      expect(rows().find((row) => row.includes('ОГЭ'))).toContain('1 участник · нет занятий');
+      expect(rows().find((row) => row.includes('ОГЭ'))).toContain(
+        '1 участник · нет запланированных занятий',
+      );
     });
 
     it('archives after confirmation and restores under «Отключённые»', async () => {
