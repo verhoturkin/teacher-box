@@ -63,12 +63,13 @@ class LessonEvents {
         for (Participant.Change change : changes) {
             if (change.revokedCompletionId() != null) {
                 events.publishEvent(new LessonCompletionRevoked(change.revokedCompletionId(), lesson.id(),
-                        change.studentId(), now));
+                        change.studentId(), change.newCompletionId(), now));
             }
         }
         for (Participant.Change change : changes) {
             if (change.newCompletionId() != null) {
-                completed(lesson, change.studentId(), change.newCompletionId(), change.missed(), now);
+                publishCompleted(lesson, change.studentId(), change.newCompletionId(), change.missed(),
+                        change.revokedCompletionId(), now);
             }
         }
     }
@@ -85,8 +86,14 @@ class LessonEvents {
     }
 
     void completed(Lesson lesson, UUID studentId, UUID completionId, boolean missed, Instant now) {
+        publishCompleted(lesson, studentId, completionId, missed, null, now);
+    }
+
+    private void publishCompleted(Lesson lesson, UUID studentId, UUID completionId, boolean missed,
+            @Nullable UUID replaces, Instant now) {
         events.publishEvent(new LessonCompleted(completionId, lesson.id(), studentId, lesson.groupId(),
-                LocalDate.ofInstant(lesson.startsAt(), zone()), lesson.durationMinutes(), lesson.title(), missed, now));
+                LocalDate.ofInstant(lesson.startsAt(), zone()), lesson.durationMinutes(), lesson.title(), missed,
+                replaces, now));
     }
 
     /** The instance time zone, read per call: the teacher may change it at any time. */

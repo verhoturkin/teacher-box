@@ -19,8 +19,8 @@ import ru.teacherbox.shared.notice.NoticeRequested;
 import ru.teacherbox.shared.notice.NoticeText;
 
 /**
- * Billing writes its notices (ADR-0061): the student learns about a charged lesson, a removed
- * charge and a payment, each with the new balance. Every notice is written in each language;
+ * Billing writes its notices (ADR-0061): the student learns about a charged lesson, a removed or
+ * changed charge and a payment, each with the new balance. Every notice is written in each language;
  * {@code notifications} picks the student's.
  *
  * <p>The listeners run in the transaction that published the event, so a notice is saved with the
@@ -42,11 +42,20 @@ class BillingNotices {
         this.visibility = visibility;
     }
 
+    /**
+     * A charged lesson. A re-marked outcome is told only when its amount changed: the old charge was
+     * cancelled silently and the new one is told as «изменено».
+     */
     @EventListener
     void on(LessonRecorded event) {
+        Money previous = event.previousPrice();
+        if (event.price().equals(previous)) {
+            return;
+        }
         String date = date(event.lessonDate());
         notify(event.studentId(), BillingNoticeKind.LESSON_RECORDED, (t, language) -> new NoticeText(
-                event.missed() ? t.lessonMissed(date) : t.lessonRecorded(date),
+                previous != null ? t.chargeChanged(date)
+                        : event.missed() ? t.lessonMissed(date) : t.lessonRecorded(date),
                 t.price(MoneyFormat.format(event.price(), language)) + " " + balance(event.balanceAfter(), language)));
     }
 

@@ -15,6 +15,8 @@ import org.jspecify.annotations.Nullable;
  * @param date         date of the lesson in the instance time zone
  * @param title        the lesson's name; {@code null} means the default (the student's or the group's name)
  * @param missed       the student missed the lesson or cancelled too late
+ * @param replaces     the completion this changed mark revokes ({@link LessonCompletionRevoked#replacedBy()}),
+ *                     {@code null} for a first mark
  */
 public record LessonCompleted(
         UUID completionId,
@@ -25,5 +27,11 @@ public record LessonCompleted(
         int durationMinutes,
         @Nullable String title,
         boolean missed,
+        @Nullable UUID replaces,
         Instant occurredAt) {
+
+    public LessonCompleted(UUID completionId, UUID lessonId, UUID studentId, @Nullable UUID groupId,
+            LocalDate date, int durationMinutes, @Nullable String title, boolean missed, Instant occurredAt) {
+        this(completionId, lessonId, studentId, groupId, date, durationMinutes, title, missed, null, occurredAt);
+    }
 }

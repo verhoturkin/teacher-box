@@ -43,7 +43,8 @@ requests, reminders, calendar feeds (ICS), Google Calendar sync, teacher off-tim
   group lessons; reactivation brings nothing back, only later generated group lessons include them.
 - **Outcome:** after the start the teacher marks «Проведено» / «Пропуск»; for a group — per
   participant (attended, missed — paid, excused — not paid). Each mark publishes `LessonCompleted`
-  with a `completionId`; a correction publishes `LessonCompletionRevoked`. Statuses: scheduled,
+  with a `completionId`; a correction publishes `LessonCompletionRevoked` (a changed mark links the
+  pair: `replacedBy` on the revoke, `replaces` on the new `LessonCompleted`). Statuses: scheduled,
   conducted, missed, cancelled; a not-held lesson can be deleted or restored.
 - **Student requests:** move (with a proposed time) or cancel; the teacher approves or declines in
   one dialog (toggle «Согласовать | Отклонить», default approve; the new time and «Засчитать как

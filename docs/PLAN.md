@@ -37,7 +37,7 @@ it only on request. Voided payments stay visible to everyone (money really moved
   history hides them behind a «Показать отменённые» toggle, off by default. Voided payments
   unchanged. Check the bot's «Оплаты» (`billing/chat`) lists no cancelled charges either (**B** if
   it does). Wiki page of the student's payments and help articles in both languages.
-- [ ] 490.2 **B** *complex* — re-marking a lesson outcome must not flood the student with notices:
+- [x] 490.2 **B** *complex* — re-marking a lesson outcome must not flood the student with notices:
   check what `BillingNotices` sends on `LessonCompletionRevoked` followed by a new
   `LessonCompleted` for the same lesson (removed charge + new charge). If it sends two notices,
   send none for a revoke that is replaced by a charge of the same amount, or one «charge changed»

@@ -21,6 +21,10 @@ Lessons charged to students, payments, balance, reports, prices. Depends on: `sh
   `LessonCompletionRevoked` cancels the charge (the record stays in history as cancelled; the student's and
   guardian's history leaves cancelled charges out, the teacher's shows them behind «Показать
   отменённые», voided payments always stay).
+- **Re-marked outcome:** a changed mark comes as `LessonCompletionRevoked` with `replacedBy` and a
+  `LessonCompleted` with `replaces` (one schedule transaction; billing gets them in any order).
+  The revoke is skipped; the new charge cancels the old one in its own transaction and publishes
+  `LessonRecorded` with `previousPrice` (no `LessonCancelled`), so the balance is right either way.
 - The teacher can also record a lesson manually and cancel a charge («Снять начисление»).
 - Payments — recorded by the teacher, voided if entered by mistake (`PaymentVoided`).
 - **Receipts** ([ADR-0038](../adr/0038-files-sent-to-the-bot.md)) — one per payment
@@ -54,7 +58,9 @@ to: `StudentRegistered` (account), `GroupCreated` (group price), `LessonComplete
 `shared.notice.NoticeRequested` for the student with the texts in every language
 (`BillingNoticeTexts`), a kind of `BillingNoticeKind` and the link `/cabinet/billing`: a charged or
 missed lesson with its price, a removed charge, a payment and a voided payment — each with the new
-balance («Баланс» or, when negative, «Задолженность»). While the payments are hidden from the
+balance («Баланс» or, when negative, «Задолженность»). A re-marked outcome at the same price sends
+nothing; at another price — one «Начисление за занятие … изменено» with the new price and balance.
+A plain withdrawn outcome and the teacher's «Снять начисление» keep the «снято» notice. While the payments are hidden from the
 student, each of them is `NoticeRequested.guardiansOnly`: `notifications` skips the student and
 delivers it to the guardians.
 
