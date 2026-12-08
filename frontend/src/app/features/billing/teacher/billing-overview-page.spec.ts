@@ -51,13 +51,6 @@ const PAID = operation({
   note: 'наличные',
   date: '2026-09-18',
 });
-const SKIPPED = operation({
-  id: 'o-3',
-  kind: 'ABSENCE',
-  status: 'CANCELLED',
-  amount: 0,
-  date: '2026-09-16',
-});
 
 function matching(path: string, params: Record<string, string> = {}) {
   return (request: HttpRequest<unknown>): boolean =>
@@ -87,7 +80,7 @@ describe('BillingOverviewPage', () => {
     );
     backend
       .expectOne(matching('/api/teacher/billing/operations', { month: MONTH }))
-      .flush(operations([LESSON, PAID, SKIPPED], MONTH));
+      .flush(operations([LESSON, PAID], MONTH));
     await page.whenStable();
   }
 
@@ -133,14 +126,12 @@ describe('BillingOverviewPage', () => {
   });
 
   it('lists the operations of the month', () => {
-    expect(journal()).toHaveLength(3);
+    expect(journal()).toHaveLength(2);
     expect(journal()[0]).toContain('Занятие · Иван');
     expect(journal()[0]).toContain('сб, 19 сент. · Дроби');
     expect(journal()[0]).toContain('−1 500 ₽');
     expect(journal()[1]).toContain('Оплата · Мария');
     expect(journal()[1]).toContain('+6 000 ₽');
-    expect(journal()[2]).toContain('Отмена · Иван Петров');
-    expect(journal()[2]).toContain('без списания');
   });
 
   it('asks the server for one kind of operations when a chip is chosen', async () => {
@@ -155,7 +146,7 @@ describe('BillingOverviewPage', () => {
 
     buttonByText(host, 'Все').click();
     await fixture.whenStable();
-    expect(journal()).toHaveLength(3);
+    expect(journal()).toHaveLength(2);
   });
 
   it('narrows the journal to a student', async () => {
@@ -186,9 +177,6 @@ describe('BillingOverviewPage', () => {
     expect(pane).not.toContain('хватит на 6');
     expect(host.querySelectorAll('.tb-ops__week')).toHaveLength(2);
     expect(text()).toContain('12 000');
-    expect(requireElement(host, '.tb-ops__all', HTMLAnchorElement).getAttribute('href')).toBe(
-      '/teacher/students',
-    );
   });
 
   it('draws the weeks up to the current one only, a past month whole', async () => {

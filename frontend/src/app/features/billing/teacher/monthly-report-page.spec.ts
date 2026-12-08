@@ -64,12 +64,12 @@ describe('MonthlyReportPage', () => {
       '/api/public/avatars/ivan',
     );
     expect(text()).toContain('Начислено за занятия 3 000 ₽');
-    expect(text()).toContain('пропусков: 1, отменено: 1');
+    expect(text()).toContain('пропусков: 1');
     expect(text()).toContain('Проведено');
     expect(text()).toContain('Пропуск');
     expect(host.querySelector('p-tag[title="Пропуск (оплачивается)"]')).not.toBeNull();
     expect(text()).not.toContain('Способ');
-    expect(host.querySelectorAll('tr.tb-inactive')).toHaveLength(1);
+    expect(host.querySelector('tr.tb-inactive')).toBeNull();
   });
 
   it('reloads when another month is chosen and shows empty states', async () => {

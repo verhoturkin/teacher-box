@@ -283,6 +283,16 @@ class LessonsIntegrationTests extends ScheduleHttpTestSupport {
                 .matching(event -> event.lessonId().toString().equals(id))).hasSize(2);
         assertThat(events.ofType(LessonCompletionRevoked.class)
                 .matching(event -> event.lessonId().toString().equals(id))).hasSize(2);
+        LessonCompletionRevoked remarked = events.ofType(LessonCompletionRevoked.class)
+                .matching(event -> event.lessonId().toString().equals(id) && event.replacedBy() != null)
+                .iterator().next();
+        assertThat(events).as("the re-mark names the charge it replaces").contains(LessonCompleted.class)
+                .matching(LessonCompleted::completionId, remarked.replacedBy())
+                .matching(LessonCompleted::replaces, remarked.completionId())
+                .matching(LessonCompleted::missed, true);
+        assertThat(events.ofType(LessonCompletionRevoked.class).matching(event -> event.lessonId().toString()
+                .equals(id) && event.replacedBy() == null)).as("a withdrawn outcome is replaced by nothing")
+                .hasSize(1);
     }
 
     @Test

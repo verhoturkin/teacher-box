@@ -344,7 +344,6 @@ const NUMBER = new Intl.NumberFormat(locale());
         <tb-pane kind="fixed" resizeKey="billing" [label]="t.byStudents">
           <div tbPaneHeader class="tb-ops__bar">
             <h2 class="tb-ops__pane-title">{{ t.byStudents }}</h2>
-            <a class="tb-link tb-ops__all" routerLink="/teacher/students">{{ t.allInStudents }}</a>
           </div>
           <div class="tb-ops-stack">
             @if (overview(); as overview) {
@@ -516,11 +515,6 @@ const NUMBER = new Intl.NumberFormat(locale());
       letter-spacing: var(--tb-tracking-title-l-emphasized);
     }
 
-    .tb-ops__all {
-      font: var(--tb-type-label-l);
-      letter-spacing: var(--tb-tracking-label-l);
-    }
-
     .tb-ops__list,
     .tb-ops__people {
       --tb-list-outer: var(--tb-shape-lg);
@@ -665,6 +659,7 @@ export class BillingOverviewPage implements OnInit {
   protected readonly paymentsTab = PAYMENTS_TAB;
   protected readonly mobile = injectMobile();
   protected readonly t = T.overview;
+  protected readonly ledgerT = T.ledger;
   protected readonly colors = inject(TeacherColors);
   protected readonly snackbar = inject(Snackbar);
   private readonly api = inject(BillingApi);
@@ -878,17 +873,16 @@ export class BillingOverviewPage implements OnInit {
       case 'LESSON':
         return this.t.lesson;
       case 'ABSENCE':
-        return operation.status === 'CANCELLED' ? this.t.cancelledLesson : this.t.absence;
+        return this.t.absence;
     }
   }
 
-  /** «пн, 19 окт. · Неравенства»: the day, then the topic or the comment; what is not charged or voided says so. */
+  /** «пн, 19 окт. · Неравенства»: the day, then the topic or the comment; a voided payment says so. */
   protected details(operation: Operation): string {
     return [
       dayLabel(operation.date),
       operation.note,
       operation.voided && operation.kind === 'PAYMENT' ? this.t.voided : null,
-      operation.kind === 'ABSENCE' && operation.amount === 0 ? this.t.free : null,
     ]
       .filter((part): part is string => part !== null && part !== '')
       .join(' · ');

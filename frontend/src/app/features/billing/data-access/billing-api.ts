@@ -148,9 +148,17 @@ export class BillingApi {
     });
   }
 
-  /** The journal of a month, newest first; `kind` and `studentId` narrow it. @param month `yyyy-MM` */
-  operations(month: string, kind?: OperationKind, studentId?: string): Observable<Operations> {
+  /** The journal of a month, newest first; `kind` and `studentId` narrow it, `cancelled` adds cancelled lessons. @param month `yyyy-MM` */
+  operations(
+    month: string,
+    kind?: OperationKind,
+    studentId?: string,
+    cancelled = false,
+  ): Observable<Operations> {
     let params = new HttpParams().set('month', month);
+    if (cancelled) {
+      params = params.set('cancelled', true);
+    }
     if (kind !== undefined) {
       params = params.set('kind', kind);
     }

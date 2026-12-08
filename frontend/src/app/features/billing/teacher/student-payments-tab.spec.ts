@@ -70,7 +70,7 @@ describe('StudentPaymentsTab', () => {
       .flush(ledger({ lessons: [lesson({ status: 'CANCELLED' })] }));
     await fixture.whenStable();
 
-    expect(host.querySelectorAll('.tb-list > li.tb-inactive')).toHaveLength(1);
+    expect(host.querySelectorAll('.tb-list > li')).toHaveLength(1);
     expect(changed).toHaveBeenCalledOnce();
   });
 

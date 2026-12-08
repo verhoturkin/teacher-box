@@ -79,16 +79,13 @@ export const LEDGER_PAGE = 20;
                     @if (entry.lesson.topic) {
                       · {{ entry.lesson.topic }}
                     }
-                    @if (entry.lesson.cancelReason) {
-                      ({{ entry.lesson.cancelReason }})
-                    }
                   </span>
                 </div>
                 <div class="tb-list__trail tb-list__trail--icons tb-list__trail--amount">
                   <span class="tb-ledger__amount tb-list__amount"
                     >−{{ entry.lesson.price | money: ledger().currency }}</span
                   >
-                  @if (editable() && entry.lesson.status !== 'CANCELLED') {
+                  @if (editable()) {
                     <p-button
                       icon="tb-i tb-i-close"
                       [text]="true"

@@ -18,7 +18,12 @@ Lessons charged to students, payments, balance, reports, prices. Depends on: `sh
 - **Charges come from `schedule`:** `LessonCompleted` (conducted / missed-and-paid, per participant
   with its `completionId`) → a charge at the student's price, or the group's price for a group
   lesson; the `completionId` is remembered so redelivery does not double-charge.
-  `LessonCompletionRevoked` cancels the charge (the record stays in history as cancelled).
+  `LessonCompletionRevoked` cancels the charge (the record stays in the database as cancelled, but no
+  history, journal or report shows cancelled charges; voided payments always stay).
+- **Re-marked outcome:** a changed mark comes as `LessonCompletionRevoked` with `replacedBy` and a
+  `LessonCompleted` with `replaces` (one schedule transaction; billing gets them in any order).
+  The revoke is skipped; the new charge cancels the old one in its own transaction and publishes
+  `LessonRecorded` with `previousPrice` (no `LessonCancelled`), so the balance is right either way.
 - The teacher can also record a lesson manually and cancel a charge («Снять начисление»).
 - Payments — recorded by the teacher, voided if entered by mistake (`PaymentVoided`).
 - **Receipts** ([ADR-0038](../adr/0038-files-sent-to-the-bot.md)) — one per payment
@@ -52,7 +57,9 @@ to: `StudentRegistered` (account), `GroupCreated` (group price), `LessonComplete
 `shared.notice.NoticeRequested` for the student with the texts in every language
 (`BillingNoticeTexts`), a kind of `BillingNoticeKind` and the link `/cabinet/billing`: a charged or
 missed lesson with its price, a removed charge, a payment and a voided payment — each with the new
-balance («Баланс» or, when negative, «Задолженность»). While the payments are hidden from the
+balance («Баланс» or, when negative, «Задолженность»). A re-marked outcome at the same price sends
+nothing; at another price — one «Начисление за занятие … изменено» with the new price and balance.
+A plain withdrawn outcome and the teacher's «Снять начисление» keep the «снято» notice. While the payments are hidden from the
 student, each of them is `NoticeRequested.guardiansOnly`: `notifications` skips the student and
 delivers it to the guardians.
 
@@ -83,7 +90,7 @@ record a payment, record a lesson, the student's payments; a guardian's «Бал
 `GET /api/teacher/billing/operations?month=yyyy-MM&kind=&studentId=` (teacher only, student 403;
 month defaults to the current one) — one flat list of the month, newest first, built from billing's
 own `lessons` and `payments` (no cross-module reads). `kind`: `PAYMENT` (amount +), `LESSON`
-(conducted, amount −charge), `ABSENCE` (missed — charged, or cancelled — amount 0, `voided`). A
+(conducted, amount −charge), `ABSENCE` (missed — charged). Cancelled lessons are never listed. A
 voided payment stays in the list with `voided: true` and amount 0.
 
 `GET /api/teacher/billing/operations.csv` (same parameters and access) — the same filtered journal

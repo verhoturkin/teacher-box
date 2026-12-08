@@ -198,7 +198,7 @@ export const ru = {
     tagNotFoundHint: 'Значение ставится в карточке ученика, на вкладке «Теги».',
     resetFilter: 'Сбросить фильтр',
     createGroup: 'Создать группу',
-    noLessons: 'нет занятий',
+    noLessons: 'нет запланированных занятий',
     prepaid: (amount: string) => `аванс ${amount}`,
     debt: (amount: string) => `Долг ${amount}`,
     all: 'Все ученики',

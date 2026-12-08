@@ -30,6 +30,17 @@ body: Стоимость: 25 $. Задолженность: 75,50 $
 link: /cabinet/billing
 --
 
+## lesson: re-marked, same price [RU]
+(nothing)
+
+## lesson: re-marked, another price [RU]
+to: Борис
+kind: LESSON_RECORDED
+title: Начисление за занятие 24.09.2026 изменено
+body: Стоимость: 900 ₽. Задолженность: 900 ₽
+link: /cabinet/billing
+--
+
 ## charge removed [RU]
 to: Анна Иванова
 kind: LESSON_CANCELLED
@@ -107,6 +118,17 @@ to: Vera Smith
 kind: LESSON_RECORDED
 title: Lesson missed: 24.09.2026
 body: Price: $25. Amount due: $75.50
+link: /cabinet/billing
+--
+
+## lesson: re-marked, same price [EN]
+(nothing)
+
+## lesson: re-marked, another price [EN]
+to: Борис
+kind: LESSON_RECORDED
+title: Charge changed for the lesson on 24.09.2026
+body: Price: ₽900. Amount due: ₽900
 link: /cabinet/billing
 --
 

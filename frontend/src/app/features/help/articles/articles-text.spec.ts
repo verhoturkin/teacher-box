@@ -1714,6 +1714,35 @@ const FRAME_TOOL: Readonly<Record<string, readonly (readonly [string, string, st
   ],
 };
 
+const HIDDEN_CANCELLED: Readonly<Record<string, readonly (readonly [string, string, string])[]>> = {
+  'teacher.ru': [
+    [
+      'billing',
+      'остальные — по кнопке «Показать ещё».',
+      'остальные — по кнопке «Показать ещё». Снятые начисления в истории не видны: они не влияли на баланс. Аннулированные оплаты остаются в истории всегда; ученик и родитель снятых начислений не видят.',
+    ],
+    [
+      'billing',
+      'пропуск без списания — «0 ₽». Кнопки',
+      'аннулированная оплата — «0 ₽»; занятия, отменённые повторной отметкой, нигде не показываются: на баланс они не влияли. Кнопки',
+    ],
+    ['billing', ' «Все в Учениках» открывает список учеников.', ''],
+  ],
+  'teacher.en': [
+    [
+      'billing',
+      'choose “Show more” for older entries.',
+      'choose “Show more” for older entries. Removed charges never changed the balance, so the history hides them. Voided payments always stay. Students and parents never see removed charges.',
+    ],
+    [
+      'billing',
+      '; an excused absence has no charge. Filter by',
+      '. Lessons cancelled by a re-marked outcome are never shown. Filter by',
+    ],
+    ['billing', ', or choose “View all students”', ''],
+  ],
+};
+
 const EDITIONS: readonly (readonly [string, Texts])[] = [
   ['teacher.ru', TEACHER_RU],
   ['teacher.en', TEACHER_EN],
@@ -1840,6 +1869,7 @@ describe('help articles after the split into one file per topic', () => {
       ...(ONE_FORM[name] ?? []),
       ...(CALENDAR_CARD[name] ?? []),
       ...(VIDEO_ROW[name] ?? []),
+      ...(HIDDEN_CANCELLED[name] ?? []),
     ]) {
       // several reviews of one topic apply in turn
       const reviewed = expected[topic];

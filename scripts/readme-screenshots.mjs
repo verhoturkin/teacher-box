@@ -1,6 +1,7 @@
 /**
  * Capture real UI against an EMPTY, disposable local instance (never production).
- * Start backend with TEACHERBOX_DATA_DIR pointing to a fresh directory and the password below,
+ * Start backend with TEACHERBOX_DATA_DIR pointing to a fresh directory and the password below
+ * as both TEACHERBOX_IDENTITY_TEACHER_PASSWORD and TEACHERBOX_IDENTITY_ADMIN_PASSWORD,
  * and TEACHERBOX_SECURITY_AUTH_RATE_LIMIT_REQUESTS=0 (the run signs in and refreshes more often
  * than the default 30 auth requests a minute, which sends it to /login half-way);
  * start frontend on :4200, then run: node scripts/readme-screenshots.mjs

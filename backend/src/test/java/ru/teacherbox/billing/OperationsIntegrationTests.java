@@ -44,7 +44,7 @@ class OperationsIntegrationTests {
     }
 
     @Test
-    void theJournalListsPaymentsLessonsAndAbsencesOfTheMonthNewestFirst() {
+    void theJournalListsPaymentsLessonsAndAbsencesOfTheMonthNewestFirstWithoutCancelledOnes() {
         UUID anna = directory.addStudent("Анна Журнал");
         directory.setAvatar(anna, "/api/public/avatars/anna");
         lesson(anna, "2031-03-05", LessonStatus.CONDUCTED);
@@ -62,11 +62,11 @@ class OperationsIntegrationTests {
                     assertThat(json).extractingPath("$.month").isEqualTo(MONTH);
                     assertThat(json).extractingPath("$.currency").isEqualTo("RUB");
                     assertThat(json).extractingPath("$.operations[?(@.studentId == '" + anna + "')].kind")
-                            .asArray().containsExactly("ABSENCE", "ABSENCE", "PAYMENT", "LESSON");
+                            .asArray().containsExactly("ABSENCE", "PAYMENT", "LESSON");
                     assertThat(json).extractingPath("$.operations[?(@.studentId == '" + anna + "')].amount")
-                            .asArray().containsExactly(0, -150_000, 600_000, -150_000);
+                            .asArray().containsExactly(-150_000, 600_000, -150_000);
                     assertThat(json).extractingPath("$.operations[?(@.studentId == '" + anna + "')].date")
-                            .asArray().containsExactly("2031-03-16", "2031-03-12", "2031-03-10", "2031-03-05");
+                            .asArray().containsExactly("2031-03-12", "2031-03-10", "2031-03-05");
                     assertThat(json).extractingPath("$.operations[0].studentName").isEqualTo("Анна Журнал");
                     assertThat(json).extractingPath("$.operations[0].studentAvatar")
                             .isEqualTo("/api/public/avatars/anna");

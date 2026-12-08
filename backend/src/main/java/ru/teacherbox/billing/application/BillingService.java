@@ -89,7 +89,7 @@ public class BillingService {
         int duration = given == null ? lessons.lastDuration(command.studentId()).orElse(DEFAULT_DURATION) : given;
         Lesson lesson = Lesson.record(Ids.newId(), command.studentId(), command.date(), duration, price,
                 command.topic(), command.status(), now);
-        insert(lesson, null, now);
+        insert(lesson, null, null, now);
         return LessonView.of(lesson);
     }
 
@@ -110,22 +110,48 @@ public class BillingService {
         Lesson lesson = Lesson.record(Ids.newId(), completed.studentId(), completed.date(),
                 completed.durationMinutes(), price, completed.title(),
                 completed.missed() ? LessonStatus.MISSED : LessonStatus.CONDUCTED, now);
-        insert(lesson, completed.completionId(), now);
+        insert(lesson, completed.completionId(), replace(completed.replaces(), now), now);
     }
 
-    /** The outcome in the schedule was withdrawn: its charge is cancelled (and stays in the history). */
+    /**
+     * A re-marked outcome: the old charge is cancelled in the transaction of the new one, so the balance
+     * is right whichever event comes first, and the student is told once ({@link LessonRecorded#previousPrice()}).
+     *
+     * @return the price of the replaced charge, {@code null} if there was none
+     */
+    private @Nullable Money replace(@Nullable UUID replaced, Instant now) {
+        if (replaced == null) {
+            return null;
+        }
+        return lessons.findByScheduleCompletion(replaced).map(lesson -> {
+            if (lesson.status() != LessonStatus.CANCELLED) {
+                lesson.cancel(SCHEDULE_CHANGED, now);
+                lessons.updateStatus(lesson);
+            }
+            return lesson.price();
+        }).orElse(null);
+    }
+
+    /**
+     * The outcome in the schedule was withdrawn: its charge is cancelled (and stays in the history). A mark
+     * replaced by another one is left to the new {@link LessonCompleted}.
+     */
     @Transactional
     public void revokeScheduledLesson(LessonCompletionRevoked revoked) {
+        if (revoked.replacedBy() != null) {
+            return;
+        }
         lessons.findByScheduleCompletion(revoked.completionId())
                 .filter(lesson -> lesson.status() != LessonStatus.CANCELLED)
                 .ifPresent(lesson -> cancelLesson(lesson.id(), SCHEDULE_CHANGED));
     }
 
-    private void insert(Lesson lesson, @Nullable UUID scheduleCompletionId, Instant now) {
+    private void insert(Lesson lesson, @Nullable UUID scheduleCompletionId, @Nullable Money previousPrice,
+            Instant now) {
         lessons.insert(lesson, scheduleCompletionId);
         events.publishEvent(new LessonRecorded(lesson.id(), lesson.studentId(), lesson.date(),
                 lesson.durationMinutes(), lesson.price(), lesson.status() == LessonStatus.MISSED,
-                balanceOf(lesson.studentId()), now));
+                balanceOf(lesson.studentId()), previousPrice, now));
     }
 
     @Transactional

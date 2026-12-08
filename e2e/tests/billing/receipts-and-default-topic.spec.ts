@@ -233,3 +233,47 @@ test('a receipt sent to the bot records the payment with it', async ({ request }
     expect.objectContaining({ filename: 'receipt.png', contentType: 'image/png' }),
   );
 });
+
+test('a re-marked outcome leaves no cancelled charge in the journal', async ({ request }) => {
+  const teacher = await bearer(request, 'teacher', TEACHER_PASSWORD);
+  const startsAt = new Date(Date.now() - 2 * 3_600_000);
+  const lesson = await api<{ id: string }>(
+    request,
+    teacher,
+    'POST',
+    '/api/teacher/schedule/lessons',
+    {
+      studentId: veraId,
+      startsAt: startsAt.toISOString(),
+      durationMinutes: 60,
+      repeatWeeks: 0,
+      allowOverlap: true,
+      title: `Перемаркировка ${RUN}`,
+    },
+  );
+  const path = `/api/teacher/schedule/lessons/${lesson.id}/outcome`;
+  await api(request, teacher, 'PUT', path, { outcome: 'CONDUCTED' });
+  await api(request, teacher, 'PUT', path, { outcome: 'MISSED' });
+
+  const month = startsAt.toISOString().slice(0, 7);
+  await expect
+    .poll(async () => {
+      const ledger = await api<{ lessons: { status: string }[] }>(
+        request,
+        teacher,
+        'GET',
+        `/api/teacher/billing/students/${veraId}`,
+      );
+      return ledger.lessons.map((charge) => charge.status).sort();
+    })
+    .toEqual(['CANCELLED', 'MISSED']);
+  const journal = await api<{ operations: { kind: string; status: string | null }[] }>(
+    request,
+    teacher,
+    'GET',
+    `/api/teacher/billing/operations?month=${month}&studentId=${veraId}`,
+  );
+  expect(journal.operations.filter((operation) => operation.kind !== 'PAYMENT')).toEqual([
+    expect.objectContaining({ kind: 'ABSENCE', status: 'MISSED' }),
+  ]);
+});
