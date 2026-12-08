@@ -22,7 +22,7 @@ release tag keep it (`git show vX.Y.Z:docs/PLAN.md`).
 - **Releasing** (skill `release`): in the release commit delete the whole section, moving
   unfinished items to Backlog. This file keeps only unreleased work and the Backlog.
 
-## Next release
+## v1.3.1
 
 Goals: billing history shows what changed the balance. A charge cancelled when the lesson outcome
 is re-marked in the schedule («Итог занятия изменён в расписании») or by the teacher looks like an
@@ -66,6 +66,11 @@ it only on request. Voided payments stay visible to everyone (money really moved
   so the wording is wrong, not the data. Say «нет запланированных занятий» / «no lessons scheduled»
   (check `docs/glossary.md`), for groups too; update `students-page.spec.ts` and the help article of
   the students list in both languages if it quotes the text.
+
+### Stage 492 — release 1.3.1
+
+- [ ] 492.1 *simple* — Skill `release` for 1.3.1 (patch: fixes of stages 490–491): help articles,
+  screenshots, E2E spec, CHANGELOG, version bump, delete this section from the plan.
 
 ## Backlog
 
