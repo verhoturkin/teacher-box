@@ -22,6 +22,28 @@ release tag keep it (`git show vX.Y.Z:docs/PLAN.md`).
 - **Releasing** (skill `release`): in the release commit delete the whole section, moving
   unfinished items to Backlog. This file keeps only unreleased work and the Backlog.
 
+## Next release
+
+Goals: billing history shows what changed the balance. A charge cancelled when the lesson outcome
+is re-marked in the schedule («Итог занятия изменён в расписании») or by the teacher looks like an
+extra debit; it never counted, so the student and the guardian don't see it, and the teacher sees
+it only on request. Voided payments stay visible to everyone (money really moved).
+
+### Stage 490 — cancelled charges out of the history
+
+- [ ] 490.1 **F** *simple* — the student's and the guardian's history leave out lessons with status
+  `CANCELLED` (`billing/ledger/ledger-entries.ts`, used by the cabinet and guardian pages; the
+  teacher's `teacher/student-payments-tab.ts` passes a flag to keep them). The teacher's student
+  history hides them behind a «Показать отменённые» toggle, off by default. Voided payments
+  unchanged. Check the bot's «Оплаты» (`billing/chat`) lists no cancelled charges either (**B** if
+  it does). Wiki page of the student's payments and help articles in both languages.
+- [ ] 490.2 **B** *complex* — re-marking a lesson outcome must not flood the student with notices:
+  check what `BillingNotices` sends on `LessonCompletionRevoked` followed by a new
+  `LessonCompleted` for the same lesson (removed charge + new charge). If it sends two notices,
+  send none for a revoke that is replaced by a charge of the same amount, or one «charge changed»
+  notice otherwise (`BillingNotices`, `ScheduleListener`); module test with the revoke-and-recharge
+  scenario. Update `docs/modules/billing.md`.
+
 ## Backlog
 
 Feature proposals with detailed plans (progress report, packages, invoices, parents, quizzes,
