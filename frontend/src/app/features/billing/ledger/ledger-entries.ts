@@ -13,17 +13,22 @@ export type LedgerEntry =
   | (EntryBase & { readonly kind: 'lesson'; readonly lesson: Lesson })
   | (EntryBase & { readonly kind: 'payment'; readonly payment: Payment });
 
-/** Lessons and payments merged into one list, newest first. */
-export function ledgerEntries(ledger: StudentLedger): LedgerEntry[] {
+/**
+ * Lessons and payments merged into one list, newest first. Cancelled charges never counted in the balance, so
+ * they are left out unless `withCancelled` (the teacher's toggle); voided payments always stay (money moved).
+ */
+export function ledgerEntries(ledger: StudentLedger, withCancelled = false): LedgerEntry[] {
   const entries: LedgerEntry[] = [
-    ...ledger.lessons.map((lesson): LedgerEntry => ({
-      kind: 'lesson',
-      id: lesson.id,
-      date: lesson.date,
-      createdAt: lesson.createdAt,
-      inactive: lesson.status === 'CANCELLED',
-      lesson,
-    })),
+    ...ledger.lessons
+      .filter((lesson) => withCancelled || lesson.status !== 'CANCELLED')
+      .map((lesson): LedgerEntry => ({
+        kind: 'lesson',
+        id: lesson.id,
+        date: lesson.date,
+        createdAt: lesson.createdAt,
+        inactive: lesson.status === 'CANCELLED',
+        lesson,
+      })),
     ...ledger.payments.map((payment): LedgerEntry => ({
       kind: 'payment',
       id: payment.id,

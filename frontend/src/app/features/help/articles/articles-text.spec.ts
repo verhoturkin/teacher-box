@@ -1714,6 +1714,23 @@ const FRAME_TOOL: Readonly<Record<string, readonly (readonly [string, string, st
   ],
 };
 
+const HIDDEN_CANCELLED: Readonly<Record<string, readonly (readonly [string, string, string])[]>> = {
+  'teacher.ru': [
+    [
+      'billing',
+      'остальные — по кнопке «Показать ещё».',
+      'остальные — по кнопке «Показать ещё». Снятые начисления в истории не видны: они не влияли на баланс; переключатель «Показать отменённые» над списком вернёт их. Аннулированные оплаты остаются в истории всегда; ученик и родитель снятых начислений не видят.',
+    ],
+  ],
+  'teacher.en': [
+    [
+      'billing',
+      'choose “Show more” for older entries.',
+      'choose “Show more” for older entries. Removed charges never changed the balance, so the history hides them; the “Show cancelled” switch above the list brings them back. Voided payments always stay. Students and parents never see removed charges.',
+    ],
+  ],
+};
+
 const EDITIONS: readonly (readonly [string, Texts])[] = [
   ['teacher.ru', TEACHER_RU],
   ['teacher.en', TEACHER_EN],
@@ -1840,6 +1857,7 @@ describe('help articles after the split into one file per topic', () => {
       ...(ONE_FORM[name] ?? []),
       ...(CALENDAR_CARD[name] ?? []),
       ...(VIDEO_ROW[name] ?? []),
+      ...(HIDDEN_CANCELLED[name] ?? []),
     ]) {
       // several reviews of one topic apply in turn
       const reviewed = expected[topic];

@@ -205,6 +205,8 @@ export class LedgerList {
   readonly ledger = input.required<StudentLedger>();
   /** Teacher mode: lessons can be cancelled and payments voided. */
   readonly editable = input(false);
+  /** Cancelled charges are hidden unless the teacher asks for them. */
+  readonly showCancelled = input(false);
   readonly cancelLesson = output<Lesson>();
   readonly voidPayment = output<Payment>();
   /** The id of the payment whose receipt is being saved. */
@@ -248,7 +250,7 @@ export class LedgerList {
 
   protected readonly lessonStatusLabels = LESSON_STATUS_LABELS;
   protected readonly lessonStatusHints = LESSON_STATUS_HINTS;
-  protected readonly entries = computed(() => ledgerEntries(this.ledger()));
+  protected readonly entries = computed(() => ledgerEntries(this.ledger(), this.showCancelled()));
   private readonly shown = signal(LEDGER_PAGE);
   protected readonly visible = computed(() => this.entries().slice(0, this.shown()));
 

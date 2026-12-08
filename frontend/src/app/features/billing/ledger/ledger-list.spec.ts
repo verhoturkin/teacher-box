@@ -25,10 +25,25 @@ describe('ledgerEntries', () => {
         ],
         payments: [payment({ id: 'pay', paidOn: '2026-09-03', voidedAt: '2026-09-04T00:00:00Z' })],
       }),
+      true,
     );
 
     expect(entries.map((entry) => entry.id)).toEqual(['late', 'pay', 'old']);
     expect(entries.map((entry) => entry.inactive)).toEqual([true, true, false]);
+  });
+
+  it('leaves cancelled charges out unless asked, voided payments stay', () => {
+    const source = ledger({
+      lessons: [lesson({ id: 'ok' }), lesson({ id: 'gone', status: 'CANCELLED' })],
+      payments: [payment({ id: 'pay', voidedAt: '2026-09-04T00:00:00Z' })],
+    });
+
+    expect(
+      ledgerEntries(source)
+        .map((entry) => entry.id)
+        .sort(),
+    ).toEqual(['ok', 'pay']);
+    expect(ledgerEntries(source, true)).toHaveLength(3);
   });
 
   it('orders entries of the same day by creation time', () => {
@@ -73,6 +88,7 @@ describe('LedgerList', () => {
         ],
       }),
     );
+    fixture.componentRef.setInput('showCancelled', true);
     await fixture.whenStable();
 
     const text = rows();
@@ -94,6 +110,16 @@ describe('LedgerList', () => {
     // colour rule: plus — success, a charge — on-surface, never error
     expect(hostElement(fixture).querySelectorAll('.tb-ledger__amount.tb-positive')).toHaveLength(1);
     expect(hostElement(fixture).querySelector('.tb-negative')).toBeNull();
+  });
+
+  it('hides cancelled charges by default', async () => {
+    fixture.componentRef.setInput(
+      'ledger',
+      ledger({ lessons: [lesson({ status: 'CANCELLED' })], payments: [] }),
+    );
+    await fixture.whenStable();
+
+    expect(rows()).toHaveLength(0);
   });
 
   it('lets the teacher cancel lessons and void payments', async () => {

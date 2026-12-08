@@ -70,8 +70,28 @@ describe('StudentPaymentsTab', () => {
       .flush(ledger({ lessons: [lesson({ status: 'CANCELLED' })] }));
     await fixture.whenStable();
 
-    expect(host.querySelectorAll('.tb-list > li.tb-inactive')).toHaveLength(1);
+    expect(host.querySelectorAll('.tb-list > li')).toHaveLength(1);
     expect(changed).toHaveBeenCalledOnce();
+  });
+
+  it('shows cancelled charges only when the toggle is on', async () => {
+    requireElement(host, 'button[aria-label^="Снять начисление за "]', HTMLButtonElement).click();
+    await fixture.whenStable();
+    backend
+      .expectOne('/api/teacher/billing/lessons/l-1/cancel')
+      .flush(lesson({ status: 'CANCELLED' }));
+    backend
+      .expectOne('/api/teacher/billing/students/s-1')
+      .flush(ledger({ lessons: [lesson({ status: 'CANCELLED' })] }));
+    await fixture.whenStable();
+    expect(host.querySelectorAll('.tb-list > li')).toHaveLength(1);
+
+    requireElement(host, '#ledger-show-cancelled', HTMLInputElement).click();
+    await fixture.whenStable();
+
+    expect(text()).toContain('Показать отменённые');
+    expect(host.querySelectorAll('.tb-list > li.tb-inactive')).toHaveLength(1);
+    expect(host.querySelectorAll('.tb-list > li')).toHaveLength(2);
   });
 
   it('voids a payment after confirmation and reloads', async () => {

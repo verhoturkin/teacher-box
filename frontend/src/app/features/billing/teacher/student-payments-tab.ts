@@ -8,7 +8,9 @@ import {
   signal,
   untracked,
 } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { Card } from 'primeng/card';
+import { ToggleSwitch } from 'primeng/toggleswitch';
 import { formatMoney } from '@shared/money/money';
 import { MoneyPipe } from '@shared/money/money.pipe';
 import { BillingApi } from '../data-access/billing-api';
@@ -31,12 +33,18 @@ import { T } from '../i18n/texts';
  */
 @Component({
   selector: 'tb-student-payments-tab',
-  imports: [Card, MoneyPipe, BalanceAmount, LedgerList, LoadStateView],
+  imports: [Card, FormsModule, ToggleSwitch, MoneyPipe, BalanceAmount, LedgerList, LoadStateView],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
     :host {
       display: block;
       container-type: inline-size;
+    }
+    .tb-cancelled-toggle {
+      display: flex;
+      align-items: center;
+      gap: var(--tb-space-3);
+      margin-block-end: var(--tb-space-3);
     }
     .tb-student-figures {
       display: grid;
@@ -89,9 +97,14 @@ import { T } from '../i18n/texts';
       </dl>
 
       <p-card [header]="t.history">
+        <label class="tb-cancelled-toggle" for="ledger-show-cancelled">
+          <p-toggleswitch inputId="ledger-show-cancelled" [(ngModel)]="showCancelled" />
+          {{ ledgerT.showCancelled }}
+        </label>
         <tb-ledger-list
           [ledger]="ledger"
           [editable]="true"
+          [showCancelled]="showCancelled()"
           [receiptBusy]="receiptBusy()"
           (cancelLesson)="confirmCancel($event)"
           (voidPayment)="confirmVoid($event)"
@@ -104,6 +117,9 @@ import { T } from '../i18n/texts';
 })
 export class StudentPaymentsTab {
   protected readonly t = T.studentLedger;
+  protected readonly ledgerT = T.ledger;
+  /** Cancelled charges never counted: hidden until the teacher asks. */
+  protected readonly showCancelled = signal(false);
   private readonly api = inject(BillingApi);
   private readonly confirm = inject(Confirm);
   private readonly snackbar = inject(Snackbar);

@@ -31,7 +31,7 @@ it only on request. Voided payments stay visible to everyone (money really moved
 
 ### Stage 490 — cancelled charges out of the history
 
-- [ ] 490.1 **F** *simple* — the student's and the guardian's history leave out lessons with status
+- [x] 490.1 **F** *simple* — the student's and the guardian's history leave out lessons with status
   `CANCELLED` (`billing/ledger/ledger-entries.ts`, used by the cabinet and guardian pages; the
   teacher's `teacher/student-payments-tab.ts` passes a flag to keep them). The teacher's student
   history hides them behind a «Показать отменённые» toggle, off by default. Voided payments

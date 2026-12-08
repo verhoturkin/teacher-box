@@ -37,6 +37,7 @@ export const en: Translation<typeof ru> = {
     voided: 'Voided',
     voidPayment: (date: string) => `Void payment dated ${date}`,
     showMore: 'Show more',
+    showCancelled: 'Show cancelled',
     openReceipt: (date: string) => `Open receipt for payment dated ${date}`,
     receiptActions: (date: string) => `Receipt for payment dated ${date}`,
     attachReceipt: 'Attach a receipt',

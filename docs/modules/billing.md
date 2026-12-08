@@ -18,7 +18,9 @@ Lessons charged to students, payments, balance, reports, prices. Depends on: `sh
 - **Charges come from `schedule`:** `LessonCompleted` (conducted / missed-and-paid, per participant
   with its `completionId`) → a charge at the student's price, or the group's price for a group
   lesson; the `completionId` is remembered so redelivery does not double-charge.
-  `LessonCompletionRevoked` cancels the charge (the record stays in history as cancelled).
+  `LessonCompletionRevoked` cancels the charge (the record stays in history as cancelled; the student's and
+  guardian's history leaves cancelled charges out, the teacher's shows them behind «Показать
+  отменённые», voided payments always stay).
 - The teacher can also record a lesson manually and cancel a charge («Снять начисление»).
 - Payments — recorded by the teacher, voided if entered by mistake (`PaymentVoided`).
 - **Receipts** ([ADR-0038](../adr/0038-files-sent-to-the-bot.md)) — one per payment

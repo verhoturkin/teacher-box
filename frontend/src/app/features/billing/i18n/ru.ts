@@ -36,6 +36,7 @@ export const ru = {
     voided: 'Аннулирована',
     voidPayment: (date: string) => `Аннулировать оплату от ${date}`,
     showMore: 'Показать ещё',
+    showCancelled: 'Показать отменённые',
     openReceipt: (date: string) => `Открыть чек оплаты от ${date}`,
     receiptActions: (date: string) => `Чек оплаты от ${date}`,
     attachReceipt: 'Прикрепить чек',
