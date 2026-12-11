@@ -29,7 +29,7 @@ save and exit, not only the teacher.
 
 ### Stage 493 — Student board previews
 
-- [ ] 493.1 **B**, *simple* — Move board preview upload/clear to `/api/boards/{id}/preview` with
+- [x] 493.1 **B**, *simple* — Move board preview upload/clear to `/api/boards/{id}/preview` with
   `boards.requireAccess(user, boardId)` in `BoardPreviewController` and `PreviewService`; update
   `BoardPreviewIntegrationTests`, `endpoint-roles.txt`, and `docs/modules/boards.md`.
 - [ ] 493.2 **F**, *simple* — Switch `BoardsApi.uploadPreview` / `clearPreview` to

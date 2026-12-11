@@ -5,6 +5,7 @@
 # After an intended change copy target/endpoint-roles.txt over this file (keep this header).
 * /error PUBLIC
 DELETE /api/admin/loggers/{name} ADMIN
+DELETE /api/boards/{id}/preview STUDENT TEACHER
 DELETE /api/guardian/schedule/feed GUARDIAN
 DELETE /api/guardian/students/{studentId}/schedule/requests/{requestId} GUARDIAN
 DELETE /api/me/avatar GUARDIAN STUDENT TEACHER
@@ -21,7 +22,6 @@ DELETE /api/teacher/backups/{name} TEACHER
 DELETE /api/teacher/billing/payments/{paymentId}/receipt TEACHER
 DELETE /api/teacher/boards/{id} TEACHER
 DELETE /api/teacher/boards/{id}/backups/{backupId} TEACHER
-DELETE /api/teacher/boards/{id}/preview TEACHER
 DELETE /api/teacher/homework/assignments/{assignmentId} TEACHER
 DELETE /api/teacher/homework/assignments/{assignmentId}/attachments/{attachmentId} TEACHER
 DELETE /api/teacher/homework/assignments/{assignmentId}/textbooks/{textbookId} TEACHER
@@ -304,6 +304,7 @@ PUT /api/admin/portal ADMIN
 PUT /api/admin/settings ADMIN
 PUT /api/boards/library STUDENT TEACHER
 PUT /api/boards/{id}/files/{fileId} STUDENT TEACHER
+PUT /api/boards/{id}/preview STUDENT TEACHER
 PUT /api/boards/{id}/scene STUDENT TEACHER
 PUT /api/guardian/notifications/preferences GUARDIAN
 PUT /api/me/avatar GUARDIAN STUDENT TEACHER
@@ -326,7 +327,6 @@ PUT /api/teacher/billing/payments/{paymentId}/receipt TEACHER
 PUT /api/teacher/billing/students/{studentId}/price TEACHER
 PUT /api/teacher/billing/students/{studentId}/visibility TEACHER
 PUT /api/teacher/boards/{id} TEACHER
-PUT /api/teacher/boards/{id}/preview TEACHER
 PUT /api/teacher/groups/{id} TEACHER
 PUT /api/teacher/homework/assignments/{assignmentId} TEACHER
 PUT /api/teacher/homework/assignments/{assignmentId}/board TEACHER

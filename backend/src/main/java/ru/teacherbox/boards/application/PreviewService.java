@@ -20,7 +20,10 @@ import ru.teacherbox.shared.files.FileStorage;
 import ru.teacherbox.shared.files.StoredFile;
 import ru.teacherbox.shared.security.CurrentUser;
 
-/** The preview picture of a board: the editor exports a PNG on save, the board's readers get it. */
+/**
+ * The preview picture of a board: any participant's editor exports a PNG on save, and the
+ * board's readers get it.
+ */
 @Service
 public class PreviewService {
 
@@ -36,10 +39,10 @@ public class PreviewService {
         this.clock = clock;
     }
 
-    /** Replaces the preview; the old file is deleted. Only an Excalidraw board has one. */
+    /** Replaces the preview for a participant with board access; the old file is deleted. */
     @Transactional
-    public void save(UUID boardId, String contentType, long size, InputStream content) {
-        Board board = boards.find(boardId);
+    public void save(CurrentUser user, UUID boardId, String contentType, long size, InputStream content) {
+        Board board = boards.requireAccess(user, boardId);
         if (!board.excalidraw()) {
             throw new ConflictException("boards.no-scene", "An external board has no preview");
         }
@@ -69,10 +72,10 @@ public class PreviewService {
         }
     }
 
-    /** An emptied board must not keep the picture of its previous content. */
+    /** Clears the preview of an emptied board for a participant with board access. */
     @Transactional
-    public void clear(UUID boardId) {
-        if (!boards.find(boardId).excalidraw()) {
+    public void clear(CurrentUser user, UUID boardId) {
+        if (!boards.requireAccess(user, boardId).excalidraw()) {
             throw new ConflictException("boards.no-scene", "An external board has no preview");
         }
         previews.find(boardId).ifPresent(preview -> storage.delete(BoardService.NAMESPACE, preview.key()));
