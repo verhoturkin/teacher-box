@@ -22,27 +22,6 @@ release tag keep it (`git show vX.Y.Z:docs/PLAN.md`).
 - **Releasing** (skill `release`): in the release commit delete the whole section, moving
   unfinished items to Backlog. This file keeps only unreleased work and the Backlog.
 
-## v1.3.2
-
-Goals: any participant of a portal board (teacher or member student) updates its card preview on
-save and exit, not only the teacher.
-
-### Stage 493 — Student board previews
-
-- [x] 493.1 **B**, *simple* — Move board preview upload/clear to `/api/boards/{id}/preview` with
-  `boards.requireAccess(user, boardId)` in `BoardPreviewController` and `PreviewService`; update
-  `BoardPreviewIntegrationTests`, `endpoint-roles.txt`, and `docs/modules/boards.md`.
-- [x] 493.2 **F**, *simple* — Switch `BoardsApi.uploadPreview` / `clearPreview` to
-  `/api/boards/{id}/preview` and enable previews for students in `BoardPage`; update
-  `board-sync.ts`, `boards-api.spec.ts`, `board-page.spec.ts`, and `docs/modules/boards.md`.
-
-### Stage 494 — Release 1.3.2
-
-- [ ] 494.1 **B/F**, *simple* — Skill `release` for 1.3.2 (patch: stage 493): E2E test for
-  student-generated board preview, `CHANGELOG.md`, version bump (`backend/pom.xml`,
-  `frontend/package.json`, `frontend/package-lock.json`), recapture screenshots if local stack runs,
-  verify, delete this section from `docs/PLAN.md`.
-
 ## Backlog
 
 Feature proposals with detailed plans (progress report, packages, invoices, parents, quizzes,

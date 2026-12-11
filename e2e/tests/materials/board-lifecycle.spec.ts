@@ -270,3 +270,50 @@ test('an external board opens in a new tab', async ({ page, request }) => {
   // 0.26.0: boards are one feed «Список досок»
   await expect(page.getByRole('list', { name: 'Список досок' })).toContainText(`Холст ${RUN}`);
 });
+
+test('a student generates a board preview when drawing and leaving', async ({ page, request }) => {
+  const title = `Превью ${RUN}`;
+  const created = await request.post('/api/teacher/boards', {
+    headers: await teacher(request),
+    data: {
+      kind: 'EXCALIDRAW',
+      title,
+      url: null,
+      studentIds: [vera.id],
+      groupIds: [],
+    },
+  });
+  expect(created.ok()).toBe(true);
+  const { id } = (await created.json()) as { id: string };
+
+  await signIn(page, vera.login, vera.password);
+  await page.goto('/cabinet/materials?tab=boards');
+  const card = page
+    .getByRole('list', { name: 'Список досок' })
+    .getByRole('listitem')
+    .filter({ hasText: title });
+  await expect(card.locator('img')).toHaveCount(0);
+
+  await card.getByRole('link', { name: title }).click();
+  await expect(page).toHaveURL(new RegExp(`/cabinet/boards/${id}$`));
+  await editorReady(page);
+
+  const previewSaved = page.waitForResponse(
+    (response) =>
+      response.request().method() === 'PUT' &&
+      response.url().endsWith(`/api/boards/${id}/preview`) &&
+      response.status() === 204,
+    { timeout: 15_000 },
+  );
+  await draw(page, 'Прямоугольник', 0.4, 0.3);
+  await page.getByRole('button', { name: 'Назад', exact: true }).click();
+  await previewSaved;
+
+  await expect(page).toHaveURL(/\/cabinet\/materials\?tab=boards$/);
+  await expect(card.locator('img')).toBeVisible({ timeout: 15_000 });
+
+  const preview = await request.get(`/api/boards/${id}/preview`, {
+    headers: await teacher(request),
+  });
+  expect(preview.status()).toBe(200);
+});
