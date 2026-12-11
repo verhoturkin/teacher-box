@@ -32,7 +32,7 @@ save and exit, not only the teacher.
 - [x] 493.1 **B**, *simple* — Move board preview upload/clear to `/api/boards/{id}/preview` with
   `boards.requireAccess(user, boardId)` in `BoardPreviewController` and `PreviewService`; update
   `BoardPreviewIntegrationTests`, `endpoint-roles.txt`, and `docs/modules/boards.md`.
-- [ ] 493.2 **F**, *simple* — Switch `BoardsApi.uploadPreview` / `clearPreview` to
+- [x] 493.2 **F**, *simple* — Switch `BoardsApi.uploadPreview` / `clearPreview` to
   `/api/boards/{id}/preview` and enable previews for students in `BoardPage`; update
   `board-sync.ts`, `boards-api.spec.ts`, `board-page.spec.ts`, and `docs/modules/boards.md`.
 

@@ -134,13 +134,13 @@ Bot action «Мои доски» (`MyBoardsChatAction`): an Excalidraw board →
   `initialData`). Shapes too small to see never leave the editor (Excalidraw drops them without a
   tombstone). Live: sends local changes 100 ms after a change (each version once), merges others'
   elements without saving them, polls when `saved` brings a newer version.
-- **Preview** (teacher only, `BoardServer.preview`): exported 5 s after a save that changed elements
-  and after opening (`PREVIEW_DELAY_MS`), and at once on leaving (`flush`); none for an empty board
-  or while an image is loading. In-app exit waits for the scene and the preview, repeating when
-  edits arrive meanwhile; live edits, background-only changes and new images invalidate it; an empty
-  scene clears it; a failed export or upload keeps the old image, retries later and never blocks
-  leaving a saved scene. Closing the browser cannot guarantee completion. Returning to Materials
-  reloads metadata.
+- **Preview** (`BoardServer.preview`, any participant's editor): exported 5 s after a save that
+  changed elements and after opening (`PREVIEW_DELAY_MS`), and at once on leaving (`flush`);
+  none for an empty board or while an image is loading. In-app exit waits for the scene and the
+  preview, repeating when edits arrive meanwhile; live edits, background-only changes and new
+  images invalidate it; an empty scene clears it; a failed export or upload keeps the old
+  image, retries later and never blocks leaving a saved scene. Closing the browser cannot
+  guarantee completion. Returning to Materials reloads metadata.
 - `board-live.ts` (`BoardLive`): ticket, socket (`LIVE_SOCKET`, a fake in tests), `peers` with
   cursors, cursor out at most every 50 ms, `ping` every 30 s, reconnects after 1, 2, 5, 10, 30 s
   (not after 1008). `board-presence.ts` — peers as Excalidraw collaborators (name, colour by the

@@ -111,25 +111,26 @@ export class BoardsApi {
     });
   }
 
-  /** The editor's PNG of the drawing, put on every save (teacher only). */
+  /** The editor's PNG of the drawing, put on every save by any participant. */
   uploadPreview(boardId: string, png: Blob): Observable<void> {
     return this.http
-      .put(`/api/teacher/boards/${boardId}/preview`, png, {
+      .put(`/api/boards/${boardId}/preview`, png, {
         headers: { 'Content-Type': 'image/png' },
         context: quietContext(),
       })
       .pipe(map(() => undefined));
   }
 
-  /** The preview of a board the user may open (404 until the first one is made). */
+  /** Clears the preview of an empty board. */
   clearPreview(boardId: string): Observable<void> {
     return this.http
-      .delete(`/api/teacher/boards/${boardId}/preview`, {
+      .delete(`/api/boards/${boardId}/preview`, {
         context: quietContext(),
       })
       .pipe(map(() => undefined));
   }
 
+  /** The preview of a board the user may open (404 until the first one is made). */
   preview(boardId: string, version?: string | null): Observable<Blob> {
     return this.http.get(`/api/boards/${boardId}/preview`, {
       params: version ? { v: version } : {},

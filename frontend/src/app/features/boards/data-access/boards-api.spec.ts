@@ -131,7 +131,7 @@ describe('BoardsApi', () => {
   it('puts the preview picture and reads it', () => {
     const png = new Blob(['png'], { type: 'image/png' });
     api.uploadPreview('board-1', png).subscribe();
-    const upload = backend.expectOne({ method: 'PUT', url: '/api/teacher/boards/board-1/preview' });
+    const upload = backend.expectOne({ method: 'PUT', url: '/api/boards/board-1/preview' });
     expect(upload.request.headers.get('Content-Type')).toBe('image/png');
     expect(upload.request.body).toBe(png);
     upload.flush(null);
@@ -144,7 +144,7 @@ describe('BoardsApi', () => {
 
   it('clears an obsolete preview and varies the image URL by its revision', () => {
     api.clearPreview('board-1').subscribe();
-    backend.expectOne({ method: 'DELETE', url: '/api/teacher/boards/board-1/preview' }).flush(null);
+    backend.expectOne({ method: 'DELETE', url: '/api/boards/board-1/preview' }).flush(null);
     api.preview('board-1', '2026-10-22T10:00:00Z').subscribe();
     const request = backend.expectOne((request) => request.url === '/api/boards/board-1/preview');
     expect(request.request.params.get('v')).toBe('2026-10-22T10:00:00Z');
