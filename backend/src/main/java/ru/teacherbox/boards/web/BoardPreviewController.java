@@ -21,7 +21,10 @@ import org.springframework.web.bind.annotation.RestController;
 import ru.teacherbox.boards.application.PreviewService;
 import ru.teacherbox.shared.security.CurrentUser;
 
-/** The preview picture of a board: the teacher's editor uploads it on save, the board's readers get it. */
+/**
+ * The preview picture of a board: any participant's editor uploads or clears it, and the board's
+ * readers get it.
+ */
 @RestController
 class BoardPreviewController {
 
@@ -31,20 +34,21 @@ class BoardPreviewController {
         this.previews = previews;
     }
 
-    /** The PNG as the request body; {@code /api/teacher/**} requires the teacher role. */
-    @PutMapping("/api/teacher/boards/{id}/preview")
+    /** The PNG as the request body; allowed for the teacher and the board's students. */
+    @PutMapping("/api/boards/{id}/preview")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    void upload(@PathVariable UUID id,
+    void upload(CurrentUser user, @PathVariable UUID id,
             @RequestHeader(name = HttpHeaders.CONTENT_TYPE, required = false) @Nullable String contentType,
             HttpServletRequest request) throws IOException {
-        previews.save(id, contentType == null ? "" : contentType, Math.max(request.getContentLengthLong(), 0),
+        previews.save(user, id, contentType == null ? "" : contentType, Math.max(request.getContentLengthLong(), 0),
                 request.getInputStream());
     }
 
-    @DeleteMapping("/api/teacher/boards/{id}/preview")
+    /** Clears the preview of an emptied board; allowed for the teacher and the board's students. */
+    @DeleteMapping("/api/boards/{id}/preview")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    void clear(@PathVariable UUID id) {
-        previews.clear(id);
+    void clear(CurrentUser user, @PathVariable UUID id) {
+        previews.clear(user, id);
     }
 
     /** The browser asks again after a minute (the editor replaces it on every save). */

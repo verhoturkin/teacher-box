@@ -44,7 +44,7 @@ export interface BoardServer {
   changes(since: number): Observable<BoardScene | null>;
   upload(fileId: string, content: Blob): Observable<void>;
   file(fileId: string): Observable<Blob>;
-  /** Puts the preview picture of the board; only the teacher's editor has it (ADR-0048). */
+  /** Puts the preview picture of the board; any participant's editor has it (ADR-0048). */
   preview?(png: Blob): Observable<void>;
   clearPreview?(): Observable<void>;
 }

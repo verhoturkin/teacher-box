@@ -54,15 +54,14 @@ students and groups. Depends on: `shared`, `identity::api`. Schema `boards`. ADR
   `board_files`; a namespace has no sub-folders); served `private, max-age=1y, immutable`,
   `nosniff`. An image stays while the scene or any copy refers to it (tombstones included);
   unreferenced images older than a day are deleted after a copy is made or deleted.
-- **Preview:** the teacher's editor exports a PNG (`exportToBlob`, longer side 800 px, on the
-  board's background) and puts it with `PUT /api/teacher/boards/{id}/preview` (raw `image/png` by
-  magic bytes, ≤ 5 MB — `boards.file-type-not-allowed`, `boards.file-too-large`; an external board —
-  409 `boards.no-scene`); `DELETE` clears an emptied board (idempotent). One file per board
-  (`board_previews`: key, size, `updated_at`), replaced and deleted with the board. `GET
-  /api/boards/{id}/preview` — `requireAccess`, none yet — 404 `boards.preview-not-found`, `private,
-  max-age=60`, `nosniff`. Board DTOs carry `previewUpdatedAt` (null until the first) — the feed uses
-  it as the cache key `?v=`. A student's editor sends no preview: their changes show the next time
-  the teacher saves or opens the board.
+- **Preview:** the editor exports a PNG (`exportToBlob`, longer side 800 px, on the board's
+  background) and puts it with `PUT /api/boards/{id}/preview` (`requireAccess`; raw `image/png` by
+  magic bytes, ≤ 5 MB — `boards.file-type-not-allowed`, `boards.file-too-large`; an external
+  board — 409 `boards.no-scene`); `DELETE /api/boards/{id}/preview` clears an emptied board
+  (`requireAccess`, idempotent). One file per board (`board_previews`: key, size, `updated_at`),
+  replaced and deleted with the board. `GET /api/boards/{id}/preview` — `requireAccess`, none yet —
+  404 `boards.preview-not-found`, `private, max-age=60`, `nosniff`. Board DTOs carry
+  `previewUpdatedAt` (null until the first) — the feed uses it as the cache key `?v=`.
 - **Copies:** `DAILY` by `BoardBackupJob` (`TEACHERBOX_BOARDS_BACKUP_CRON`, default `0 0 3 * * *`,
   instance time zone) for every scene whose version is above its last daily copy; the newest
   `TEACHERBOX_BOARDS_BACKUP_KEEP` (7) stay. `MANUAL` — the teacher's, ≤ 20 per board. Restore saves
@@ -84,9 +83,8 @@ Excalidraw library, items JSON up to 2 000 000 characters; `boards.library-inval
 | Endpoint | Who |
 |---|---|
 | `GET /api/teacher/boards?studentId=|groupId=` (`studentId` may repeat: boards of any of the students, with their groups'), `POST`, `PUT /{id}` (with `version`), `DELETE /{id}` | teacher |
-| `PUT /api/teacher/boards/{id}/preview` (PNG body), `DELETE` (clear) | teacher |
 | `GET|POST /api/teacher/boards/{id}/backups`, `POST …/{backupId}/restore`, `DELETE …/{backupId}` | teacher |
-| `GET /api/boards/{id}`, `GET /api/boards/{id}/preview`, `PUT|GET /api/boards/{id}/scene`, `PUT|GET /api/boards/{id}/files/{fileId}`, `POST /api/boards/{id}/live` | teacher, member student |
+| `GET /api/boards/{id}`, `GET|PUT|DELETE /api/boards/{id}/preview` (PNG body / clear), `PUT|GET /api/boards/{id}/scene`, `PUT|GET /api/boards/{id}/files/{fileId}`, `POST /api/boards/{id}/live` | teacher, member student |
 | WebSocket `/api/public/boards/live?ticket=` | holder of a ticket |
 | `GET|PUT /api/boards/library` — the current user's library (items with `id` and `elements`) | teacher, student |
 | `GET /api/me/boards` (kind, `groupNames`, `updatedAt`, newest first) | student |
@@ -136,13 +134,13 @@ Bot action «Мои доски» (`MyBoardsChatAction`): an Excalidraw board →
   `initialData`). Shapes too small to see never leave the editor (Excalidraw drops them without a
   tombstone). Live: sends local changes 100 ms after a change (each version once), merges others'
   elements without saving them, polls when `saved` brings a newer version.
-- **Preview** (teacher only, `BoardServer.preview`): exported 5 s after a save that changed elements
-  and after opening (`PREVIEW_DELAY_MS`), and at once on leaving (`flush`); none for an empty board
-  or while an image is loading. In-app exit waits for the scene and the preview, repeating when
-  edits arrive meanwhile; live edits, background-only changes and new images invalidate it; an empty
-  scene clears it; a failed export or upload keeps the old image, retries later and never blocks
-  leaving a saved scene. Closing the browser cannot guarantee completion. Returning to Materials
-  reloads metadata.
+- **Preview** (`BoardServer.preview`, any participant's editor): exported 5 s after a save that
+  changed elements and after opening (`PREVIEW_DELAY_MS`), and at once on leaving (`flush`);
+  none for an empty board or while an image is loading. In-app exit waits for the scene and the
+  preview, repeating when edits arrive meanwhile; live edits, background-only changes and new
+  images invalidate it; an empty scene clears it; a failed export or upload keeps the old
+  image, retries later and never blocks leaving a saved scene. Closing the browser cannot
+  guarantee completion. Returning to Materials reloads metadata.
 - `board-live.ts` (`BoardLive`): ticket, socket (`LIVE_SOCKET`, a fake in tests), `peers` with
   cursors, cursor out at most every 50 ms, `ping` every 30 s, reconnects after 1, 2, 5, 10, 30 s
   (not after 1008). `board-presence.ts` — peers as Excalidraw collaborators (name, colour by the

@@ -640,7 +640,7 @@ try {
       .first()
       .screenshot();
     const previewResponse = await context.request.put(
-      `/api/teacher/boards/${boards[0].id}/preview`,
+      `/api/boards/${boards[0].id}/preview`,
       {
         headers: { ...headers, "Content-Type": "image/png" },
         data: preview,
