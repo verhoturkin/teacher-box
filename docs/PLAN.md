@@ -22,19 +22,6 @@ release tag keep it (`git show vX.Y.Z:docs/PLAN.md`).
 - **Releasing** (skill `release`): in the release commit delete the whole section, moving
   unfinished items to Backlog. This file keeps only unreleased work and the Backlog.
 
-## Next release
-
-Goals: remove the 100 MB size limit on textbook/material uploads across backend, nginx, frontend
-and documentation.
-
-### Stage 495 — Unlimited textbook file size
-
-- [x] 495.1 **B/F/D**, *simple* — Remove the 100 MB textbook upload limit: drop `MAX_SIZE` in
-  `TextbookFiles`, set Spring multipart limits to `-1` in `application.yaml`, set
-  `client_max_body_size 0` for `/api/teacher/textbooks` in `docker/nginx/default.conf.template`,
-  remove `TEXTBOOK_MAX_SIZE` and 100 MB copy in `features/textbooks`, `core/i18n`, help articles
-  and `docs/modules/textbooks.md`.
-
 ## Backlog
 
 Feature proposals with detailed plans (progress report, packages, invoices, parents, quizzes,
