@@ -78,9 +78,9 @@ server {
         proxy_hide_header Permissions-Policy;
         proxy_hide_header Content-Security-Policy;
 
-        # Textbooks take files up to 100 MB (ADR-0033); the headers above are inherited.
+        # Textbooks have no size limit; the headers above are inherited.
         location /api/teacher/textbooks {
-            client_max_body_size 105m;
+            client_max_body_size 0;
             proxy_pass ${BACKEND_SCHEME}://teacherbox-backend;
         }
 

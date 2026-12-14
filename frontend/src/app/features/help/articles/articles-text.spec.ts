@@ -1743,6 +1743,26 @@ const HIDDEN_CANCELLED: Readonly<Record<string, readonly (readonly [string, stri
   ],
 };
 
+/** 495.1: textbooks have no 100 MB size limit. */
+const UNLIMITED_TEXTBOOKS: Readonly<
+  Record<string, readonly (readonly [string, string, string])[]>
+> = {
+  'teacher.ru': [
+    [
+      'textbooks',
+      'Файл — PDF, Word (DOC, DOCX) или картинка, до 100 МБ.',
+      'Файл — PDF, Word (DOC, DOCX) или картинка.',
+    ],
+  ],
+  'teacher.en': [
+    [
+      'textbooks',
+      'Supported files are PDF, Word (DOC or DOCX) and images, up to 100 MB.',
+      'Supported files are PDF, Word (DOC or DOCX) and images.',
+    ],
+  ],
+};
+
 const EDITIONS: readonly (readonly [string, Texts])[] = [
   ['teacher.ru', TEACHER_RU],
   ['teacher.en', TEACHER_EN],
@@ -1870,6 +1890,7 @@ describe('help articles after the split into one file per topic', () => {
       ...(CALENDAR_CARD[name] ?? []),
       ...(VIDEO_ROW[name] ?? []),
       ...(HIDDEN_CANCELLED[name] ?? []),
+      ...(UNLIMITED_TEXTBOOKS[name] ?? []),
     ]) {
       // several reviews of one topic apply in turn
       const reviewed = expected[topic];

@@ -5,7 +5,7 @@ export const textbooksArticle: HelpArticleText = {
   summary: 'Upload resources, share them with students and use selected pages',
   body: `
 “Materials” → “Textbooks” stores textbooks, workbooks and other resources, with one file per entry. Supported files are PDF, Word (DOC or DOCX) and \
-images, up to 100 MB.
+images.
 
 Materials has a list on the left: All materials, your courses, No course and Boards, each with the number of items in it. The right side shows \
 the selected item: the tabs “Textbooks · Plans · Assignments” and one row with the search, the Filter menu and the sort. On a phone these are \

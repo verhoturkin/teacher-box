@@ -15,13 +15,10 @@ export const TEXTBOOK_FORMAT_LABELS: Readonly<Record<TextbookFormat, string>> = 
 
 /** Files a textbook takes (the backend checks them by content). */
 export const TEXTBOOK_FILES = '.pdf,.doc,.docx,.png,.jpg,.jpeg,.webp,.gif';
-/** The largest file, bytes. */
-export const TEXTBOOK_MAX_SIZE = 100 * 1024 * 1024;
 
-/** What a textbook file may be before it is sent: the size and the type, as the backend checks them. */
+/** What a textbook file may be before it is sent: the type, as the backend checks it. */
 export const TEXTBOOK_POLICY: FilePolicy = {
   extensions: ['pdf', 'doc', 'docx', 'png', 'jpg', 'jpeg', 'webp', 'gif'],
-  maxSize: TEXTBOOK_MAX_SIZE,
 };
 
 /** A Word file: the teacher gives its number of pages. */
