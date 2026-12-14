@@ -189,7 +189,7 @@ describe('TextbooksFeed', () => {
     expect(error).toHaveBeenCalledWith(expect.stringContaining('Не удалось заменить файл'));
   });
 
-  it('refuses a replacement over 100 MB and ignores an empty choice', async () => {
+  it('refuses an unsupported replacement, accepts large files and ignores an empty choice', async () => {
     await render();
     const error = vi.spyOn(TestBed.inject(Snackbar), 'error');
     const input = host.querySelector<HTMLInputElement>('input[type="file"]');
@@ -199,13 +199,24 @@ describe('TextbooksFeed', () => {
 
     await openMenu('Spotlight 5');
     menuItemByText('Заменить файл').click();
-    const huge = new File(['x'], 'big.pdf');
-    Object.defineProperty(huge, 'size', { value: 101 * 1024 * 1024 });
+    const bad = new File(['x'], 'notes.txt');
+    Object.defineProperty(input, 'files', { value: [bad], configurable: true });
+    input.dispatchEvent(new Event('change'));
+    await settleFiles();
+    expect(error).toHaveBeenCalledWith(expect.stringContaining('«notes.txt»'));
+    backend.expectNone('/api/teacher/textbooks/tb-1/file');
+
+    await openMenu('Spotlight 5');
+    menuItemByText('Заменить файл').click();
+    const huge = new File(['%PDF-'], 'big.pdf');
+    Object.defineProperty(huge, 'size', { value: 150 * 1024 * 1024 });
     Object.defineProperty(input, 'files', { value: [huge], configurable: true });
     input.dispatchEvent(new Event('change'));
     await settleFiles();
-    expect(error).toHaveBeenCalledWith('«big.pdf» больше 100 МБ');
-    backend.expectNone('/api/teacher/textbooks/tb-1/file');
+    backend
+      .expectOne({ method: 'PUT', url: '/api/teacher/textbooks/tb-1/file' })
+      .flush(aTextbook());
+    backend.expectOne({ method: 'GET', url: '/api/teacher/textbooks' }).flush([aTextbook()]);
   });
 
   it('filters by kind and by the search over the course, and sorts', async () => {

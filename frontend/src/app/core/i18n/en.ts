@@ -392,7 +392,6 @@ export const en: Translation<typeof ru> = {
       'textbooks.page-count-invalid': 'Enter a page count between 1 and 10,000',
       'textbooks.file-type-not-allowed':
         'Use a PDF, Word document (DOC or DOCX), or PNG, JPEG, WebP or GIF image',
-      'textbooks.file-too-large': 'The file is larger than 100 MB',
       'textbooks.file-empty': 'The file is empty',
       'textbooks.pdf-unreadable': 'The PDF is damaged or password-protected and cannot be opened',
       'textbooks.student-not-found': 'The student could not be found or their account is disabled',

@@ -380,7 +380,6 @@ export const ru = {
       'textbooks.page-count-invalid': 'Число страниц — от 1 до 10 000',
       'textbooks.file-type-not-allowed':
         'Учебник — это PDF, Word (DOC, DOCX) или картинка PNG, JPEG, WebP, GIF',
-      'textbooks.file-too-large': 'Файл больше 100 МБ',
       'textbooks.file-empty': 'Файл пустой',
       'textbooks.pdf-unreadable': 'PDF не открывается: файл повреждён или защищён паролем',
       'textbooks.student-not-found': 'Ученик не найден или отключён',

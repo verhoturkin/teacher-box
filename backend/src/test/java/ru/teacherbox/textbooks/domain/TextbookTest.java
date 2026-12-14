@@ -82,8 +82,9 @@ class TextbookTest {
         assertThat(TextbookFiles.cleanFilename("a\u0001b.pdf")).isEqualTo("ab.pdf");
         assertThat(TextbookFiles.cleanFilename("я".repeat(300) + ".pdf")).hasSize(255).endsWith(".pdf");
         assertThat(TextbookFiles.cleanFilename("я".repeat(300))).hasSize(255);
-        assertThatThrownBy(() -> TextbookFiles.checkSize(TextbookFiles.MAX_SIZE + 1))
-                .hasFieldOrPropertyWithValue("code", "textbooks.file-too-large");
+        TextbookFiles.checkSize(500L * 1024 * 1024);
+        assertThatThrownBy(() -> TextbookFiles.checkSize(0))
+                .hasFieldOrPropertyWithValue("code", "textbooks.file-empty");
     }
 
     private static Textbook created(TextbookFile file, Integer pageCount, int filePages) {

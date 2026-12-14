@@ -37,9 +37,9 @@ Schema `textbooks`. ADRs: [0033](../adr/0033-textbooks.md),
   plans with this `source_id`.
 - **File** (`TextbookFiles`), one per textbook: png, jpeg, webp, gif, PDF — by the first bytes; DOC
   (OLE) and DOCX (ZIP) — by the first bytes and the extension; nothing else (no SVG). Empty —
-  `textbooks.file-empty`, over 100 MB — `textbooks.file-too-large`. The served content type is the
-  one found, never the client's. Stored in the `textbooks` namespace; replacing deletes the old
-  file, deleting the textbook deletes its file.
+  `textbooks.file-empty`; no upper size limit. The served content type is the one found, never the
+  client's. Stored in the `textbooks` namespace; replacing deletes the old file, deleting the
+  textbook deletes its file.
 - **Format** (`TextbookFormat`): `IMAGE` (one page), `PDF` (pages counted by PDFBox; broken or
   password-protected — `textbooks.pdf-unreadable`), `DOCUMENT` (pages — the teacher's number or
   none, kept when replaced by another document; no cut-outs, no pictures — `textbooks.not-paged`).
@@ -58,8 +58,8 @@ Schema `textbooks`. ADRs: [0033](../adr/0033-textbooks.md),
   missing; an image — the file itself. A Word file has no cover (`hasCover` false, the feed shows
   the format icon): rendering DOC / DOCX would need LibreOffice or a commercial library.
 - Downloads are always attachments with `nosniff`, `no-store`; page pictures `private, max-age=300`.
-  Uploads up to 100 MB: Spring multipart limits and nginx `client_max_body_size` for
-  `/api/teacher/textbooks`.
+  No upload size limit: Spring multipart limits are `-1` and nginx sets `client_max_body_size 0`
+  for `/api/teacher/textbooks`.
 
 ## Contract (`textbooks::api`)
 

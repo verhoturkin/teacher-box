@@ -13,8 +13,6 @@ import ru.teacherbox.textbooks.api.TextbookFormat;
  */
 public final class TextbookFiles {
 
-    /** The largest file. */
-    public static final long MAX_SIZE = 100L * 1024 * 1024;
     /** Bytes {@link #typeOf} looks at. */
     public static final int HEAD = 16;
     public static final int MAX_FILENAME = 255;
@@ -73,12 +71,8 @@ public final class TextbookFiles {
                 "Only images (png, jpeg, webp, gif), PDF, DOC and DOCX");
     }
 
-    /** @throws BusinessRuleException for an empty file or one over {@link #MAX_SIZE} */
+    /** @throws BusinessRuleException {@code textbooks.file-empty} for an empty file */
     public static void checkSize(long size) {
-        if (size > MAX_SIZE) {
-            throw new BusinessRuleException("textbooks.file-too-large",
-                    "The file is larger than " + MAX_SIZE / 1024 / 1024 + " MB");
-        }
         if (size <= 0) {
             throw new BusinessRuleException("textbooks.file-empty", "The file is empty");
         }

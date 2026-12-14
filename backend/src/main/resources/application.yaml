@@ -23,9 +23,9 @@ spring:
       republish-outstanding-events-on-restart: true
   servlet:
     multipart:
-      # Textbooks take up to 100 MB (ADR-0033); homework checks its own smaller limit.
-      max-file-size: 100MB
-      max-request-size: 105MB
+      # Textbooks have no size limit; other upload endpoints check their own smaller limits.
+      max-file-size: -1
+      max-request-size: -1
   lifecycle:
     timeout-per-shutdown-phase: 20s
   web:

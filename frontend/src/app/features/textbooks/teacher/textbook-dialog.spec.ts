@@ -80,19 +80,19 @@ describe('TextbookDialog', () => {
     expect(dialog.visible()).toBe(false);
   });
 
-  it('asks for the pages of a Word file and refuses a file over 100 MB', async () => {
+  it('asks for the pages of a Word file, accepts large files and refuses unsupported types', async () => {
     const dialog = await open();
     dialog.form.patchValue({ title: 'Своё название' });
-    const huge = new File(['x'], 'Тетрадь.docx');
-    Object.defineProperty(huge, 'size', { value: 101 * 1024 * 1024 });
-    await pick(huge);
+    await pick(new File(['x'], 'Тетрадь.txt'));
     expect(dialog.form.controls.title.value).toBe('Своё название');
-    expect(bodyText()).toContain('«Тетрадь.docx» больше 100 МБ');
-    expect(document.body.querySelector('#textbook-pages')).not.toBeNull();
+    expect(bodyText()).toContain('«Тетрадь.txt»');
     buttonByText(document.body, 'Добавить').click();
     backend.expectNone('/api/teacher/textbooks');
 
-    await pick(new File(['PK'], 'Тетрадь.docx'));
+    const huge = new File(['PK'], 'Тетрадь.docx');
+    Object.defineProperty(huge, 'size', { value: 150 * 1024 * 1024 });
+    await pick(huge);
+    expect(document.body.querySelector('#textbook-pages')).not.toBeNull();
     dialog.form.patchValue({ pageCount: 48 });
     buttonByText(document.body, 'Добавить').click();
     const create = backend.expectOne({ method: 'POST', url: '/api/teacher/textbooks' });
