@@ -44,9 +44,26 @@ export type BoardTheme = 'light' | 'dark';
 /** What the mouse wheel does over the canvas: zooms (a mouse) or scrolls (a touchpad, Excalidraw's own). */
 export type BoardWheel = 'zoom' | 'scroll';
 
+/** Which mouse button drags the canvas to pan: Excalidraw's native middle button or right button. */
+export type BoardPan = 'middle' | 'right';
+
 /** Pixels of a wheel «line» and «page» (Firefox reports lines): Excalidraw's zoom reads pixels. */
 const LINE_PX = 40;
 const PAGE_PX = 800;
+
+/** Minimum right-button movement (CSS px) before dragging pans the canvas instead of opening the menu. */
+const PAN_THRESHOLD_PX = 5;
+
+interface RightPanState {
+  readonly target: HTMLCanvasElement;
+  readonly previousTargetCursor: string;
+  readonly previousBodyCursor: string;
+  readonly startX: number;
+  readonly startY: number;
+  lastX: number;
+  lastY: number;
+  dragging: boolean;
+}
 
 /** What Excalidraw reports on every change of the scene. */
 export interface BoardCanvasChange {
@@ -117,9 +134,10 @@ export class BoardCanvas {
   readonly theme = input<BoardTheme>('light');
   /** The portal's items of the main menu (e.g. «Вернуться к доскам»). */
   readonly menu = input<readonly BoardMenuItem[]>([]);
-  /** The editor's settings at the end of the main menu (theme, grid, wheel). */
+  /** The editor's settings at the end of the main menu (theme, grid, wheel, pan). */
   readonly settings = input<readonly BoardMenuSetting[]>([]);
   readonly wheel = input<BoardWheel>('zoom');
+  readonly pan = input<BoardPan>('middle');
   /** Others are on the board (the live channel is open): Excalidraw shows them. */
   readonly collaborating = input(false);
   /** The user's Excalidraw library; read when the editor mounts. */
@@ -139,7 +157,10 @@ export class BoardCanvas {
   private readonly surface = viewChild.required<ElementRef<HTMLElement>>('surface');
   private host: ExcalidrawHost | undefined;
   private modules: ExcalidrawModules | undefined;
+  private api: ExcalidrawImperativeAPI | undefined;
   private initialData: ExcalidrawInitialDataState | null = null;
+  private panState: RightPanState | null = null;
+  private suppressContextMenu = false;
 
   /**
    * In zoom mode a plain wheel over the canvas zooms: the event goes to Excalidraw again as its own zoom
@@ -169,14 +190,103 @@ export class BoardCanvas {
     );
   };
 
+  private readonly onPanMouseDown = (event: MouseEvent): void => {
+    this.suppressContextMenu = false;
+    if (this.pan() !== 'right' || event.button !== 2 || !this.api) return;
+    const target = event.target;
+    if (!(target instanceof HTMLCanvasElement)) return;
+    this.stopPan();
+    this.panState = {
+      target,
+      previousTargetCursor: target.style.cursor,
+      previousBodyCursor: this.document.body.style.cursor,
+      startX: event.clientX,
+      startY: event.clientY,
+      lastX: event.clientX,
+      lastY: event.clientY,
+      dragging: false,
+    };
+    const view = this.document.defaultView;
+    view?.addEventListener('mousemove', this.onPanMouseMove);
+    view?.addEventListener('mouseup', this.onPanEnd);
+    view?.addEventListener('blur', this.onPanEnd);
+    view?.addEventListener('pointercancel', this.onPanEnd);
+  };
+
+  private readonly onPanMouseMove = (event: MouseEvent): void => {
+    const pan = this.panState;
+    const api = this.api;
+    if (!pan || !api) return;
+    if (!pan.dragging) {
+      if (Math.hypot(event.clientX - pan.startX, event.clientY - pan.startY) < PAN_THRESHOLD_PX) {
+        return;
+      }
+      pan.dragging = true;
+      this.suppressContextMenu = true;
+      pan.target.style.cursor = 'grabbing';
+      this.document.body.style.cursor = 'grabbing';
+    }
+    const dx = event.clientX - pan.lastX;
+    const dy = event.clientY - pan.lastY;
+    pan.lastX = event.clientX;
+    pan.lastY = event.clientY;
+    event.preventDefault();
+    const appState = api.getAppState();
+    const zoom = appState.zoom.value > 0 ? appState.zoom.value : 1;
+    api.updateScene({
+      appState: {
+        scrollX: appState.scrollX + dx / zoom,
+        scrollY: appState.scrollY + dy / zoom,
+      },
+    });
+  };
+
+  private readonly onPanEnd = (): void => {
+    this.stopPan();
+  };
+
+  private readonly onPanContextMenu = (event: MouseEvent): void => {
+    if (!this.suppressContextMenu) return;
+    this.suppressContextMenu = false;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  };
+
+  private stopPan(): void {
+    const pan = this.panState;
+    if (!pan) return;
+    this.panState = null;
+    if (pan.dragging) {
+      pan.target.style.cursor = pan.previousTargetCursor;
+      this.document.body.style.cursor = pan.previousBodyCursor;
+    }
+    const view = this.document.defaultView;
+    view?.removeEventListener('mousemove', this.onPanMouseMove);
+    view?.removeEventListener('mouseup', this.onPanEnd);
+    view?.removeEventListener('blur', this.onPanEnd);
+    view?.removeEventListener('pointercancel', this.onPanEnd);
+  }
+
   constructor() {
     const element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     element.addEventListener('wheel', this.zoomByWheel, { capture: true, passive: false });
+    element.addEventListener('mousedown', this.onPanMouseDown, { capture: true });
+    this.document.addEventListener('contextmenu', this.onPanContextMenu, { capture: true });
     this.destroyRef.onDestroy(() => {
+      this.stopPan();
+      this.suppressContextMenu = false;
       element.removeEventListener('wheel', this.zoomByWheel, { capture: true });
+      element.removeEventListener('mousedown', this.onPanMouseDown, { capture: true });
+      this.document.removeEventListener('contextmenu', this.onPanContextMenu, { capture: true });
     });
     afterNextRender(() => {
       this.load();
+    });
+    effect(() => {
+      if (this.pan() !== 'right') {
+        this.stopPan();
+        this.suppressContextMenu = false;
+      }
     });
     effect(() => {
       this.theme();
@@ -225,6 +335,7 @@ export class BoardCanvas {
         this.pointerMove.emit({ x: pointer.x, y: pointer.y, tool: pointer.tool, button });
       },
       excalidrawAPI: (api) => {
+        this.api = api;
         if (modules) this.ready.emit({ api, modules });
       },
       children: modules?.mainMenu(this.menu(), this.settings()),

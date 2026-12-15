@@ -2133,6 +2133,42 @@ const BOARD_LOCK_IMAGES_501: Readonly<
   ],
 };
 
+/** 501.2: configurable pan mouse button in the board menu. */
+const BOARD_PAN_BUTTON_501: Readonly<
+  Record<string, readonly (readonly [string, string, string])[]>
+> = {
+  'teacher.ru': [
+    [
+      'boards',
+      '- **Колесо мыши** — «Масштаб» (по умолчанию: колесо приближает и отдаляет) или «Прокрутка (тачпад)» (колесо и два пальца двигают доску, масштаб — щипком или с Ctrl). Запоминается на этом устройстве.',
+      '- **Колесо мыши** — «Масштаб» (по умолчанию: колесо приближает и отдаляет) или «Прокрутка (тачпад)» (колесо и два пальца двигают доску, масштаб — щипком или с Ctrl). Запоминается на этом устройстве.\n' +
+        '- **Перемещение доски** — «Средняя кнопка» (по умолчанию) или «Правая кнопка» (удерживайте правую кнопку и тяните холст, чтобы двигать доску; короткий щелчок правой кнопкой по-прежнему открывает контекстное меню). Запоминается на этом устройстве.',
+    ],
+  ],
+  'teacher.en': [
+    [
+      'boards',
+      '- **Mouse wheel:** Zoom, or Scroll (touchpad). In scroll mode, pinch or use Ctrl to zoom. This preference is saved on your device.',
+      '- **Mouse wheel:** Zoom, or Scroll (touchpad). In scroll mode, pinch or use Ctrl to zoom. This preference is saved on your device.\n' +
+        '- **Pan board:** Middle button (default) or Right button (hold the right button and drag to move around the board; a plain right-click still opens the context menu). This preference is saved on your device.',
+    ],
+  ],
+  'student.ru': [
+    [
+      'lesson',
+      'В меню доски (☰) внизу — тема, сетка и что делает колесо мыши: «Масштаб» или «Прокрутка (тачпад)».',
+      'В меню доски (☰) внизу — тема, сетка, колесо мыши («Масштаб» или «Прокрутка (тачпад)») и кнопка перемещения доски («Средняя кнопка» или «Правая кнопка»; короткий щелчок правой кнопкой по-прежнему открывает контекстное меню).',
+    ],
+  ],
+  'student.en': [
+    [
+      'lesson',
+      'The board menu (☰) contains the theme, grid and mouse-wheel settings. Choose “Zoom” or “Scroll (touchpad)” to suit your device.',
+      'The board menu (☰) contains the theme, grid, mouse-wheel (“Zoom” or “Scroll (touchpad)”) and pan-button (“Middle button” or “Right button”; a plain right-click still opens the context menu) settings, saved on your device.',
+    ],
+  ],
+};
+
 const EDITIONS: readonly (readonly [string, Texts])[] = [
   ['teacher.ru', TEACHER_RU],
   ['teacher.en', TEACHER_EN],
@@ -2264,6 +2300,7 @@ describe('help articles after the split into one file per topic', () => {
       ...(PDF_VIEWER_498[name] ?? []),
       ...(BOARD_MEDIA_500[name] ?? []),
       ...(BOARD_LOCK_IMAGES_501[name] ?? []),
+      ...(BOARD_PAN_BUTTON_501[name] ?? []),
     ]) {
       // several reviews of one topic apply in turn
       const reviewed = expected[topic];

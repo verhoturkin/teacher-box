@@ -47,6 +47,8 @@ The board menu (☰) contains:
 - **Theme:** Light, Dark or System, shared with the portal theme setting;
 - **Grid:** visible to everyone on this board;
 - **Mouse wheel:** Zoom, or Scroll (touchpad). In scroll mode, pinch or use Ctrl to zoom. This preference is saved on your device.
+- **Pan board:** Middle button (default) or Right button (hold the right button and drag to move around the board; a plain right-click still opens \
+the context menu). This preference is saved on your device.
 
 Use “Back” to return to the page you came from, or “Back to boards” after opening a direct link. The portal waits for unsaved changes and the preview \
 to be saved before returning. If you are offline, it asks whether to leave without saving. Closing the browser or tab may interrupt saving.

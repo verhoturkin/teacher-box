@@ -113,10 +113,13 @@ Bot action «Мои доски» (`MyBoardsChatAction`): an Excalidraw board →
   `excalidraw-island.ts` (the only file importing React and Excalidraw), `excalidraw-loader.ts` (its
   only dynamic `import()`, `excalidraw.css`, fonts at `excalidraw-assets/`; `self-hosted-fonts.ts`
   drops Excalidraw's CDN), `excalidraw-host.ts` (React root, unmounted with its owner),
-  `board-canvas.ts` (`tb-board-canvas`: inputs `scene`, `theme`, `menu`, `settings`, `wheel`,
+  `board-canvas.ts` (`tb-board-canvas`: inputs `scene`, `theme`, `menu`, `settings`, `wheel`, `pan`,
   `library`, `loadMedia`; outputs `sceneChange`, `ready`; no file load / save, no Excalidraw theme
   switch). In the `zoom` wheel mode a plain wheel is handed to Excalidraw as Ctrl + wheel; Ctrl, ⌘
-  and Shift keep their meaning. `excalidraw-data.ts` — guards for server JSON, shared appState, data
+  and Shift keep their meaning. In the `right` pan mode, dragging the canvas with the right mouse
+  button past 5 px pans `scrollX`/`scrollY` scaled by `zoom` and suppresses `contextmenu`, while a
+  plain right-click still opens Excalidraw's context menu. `excalidraw-data.ts` — guards for server
+  JSON, shared appState, data
   URLs, `isSyncable`, and `isSafeHttpUrl` link sanitization. `board-embeds.ts` + custom
   `renderEmbeddable` in `excalidraw-island.ts` ([ADR-0079](../adr/0079-board-embeds-and-media.md)):
   `onLinkOpen` allows only `http(s)` links (`isSafeHttpUrl`), and `validateEmbeddable` restricts
@@ -132,7 +135,8 @@ Bot action «Мои доски» (`MyBoardsChatAction`): an Excalidraw board →
   `canLeaveGuard`): bar with back, title, save status «Сохранено» / «Сохранение…» / «Нет связи —
   повторим»; menu «Вернуться к доскам» (+ the teacher's «Резервные копии»), Excalidraw's items, then
   «Тема» (the portal's `ThemeMode`), «Сетка» (`gridModeEnabled`, shared), «Колесо мыши» («Масштаб» /
-  «Прокрутка (тачпад)», `tb.board.wheel`); `ru-RU`; passes role-aware `loadMedia` to `BoardCanvas`
+  «Прокрутка (тачпад)», `tb.board.wheel`), «Перемещение доски» («Средняя кнопка» / «Правая кнопка»,
+  `tb.board.pan`); `ru-RU`; passes role-aware `loadMedia` to `BoardCanvas`
   and listens on `BroadcastChannel` (`tb.board-insert`) for live inserts from other open tabs.
   An external board shows only its link. «Назад» goes back in history when opened from a portal page
   (`Router.currentNavigation().previousNavigation`), else to the list.

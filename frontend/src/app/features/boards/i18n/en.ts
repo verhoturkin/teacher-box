@@ -30,6 +30,8 @@ export const en: Translation<typeof ru> = {
     frame: 'Frame',
     zoom: 'Zoom',
     scroll: 'Scroll (touchpad)',
+    panMiddle: 'Middle button',
+    panRight: 'Right button',
     saved: 'Saved',
     saving: 'Saving…',
     offline: 'Offline — reconnecting…',
@@ -38,6 +40,7 @@ export const en: Translation<typeof ru> = {
     theme: 'Theme',
     grid: 'Grid',
     wheel: 'Mouse wheel',
+    pan: 'Pan board',
     leaveHeader: 'Leave without saving?',
     leaveMessage:
       'You are offline and your latest changes have not been saved. Leaving now will lose those changes.',

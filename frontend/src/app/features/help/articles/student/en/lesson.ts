@@ -32,7 +32,8 @@ The status at the top shows “Saved”, “Saving…” or “Offline — recon
 Pages, pictures and cropped snippets added to the board are locked automatically so the eraser leaves them intact; if you need to move or remove \
 one, right-click it and choose “Unlock”.
 
-The board menu (☰) contains the theme, grid and mouse-wheel settings. Choose “Zoom” or “Scroll (touchpad)” to suit your device. Use “Back” to return \
+The board menu (☰) contains the theme, grid, mouse-wheel (“Zoom” or “Scroll (touchpad)”) and pan-button (“Middle button” or “Right button”; a plain \
+right-click still opens the context menu) settings, saved on your device. Use “Back” to return \
 to where you opened the board, or “Back to boards” if you followed a direct link. These actions are also in the board menu.
 
 To save reusable shapes, select them, right-click and choose “Add to library”. Open your library with the button at the top right. Portal boards can \

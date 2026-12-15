@@ -121,7 +121,7 @@ and video embeds plus existing video hosts without opening CSP to new external o
   leaves them intact while keeping the enclosing `frame` and text elements unlocked; update
   `material-insert.spec.ts`, `docs/modules/boards.md`, RU/EN help articles
   (`features/help/articles/{teacher,student}/`) and `docs/wiki/`.
-- [ ] 501.2 **F**, *complex* — Configurable pan mouse button in the Excalidraw editor
+- [x] 501.2 **F**, *complex* — Configurable pan mouse button in the Excalidraw editor
   (`features/boards/editor/board-canvas.ts`, `board-page.ts`, `features/boards/i18n/texts.ts`):
   add a device setting (`tb.board.pan`, middle button / right button) to the board main menu beside
   «Колесо мыши»; in right-button mode intercept right-button drag past a small threshold (4–5 px)

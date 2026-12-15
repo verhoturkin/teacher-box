@@ -15,7 +15,7 @@ import { BoardInsert, INSERT_CHANNEL } from '../to-board/board-insert';
 import { ThemeMode } from '@core/theme/theme-mode';
 import { BoardCanvas } from './board-canvas';
 import { LIVE_SOCKET } from './board-live';
-import { BoardPage, WHEEL_KEY } from './board-page';
+import { BoardPage, PAN_KEY, WHEEL_KEY } from './board-page';
 import { POINTER_INTERVAL_MS } from './board-live';
 import { ExcalidrawLoader } from './excalidraw-loader';
 
@@ -164,8 +164,9 @@ describe('BoardPage', () => {
     expect(host.textContent).not.toContain('Резервные копии');
   });
 
-  it('switches the portal theme, the board’s grid and the wheel from the menu', async () => {
+  it('switches the portal theme, the board’s grid, the wheel and the pan button from the menu', async () => {
     localStorage.removeItem(WHEEL_KEY);
+    localStorage.removeItem(PAN_KEY);
     render('cabinet');
     const scene = await open();
     const theme = TestBed.inject(ThemeMode);
@@ -173,7 +174,7 @@ describe('BoardPage', () => {
 
     expect(
       island.settings.map((setting) => ('title' in setting ? setting.title : setting.label)),
-    ).toEqual(['Тема', 'Сетка', 'Колесо мыши']);
+    ).toEqual(['Тема', 'Сетка', 'Колесо мыши', 'Перемещение доски']);
     expect(island.setting(theme.choice() === 'system' ? 'Как в системе' : 'Светлая').checked).toBe(
       true,
     );
@@ -205,8 +206,28 @@ describe('BoardPage', () => {
     expect(localStorage.getItem(WHEEL_KEY)).toBe('scroll');
     const canvas = fixture.debugElement.query(By.directive(BoardCanvas)).injector.get(BoardCanvas);
     expect(canvas.wheel()).toBe('scroll');
+
+    expect(island.setting('Средняя кнопка').checked).toBe(true);
+    expect(canvas.pan()).toBe('middle');
+    island.setting('Правая кнопка').onSelect();
+    fixture.detectChanges();
+    expect(island.setting('Правая кнопка').checked).toBe(true);
+    expect(localStorage.getItem(PAN_KEY)).toBe('right');
+    expect(canvas.pan()).toBe('right');
+
     localStorage.removeItem(WHEEL_KEY);
+    localStorage.removeItem(PAN_KEY);
     backend.match(() => true);
+  });
+
+  it('restores the saved right-button pan preference from device storage', async () => {
+    localStorage.setItem(PAN_KEY, 'right');
+    render('cabinet');
+    await open();
+
+    const canvas = fixture.debugElement.query(By.directive(BoardCanvas)).injector.get(BoardCanvas);
+    expect(canvas.pan()).toBe('right');
+    expect(island.setting('Правая кнопка').checked).toBe(true);
   });
 
   it('works with the others in real time: their cursors, strokes and saves', async () => {

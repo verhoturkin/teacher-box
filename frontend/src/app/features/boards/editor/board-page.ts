@@ -30,7 +30,13 @@ import { BoardContent } from '../data-access/boards.models';
 import { BoardBackupsDialog } from '../teacher/board-backups-dialog';
 import { BoardClipboard } from '../to-board/board-clipboard';
 import { BoardInsert, BoardMaterial } from '../to-board/board-insert';
-import { BoardCanvas, BoardCanvasChange, BoardCanvasReady, BoardWheel } from './board-canvas';
+import {
+  BoardCanvas,
+  BoardCanvasChange,
+  BoardCanvasReady,
+  BoardPan,
+  BoardWheel,
+} from './board-canvas';
 import { type BoardMediaLoader, portalMediaFileUrl } from './board-embeds';
 import { BoardLive, LIVE_SOCKET } from './board-live';
 import { collaborators } from './board-presence';
@@ -43,6 +49,9 @@ import { T } from '../i18n/texts';
 /** Device setting: what the mouse wheel does on boards. */
 export const WHEEL_KEY = 'tb.board.wheel';
 
+/** Device setting: which mouse button drags the canvas to pan on boards. */
+export const PAN_KEY = 'tb.board.pan';
+
 const THEMES: readonly { readonly choice: ThemeChoice; readonly label: string }[] = [
   { choice: 'light', label: T.editor.light },
   { choice: 'dark', label: T.editor.dark },
@@ -52,6 +61,11 @@ const THEMES: readonly { readonly choice: ThemeChoice; readonly label: string }[
 const WHEELS: readonly { readonly wheel: BoardWheel; readonly label: string }[] = [
   { wheel: 'zoom', label: T.editor.zoom },
   { wheel: 'scroll', label: T.editor.scroll },
+];
+
+const PANS: readonly { readonly pan: BoardPan; readonly label: string }[] = [
+  { pan: 'middle', label: T.editor.panMiddle },
+  { pan: 'right', label: T.editor.panRight },
 ];
 
 const STATUS_LABELS: Readonly<Record<SaveStatus, string>> = {
@@ -116,6 +130,7 @@ const STATUS_LABELS: Readonly<Record<SaveStatus, string>> = {
                 [menu]="menu()"
                 [settings]="settings()"
                 [wheel]="wheel()"
+                [pan]="pan()"
                 [collaborating]="live()?.connected() ?? false"
                 (pointerMove)="live()?.pointer($event)"
                 [library]="library"
@@ -289,6 +304,9 @@ export class BoardPage implements OnInit, CanLeave {
   protected readonly wheel = signal<BoardWheel>(
     readDeviceSetting(WHEEL_KEY) === 'scroll' ? 'scroll' : 'zoom',
   );
+  protected readonly pan = signal<BoardPan>(
+    readDeviceSetting(PAN_KEY) === 'right' ? 'right' : 'middle',
+  );
   protected readonly settings = computed<BoardMenuSetting[]>(() => [
     {
       title: T.editor.theme,
@@ -318,6 +336,17 @@ export class BoardPage implements OnInit, CanLeave {
         onSelect: () => {
           this.wheel.set(wheel);
           writeDeviceSetting(WHEEL_KEY, wheel);
+        },
+      })),
+    },
+    {
+      title: T.editor.pan,
+      items: PANS.map(({ pan, label }) => ({
+        label,
+        checked: this.pan() === pan,
+        onSelect: () => {
+          this.pan.set(pan);
+          writeDeviceSetting(PAN_KEY, pan);
         },
       })),
     },
