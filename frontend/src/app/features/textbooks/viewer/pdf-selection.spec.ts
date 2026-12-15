@@ -48,4 +48,16 @@ describe('PdfPageSelection', () => {
     selection.toggle(2.5);
     expect(selection.pages()).toEqual([2]);
   });
+
+  it('sets pages directly, filters invalid numbers and resets anchor', () => {
+    const selection = new PdfPageSelection();
+    selection.toggle(1);
+    selection.set([5, 2, 2, 0, -3, 1.5, 3]);
+    expect(selection.pages()).toEqual([2, 3, 5]);
+    expect(selection.ranges()).toBe('2-3, 5');
+
+    // Anchor was reset, so Shift-click toggles only the clicked page.
+    selection.toggle(6, true);
+    expect(selection.pages()).toEqual([2, 3, 5, 6]);
+  });
 });

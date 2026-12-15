@@ -71,6 +71,7 @@ export const en: Translation<typeof ru> = {
       `Enter pages between 1 and ${String(count)}, up to ${String(max)} at a time (e.g. 12-14).`,
     pagesHint: (count: number) =>
       `This textbook has ${String(count)} pages. Selected pages will be arranged in a framed row.`,
+    pickVisually: 'Pick visually',
     title: (title: string, pages: string) => `${title}, p. ${pages}`,
   },
   courses: {
@@ -122,6 +123,7 @@ export const en: Translation<typeof ru> = {
     chooseTextbook: 'Choose a textbook',
     pages: 'Pages',
     pagesPlaceholder: 'For example, 12-14, 20',
+    pickVisually: 'Pick visually',
     bind: 'Attach',
     whole: 'Leave blank to include the whole textbook.',
     wholeOf: (count: number) =>
@@ -174,6 +176,7 @@ export const en: Translation<typeof ru> = {
     pages: (pages: string) => `pp. ${pages}`,
     open: (title: string) => `Open ${title}`,
     editPages: (title: string) => `Change pages: ${title}`,
+    pickPagesVisually: (title: string) => `Pick visually: ${title}`,
     unbind: (title: string) => `Remove ${title}`,
     videos: 'Videos',
     videoCount: (count: number, max: number) => `${String(count)} of ${String(max)}`,
@@ -299,5 +302,16 @@ export const en: Translation<typeof ru> = {
     snippetCopied: 'Area copied to clipboard',
     snippetCopyFailed: 'Could not copy the area. Copying images requires HTTPS.',
     snippetFailed: 'Could not capture the selected area',
+  },
+  pagePicker: {
+    title: 'Pick pages',
+    what: 'the textbook pages',
+    hint: 'Click pages or hold Shift to select a range.',
+    selected: (pages: string) => `Selected: pp. ${pages}`,
+    wholeTextbook: 'Whole textbook',
+    clear: 'Clear',
+    apply: 'Apply',
+    tooMany: (count: number, max: number) =>
+      `${String(count)} pages selected — choose at most ${String(max)}.`,
   },
 };

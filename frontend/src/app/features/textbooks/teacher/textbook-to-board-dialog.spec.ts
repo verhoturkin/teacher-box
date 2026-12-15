@@ -3,8 +3,10 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ToBoardDialog } from '@features/boards/parts';
 import { aBoard } from '@testing/boards-fixtures';
-import { bodyText, requireElement, typeInto } from '@testing/dom';
+import { bodyText, buttonByText, requireElement, typeInto } from '@testing/dom';
+import { fakePdf } from '@testing/pdf-fake';
 import { testProviders } from '@testing/setup';
+import { PDF_IMPORTS } from '../viewer/pdf-loader';
 import { BoardTextbook, TextbookToBoardDialog } from './textbook-to-board-dialog';
 
 describe('TextbookToBoardDialog', () => {
@@ -12,9 +14,13 @@ describe('TextbookToBoardDialog', () => {
   let backend: HttpTestingController;
 
   beforeEach(() => {
+    const pdf = fakePdf(5);
     TestBed.configureTestingModule({
       imports: [TextbookToBoardDialog],
-      providers: testProviders(),
+      providers: [
+        ...testProviders(),
+        { provide: PDF_IMPORTS, useValue: () => Promise.resolve(pdf.engine) },
+      ],
     });
     backend = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(TextbookToBoardDialog);
@@ -79,5 +85,35 @@ describe('TextbookToBoardDialog', () => {
       pageCount: 10,
     });
     expect(fixture.componentInstance.material()).toBeNull();
+  });
+
+  it('fills the pages input from the visual page picker', async () => {
+    const board = await open(
+      { id: 'tb-1', title: 'Spotlight 5', format: 'PDF', pageCount: 5 },
+      '1',
+    );
+    buttonByText(document.body, 'Выбрать визуально').click();
+    await fixture.whenStable();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    fixture.detectChanges();
+
+    const cards = Array.from(
+      document.body.querySelectorAll<HTMLButtonElement>('.tb-pdf-thumb__open'),
+    );
+    expect(cards).toHaveLength(5);
+    cards[2]?.click();
+    fixture.detectChanges();
+
+    buttonByText(
+      requireElement(document.body, '.tb-page-picker__footer', HTMLElement),
+      'Выбрать',
+    ).click();
+    await fixture.whenStable();
+
+    expect(fixture.componentInstance.pagesText()).toBe('1, 3');
+    expect(board.pages()?.pictures).toEqual([
+      '/api/teacher/textbooks/tb-1/pages/1',
+      '/api/teacher/textbooks/tb-1/pages/3',
+    ]);
   });
 });

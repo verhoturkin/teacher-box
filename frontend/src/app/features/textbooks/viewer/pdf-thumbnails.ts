@@ -57,9 +57,10 @@ export interface PdfPageToggleEvent {
           <button
             type="button"
             class="tb-pdf-thumb__open"
-            [attr.aria-label]="t.openPage(page)"
-            [attr.aria-current]="page === currentPage() ? 'page' : null"
-            (click)="pageSelect.emit(page)"
+            [attr.aria-label]="clickAction() === 'select' ? t.selectPage(page) : t.openPage(page)"
+            [attr.aria-current]="clickAction() === 'open' && page === currentPage() ? 'page' : null"
+            [attr.aria-pressed]="clickAction() === 'select' ? selectedPages().has(page) : null"
+            (click)="onCardClick(page, $event)"
           >
             <span class="tb-pdf-thumb__frame">
               <canvas #thumbCanvas class="tb-pdf-thumb__canvas" [attr.data-page]="page"></canvas>
@@ -98,11 +99,11 @@ export interface PdfPageToggleEvent {
     }
 
     :host(.tb-pdf-thumbs--grid) .tb-pdf-thumbs {
-      grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
       max-width: var(--tb-content-max);
       margin: 0 auto;
-      padding: var(--tb-space-5);
-      gap: var(--tb-space-4);
+      padding: var(--tb-space-4);
+      gap: var(--tb-space-3);
     }
 
     .tb-pdf-thumb {
@@ -195,6 +196,11 @@ export interface PdfPageToggleEvent {
       color: var(--p-md-primary);
       font-weight: 600;
     }
+
+    .tb-pdf-thumb--selected .tb-pdf-thumb__num {
+      color: var(--p-md-on-primary-container);
+      font-weight: 600;
+    }
   `,
 })
 export class PdfThumbnails {
@@ -204,9 +210,11 @@ export class PdfThumbnails {
   readonly document = input.required<PdfDocument>();
   readonly engine = input.required<PdfEngine>();
   readonly numPages = input.required<number>();
-  readonly currentPage = input.required<number>();
+  readonly currentPage = input(0);
   readonly selectedPages = input.required<ReadonlySet<number>>();
   readonly mode = input<'rail' | 'grid'>('rail');
+  /** `'open'` jumps to the clicked page (viewer); `'select'` toggles its selection with Shift support (picker). */
+  readonly clickAction = input<'open' | 'select'>('open');
 
   readonly pageSelect = output<number>();
   readonly pageToggle = output<PdfPageToggleEvent>();
@@ -236,6 +244,14 @@ export class PdfThumbnails {
         this.observeOrRender(doc, mode, canvasRefs);
       });
     });
+  }
+
+  protected onCardClick(page: number, event: MouseEvent): void {
+    if (this.clickAction() === 'select') {
+      this.pageToggle.emit({ page, shiftKey: event.shiftKey });
+    } else {
+      this.pageSelect.emit(page);
+    }
   }
 
   protected onToggle(page: number, event: MouseEvent): void {

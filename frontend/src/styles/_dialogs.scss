@@ -168,6 +168,14 @@
     width: min(40rem, calc(100vw - 2rem));
   }
 
+  /* Visual page picker scales with the viewport so a wide window shows a multi-column thumbnail grid. */
+  @media (width >= 37.5em) {
+    &:has(.tb-page-picker__body) {
+      width: min(72rem, calc(100vw - 4rem));
+      max-width: none;
+    }
+  }
+
   .p-dialog-header {
     align-items: center;
   }

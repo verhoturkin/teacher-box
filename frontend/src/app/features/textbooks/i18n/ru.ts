@@ -71,6 +71,7 @@ export const ru = {
       `Страницы от 1 до ${String(count)}, не больше ${String(max)} за раз — например, 12-14.`,
     pagesHint: (count: number) =>
       `В учебнике ${String(count)} с. Страницы встанут в ряд во фрейме.`,
+    pickVisually: 'Выбрать визуально',
     title: (title: string, pages: string) => `${title}, с. ${pages}`,
   },
   courses: {
@@ -122,6 +123,7 @@ export const ru = {
     chooseTextbook: 'Выберите учебник',
     pages: 'Страницы',
     pagesPlaceholder: 'Например, 12-14, 20',
+    pickVisually: 'Выбрать визуально',
     bind: 'Привязать',
     whole: 'Пусто — весь учебник.',
     wholeOf: (count: number) => `Пусто — весь учебник (${String(count)} с.).`,
@@ -174,6 +176,7 @@ export const ru = {
     pages: (pages: string) => `с. ${pages}`,
     open: (title: string) => `Открыть ${title}`,
     editPages: (title: string) => `Изменить страницы: ${title}`,
+    pickPagesVisually: (title: string) => `Выбрать визуально: ${title}`,
     unbind: (title: string) => `Убрать ${title}`,
     videos: 'Видео',
     videoCount: (count: number, max: number) => `${String(count)} из ${String(max)}`,
@@ -297,5 +300,16 @@ export const ru = {
     snippetCopied: 'Фрагмент скопирован в буфер обмена',
     snippetCopyFailed: 'Не удалось скопировать фрагмент. Копирование картинок работает по HTTPS.',
     snippetFailed: 'Не удалось вырезать фрагмент страницы',
+  },
+  pagePicker: {
+    title: 'Выбор страниц',
+    what: 'страницы учебника',
+    hint: 'Нажмите на страницы или удерживайте Shift для выбора диапазона.',
+    selected: (pages: string) => `Выбрано: с. ${pages}`,
+    wholeTextbook: 'Весь учебник',
+    clear: 'Сбросить',
+    apply: 'Выбрать',
+    tooMany: (count: number, max: number) =>
+      `Выбрано ${String(count)} с. — можно не больше ${String(max)}.`,
   },
 };

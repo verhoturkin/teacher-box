@@ -84,6 +84,7 @@
 .p-treeselect-tree-container,
 .p-menu,
 .tb-date-picker__list,
+tb-pdf-thumbnails,
 textarea.p-textarea {
   &::-webkit-scrollbar {
     width: 0.75rem;
@@ -135,6 +136,7 @@ textarea.p-textarea::-webkit-resizer {
   .p-treeselect-tree-container,
   .p-menu,
   .tb-date-picker__list,
+  tb-pdf-thumbnails,
   textarea.p-textarea {
     scrollbar-color: var(--p-md-outline-variant) transparent;
     scrollbar-width: thin;

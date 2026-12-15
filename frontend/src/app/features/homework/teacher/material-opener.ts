@@ -19,12 +19,18 @@ export class MaterialOpener {
   private readonly opener = inject(FileOpener);
   private readonly router = inject(Router);
 
-  textbook(textbook: BoundTextbook): void {
+  textbook(textbook: BoundTextbook, options?: { readonly newTab?: boolean }): void {
     if (textbook.format === 'PDF') {
       const page = firstPage(textbook.pages);
-      void this.router.navigate(['/teacher/textbooks', textbook.textbookId], {
-        queryParams: page === null ? {} : { page },
-      });
+      const queryParams = page === null ? {} : { page };
+      if (options?.newTab === true) {
+        const tree = this.router.createUrlTree(['/teacher/textbooks', textbook.textbookId], {
+          queryParams,
+        });
+        window.open(this.router.serializeUrl(tree), '_blank', 'noopener');
+      } else {
+        void this.router.navigate(['/teacher/textbooks', textbook.textbookId], { queryParams });
+      }
       return;
     }
     this.opener.open(

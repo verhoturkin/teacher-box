@@ -1,9 +1,11 @@
 import { HttpTestingController } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { aTextbook, aWorkbook } from '@testing/textbooks-fixtures';
-import { bodyText, buttonByText } from '@testing/dom';
+import { bodyText, buttonByText, requireElement } from '@testing/dom';
+import { fakePdf } from '@testing/pdf-fake';
 import { testProviders } from '@testing/setup';
 import { PickedTextbook } from '../data-access/textbooks.models';
+import { PDF_IMPORTS } from '../viewer/pdf-loader';
 import { BindTextbookDialog, PAGES_PATTERN } from './bind-textbook-dialog';
 
 function picked(overrides: Partial<PickedTextbook> = {}): PickedTextbook {
@@ -25,7 +27,14 @@ describe('BindTextbookDialog', () => {
   let chosen: PickedTextbook[];
 
   beforeEach(async () => {
-    TestBed.configureTestingModule({ imports: [BindTextbookDialog], providers: testProviders() });
+    const pdf = fakePdf(10);
+    TestBed.configureTestingModule({
+      imports: [BindTextbookDialog],
+      providers: [
+        ...testProviders(),
+        { provide: PDF_IMPORTS, useValue: () => Promise.resolve(pdf.engine) },
+      ],
+    });
     backend = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(BindTextbookDialog);
     chosen = [];
@@ -134,5 +143,54 @@ describe('BindTextbookDialog', () => {
     expect(PAGES_PATTERN.test('12-14, 20')).toBe(true);
     expect(PAGES_PATTERN.test('3 5 7–9')).toBe(true);
     expect(PAGES_PATTERN.test('12-')).toBe(false);
+  });
+
+  it('opens the visual page picker for multi-page PDFs and fills the pages input', async () => {
+    const dialog = await open();
+    backend
+      .expectOne('/api/teacher/textbooks')
+      .flush([
+        aTextbook({ id: 'tb-1', title: 'Spotlight 5', format: 'PDF', pageCount: 10 }),
+        aTextbook({ id: 'tb-one', title: 'Один лист', format: 'PDF', pageCount: 1 }),
+        aTextbook({ id: 'tb-doc', title: 'Тетрадь', format: 'DOCUMENT', pageCount: 20 }),
+      ]);
+    await fixture.whenStable();
+
+    // Not shown until a multi-page PDF is chosen.
+    expect(bodyText()).not.toContain('Выбрать визуально');
+
+    dialog.textbook.setValue('tb-one');
+    await fixture.whenStable();
+    expect(bodyText()).not.toContain('Выбрать визуально');
+
+    dialog.textbook.setValue('tb-doc');
+    await fixture.whenStable();
+    expect(bodyText()).not.toContain('Выбрать визуально');
+
+    dialog.textbook.setValue('tb-1');
+    await fixture.whenStable();
+    buttonByText(document.body, 'Выбрать визуально').click();
+    await fixture.whenStable();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    fixture.detectChanges();
+
+    const cards = Array.from(
+      document.body.querySelectorAll<HTMLButtonElement>('.tb-pdf-thumb__open'),
+    );
+    expect(cards).toHaveLength(10);
+    cards[1]?.click();
+    cards[2]?.click();
+    fixture.detectChanges();
+
+    buttonByText(
+      requireElement(document.body, '.tb-page-picker__footer', HTMLElement),
+      'Выбрать',
+    ).click();
+    await fixture.whenStable();
+
+    expect(dialog.pages.value).toBe('2-3');
+    dialog.save();
+    await fixture.whenStable();
+    expect(chosen).toEqual([expect.objectContaining({ textbookId: 'tb-1', pages: '2-3' })]);
   });
 });

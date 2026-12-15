@@ -40,6 +40,17 @@ export class PdfPageSelection {
     this.state.set(next);
   }
 
+  set(pages: Iterable<number>): void {
+    const next = new Set<number>();
+    for (const page of pages) {
+      if (Number.isInteger(page) && page >= 1) {
+        next.add(page);
+      }
+    }
+    this.anchor = null;
+    this.state.set(next);
+  }
+
   clear(): void {
     this.anchor = null;
     this.state.set(new Set());

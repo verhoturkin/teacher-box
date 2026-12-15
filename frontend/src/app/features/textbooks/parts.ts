@@ -30,6 +30,7 @@ export { CourseField } from './teacher/course-field';
 export { MyTextbooksFeed } from './student/my-textbooks-feed';
 export { TextbookToBoardDialog } from './teacher/textbook-to-board-dialog';
 export type { BoardTextbook } from './teacher/textbook-to-board-dialog';
+export { PagePickerDialog } from './viewer/page-picker-dialog';
 export { VideosApi } from './data-access/videos-api';
 export type {
   CaptionTrack,

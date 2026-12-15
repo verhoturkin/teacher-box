@@ -31,6 +31,11 @@ describe('MaterialOpener', () => {
     expect(navigate).toHaveBeenCalledWith(['/teacher/textbooks', 't-2'], { queryParams: {} });
     expect(open).not.toHaveBeenCalled();
 
+    const winOpen = vi.spyOn(window, 'open').mockReturnValue(null);
+    materials.textbook(boundTextbook({ textbookId: 't-3', pages: '5-7' }), { newTab: true });
+    expect(winOpen).toHaveBeenCalledWith('/teacher/textbooks/t-3?page=5', '_blank', 'noopener');
+    winOpen.mockRestore();
+
     materials.textbook(boundTextbook({ textbookId: 'img', format: 'IMAGE', pages: null }));
     backend
       .expectOne('/api/teacher/textbooks/img/file')

@@ -72,7 +72,7 @@ and video embeds plus existing video hosts without opening CSP to new external o
   `homework/ui/textbook-list.ts` and `textbooks/teacher/plan-textbooks.ts`; pre-fill bound textbook
   and pages from `?textbook=&pages=` in `AssignmentEditorPage`
   (`features/homework/teacher/assignment-editor-page.ts`).
-- [ ] 498.2 **F**, *complex* — Reusable visual page picker dialog
+- [x] 498.2 **F**, *complex* — Reusable visual page picker dialog
   (`features/textbooks/viewer/page-picker-dialog.ts`, exported in `features/textbooks/parts.ts`):
   thumbnail grid over the PDF.js loader with checkbox and `Shift`-click selection returning a
   normalized `PageRanges` string; wire «Выбрать визуально» beside the pages input in
