@@ -17,7 +17,8 @@ For a portal call, check your camera and microphone in the preview, allow browse
 - drag your camera preview to another corner;
 - choose “Chat” to message everyone in the call; the number on the button shows unread messages, and the chat isn’t saved after the call;
 - choose “Float over other windows” in Chrome or Edge on a computer to keep talking in a small window above other tabs and apps \
-while you use a board or work on an assignment; “Back to the tab” brings it back. In other browsers, open the portal in another tab;
+while you use a board or work on an assignment; “Back to the tab” brings it back. When you share your screen, that mini-window opens automatically \
+with the other participants’ cameras and a “Stop” button (if it does not, choose “Minimise to mini-window”). In other browsers, open the portal in another tab;
 - choose “Leave call” to leave.
 
 If your teacher uses an external video service, such as Telemost, the lesson link opens that service in a new tab.

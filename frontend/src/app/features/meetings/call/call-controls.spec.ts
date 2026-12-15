@@ -206,4 +206,41 @@ describe('CallControls', () => {
     expect(button('Микрофон').disabled).toBe(true);
     expect(button('Камера').disabled).toBe(true);
   });
+
+  it('shows a stop-sharing toggle in compact mode only while sharing the local screen', async () => {
+    await render(true);
+    const toggle = vi.spyOn(session, 'toggleScreen').mockResolvedValue();
+    expect(host.querySelector('button[aria-label="Остановить показ экрана"]')).toBeNull();
+
+    session.participants.set([aParticipant({ screen: aMediaRef('s') })]);
+    await fixture.whenStable();
+    const stop = button('Остановить показ экрана');
+    expect(stop.getAttribute('aria-pressed')).toBe('true');
+    stop.click();
+    expect(toggle).toHaveBeenCalledTimes(1);
+  });
+
+  it('requests Picture-in-Picture when local screen sharing starts on a supported browser', async () => {
+    vi.stubGlobal('documentPictureInPicture', { requestWindow: vi.fn() });
+    await render(false);
+    const pip = vi.fn();
+    fixture.componentInstance.pictureInPicture.subscribe(pip);
+    vi.spyOn(session, 'toggleScreen').mockImplementation(() => {
+      const sharing = session.screen();
+      session.participants.set([
+        aParticipant({ camera: aMediaRef(), screen: sharing ? null : aMediaRef('s') }),
+      ]);
+      return Promise.resolve();
+    });
+
+    button('Показ экрана').click();
+    await fixture.whenStable();
+    expect(pip).toHaveBeenCalledTimes(1);
+
+    // Stopping screen sharing does not request PiP again
+    button('Показ экрана').click();
+    await fixture.whenStable();
+    expect(pip).toHaveBeenCalledTimes(1);
+    vi.unstubAllGlobals();
+  });
 });

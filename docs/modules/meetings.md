@@ -89,7 +89,11 @@ listens synchronously and publishes `NoticeRequested` per recipient (`MeetingNot
   `CallSession` only during the call, never stored.
 - `call-pip.ts` — Document Picture-in-Picture, feature-detected (`CallSession.pip`): the
   `call-window` node moves to the floating window and back, title «<call> — <portal name>»; the only
-  floating mode — elsewhere the call stays full.
+  floating mode — elsewhere the call stays full. Starting local screen sharing opens PiP
+  automatically (via `tryOpenPip`, falling back to a one-click «Свернуть в миниатюру» notice if
+  browser user activation expired after `getDisplayMedia`); inside PiP during own screen sharing,
+  `stageLayout` hides the local screen so participants' cameras stay visible alongside a compact
+  «Вы показываете экран» bar with a stop-sharing button.
 - `index.ts` exports `CallHost` (root `@defer`) and `CALL_ROUTES` (`/call/:ownerId`,
   `openCallGuard`) — never import them from `parts.ts` in the root: it pulls the help articles into
   the first load. A student joins from the lesson.

@@ -67,7 +67,7 @@ import { T } from '../i18n/texts';
           [ariaLabel]="t.screen"
           [tbAttributes]="{ 'aria-pressed': session.screen() ? 'true' : 'false' }"
           [disabled]="!connected()"
-          (onClick)="session.toggleScreen()"
+          (onClick)="toggleScreen()"
         />
       }
       <span class="tb-call-controls__badged">
@@ -119,6 +119,17 @@ import { T } from '../i18n/texts';
         />
       }
     } @else {
+      @if (session.screen()) {
+        <p-button
+          styleClass="tb-call-button tb-call-button--active"
+          icon="tb-i tb-i-present_to_all"
+          [rounded]="true"
+          [ariaLabel]="t.stopScreen"
+          [tbAttributes]="{ 'aria-pressed': 'true' }"
+          [disabled]="!connected()"
+          (onClick)="session.toggleScreen()"
+        />
+      }
       <span class="tb-call-controls__badged">
         <p-button
           styleClass="tb-call-button"
@@ -252,6 +263,14 @@ export class CallControls {
 
   protected toggleClass(on: boolean): string {
     return on ? 'tb-call-button' : 'tb-call-button tb-call-button--off';
+  }
+
+  protected async toggleScreen(): Promise<void> {
+    const wasSharing = this.session.screen();
+    await this.session.toggleScreen();
+    if (!wasSharing && this.session.screen() && this.canPip && !this.mobile()) {
+      this.pictureInPicture.emit();
+    }
   }
 
   protected openDevices(event: Event, menu: Menu): void {

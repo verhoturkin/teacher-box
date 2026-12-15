@@ -298,6 +298,15 @@ const CALL_MODERATION: Readonly<Record<string, readonly (readonly [string, strin
         ' вернёт большое окно.\n',
       '',
     ],
+    // 502.1: PiP during local screen sharing
+    [
+      'calls',
+      '- **Показать экран** — на компьютере можно показать окно, вкладку или весь экран.',
+      '- **Показать экран** — на компьютере можно показать окно, вкладку или весь экран.' +
+        ' В Chrome и Edge звонок сразу переходит в маленькое окно поверх других окон с камерами' +
+        ' участников (без повтора вашего экрана) и кнопкой «Остановить»; если браузер не разрешил' +
+        ' открыть окно автоматически, нажмите «Свернуть в миниатюру» над экраном.',
+    ],
   ],
   'teacher.en': [
     [
@@ -322,6 +331,15 @@ const CALL_MODERATION: Readonly<Record<string, readonly (readonly [string, strin
         ' “Expand” restores the full window.\n',
       '',
     ],
+    // 502.1: PiP during local screen sharing
+    [
+      'calls',
+      '- **Share screen:** on a computer, share a window, browser tab or entire screen.',
+      '- **Share screen:** on a computer, share a window, browser tab or entire screen.' +
+        ' In Chrome and Edge, the call opens in a floating mini-window showing the other' +
+        ' participants’ cameras (without mirroring your own screen) and a “Stop” button; if the' +
+        ' browser did not open it automatically, select “Minimise to mini-window”.',
+    ],
   ],
   'student.ru': [
     [
@@ -330,7 +348,9 @@ const CALL_MODERATION: Readonly<Record<string, readonly (readonly [string, strin
       '«Чат» открывает переписку со всеми в звонке, число на кнопке — непрочитанные сообщения;' +
         ' после звонка чат не сохраняется. В Chrome и Edge на компьютере «Поверх других окон»' +
         ' переносит звонок в маленькое окно над другими вкладками и программами — откройте' +
-        ' доску или задание, разговор продолжится; «Вернуть во вкладку» вернёт его. В других' +
+        ' доску или задание, разговор продолжится; «Вернуть во вкладку» вернёт его. Когда вы' +
+        ' включаете показ экрана, такое окно открывается само с камерами участников и кнопкой' +
+        ' «Остановить» (если не открылось — нажмите «Свернуть в миниатюру»). В других' +
         ' браузерах откройте портал в новой вкладке. «Выйти из звонка» — красная кнопка.',
     ],
     [
@@ -348,7 +368,10 @@ const CALL_MODERATION: Readonly<Record<string, readonly (readonly [string, strin
         ' messages, and the chat isn’t saved after the call;\n- choose “Float over other windows”' +
         ' in Chrome or Edge on a computer to keep talking in a small window above other tabs and' +
         ' apps while you use a board or work on an assignment; “Back to the tab” brings it back.' +
-        ' In other browsers, open the portal in another tab;\n- choose “Leave call” to leave.',
+        ' When you share your screen, that mini-window opens automatically with the other' +
+        ' participants’ cameras and a “Stop” button (if it does not, choose “Minimise to' +
+        ' mini-window”). In other browsers, open the portal in another tab;\n- choose “Leave' +
+        ' call” to leave.',
     ],
     [
       'lesson',

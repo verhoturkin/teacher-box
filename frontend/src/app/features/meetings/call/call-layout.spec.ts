@@ -43,6 +43,33 @@ describe('call layout', () => {
     expect(stageLayout([sharingAnna]).tiles).toEqual([sharingAnna]);
   });
 
+  it('skips the local shared screen when hideLocalScreen is set, keeping remote screens', () => {
+    const sharingMe = { ...me, screen: VIDEO };
+    const sharingAnna = { ...anna, screen: VIDEO };
+
+    expect(stageLayout([sharingMe, anna], { hideLocalScreen: true })).toEqual({
+      kind: 'pair',
+      main: { participant: anna, screen: false },
+      inset: sharingMe,
+      tiles: [],
+    });
+    expect(stageLayout([sharingMe, anna, boris], { hideLocalScreen: true })).toMatchObject({
+      kind: 'grid',
+      main: null,
+      tiles: [anna, boris, sharingMe],
+    });
+    expect(stageLayout([sharingMe], { hideLocalScreen: true })).toEqual({
+      kind: 'alone',
+      main: { participant: sharingMe, screen: false },
+      inset: null,
+      tiles: [],
+    });
+    expect(stageLayout([sharingMe, sharingAnna], { hideLocalScreen: true }).main).toEqual({
+      participant: sharingAnna,
+      screen: true,
+    });
+  });
+
   it('makes the grid as square as possible, two columns on a phone', () => {
     expect(gridSize(1, false)).toEqual({ columns: 1, rows: 1 });
     expect(gridSize(3, false)).toEqual({ columns: 2, rows: 2 });

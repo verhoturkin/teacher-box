@@ -132,7 +132,7 @@ and video embeds plus existing video hosts without opening CSP to new external o
 
 ### Stage 502 — Call mini-window during screen sharing
 
-- [ ] 502.1 **F**, *complex* — Keep participants' video visible during screen sharing
+- [x] 502.1 **F**, *complex* — Keep participants' video visible during screen sharing
   (`features/meetings/call/call-layout.ts`, `call-window.ts`, `call-window.scss`, `call-pip.ts`,
   `call-controls.ts`): when the local user starts sharing their screen, open Document PiP (falling
   back to a prominent one-click «Свернуть в миниатюру» action if browser user activation expires

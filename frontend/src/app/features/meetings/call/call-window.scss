@@ -60,8 +60,51 @@
     transform: rotate(135deg);
   }
 
+  &:has(> .tb-call-window__notices) {
+    grid-template-rows: auto auto 1fr auto;
+  }
+
+  &__notices {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--tb-space-2);
+  }
+
   &__notice {
     justify-self: center;
+
+    .p-message-text {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--tb-space-2);
+    }
+  }
+
+  &__sharing {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--tb-space-2);
+    padding: var(--tb-space-1) var(--tb-space-3);
+    background: var(--p-md-primary-container);
+    color: var(--p-md-on-primary-container);
+    font: var(--tb-type-label-m-emphasized);
+    letter-spacing: var(--tb-tracking-label-m-emphasized);
+  }
+
+  &__sharing-label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--tb-space-1);
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
   }
 
   &__controls {
@@ -129,8 +172,33 @@
       }
     }
 
+    &.tb-call-window--sharing .tb-call-window__header {
+      opacity: 0;
+      pointer-events: none;
+    }
+
     .tb-call-stage {
       gap: 0;
+    }
+
+    /* Remote screen share in a narrow PiP window: stack the screen above a compact horizontal filmstrip */
+    .tb-call-stage--screen {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr) auto;
+      gap: var(--tb-space-1);
+      padding: var(--tb-space-1);
+
+      .tb-call-stage__tiles {
+        flex-direction: row;
+        gap: var(--tb-space-1);
+        overflow-x: auto;
+        overflow-y: hidden;
+
+        .tb-call-tile {
+          width: 6.5rem;
+          border-radius: var(--tb-shape-md);
+        }
+      }
     }
 
     /* above `.tb-call-stage--alone .tb-call-stage__main` below */
@@ -200,7 +268,7 @@
   }
 
   &--screen {
-    grid-template-columns: 1fr 14rem;
+    grid-template-columns: minmax(0, 1fr) 14rem;
   }
 
   &--screen &__tiles {
@@ -224,8 +292,8 @@
 
   @media (width < 37.5em) {
     &--screen {
-      grid-template-columns: 1fr;
-      grid-template-rows: 1fr auto;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr) auto;
     }
 
     &--screen &__tiles {

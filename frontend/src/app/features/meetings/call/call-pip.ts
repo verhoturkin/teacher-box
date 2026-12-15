@@ -55,3 +55,18 @@ export async function openPip(element: HTMLElement, closed: () => void): Promise
   );
   return pip;
 }
+
+/**
+ * Opens Document Picture-in-Picture when supported and allowed; returns `null` when unsupported or
+ * when browser user activation has expired (e.g. after `getDisplayMedia`).
+ */
+export async function tryOpenPip(element: HTMLElement, closed: () => void): Promise<Window | null> {
+  if (!pipSupported()) {
+    return null;
+  }
+  try {
+    return await openPip(element, closed);
+  } catch {
+    return null;
+  }
+}

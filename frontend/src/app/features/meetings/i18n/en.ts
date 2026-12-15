@@ -81,6 +81,7 @@ export const en: Translation<typeof ru> = {
     microphone: 'Microphone',
     camera: 'Camera',
     screen: 'Share screen',
+    stopScreen: 'Stop sharing screen',
     settings: 'Call settings',
     pip: 'Float over other windows',
     back: 'Back to the tab',
@@ -125,6 +126,9 @@ export const en: Translation<typeof ru> = {
     audioBlocked: 'Your browser has blocked audio playback.',
     startAudio: 'Enable audio',
     alone: 'You’re the only person in this room',
+    sharingScreen: 'You’re sharing your screen',
+    stopSharing: 'Stop',
+    minimizeToPip: 'Minimise to mini-window',
   },
   session: {
     removed:
