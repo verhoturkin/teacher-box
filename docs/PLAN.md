@@ -97,7 +97,7 @@ and video embeds plus existing video hosts without opening CSP to new external o
 
 ### Stage 500 — Board links and embeds
 
-- [ ] 500.1 **F**, *complex* — Enable links and safe `embeddable` elements in Excalidraw
+- [x] 500.1 **F**, *complex* — Enable links and safe `embeddable` elements in Excalidraw
   (`features/boards/editor/excalidraw-island.ts`, `board-canvas.ts`, `excalidraw-data.ts`): allow
   clickable `http(s)` links, restrict embeds to already-allowed CSP video hosts (YouTube, Rutube,
   VK Video) and portal audio/video URLs (no new external CSP origins), add custom `renderEmbeddable`

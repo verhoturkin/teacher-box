@@ -77,10 +77,14 @@ describe('BoardCanvas', () => {
     expect(changes).toEqual([{ elements: [], appState, files: {} }]);
   });
 
-  it('builds the portal menu, keeps embeds off and hands out the editor API', async () => {
+  it('builds the portal menu, validates embeds and links, forwards loadMedia and hands out the editor API', async () => {
     const back = vi.fn();
+    const loadMedia = vi.fn(() =>
+      Promise.resolve({ ok: false as const, reason: 'not-found' as const }),
+    );
     await render((canvas) => {
       canvas.componentRef.setInput('menu', [{ label: 'Вернуться к доскам', onSelect: back }]);
+      canvas.componentRef.setInput('loadMedia', loadMedia);
     });
     const ready: BoardCanvasReady[] = [];
     fixture.componentInstance.ready.subscribe((value) => ready.push(value));
@@ -90,8 +94,32 @@ describe('BoardCanvas', () => {
     island.menu[0]?.onSelect();
     expect(back).toHaveBeenCalled();
     expect(props.UIOptions?.canvasActions).toMatchObject({ loadScene: false, toggleTheme: null });
+    expect(props.loadMedia).toBe(loadMedia);
+
     const validate = props.validateEmbeddable;
-    expect(typeof validate === 'function' ? validate('https://x') : validate).toBe(false);
+    expect(typeof validate).toBe('function');
+    if (typeof validate === 'function') {
+      expect(validate('https://youtu.be/dQw4w9WgXcQ')).toBe(true);
+      expect(validate('/media/textbooks/12345678-1234-4abc-8def-1234567890ab?kind=audio')).toBe(
+        true,
+      );
+      expect(validate('https://x')).toBe(false);
+      expect(validate('javascript:alert(1)')).toBe(false);
+    }
+
+    const safeEvent = new CustomEvent('excalidraw-link', { cancelable: true });
+    Reflect.apply(props.onLinkOpen ?? fail, undefined, [
+      { link: 'https://example.com' },
+      safeEvent,
+    ]);
+    expect(safeEvent.defaultPrevented).toBe(false);
+
+    const unsafeEvent = new CustomEvent('excalidraw-link', { cancelable: true });
+    Reflect.apply(props.onLinkOpen ?? fail, undefined, [
+      { link: 'javascript:alert(1)' },
+      unsafeEvent,
+    ]);
+    expect(unsafeEvent.defaultPrevented).toBe(true);
 
     const api = { id: 'api' };
     Reflect.apply(props.excalidrawAPI ?? fail, undefined, [api]);

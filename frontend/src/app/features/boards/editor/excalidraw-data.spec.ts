@@ -1,9 +1,11 @@
+import { anElement } from '@testing/excalidraw-fake';
 import {
   binaryFile,
   dataUrlToBlob,
   elementsOf,
   fileId,
   readDataUrl,
+  sanitizeElementLink,
   sharedAppState,
 } from './excalidraw-data';
 
@@ -15,6 +17,38 @@ describe('Excalidraw data', () => {
     expect(elementsOf([{ id: 'a' }])).toEqual([]);
     expect(elementsOf([null])).toEqual([]);
     expect(elementsOf(['a'])).toEqual([]);
+  });
+
+  it('keeps safe http(s) links and allowed embeds while stripping unsafe links', () => {
+    const id = '12345678-1234-4abc-8def-1234567890ab';
+    const safeRect = anElement('r1', 1, { link: 'https://example.com/task' });
+    const badRect = anElement('r2', 1, { link: 'javascript:alert(1)' });
+    const goodVideo = anElement('e1', 1, {
+      type: 'embeddable',
+      link: 'https://youtu.be/dQw4w9WgXcQ',
+    });
+    const goodMedia = anElement('e2', 1, {
+      type: 'embeddable',
+      link: `/media/textbooks/${id}?kind=audio`,
+    });
+    const badEmbed = anElement('e3', 1, {
+      type: 'embeddable',
+      link: 'https://evil.example/embed',
+    });
+
+    expect(sanitizeElementLink(safeRect)).toBe(safeRect);
+    expect(sanitizeElementLink(badRect)).toEqual({ ...badRect, link: null });
+    expect(sanitizeElementLink(goodVideo)).toBe(goodVideo);
+    expect(sanitizeElementLink(goodMedia)).toBe(goodMedia);
+    expect(sanitizeElementLink(badEmbed)).toEqual({ ...badEmbed, link: null });
+
+    const cleaned = elementsOf([safeRect, badRect, goodMedia, badEmbed]);
+    expect(cleaned.map((el) => el.link)).toEqual([
+      'https://example.com/task',
+      null,
+      `/media/textbooks/${id}?kind=audio`,
+      null,
+    ]);
   });
 
   it('keeps the shared appState only, with its types', () => {

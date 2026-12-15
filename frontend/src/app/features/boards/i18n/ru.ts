@@ -41,6 +41,13 @@ export const ru = {
     leaveMessage:
       'Нет связи с порталом: последние изменения доски не сохранены. Если уйти, они пропадут.',
     leave: 'Уйти',
+    embedVideo: 'Видео',
+    embedAudio: 'Аудио',
+    embedLoading: 'Загрузка…',
+    embedNotFound: 'Файл недоступен или удалён',
+    embedForbidden: 'Материал не открыт',
+    embedFailed: 'Не удалось загрузить файл',
+    embedUnavailable: 'Встраивание этой ссылки недоступно',
   },
   cards: {
     portal: 'Доски на портале',

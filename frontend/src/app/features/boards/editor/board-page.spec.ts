@@ -395,6 +395,47 @@ describe('BoardPage', () => {
     await open();
     expect(host.querySelector('tb-board-canvas')).not.toBeNull();
   });
+
+  it('loads embedded portal media using the teacher endpoint and maps HTTP errors', async () => {
+    render('teacher');
+    await open();
+    const loadMedia = island.last().loadMedia;
+    expect(loadMedia).toBeDefined();
+    if (!loadMedia) return;
+
+    const audio = new Blob(['mp3'], { type: 'audio/mpeg' });
+    const okPromise = loadMedia('12345678-1234-4abc-8def-1234567890ab');
+    backend
+      .expectOne('/api/teacher/textbooks/12345678-1234-4abc-8def-1234567890ab/file')
+      .flush(audio);
+    expect(await okPromise).toEqual({ ok: true, blob: audio });
+
+    const notFoundPromise = loadMedia('12345678-1234-4abc-8def-1234567890ab');
+    backend
+      .expectOne('/api/teacher/textbooks/12345678-1234-4abc-8def-1234567890ab/file')
+      .flush(null, { status: 404, statusText: 'Not Found' });
+    expect(await notFoundPromise).toEqual({ ok: false, reason: 'not-found' });
+
+    const failedPromise = loadMedia('12345678-1234-4abc-8def-1234567890ab');
+    backend
+      .expectOne('/api/teacher/textbooks/12345678-1234-4abc-8def-1234567890ab/file')
+      .flush(null, { status: 500, statusText: 'Server Error' });
+    expect(await failedPromise).toEqual({ ok: false, reason: 'failed' });
+  });
+
+  it('loads embedded portal media using the student endpoint and maps 403 to forbidden', async () => {
+    render('cabinet');
+    await open();
+    const loadMedia = island.last().loadMedia;
+    expect(loadMedia).toBeDefined();
+    if (!loadMedia) return;
+
+    const forbiddenPromise = loadMedia('12345678-1234-4abc-8def-1234567890ab');
+    backend
+      .expectOne('/api/me/textbooks/12345678-1234-4abc-8def-1234567890ab/file')
+      .flush(null, { status: 403, statusText: 'Forbidden' });
+    expect(await forbiddenPromise).toEqual({ ok: false, reason: 'forbidden' });
+  });
 });
 
 function fail(): never {

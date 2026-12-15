@@ -12,6 +12,7 @@ import {
   untracked,
 } from '@angular/core';
 import { Location } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Router, RouterLink } from '@angular/router';
 import type { ExcalidrawInitialDataState } from '@excalidraw/excalidraw/types';
 import { firstValueFrom } from 'rxjs';
@@ -30,6 +31,7 @@ import { BoardBackupsDialog } from '../teacher/board-backups-dialog';
 import { BoardClipboard } from '../to-board/board-clipboard';
 import { BoardInsert, BoardMaterial } from '../to-board/board-insert';
 import { BoardCanvas, BoardCanvasChange, BoardCanvasReady, BoardWheel } from './board-canvas';
+import { type BoardMediaLoader, portalMediaFileUrl } from './board-embeds';
 import { BoardLive, LIVE_SOCKET } from './board-live';
 import { collaborators } from './board-presence';
 import { BoardSync, SaveStatus } from './board-sync';
@@ -117,6 +119,7 @@ const STATUS_LABELS: Readonly<Record<SaveStatus, string>> = {
                 [collaborating]="live()?.connected() ?? false"
                 (pointerMove)="live()?.pointer($event)"
                 [library]="library"
+                [loadMedia]="loadMedia"
                 (ready)="attach($event)"
                 (sceneChange)="changed($event)"
               />
@@ -256,7 +259,7 @@ export class BoardPage implements OnInit, CanLeave {
     return content === null
       ? null
       : {
-          elements: elementsOf(content.elements),
+          elements: elementsOf(content.elements, this.document.location.origin),
           appState: sharedAppState(content.appState),
           scrollToContent: true,
         };
@@ -324,6 +327,20 @@ export class BoardPage implements OnInit, CanLeave {
   protected readonly library: BoardLibrary = {
     load: async () => libraryItemsOf(await firstValueFrom(this.api.library())),
     save: (items) => firstValueFrom(this.api.saveLibrary(items)),
+  };
+
+  /** Fetches an embedded portal audio or video file using the current viewer's role endpoint (ADR-0079). */
+  protected readonly loadMedia: BoardMediaLoader = async (textbookId) => {
+    const url = portalMediaFileUrl(textbookId, this.area());
+    try {
+      return { ok: true, blob: await firstValueFrom(this.api.mediaFile(url)) };
+    } catch (error: unknown) {
+      if (error instanceof HttpErrorResponse) {
+        if (error.status === 403) return { ok: false, reason: 'forbidden' };
+        if (error.status === 404) return { ok: false, reason: 'not-found' };
+      }
+      return { ok: false, reason: 'failed' };
+    }
   };
 
   /** Leaving the tab saves at once; coming back asks for the others' changes. */

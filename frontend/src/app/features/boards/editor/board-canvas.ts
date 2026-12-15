@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DOCUMENT,
   DestroyRef,
   ElementRef,
   afterNextRender,
@@ -23,6 +24,7 @@ import type {
 import { defer } from 'rxjs';
 import { LoadState } from '@shared/ui/load-state';
 import { LoadStateView } from '@shared/ui/load-state-view';
+import { type BoardMediaLoader, isAllowedEmbed, isSafeHttpUrl } from './board-embeds';
 import type { LivePointer } from './board-live';
 import { ExcalidrawHost } from './excalidraw-host';
 import {
@@ -122,6 +124,8 @@ export class BoardCanvas {
   readonly collaborating = input(false);
   /** The user's Excalidraw library; read when the editor mounts. */
   readonly library = input<BoardLibrary | null>(null);
+  /** Authenticated loader for embedded portal audio and video files (ADR-0079). */
+  readonly loadMedia = input<BoardMediaLoader | null>(null);
   readonly sceneChange = output<BoardCanvasChange>();
   /** The editor is mounted: its API arrives once. */
   readonly ready = output<BoardCanvasReady>();
@@ -129,6 +133,7 @@ export class BoardCanvas {
   readonly pointerMove = output<LivePointer>();
 
   protected readonly state = new LoadState();
+  private readonly document = inject(DOCUMENT);
   private readonly loader = inject(ExcalidrawLoader);
   private readonly destroyRef = inject(DestroyRef);
   private readonly surface = viewChild.required<ElementRef<HTMLElement>>('surface');
@@ -178,6 +183,7 @@ export class BoardCanvas {
       this.menu();
       this.settings();
       this.collaborating();
+      this.loadMedia();
       untracked(() => {
         this.render();
       });
@@ -201,13 +207,16 @@ export class BoardCanvas {
 
   private props(): BoardEditorProps {
     const modules = this.modules;
+    const origin = this.document.location.origin;
     return {
       initialData: this.initialData,
       theme: this.theme(),
       langCode: EXCALIDRAW_LANGUAGES[language()],
       UIOptions: UI_OPTIONS,
-      // No embedded web pages on a board: a link stays a link.
-      validateEmbeddable: () => false,
+      validateEmbeddable: (link) => isAllowedEmbed(link, origin),
+      onLinkOpen: (element, event) => {
+        if (!isSafeHttpUrl(element.link)) event.preventDefault();
+      },
       onChange: (elements, appState, files) => {
         this.sceneChange.emit({ elements, appState, files });
       },
@@ -220,6 +229,7 @@ export class BoardCanvas {
       },
       children: modules?.mainMenu(this.menu(), this.settings()),
       library: this.library() ?? undefined,
+      loadMedia: this.loadMedia() ?? undefined,
     };
   }
 }

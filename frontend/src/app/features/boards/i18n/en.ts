@@ -42,6 +42,13 @@ export const en: Translation<typeof ru> = {
     leaveMessage:
       'You are offline and your latest changes have not been saved. Leaving now will lose those changes.',
     leave: 'Leave',
+    embedVideo: 'Video',
+    embedAudio: 'Audio',
+    embedLoading: 'Loading…',
+    embedNotFound: 'File is unavailable or was deleted',
+    embedForbidden: 'Material is not available',
+    embedFailed: 'Could not load the file',
+    embedUnavailable: 'This link cannot be embedded',
   },
   cards: {
     portal: 'Portal boards',

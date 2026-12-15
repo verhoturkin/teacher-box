@@ -8,13 +8,32 @@ import {
 } from '@excalidraw/excalidraw';
 import type { RemoteExcalidrawElement } from '@excalidraw/excalidraw/data/reconcile';
 import type {
+  ExcalidrawEmbeddableElement,
+  NonDeleted,
   NonDeletedExcalidrawElement,
   OrderedExcalidrawElement,
 } from '@excalidraw/excalidraw/element/types';
 import type { AppState, BinaryFiles, ExcalidrawImperativeAPI } from '@excalidraw/excalidraw/types';
-import { type ReactNode, createElement, useEffect, useMemo, useState } from 'react';
+import {
+  type ReactElement,
+  type ReactNode,
+  createElement,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 import { createPortal } from 'react-dom';
 import { createRoot } from 'react-dom/client';
+import { SHARED_T } from '@shared/i18n/texts';
+import {
+  type BoardMediaErrorReason,
+  type BoardMediaLoader,
+  type PortalMediaKind,
+  mediaErrorMessage,
+  parseBoardEmbed,
+  resolvePortalMediaKind,
+} from './board-embeds';
 import type {
   BoardEditorProps,
   BoardLibrary,
@@ -141,10 +160,17 @@ function menuItem(
 }
 
 /**
- * Excalidraw with the user's library: loaded when the editor mounts, saved on every change. Libraries
- * from libraries.excalidraw.com are not installed: CSP keeps the portal on its own domain (ADR-0028).
+ * Excalidraw with the user's library and custom embed renderer (ADR-0028, ADR-0079): libraries from
+ * libraries.excalidraw.com stay disabled, and embeddables render only allowlisted video hosts or
+ * authenticated portal audio/video players.
  */
-function BoardExcalidraw({ library, excalidrawAPI, children, ...props }: BoardEditorProps) {
+function BoardExcalidraw({
+  library,
+  loadMedia,
+  excalidrawAPI,
+  children,
+  ...props
+}: BoardEditorProps) {
   const [api, setApi] = useState<ExcalidrawImperativeAPI | null>(null);
   const adapter = useMemo(() => (library ? libraryAdapter(library) : undefined), [library]);
   useHandleLibrary({
@@ -152,10 +178,16 @@ function BoardExcalidraw({ library, excalidrawAPI, children, ...props }: BoardEd
     adapter: adapter ?? libraryAdapter(NO_LIBRARY),
     validateLibraryUrl: () => false,
   });
+  const renderEmbeddable = useCallback(
+    (element: NonDeleted<ExcalidrawEmbeddableElement>): ReactElement =>
+      renderBoardEmbeddable(element, loadMedia),
+    [loadMedia],
+  );
   return createElement(
     Excalidraw,
     {
       ...props,
+      renderEmbeddable,
       excalidrawAPI: (ready) => {
         setApi(ready);
         excalidrawAPI?.(ready);
@@ -163,6 +195,150 @@ function BoardExcalidraw({ library, excalidrawAPI, children, ...props }: BoardEd
     },
     children,
     api ? createElement(FrameTool, { key: 'frame-tool', api }) : null,
+  );
+}
+
+/**
+ * Renders an embeddable element without ever falling back to Excalidraw's default iframe (ADR-0079):
+ * allowed video hosts get a normalized CSP-compliant iframe; portal media gets an authenticated
+ * native `<video controls>` or `<audio controls>` player; anything else renders an error state.
+ */
+function renderBoardEmbeddable(
+  element: NonDeleted<ExcalidrawEmbeddableElement>,
+  loadMedia: BoardMediaLoader | undefined,
+): ReactElement {
+  const origin = typeof window === 'undefined' ? undefined : window.location.origin;
+  const embed = parseBoardEmbed(element.link, origin);
+  if (embed?.kind === 'video-host') {
+    return createElement('iframe', {
+      className: 'excalidraw__embeddable tb-board-embed__frame',
+      src: embed.embedUrl,
+      title: T.editor.embedVideo,
+      allow: 'autoplay; encrypted-media; fullscreen; picture-in-picture',
+      allowFullScreen: true,
+      referrerPolicy: 'strict-origin-when-cross-origin',
+      loading: 'lazy',
+    });
+  }
+  if (embed?.kind === 'portal-media' && loadMedia !== undefined) {
+    return createElement(PortalMediaEmbed, {
+      key: `${element.id}:${embed.textbookId}`,
+      textbookId: embed.textbookId,
+      mediaKind: embed.mediaKind,
+      loadMedia,
+    });
+  }
+  return createElement(
+    'div',
+    { className: 'excalidraw__embeddable tb-board-embed tb-board-embed--error', role: 'alert' },
+    createElement('i', { className: 'tb-i tb-i-warning', 'aria-hidden': true }),
+    createElement('span', { className: 'tb-board-embed__text' }, T.editor.embedUnavailable),
+  );
+}
+
+type PortalMediaState =
+  | { readonly status: 'loading' }
+  | { readonly status: 'ready'; readonly url: string; readonly kind: PortalMediaKind }
+  | { readonly status: 'error'; readonly reason: BoardMediaErrorReason };
+
+/** Loads an authenticated portal media blob into a revoked-on-unmount object URL for `<video>`/`<audio>`. */
+function PortalMediaEmbed({
+  textbookId,
+  mediaKind,
+  loadMedia,
+}: {
+  readonly textbookId: string;
+  readonly mediaKind: PortalMediaKind | null;
+  readonly loadMedia: BoardMediaLoader;
+}): ReactElement {
+  const [state, setState] = useState<PortalMediaState>({ status: 'loading' });
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    let objectUrl: string | null = null;
+    setState({ status: 'loading' });
+    void loadMedia(textbookId)
+      .then((result) => {
+        if (!active) return;
+        if (!result.ok) {
+          setState({ status: 'error', reason: result.reason });
+          return;
+        }
+        objectUrl = URL.createObjectURL(result.blob);
+        setState({
+          status: 'ready',
+          url: objectUrl,
+          kind: resolvePortalMediaKind(mediaKind, result.blob.type),
+        });
+      })
+      .catch(() => {
+        if (active) setState({ status: 'error', reason: 'failed' });
+      });
+    return () => {
+      active = false;
+      if (objectUrl !== null) URL.revokeObjectURL(objectUrl);
+    };
+  }, [textbookId, mediaKind, loadMedia, attempt]);
+
+  if (state.status === 'loading') {
+    return createElement(
+      'div',
+      { className: 'excalidraw__embeddable tb-board-embed tb-board-embed--status', role: 'status' },
+      createElement('span', { className: 'tb-board-embed__text' }, T.editor.embedLoading),
+    );
+  }
+  if (state.status === 'error') {
+    return createElement(
+      'div',
+      { className: 'excalidraw__embeddable tb-board-embed tb-board-embed--error', role: 'alert' },
+      createElement('i', { className: 'tb-i tb-i-warning', 'aria-hidden': true }),
+      createElement('span', { className: 'tb-board-embed__text' }, mediaErrorMessage(state.reason)),
+      state.reason === 'failed'
+        ? createElement(
+            'button',
+            {
+              type: 'button',
+              className: 'tb-board-embed__retry',
+              onClick: () => {
+                setAttempt((count) => count + 1);
+              },
+            },
+            SHARED_T.common.retry,
+          )
+        : null,
+    );
+  }
+  if (state.kind === 'audio') {
+    return createElement(
+      'div',
+      { className: 'excalidraw__embeddable tb-board-embed tb-board-embed--audio' },
+      createElement('audio', {
+        className: 'tb-board-embed__audio',
+        controls: true,
+        preload: 'metadata',
+        src: state.url,
+        'aria-label': T.editor.embedAudio,
+        onError: () => {
+          setState({ status: 'error', reason: 'failed' });
+        },
+      }),
+    );
+  }
+  return createElement(
+    'div',
+    { className: 'excalidraw__embeddable tb-board-embed tb-board-embed--video' },
+    createElement('video', {
+      className: 'tb-board-embed__video',
+      controls: true,
+      playsInline: true,
+      preload: 'metadata',
+      src: state.url,
+      'aria-label': T.editor.embedVideo,
+      onError: () => {
+        setState({ status: 'error', reason: 'failed' });
+      },
+    }),
   );
 }
 

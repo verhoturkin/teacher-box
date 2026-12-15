@@ -12,6 +12,7 @@ import type {
 } from '@excalidraw/excalidraw/types';
 import type { ComponentType, ReactElement, ReactNode } from 'react';
 import { StyleBundles } from '@core/theme/style-bundles';
+import type { BoardMediaLoader } from './board-embeds';
 import { selfHostFonts } from './self-hosted-fonts';
 
 /** A React root as the island uses it (`react-dom/client`). */
@@ -43,8 +44,11 @@ export interface BoardLibrary {
   save(items: LibraryItems): Promise<void>;
 }
 
-/** Excalidraw's props and the user's library, kept and restored by the island. */
-export type BoardEditorProps = ExcalidrawProps & { readonly library?: BoardLibrary };
+/** Excalidraw's props, the user's library, and the authenticated portal media loader (ADR-0079). */
+export type BoardEditorProps = ExcalidrawProps & {
+  readonly library?: BoardLibrary;
+  readonly loadMedia?: BoardMediaLoader;
+};
 
 /**
  * The parts of React, ReactDOM and Excalidraw the board editor uses — a narrow contract so tests pass fakes
