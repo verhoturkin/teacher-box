@@ -1909,6 +1909,186 @@ The download button in the top-right corner saves the full original PDF.
   ],
 };
 
+/** 500.3: audio/video playback in Materials/plans/homework and board links & embeds (499–500). */
+const BOARD_MEDIA_500: Readonly<Record<string, readonly (readonly [string, string, string])[]>> = {
+  'teacher.ru': [
+    [
+      'textbooks',
+      'учебники, рабочие тетради и другие материалы, по одному файлу на каждый. Файл — PDF, Word (DOC, DOCX) или картинка.',
+      'учебники, рабочие тетради, аудио, видео и другие материалы, по одному файлу на каждый. Файл — PDF, Word (DOC, DOCX), картинка, аудио (MP3, WAV, OGG, WebM, M4A, AAC, FLAC и др.) или видео (MP4, WebM, MOV, M4V и др.).',
+    ],
+    [
+      'textbooks',
+      '3. Выберите вид — «Учебник», «Рабочая тетрадь» или «Другое» — и **Курс** из списка (или «Без курса»). Курсы заводятся в списке «Материалов» (см. ниже).\n4. Число страниц у PDF портал посчитает сам, у картинки — одна страница. У файла Word укажите число страниц сами (можно не указывать).',
+      '3. Выберите вид — «Учебник», «Рабочая тетрадь», «Аудио», «Видео» или «Другое» (для аудио и видео вид подставляется сам по выбранному файлу) — и **Курс** из списка (или «Без курса»). Курсы заводятся в списке «Материалов» (см. ниже).\n4. Число страниц у PDF портал посчитает сам, у картинки — одна страница, у аудио и видео страниц нет. У файла Word укажите число страниц сами (можно не указывать).',
+    ],
+    [
+      'textbooks',
+      `Каждый учебник — карточка: сверху обложка (первая страница PDF или сама картинка; у файла Word обложки нет — там значок формата), под ней название, вид, курс и кому открыт. Меню «Фильтр» отбирает вид — «Все», «Учебники», «Рабочие тетради», «Другое», поиск находит учебник по названию и курсу. Нажмите на название или карточку, чтобы открыть учебник: PDF открывается прямо во встроенном просмотрщике портала, картинка — в новой вкладке, а файл Word скачивается. В меню «⋮» карточки:
+
+- **Скачать** — файл учебника;
+- **Изменить** — вид, название, курс, страницы Word, учеников, группы и «Учеников курса»;
+- **На доску** — перенесите страницы учебника картинками на доску Excalidraw. У PDF впишите страницы, например «12-14» (не больше 30 за раз), или нажмите **«Выбрать визуально»**, чтобы отметить нужные страницы по миниатюрам (диапазон удобно выделять с удерживанием Shift); картинка переносится целиком. Выберите доску: из вкладки «Учебники» доступна любая, из задания — доски его учеников. Если выбранная доска портала уже открыта в другой вкладке, страницы появятся на ней сразу; иначе доска откроется в новой вкладке. Страницы можно перемещать вместе и рисовать поверх них. Файл Word на доску не переносится;`,
+      `Каждый учебник — карточка: сверху обложка (первая страница PDF или сама картинка; у Word, аудио и видео обложки нет — там значок формата), под ней название, вид, курс и кому открыт. Меню «Фильтр» отбирает вид — «Все», «Учебники», «Рабочие тетради», «Аудио», «Видео», «Другое», поиск находит учебник по названию и курсу. Нажмите на название или карточку, чтобы открыть материал: PDF открывается прямо во встроенном просмотрщике портала, аудио и видео играют во встроенном плеере, картинка открывается в новой вкладке, а файл Word скачивается. В меню «⋮» карточки:
+
+- **Скачать** — файл материала;
+- **Изменить** — вид, название, курс, страницы Word, учеников, группы и «Учеников курса»;
+- **На доску** — перенесите страницы PDF или картинку на доску портала, а аудио или видео — прямо встроенным плеером. У PDF впишите страницы, например «12-14» (не больше 30 за раз), или нажмите **«Выбрать визуально»**, чтобы отметить нужные страницы по миниатюрам (диапазон удобно выделять с удерживанием Shift); картинка переносится целиком. Выберите доску: из вкладки «Учебники» доступна любая, из задания — доски его учеников. Если выбранная доска портала уже открыта в другой вкладке, страницы или плеер появятся на ней сразу; иначе доска откроется в новой вкладке. Страницы можно перемещать вместе и рисовать поверх них. Для внешней доски аудио или видео копирует ссылку в буфер обмена — вставьте её на доске через Ctrl+V (на Mac — Cmd+V). Файл Word на доску не переносится;`,
+    ],
+    [
+      'textbooks',
+      'Ученик видит открытые ему учебники в своём разделе «Материалы» и может их скачать.',
+      `Ученик видит открытые ему материалы в своём разделе «Материалы», может проигрывать аудио и видео прямо в портале или скачивать файлы.
+
+## Встроенный плеер аудио и видео
+
+Загруженные аудио- и видеофайлы воспроизводятся прямо в портале — из списка в «Материалах», из плана урока и из задания (у учителя и ученика):
+
+- для видео открывается встроенный видеоплеер, для аудио — плеер с перемоткой по дорожке;
+- скорость воспроизведения переключается от 0.75× до 2×, файл можно скачать кнопкой «Скачать»;
+- если браузер не поддерживает редкий формат или кодек (например, старый файл AVI или WMA), портал предложит скачать файл и открыть его в плеере на устройстве.`,
+    ],
+    [
+      'textbooks',
+      'встроенном просмотрщике в новой вкладке (на первой привязанной странице). Кнопка сетки в строке учебника сразу открывает визуальный выбор страниц,',
+      'встроенном просмотрщике в новой вкладке (на первой привязанной странице), а аудио или видео — во встроенном плеере прямо на странице. Кнопка сетки в строке учебника сразу открывает визуальный выбор страниц,',
+    ],
+    [
+      'boards',
+      'обведите ею часть доски, чтобы собрать фигуры в группу с названием.',
+      'обведите ею часть доски, чтобы собрать фигуры в группу с названием.\n\nЭлементы доски поддерживают кликабельные ссылки http(s) и встроенные плееры — видео с YouTube, Rutube и VK Видео, а также аудио- и видеофайлы, загруженные в «Материалы». Файлы портала играют прямо на доске; ученик слышит и видит только те материалы, которые открыты ему, его группе или курсу (если файл не открыт ученику или был удалён, на доске появится понятная подсказка).',
+    ],
+    [
+      'boards',
+      'Страницы учебника и вырезанные прямоугольные фрагменты страниц тоже можно перенести на доску — из вкладки «Учебники», из учебника задания или прямо из встроенного просмотрщика PDF ([Учебники](/teacher/help/textbooks)). Страницы встают в ряд во фрейме (их принимает только доска портала), а вырезанный фрагмент вставляется картинкой — на доску портала сразу, а для внешней доски копируется картинкой в буфер обмена.',
+      'Страницы учебника, вырезанные прямоугольные фрагменты страниц, а также аудио и видео из «Материалов» тоже можно перенести на доску — из вкладки «Учебники», из учебника задания или прямо из встроенного просмотрщика PDF ([Учебники](/teacher/help/textbooks)). Страницы встают в ряд во фрейме (их принимает только доска портала), вырезанный фрагмент вставляется картинкой (на доску портала сразу, а для внешней доски копируется в буфер обмена), а аудио и видео вставляются встроенным плеером на доску портала (или копируются ссылкой для внешней доски).',
+    ],
+    [
+      'homework',
+      'нажмите на название, чтобы открыть файл или учебник (PDF-учебник откроется во встроенном просмотрщике в новой вкладке на первой привязанной странице, картинки и прикреплённые файлы PDF — в новой вкладке).',
+      'нажмите на название, чтобы открыть файл или учебник (PDF-учебник откроется во встроенном просмотрщике в новой вкладке на первой привязанной странице, аудио и видео — во встроенном плеере, картинки и прикреплённые файлы PDF — в новой вкладке).',
+    ],
+    [
+      'homework',
+      'нажатие на название PDF-учебника открывает его во встроенном просмотрщике на первой привязанной странице, картинки и прикреплённые файлы открываются в новой вкладке, а кнопка со стрелкой скачивает файл.',
+      'нажатие на название PDF-учебника открывает его во встроенном просмотрщике на первой привязанной странице, аудио и видео играют во встроенном плеере, картинки и прикреплённые файлы открываются в новой вкладке, а кнопка со стрелкой скачивает файл.',
+    ],
+  ],
+  'teacher.en': [
+    [
+      'textbooks',
+      '“Materials” → “Textbooks” stores textbooks, workbooks and other resources, with one file per entry. Supported files are PDF, Word (DOC or DOCX) and images.',
+      '“Materials” → “Textbooks” stores textbooks, workbooks, audio, video and other resources, with one file per entry. Supported files are PDF, Word (DOC or DOCX), images, audio (MP3, WAV, OGG, WebM, M4A, AAC, FLAC and others) and video (MP4, WebM, MOV, M4V and others).',
+    ],
+    [
+      'textbooks',
+      '3. Choose Textbook, Workbook or Other, and pick a **Course** from the list, or “No course”. Courses are managed in the list of Materials (see below).\n4. PDF pages are counted automatically and an image counts as one page. You can enter a page count for a Word document.',
+      '3. Choose Textbook, Workbook, Audio, Video or Other (Audio and Video are selected automatically when you pick an audio or video file), and pick a **Course** from the list, or “No course”. Courses are managed in the list of Materials (see below).\n4. PDF pages are counted automatically and an image counts as one page; audio and video have no page count. You can enter a page count for a Word document.',
+    ],
+    [
+      'textbooks',
+      `Search by title or course, pick a type in the Filter menu and select a resource to open it: PDFs open in the portal’s built-in viewer, images open in a new tab, and Word files download. The ⋮ menu provides:
+
+- **Download:** save the original file.
+- **Edit:** change its type, title, course, Word page count and sharing, including students of a course.
+- **Add to board:** place PDF pages or an image on a portal board. Enter a range such as 12-14 (up to 30 pages at once) or choose **Pick visually** to select pages from thumbnails (hold Shift to select a range). Pages appear in a framed row to the right of existing content — straight away if that portal board is already open in another tab, or in a new tab otherwise; move the frame to move them together. Word documents cannot be added this way. From an assignment, only its students’ boards are offered; from Textbooks, you can choose any board.`,
+      `Search by title or course, pick a type in the Filter menu (“All”, “Textbooks”, “Workbooks”, “Audio”, “Video”, “Other”) and select a resource to open it: PDFs open in the portal’s built-in viewer, audio and video play in the built-in player, images open in a new tab, and Word files download. Cards without a cover (Word, audio and video) show a format icon. The ⋮ menu provides:
+
+- **Download:** save the original file.
+- **Edit:** change its type, title, course, Word page count and sharing, including students of a course.
+- **Add to board:** place PDF pages or an image on a portal board, or embed audio and video as an interactive player. For a PDF, enter a range such as 12-14 (up to 30 pages at once) or choose **Pick visually** to select pages from thumbnails (hold Shift to select a range). Pages or the player appear on the board — straight away if that portal board is already open in another tab, or in a new tab otherwise; move the frame to move pages together. For an external board, audio or video copies its link to the clipboard — paste it with Ctrl+V (Cmd+V on a Mac). Word documents cannot be added this way. From an assignment, only its students’ boards are offered; from Textbooks, you can choose any board.`,
+    ],
+    [
+      'textbooks',
+      'Students find shared resources under Materials and can download them. For assignment-specific page access, see [Homework](/teacher/help/homework).',
+      `Students find shared resources under Materials and can play audio and video in the portal or download files. For assignment-specific page access, see [Homework](/teacher/help/homework).
+
+## Built-in audio and video player
+
+Uploaded audio and video files play straight inside the portal — from Materials, lesson plans and assignments (for both teacher and student):
+
+- video opens in a native player, and audio opens in a seekable player;
+- change playback speed from 0.75× to 2× or choose **Download** to save the original file;
+- if a browser cannot decode an older format or codec (such as AVI or WMA), a notice lets you download the file and open it in a player on your device.`,
+    ],
+    [
+      'textbooks',
+      'to open it in the built-in viewer in a new tab (at its first attached page). On an attached PDF row, the grid icon opens the visual page picker,',
+      'to open it in the built-in viewer in a new tab (at its first attached page), or select an attached audio or video item to play it right away. On an attached PDF row, the grid icon opens the visual page picker,',
+    ],
+    [
+      'boards',
+      'draw it around part of the board to gather shapes into a titled group.',
+      'draw it around part of the board to gather shapes into a titled group.\n\nElements on a portal board support clickable http(s) links and embedded media players for YouTube, Rutube, VK Video, and audio or video files uploaded to Materials. Portal audio and video play straight on the board; students can only play files shared with them, their group or their course (if a file is not shared or has been deleted, a clear notice appears in place of the player).',
+    ],
+    [
+      'boards',
+      'You can also add [textbook pages](/teacher/help/textbooks) from Materials, an attached textbook or the built-in PDF viewer (arranged in a framed row on a portal board), or crop a rectangular area in the PDF viewer and send it as an image — straight onto a portal board, or copied to the clipboard for an external board.',
+      'You can also add [textbook pages](/teacher/help/textbooks) from Materials, an attached textbook or the built-in PDF viewer (arranged in a framed row on a portal board), crop a rectangular area in the PDF viewer and send it as an image (straight onto a portal board, or copied to the clipboard for an external board), or send uploaded audio and video from Materials (placed as an interactive player on a portal board, or copied as a link for an external board).',
+    ],
+    [
+      'homework',
+      'Select a name to open it (a PDF textbook opens in the built-in viewer in a new tab at its first attached page; images and attached PDF files open in a new tab).',
+      'Select a name to open it (a PDF textbook opens in the built-in viewer in a new tab at its first attached page, audio and video play in the built-in player, and images and attached PDF files open in a new tab).',
+    ],
+    [
+      'homework',
+      'Selecting a PDF textbook opens it in the built-in viewer at its first attached page; images and attached files open in a new tab, and the arrow button downloads a file.',
+      'Selecting a PDF textbook opens it in the built-in viewer at its first attached page, audio and video play in the built-in player, images and attached files open in a new tab, and the arrow button downloads a file.',
+    ],
+  ],
+  'student.ru': [
+    [
+      'textbooks',
+      `Учебники — вкладка раздела «Материалы» (рядом вкладка «Доски»): учебники, рабочие тетради и другие материалы, которые учитель открыл вам или вашей группе. Каждый — карточка с обложкой (первая страница) и названием; фильтры — «Все», «Учебники», «Рабочие тетради», «Другое»; у учебника группы указана её название.
+
+Нажмите на название, чтобы открыть учебник в новой вкладке (файл Word скачается), а кнопка со стрелкой скачивает его. Поле «Поиск по названию» помогает найти нужный учебник. Учебник пропадёт из списка, если учитель закроет к нему доступ или вы выйдете из группы.`,
+      `Учебники — вкладка раздела «Материалы» (рядом вкладка «Доски»): учебники, рабочие тетради, аудио, видео и другие материалы, которые учитель открыл вам или вашей группе. У каждого карточка с обложкой (первая страница PDF или картинка; у Word, аудио и видео — значок формата) и названием; фильтры — «Все», «Учебники», «Рабочие тетради», «Аудио», «Видео», «Другое»; у материала группы указано её название.
+
+Нажмите на карточку или название: аудио и видео играют прямо в портале (есть перемотка, скорость от 0.75× до 2× и кнопка «Скачать»; если браузер не воспроизводит редкий формат, файл можно скачать), PDF и картинки открываются в новой вкладке, файл Word скачивается, а кнопка со стрелкой скачивает любой файл. Поле «Поиск по названию» помогает найти нужный материал. Материал пропадёт из списка, если учитель закроет к нему доступ или вы выйдете из группы.`,
+    ],
+    [
+      'lesson',
+      'в свою библиотеку: правой кнопкой → «Добавить в библиотеку», открыть — кнопкой «Библиотека» справа вверху.',
+      'в свою библиотеку: правой кнопкой → «Добавить в библиотеку», открыть — кнопкой «Библиотека» справа вверху. На доске могут встречаться кликабельные ссылки и встроенные плееры видео и аудио (в том числе файлы из «Материалов»); если файл вам не открыт или удалён, вместо плеера появится подсказка.',
+    ],
+    [
+      'homework',
+      'Если к заданию привязан учебник, он есть в задании, в блоке «Учебники», со страницами. Нажмите на название — откроются только нужные страницы; кнопка со стрелкой их скачивает.',
+      'Если к заданию привязан учебник, аудио или видео, они есть в задании, в блоке «Учебники» (со страницами для книг). Нажмите на название — аудио и видео откроются во встроенном плеере, а учебник откроется на нужных страницах; кнопка со стрелкой скачивает файл.',
+    ],
+  ],
+  'student.en': [
+    [
+      'textbooks',
+      `Open “Materials” → “Textbooks” to find textbooks, workbooks and other resources shared with you or your group. Each card shows a cover and title. Group resources also show the group’s name.
+
+Search by title or use “All”, “Textbooks”, “Workbooks” and “Other” to filter the list.
+
+Select a title to open the file in a new tab. Word documents download instead. Use the download button to save a copy.
+
+A textbook disappears from this list if your teacher stops sharing it with you or you leave the group it was shared with.`,
+      `Open “Materials” → “Textbooks” to find textbooks, workbooks, audio, video and other resources shared with you or your group. Each card shows a cover or format icon and a title. Group resources also show the group’s name.
+
+Search by title or use “All”, “Textbooks”, “Workbooks”, “Audio”, “Video” and “Other” to filter the list.
+
+Select a resource to open it: audio and video play right inside the portal (with 0.75×–2× speed, seeking and “Download”; if your browser cannot play an older format, download the file instead), PDFs and images open in a new tab, and Word documents download. Use the download button on a card to save a copy.
+
+A resource disappears from this list if your teacher stops sharing it with you or you leave the group it was shared with.`,
+    ],
+    [
+      'lesson',
+      'To save reusable shapes, select them, right-click and choose “Add to library”. Open your library with the button at the top right.',
+      'To save reusable shapes, select them, right-click and choose “Add to library”. Open your library with the button at the top right. Portal boards can also contain clickable links and embedded audio or video players (including files from Materials); if an embedded file is not shared with you or has been removed, a message appears instead of the player.',
+    ],
+    [
+      'homework',
+      'Attached textbooks appear under “Textbooks”, with the relevant page numbers. Select a title to open it or use the download button to save the assigned pages.',
+      'Attached textbooks, audio and video appear under “Textbooks”, with the relevant page numbers for books. Select a title to play audio or video in the portal or open the textbook, or use the download button to save a copy.',
+    ],
+  ],
+};
+
 const EDITIONS: readonly (readonly [string, Texts])[] = [
   ['teacher.ru', TEACHER_RU],
   ['teacher.en', TEACHER_EN],
@@ -2038,6 +2218,7 @@ describe('help articles after the split into one file per topic', () => {
       ...(HIDDEN_CANCELLED[name] ?? []),
       ...(UNLIMITED_TEXTBOOKS[name] ?? []),
       ...(PDF_VIEWER_498[name] ?? []),
+      ...(BOARD_MEDIA_500[name] ?? []),
     ]) {
       // several reviews of one topic apply in turn
       const reviewed = expected[topic];

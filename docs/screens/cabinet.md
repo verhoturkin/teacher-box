@@ -20,7 +20,8 @@ Compact starts with the day agenda; the tabs and their lists follow it on the pa
 (`surface-container`). The calendar subscription is in «Мой аккаунт» (below). The history shows only
 the summary (no plan, no private note); `/cabinet/schedule?lesson=<id>` opens the lesson's card. A
 prepared lesson has the read-only row «План: <title>» ([schedule](schedule.md#lesson-plan)) that
-opens in place: text, textbook pages to open or download, videos with the player.
+opens in place: text, textbook pages to open or download (audio/video open in `MediaPlayerDialog`),
+videos with the player.
 
 ## Homework
 

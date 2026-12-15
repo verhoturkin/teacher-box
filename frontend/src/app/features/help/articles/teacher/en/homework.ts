@@ -17,8 +17,8 @@ also selected individually. “By the next lesson” sets the due date to the st
 Below “To”, choose the assignment’s **Course** (shown once you have courses in Materials, see [Textbooks](/teacher/help/textbooks)); it is saved \
 with the assignment.
 4. Textbooks, files, videos and a board appear in the assignment only once you add them. Add textbooks and files with the buttons under “Materials”; \
-they show as one list. Select a name to open it (a PDF textbook opens in the built-in viewer in a new tab at its first attached page; images and \
-attached PDF files open in a new tab). Add a video or a board from the “Add” group in the menu on the \
+they show as one list. Select a name to open it (a PDF textbook opens in the built-in viewer in a new tab at its first attached page, audio and video play in the built-in \
+player, and images and attached PDF files open in a new tab). Add a video or a board from the “Add” group in the menu on the \
 left (on a tablet, or with the AI assistant open, use the “Video” and “Board” buttons under “Materials” instead). “Board” opens a list of your \
 boards: the one you choose shows in the Board section (the × clears it), and once the assignment is given out the “Add to board” window opens with \
 that board selected. A quiz is not a material: add questions on the Quiz tab. You can remove anything you added, and empty sections take up no room.
@@ -88,8 +88,8 @@ opens any other, and “Remind” (for students who have not handed in or are re
 Counts above the cards show how many are accepted, waiting for review and sent back. “Assign to more” gives the work to other students or groups.
 
 On the right you will find the instructions (long text is folded to three lines until you choose “Show all”), videos, files and textbooks. Selecting a \
-PDF textbook opens it in the built-in viewer at its first attached page; images and attached files open in a new tab, and the arrow button downloads \
-a file. Change the text, files and textbooks with “Edit”. For an \
+PDF textbook opens it in the built-in viewer at its first attached page, audio and video play in the built-in player, images and attached files open \
+in a new tab, and the arrow button downloads a file. Change the text, files and textbooks with “Edit”. For an \
 assignment with a quiz, “Mistakes by question” appears below: each question has a bar and a count such as “3 of 4”, showing how many students got it \
 wrong.
 

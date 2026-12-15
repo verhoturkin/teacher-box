@@ -45,7 +45,7 @@ List, assignment, review, editor, AI pane, PDF textbooks —
 
 ## Materials
 
-Materials list-detail, plan editor, board warning, teacher PDF viewer —
+Materials list-detail, media player, plan editor, board embeds and warning, teacher PDF viewer —
 [screens/materials.md](screens/materials.md).
 
 ## Settings (teacher)

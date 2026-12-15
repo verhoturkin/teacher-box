@@ -33,7 +33,9 @@ The status at the top shows “Saved”, “Saving…” or “Offline — recon
 The board menu (☰) contains the theme, grid and mouse-wheel settings. Choose “Zoom” or “Scroll (touchpad)” to suit your device. Use “Back” to return \
 to where you opened the board, or “Back to boards” if you followed a direct link. These actions are also in the board menu.
 
-To save reusable shapes, select them, right-click and choose “Add to library”. Open your library with the button at the top right.
+To save reusable shapes, select them, right-click and choose “Add to library”. Open your library with the button at the top right. Portal boards can \
+also contain clickable links and embedded audio or video players (including files from Materials); if an embedded file is not shared with you or has \
+been removed, a message appears instead of the player.
 
 An **external board**, such as Holst, opens in a new tab. The bot also provides “Join lesson” and “My boards” links.
 `,

@@ -35,6 +35,10 @@ change wins. Images load gradually so you can start drawing immediately.
 The frame is on the toolbar next to the shapes (key F): \
 draw it around part of the board to gather shapes into a titled group.
 
+Elements on a portal board support clickable http(s) links and embedded media players for YouTube, Rutube, VK Video, and audio or video files \
+uploaded to Materials. Portal audio and video play straight on the board; students can only play files shared with them, their group or their course \
+(if a file is not shared or has been deleted, a clear notice appears in place of the player).
+
 The top status shows “Saved”, “Saving…” or “Offline — reconnecting…”. If the live connection drops, the portal retries and checks for changes \
 periodically.
 
@@ -73,7 +77,8 @@ PDF and Word attachments remain on the assignment page.
 For external boards, the material is copied to the clipboard. Paste it with Ctrl+V, or Cmd+V on a Mac. Copying images requires HTTPS.
 
 You can also add [textbook pages](/teacher/help/textbooks) from Materials, an attached textbook or the built-in PDF viewer (arranged in a framed \
-row on a portal board), or crop a rectangular area in the PDF viewer and send it as an image — straight onto a portal board, or copied to the \
-clipboard for an external board.
+row on a portal board), crop a rectangular area in the PDF viewer and send it as an image (straight onto a portal board, or copied to the \
+clipboard for an external board), or send uploaded audio and video from Materials (placed as an interactive player on a portal board, or copied as \
+a link for an external board).
 `,
 };

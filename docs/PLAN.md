@@ -109,7 +109,7 @@ and video embeds plus existing video hosts without opening CSP to new external o
   element on an Excalidraw board (including live insert via `BroadcastChannel`) or copying the link
   for an external board; enable «На доску» for `AUDIO`/`VIDEO` in `TextbooksFeed`
   (`features/textbooks/teacher/textbooks-feed.ts`).
-- [ ] 500.3 **F**, *simple* — Update RU/EN help articles
+- [x] 500.3 **F**, *simple* — Update RU/EN help articles
   (`features/help/articles/{teacher,student}/`), `docs/wiki/` pages,
   `docs/modules/{textbooks,boards}.md` and `docs/screens.md`.
 

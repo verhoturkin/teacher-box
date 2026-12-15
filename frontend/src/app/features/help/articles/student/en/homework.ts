@@ -27,8 +27,8 @@ feedback appears under “Reviewed recently”.
 Videos play within the assignment when supported; other links open in a new tab. If your teacher has shared a transcript, choose “Transcript” below \
 the video.
 
-Attached textbooks appear under “Textbooks”, with the relevant page numbers. Select a title to open it or use the download button to save the \
-assigned pages.
+Attached textbooks, audio and video appear under “Textbooks”, with the relevant page numbers for books. Select a title to play audio or video in the \
+portal or open the textbook, or use the download button to save a copy.
 
 ## Submit your work
 

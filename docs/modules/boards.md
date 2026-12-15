@@ -3,7 +3,8 @@
 Boards of the portal: our own Excalidraw boards and external boards by link, bound to any number of
 students and groups. Depends on: `shared`, `identity::api`. Schema `boards`. ADRs:
 [0028](../adr/0028-excalidraw-boards.md), [0029](../adr/0029-live-boards.md) (real time),
-[0064](../adr/0064-board-deletion-retention.md) (tombstones).
+[0064](../adr/0064-board-deletion-retention.md) (tombstones),
+[0079](../adr/0079-board-embeds-and-media.md) (links and embeds).
 
 **Outline** — read only the section you need (`grep -n '^##'`, then Read with offset/limit):
 **Rules** (kinds, members, scenes, copies, live editing; start here), **Contract, data, REST**,
@@ -113,19 +114,27 @@ Bot action «Мои доски» (`MyBoardsChatAction`): an Excalidraw board →
   only dynamic `import()`, `excalidraw.css`, fonts at `excalidraw-assets/`; `self-hosted-fonts.ts`
   drops Excalidraw's CDN), `excalidraw-host.ts` (React root, unmounted with its owner),
   `board-canvas.ts` (`tb-board-canvas`: inputs `scene`, `theme`, `menu`, `settings`, `wheel`,
-  `library`; outputs `sceneChange`, `ready`; no file load / save, no Excalidraw theme switch, no
-  embeds). In the `zoom` wheel mode a plain wheel is handed to Excalidraw as Ctrl + wheel; Ctrl, ⌘
+  `library`, `loadMedia`; outputs `sceneChange`, `ready`; no file load / save, no Excalidraw theme
+  switch). In the `zoom` wheel mode a plain wheel is handed to Excalidraw as Ctrl + wheel; Ctrl, ⌘
   and Shift keep their meaning. `excalidraw-data.ts` — guards for server JSON, shared appState, data
-  URLs, `isSyncable`. `frame-tool.ts` — our frame button beside the shapes (Excalidraw 0.18 keeps
-  the frame in «More tools» and has no toolbar prop; the island portals a copy of its shape button
-  before the «More tools» divider, desktop and compact toolbar alike).
+  URLs, `isSyncable`, and `isSafeHttpUrl` link sanitization. `board-embeds.ts` + custom
+  `renderEmbeddable` in `excalidraw-island.ts` ([ADR-0079](../adr/0079-board-embeds-and-media.md)):
+  `onLinkOpen` allows only `http(s)` links (`isSafeHttpUrl`), and `validateEmbeddable` restricts
+  embeds to already-allowed CSP video hosts (`youtube-nocookie.com`, `rutube.ru`, `vkvideo.ru` via
+  `@shared/media/video-embed`) rendered as `iframe` and canonical portal media paths
+  (`/media/textbooks/<uuid>?kind=audio|video`) loaded via `BoardsApi.mediaFile` by viewer role
+  (`/api/teacher/textbooks/{id}/file` or `/api/me/textbooks/{id}/file`) into `<video controls
+  playsinline>` or `<audio controls>` with clear localized error fallbacks (403/404/retry).
+  `frame-tool.ts` — our frame button beside the shapes (Excalidraw 0.18 keeps the frame in «More
+  tools» and has no toolbar prop; the island portals a copy of its shape button before the «More
+  tools» divider, desktop and compact toolbar alike).
 - `board-page.ts` — `/teacher/boards/:id`, `/cabinet/boards/:id` outside the shell (full screen,
   `canLeaveGuard`): bar with back, title, save status «Сохранено» / «Сохранение…» / «Нет связи —
   повторим»; menu «Вернуться к доскам» (+ the teacher's «Резервные копии»), Excalidraw's items, then
   «Тема» (the portal's `ThemeMode`), «Сетка» (`gridModeEnabled`, shared), «Колесо мыши» («Масштаб» /
-  «Прокрутка (тачпад)», `tb.board.wheel`); `ru-RU`; listens on `BroadcastChannel`
-  (`tb.board-insert`) for live inserts from other open portal tabs. An external board shows only
-  its link. «Назад» goes back in history when opened from a portal page
+  «Прокрутка (тачпад)», `tb.board.wheel`); `ru-RU`; passes role-aware `loadMedia` to `BoardCanvas`
+  and listens on `BroadcastChannel` (`tb.board-insert`) for live inserts from other open tabs.
+  An external board shows only its link. «Назад» goes back in history when opened from a portal page
   (`Router.currentNavigation().previousNavigation`), else to the list.
 - `board-sync.ts` — saves changed elements 1 s after the last change (and on leaving, on a hidden
   tab), applies the merged answer with `reconcileElements` (`captureUpdate: NEVER`), polls
@@ -153,22 +162,25 @@ Bot action «Мои доски» (`MyBoardsChatAction`): an Excalidraw board →
   Excalidraw's `Assistant` font comes from system sans-serif; its UI variables come from the
   portal's `--p-md-*` roles in both themes; the canvas background stays the board's.
 - `to-board/` — «На доску» (assignment, review, textbooks, PDF viewer): a `form` `tb-dialog` with a
-  board select
-  (search by title) and «Текстом» (default) / «Картинкой», one action «Перенести» (textbook pages
-  and PNG snippets have no choice). `[students]` — only the boards of the assignment's students (one
-  `GET …?studentId=`; none — «У учеников задания досок нет»), `null` — every board. For an
-  Excalidraw board `BoardInsert.deliver` first tries to reach an already open `BoardPage` tab over
-  `BroadcastChannel` (`tb.board-insert`, `ping`→`pong`→`insert`→`ack`, addressing only the first
-  responding tab); on ack the dialog closes with a snackbar and no new tab opens. Otherwise
-  `BoardInsert.put` hands the material over in `localStorage` for 2 min and opens a new tab
-  (`editor/material-insert.ts` adds it to the scene); an external board gets it via the clipboard
-  (`board-clipboard.ts`). Textbook pages (`PagesMaterial`: frame name and `/api/…` picture
-  addresses; only Excalidraw boards) — fetched by `BoardsApi.picture`, in a row (150 dpi at half
-  size, 24 px apart, tops aligned) in a frame with 40 px padding named after the textbook and pages,
-  80 px right of everything (empty board — view centre), then `scrollToContent`. A PNG snippet
-  (`SnippetMaterial`: title and PNG `Blob`) — uploaded via `PUT /api/boards/{id}/files/{fileId}` and
-  handed off as `PictureMaterial` (never base64 in `localStorage`), placed beside existing elements
-  or at the view centre and scrolled to; an external board gets the PNG via `ClipboardItem`. A
-  written assignment (`AssignmentMaterial`) — the same row in a frame «<title> · <date>», the task
-  first (a text element or the picture of its formatted text), then the pictures; an external board
-  gets the text only. `placed` reports the board (the assignment remembers it).
+  board select (search by title) and «Текстом» (default) / «Картинкой», one action «Перенести»
+  (textbook pages, PNG snippets and audio/video embeds have no mode choice). `[students]` — only the
+  boards of the assignment's students (one `GET …?studentId=`; none — «У учеников задания досок
+  нет»), `null` — every board. For an Excalidraw board `BoardInsert.deliver` first tries to reach an
+  already open `BoardPage` tab over `BroadcastChannel` (`tb.board-insert`,
+  `ping`→`pong`→`insert`→`ack`, addressing only the first responding tab); on ack the dialog closes
+  with a snackbar and no new tab opens. Otherwise `BoardInsert.put` hands the material over in
+  `localStorage` (2 min) and opens a new tab (`editor/material-insert.ts` adds it to the scene);
+  an external board gets it via the clipboard (`board-clipboard.ts`). Textbook pages
+  (`PagesMaterial`: frame name and `/api/…` picture addresses; only Excalidraw boards) — fetched by
+  `BoardsApi.picture`, in a row (150 dpi at half size, 24 px apart, tops aligned) in a frame with
+  40 px padding named after the textbook and pages, 80 px right of everything (empty board — view
+  centre), then `scrollToContent`. A PNG snippet (`SnippetMaterial`: title and PNG `Blob`) —
+  uploaded via `PUT /api/boards/{id}/files/{fileId}` and handed off as `PictureMaterial` (never
+  base64 in `localStorage`), placed beside existing elements or at the view centre and scrolled to;
+  an external board gets the PNG via `ClipboardItem`. An audio/video embed (`EmbedMaterial`:
+  `/media/textbooks/<id>?kind=audio|video` and `mediaKind`) — placed as an `embeddable` element
+  (560×315 for video, 420×120 for audio) beside existing content or centred on an empty board and
+  scrolled to; an external board gets the full `origin`-resolved link via `BoardClipboard.copyLink`.
+  A written assignment (`AssignmentMaterial`) — the same row in a frame «<title> · <date>», the
+  task first (a text element or the picture of its formatted text), then the pictures; an external
+  board gets the text only. `placed` reports the board (the assignment remembers it).

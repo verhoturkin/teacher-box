@@ -123,25 +123,37 @@ full reset; files in the portal backup.
 `features/textbooks/` (pages in `index.ts`, types in `parts.ts`), labels in `textbooks-labels.ts`:
 
 - `teacher/textbooks-feed.ts` (`TextbooksFeed`) — the textbooks tab of «Материалы»
-  (`/teacher/materials?tab=textbooks`): cards with covers under «Поиск по названию»
-  (case-insensitive, «Ничего не найдено»); a tap opens the textbook (PDFs in the built-in viewer
-  `/teacher/textbooks/:id`; pictures in a new tab and Word files saved via
-  `shared/files/file-opener.ts`); «Учебник · course · PDF, 120 с., 4,2 МБ», members; «⋮» —
-  «Скачать», «Изменить», «Заменить файл» (a hidden file input opened within the menu click),
-  «Удалить…». `textbook-dialog.ts` — file (on add only; title from the file name; over 100 MB
-  refused before sending), kind, title, course, pages of a Word file, members via the
+  (`/teacher/materials?tab=textbooks`): cards with covers (or a tonal format icon for Word, audio
+  and video) under «Поиск по названию» (case-insensitive, «Ничего не найдено»); a tap opens the
+  item (PDFs in `/teacher/textbooks/:id`; audio and video in `MediaPlayerDialog`; pictures in a new
+  tab and Word files saved via `shared/files/file-opener.ts`); «Учебник · course · PDF, 120 с.,
+  PDF, 120 с., 4,2 МБ», members; «⋮» — «Скачать», «На доску» (PDF, image, audio and video),
+  «Изменить», «Заменить файл» (a hidden file input opened within the menu click), «Удалить…».
+  `textbook-dialog.ts` — file (on add only; title from the file name; auto-selects `AUDIO` or
+  `VIDEO` via `detectMediaKind`, reverting to `TEXTBOOK` for non-media files), kind (`TEXTBOOK`,
+  `WORKBOOK`, `AUDIO`, `VIDEO`, `OTHER`), title, course, pages of a Word file, members via the
   `identity/parts` member picker (members absent from the options stay visible and removable).
-- `student/my-textbooks-page.ts` — «Учебники» (`/cabinet/textbooks`): their textbooks with group
-  names and the same search; a tap opens one, the download button saves it.
-- `teacher/textbook-to-board-dialog.ts` (in `parts.ts`, also used by homework) — «На доску» (not for
-  a Word file): the boards' `ToBoardDialog` in pages mode with a projected «Страницы» field for a
-  PDF of more than one page (`page-ranges.ts`: like `PageRanges`, at most 30 pages at once; starts
-  with the given pages or page 1) and «Выбрать визуально» (`PagePickerDialog`); the frame is
-  «<title>, с. 2-4» (an image — the title).
+- `student/my-textbooks-page.ts` (`MyMaterialsPage` / `MyTextbooksFeed`) — «Материалы»
+  (`/cabinet/materials?tab=textbooks`, old `/cabinet/textbooks` redirects): their items with group
+  names, «Аудио» / «Видео» filter chips and search; audio and video open in `MediaPlayerDialog`,
+  PDFs and pictures open in a new tab, Word files download.
+- `media/media-player-dialog.ts` (`MediaPlayerDialog`, exported in `parts.ts`) — authenticated
+  in-portal player used by `TextbooksFeed`, `MyTextbooksFeed`, `homework/ui/textbook-list.ts`,
+  `textbooks/teacher/plan-textbooks.ts` and `schedule/ui/my-lesson-plan.ts`: native `<video
+  controls playsinline>` for video, seekable M3 audio player for audio, playback speed
+  (`0.75×`–`2×`), download button (`FileSaver`), and a fallback notice with download when the
+  browser cannot decode the codec.
+- `teacher/textbook-to-board-dialog.ts` (in `parts.ts`, also used by homework) — «На доску» (for
+  PDF, image, audio and video; not Word): delegates to boards' `ToBoardDialog` in `pages` mode for
+  PDFs/images (with a projected «Страницы» field for multi-page PDFs via `page-ranges.ts`, up to 30
+  pages, and «Выбрать визуально» `PagePickerDialog`; frame «<title>, с. 2-4», or title for an
+  image) or in `embed` mode (`EmbedMaterial` with `portalMediaEmbedUrl`,
+  [ADR-0079](../adr/0079-board-embeds-and-media.md)) for audio and video.
 - `teacher/bind-textbook-dialog.ts` and `teacher/plan-textbooks.ts` (in `parts.ts`) — attach
-  textbooks to homework or lesson plans and manage bound rows: «Выбрать визуально»
+  textbooks and media to homework or lesson plans and manage bound rows: «Выбрать визуально»
   (`PagePickerDialog`) sits beside the pages input and on each multi-page PDF row in plans; a
-  bound PDF title opens `/teacher/textbooks/:id?page=N` (first bound page) in a new tab.
+  bound PDF title opens `/teacher/textbooks/:id?page=N` (first bound page) in a new tab, and an
+  audio/video title opens `MediaPlayerDialog` in place.
 - `viewer/` — in-portal teacher PDF viewer ([ADR-0078](../adr/0078-teacher-pdf-viewer.md)):
   - `pdf-loader.ts` lazy-loads `pdfjs-dist` (blocked in initial chunks by ESLint and
     `scripts/initial-imports.mjs`), serves worker/cmaps/fonts from `pdfjs-assets/`, disables Wasm

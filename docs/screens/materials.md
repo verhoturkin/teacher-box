@@ -32,9 +32,9 @@
   «Учебники · Планы · Задания» (`tb-tabs`, **M3** primary tabs; fixed on a phone; none for
   «Доски»), one toolbar row — the search (`tb-search-field`; «Название или курс» on plans and
   assignments), «Фильтр» (text button with `filter_list`, the chosen value as its label from
-  600 px, a popup menu with a check: «Все · Учебники · Рабочие тетради · Другое» on textbooks,
-  «Все · На портале · Внешние» on boards, none on plans and assignments; it resets when the kind
-  changes) and the sort menu at the end; no chips. Then the `tb-material-grid` of
+  600 px, a popup menu with a check: «Все · Учебники · Рабочие тетради · Аудио · Видео · Другое» on
+  textbooks, «Все · На портале · Внешние» on boards, none on plans and assignments; it resets when
+  the kind changes) and the sort menu at the end; no chips. Then the `tb-material-grid` of
   `tb-material-card`s ([design-system §10](../design-system.md)).
 - **Phone and medium** (one pane): `/teacher/materials` without parameters is the list; any of
   `?tab=` / `?course=` opens the detail, its header has «back» to the list. The list screen is
@@ -57,13 +57,20 @@
   (`@features/textbooks/parts`), `HomeworkBankFeed` (`@features/homework/parts`). Each feed owns
   its API, cards, «⋮» and dialogs, takes search, filter, sort and course as inputs and gives
   `total` and `courseCounts` (`countByCourse`). All stay mounted (the inactive ones `hidden`).
-- The textbook dialog has the «Курс» select («Без курса» first) and «Ученики курса» in
-  `tb-member-picker [courses]` (a third section, shown only where courses are given).
-- **Textbooks** (`TextbooksFeed`, `TextbookToBoardDialog`): clicking a PDF card opens
-  `/teacher/textbooks/:id` (`PdfViewerPage`); pictures open in a new tab and Word files download.
-  «На доску» (`TextbookToBoardDialog`) offers «Выбрать визуально» (`PagePickerDialog`) beside
-  «Страницы» for multi-page PDFs and delivers pages live to an already open portal board over
-  `BroadcastChannel` (`tb.board-insert`) before falling back to a new tab.
+- The textbook dialog (`TextbookDialog`) has kinds «Учебник · Рабочая тетрадь · Аудио · Видео ·
+  Другое» (picking an audio or video file auto-selects `AUDIO` / `VIDEO` via `detectMediaKind`,
+  reverting to `TEXTBOOK` if replaced with a non-media file), the «Курс» select («Без курса» first)
+  and «Ученики курса» in `tb-member-picker [courses]` (a third section, shown only where courses
+  are given).
+- **Textbooks** (`TextbooksFeed`, `TextbookToBoardDialog`, `MediaPlayerDialog`): audio and video
+  cards have no cover (`tonal` icon card); clicking a PDF card opens `/teacher/textbooks/:id`
+  (`PdfViewerPage`), audio and video open in `MediaPlayerDialog` (`tb-dialog kind="sheet"`, native
+  `<video controls>` or seekable M3 audio player, `0.75×`–`2×` speed, download, codec fallback),
+  pictures open in a new tab and Word files download. «На доску» (`TextbookToBoardDialog`) offers
+  «Выбрать визуально» (`PagePickerDialog`) beside «Страницы» for multi-page PDFs, sends
+  audio/video as an `embed` (`EmbedMaterial`, `/media/textbooks/<id>?kind=audio|video`), and
+  delivers live to an already open portal board over `BroadcastChannel` (`tb.board-insert`) before
+  falling back to a new tab (for external boards, audio/video copies its portal link).
 - **Plans** (ADR-0071, the bank; the UI calls the bank «шаблоны», decision 12; `LessonPlansFeed`,
   `GET …/textbooks/plans?bank=true`): the templates as tonal cards with the `list_alt` icon — the
   title, «<course> · Использовано N раз» («Без курса», «Ещё не использовался»). No filter; the
@@ -86,7 +93,8 @@
   row, 466.2), and scrolls its column of section cards across the full pane width: «Название», «Курс» (a select while there are courses; its hint says the plan takes
   only the course's textbooks) and the Markdown field «План» (`tb-markdown-field`); «Учебники» with
   «N из 20» — rows (`PlanTextbooks`) link PDF titles to `/teacher/textbooks/:id?page=N` in a new
-  tab (first bound page) and show a visual page-picker button (`grid_view`) on multi-page PDFs
+  tab (first bound page), open audio/video titles in `MediaPlayerDialog` in place, and show a
+  visual page-picker button (`grid_view`) on multi-page PDFs
   alongside ✎ (pages, `BindTextbookDialog`, which also has «Выбрать визуально» beside the pages
   input) and ✕, «Добавить учебник» opens `BindTextbookDialog [courseId]` (the course's textbooks
   when a course is set, else all);
@@ -114,13 +122,18 @@
 - The rail's «Создать» (on Materials all three items of the section come first, the open tab's one on top) leads to `?tab=…&create=board|textbook|plan` (the form opens with the course of
   `?course=`, if any).
 - **Student** (`/cabinet/materials`, `MyMaterialsPage`): the same feeds without actions
-  (`MyBoardsFeed`, `MyTextbooksFeed`).
+  (`MyBoardsFeed`, `MyTextbooksFeed`), with «Аудио» / «Видео» filter chips; clicking audio or video
+  opens `MediaPlayerDialog`.
 
-The full-screen board editor shows the teacher an inline warning below the header once the saved
-scene reaches 4 M of its 5 M character limit: make a backup from the menu and create a new board.
-It follows the latest open/save/poll response and disappears below the threshold; students do not
-see a teacher-only instruction. It also receives live material, page and snippet inserts over
-`BroadcastChannel` (`tb.board-insert`) without reloading or opening a second tab.
+The full-screen board editor (`BoardPage`, `BoardCanvas`) shows the teacher an inline warning below
+the header once the saved scene reaches 4 M of its 5 M character limit: make a backup from the menu
+and create a new board. It follows the latest open/save/poll response and disappears below the
+threshold; students do not see a teacher-only instruction. It supports clickable `http(s)` links and
+safe `embeddable` elements (YouTube, Rutube and VK Video iframes, plus authenticated portal
+audio/video players resolved by viewer role with clear 403/404/network fallbacks,
+[ADR-0079](../adr/0079-board-embeds-and-media.md)). It also receives live material, page, snippet
+and audio/video embed inserts over `BroadcastChannel` (`tb.board-insert`) without reloading or
+opening a second tab.
 
 ## Teacher PDF viewer
 

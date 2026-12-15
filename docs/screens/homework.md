@@ -44,8 +44,8 @@ student's side is in [cabinet](cabinet.md#homework).
   grouped by status, empty groups hidden.
 - **Compact:** tabs students / task / mistakes, the main button stuck to the bottom.
 - **Materials:** `ui/textbook-list.ts` (`openable`) opens bound PDFs in
-  `/teacher/textbooks/:id?page=N` (first bound page) via `MaterialOpener`; pictures and attached
-  PDF files open in a new tab, documents download.
+  `/teacher/textbooks/:id?page=N` (first bound page) via `MaterialOpener` and bound audio/video in
+  `MediaPlayerDialog`; pictures and attached PDF files open in a new tab, documents download.
 
 ## Review page (boards 14–16)
 
