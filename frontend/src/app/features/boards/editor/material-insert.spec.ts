@@ -291,4 +291,83 @@ describe('insertMaterial', () => {
       animate: true,
     });
   });
+
+  it('puts an uploaded PNG snippet at the centre of an empty board and scrolls to it', async () => {
+    Object.defineProperty(HTMLImageElement.prototype, 'decode', {
+      configurable: true,
+      value: () => Promise.resolve(),
+    });
+    vi.spyOn(HTMLImageElement.prototype, 'naturalWidth', 'get').mockReturnValue(800);
+    vi.spyOn(HTMLImageElement.prototype, 'naturalHeight', 'get').mockReturnValue(400);
+    const { access, state } = fakeScene();
+    const scrollToContent = vi.fn();
+    const fetched: string[] = [];
+
+    await insertMaterial(
+      { ...access, scrollToContent },
+      island.modules,
+      {
+        title: 'Фрагмент',
+        mode: 'picture',
+        picture: '/api/boards/b1/files/f-1',
+        fileId: 'f-1',
+      },
+      picture,
+      (url) => {
+        fetched.push(url);
+        return Promise.resolve(new Blob(['png'], { type: 'image/png' }));
+      },
+    );
+
+    expect(fetched).toEqual(['/api/boards/b1/files/f-1']);
+    expect(state.files['f-1']?.mimeType).toBe('image/png');
+    expect(state.elements).toEqual([
+      expect.objectContaining({
+        type: 'image',
+        fileId: 'f-1',
+        width: 400,
+        height: 200,
+        x: 200,
+        y: 200,
+      }),
+    ]);
+    expect(scrollToContent).toHaveBeenCalledWith(state.elements, {
+      fitToContent: true,
+      animate: true,
+    });
+  });
+
+  it('puts an uploaded PNG snippet beside existing elements', async () => {
+    Object.defineProperty(HTMLImageElement.prototype, 'decode', {
+      configurable: true,
+      value: () => Promise.resolve(),
+    });
+    vi.spyOn(HTMLImageElement.prototype, 'naturalWidth', 'get').mockReturnValue(600);
+    vi.spyOn(HTMLImageElement.prototype, 'naturalHeight', 'get').mockReturnValue(400);
+    const { access, state } = fakeScene([
+      anElement('a', 1, { x: 100, y: -50, width: 200, height: 100 }),
+    ]);
+
+    await insertMaterial(
+      access,
+      island.modules,
+      {
+        title: 'Фрагмент',
+        mode: 'picture',
+        picture: '/api/boards/b1/files/f-2',
+        fileId: 'f-2',
+      },
+      picture,
+      () => Promise.resolve(new Blob(['png'], { type: 'image/png' })),
+    );
+
+    expect(state.elements[1]).toMatchObject({
+      type: 'image',
+      fileId: 'f-2',
+      width: 300,
+      height: 200,
+      x: 300 + BESIDE_GAP,
+      y: -50,
+    });
+  });
 });

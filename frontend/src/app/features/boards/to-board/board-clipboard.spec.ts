@@ -84,6 +84,19 @@ describe('BoardClipboard', () => {
     await expect(written()['image/png']).resolves.toBe(png);
   });
 
+  it('copies an existing PNG blob or fails without the rich clipboard', async () => {
+    const png = new Blob(['png'], { type: 'image/png' });
+    await expect(clipboard.copyBlob(png)).rejects.toThrow('asynchronous clipboard');
+
+    richClipboard();
+    await clipboard.copyBlob(png);
+    expect(written()['image/png']).toBe(png);
+
+    const untyped = new Blob(['png']);
+    await clipboard.copyBlob(untyped);
+    expect(written()['image/png']).toBe(untyped);
+  });
+
   describe('picture', () => {
     let context: PictureContext & { drawn: HTMLImageElement[] };
 

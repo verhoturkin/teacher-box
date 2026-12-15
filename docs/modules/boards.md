@@ -153,15 +153,20 @@ Bot action «Мои доски» (`MyBoardsChatAction`): an Excalidraw board →
   portal's `--p-md-*` roles in both themes; the canvas background stays the board's.
 - `to-board/` — «На доску» (assignment, review, textbooks): a `form` `tb-dialog` with a board select
   (search by title) and «Текстом» (default) / «Картинкой», one action «Перенести» (textbook pages
-  have no choice). `[students]` — only the boards of the assignment's students (one `GET
-  …?studentId=`; none — «У учеников задания досок нет»), `null` — every board. An Excalidraw board
-  opens in a new tab with the material at the view centre (`BoardInsert` hands it over in
-  `localStorage` for 2 min, `editor/material-insert.ts` adds a text or picture element); an external
-  board gets it via the clipboard (`board-clipboard.ts`). Textbook pages (`PagesMaterial`: frame
-  name and `/api/…` picture addresses; only Excalidraw boards) — fetched by `BoardsApi.picture`, in
-  a row (150 dpi at half size, 24 px apart, tops aligned) in a frame with 40 px padding named after
-  the textbook and pages, 80 px right of everything (empty board — view centre), then
-  `scrollToContent`. A written assignment (`AssignmentMaterial`) — the same row in a frame «<title>
-  · <date>», the task first (a text element or the picture of its formatted text), then the
-  pictures; an external board gets the text only. `placed` reports the board (the assignment
-  remembers it).
+  and PNG snippets have no choice). `[students]` — only the boards of the assignment's students (one
+  `GET …?studentId=`; none — «У учеников задания досок нет»), `null` — every board. For an
+  Excalidraw board `BoardInsert.deliver` first tries to reach an already open `BoardPage` tab over
+  `BroadcastChannel` (`tb.board-insert`, `ping`→`pong`→`insert`→`ack`, addressing only the first
+  responding tab); on ack the dialog closes with a snackbar and no new tab opens. Otherwise
+  `BoardInsert.put` hands the material over in `localStorage` for 2 min and opens a new tab
+  (`editor/material-insert.ts` adds it to the scene); an external board gets it via the clipboard
+  (`board-clipboard.ts`). Textbook pages (`PagesMaterial`: frame name and `/api/…` picture
+  addresses; only Excalidraw boards) — fetched by `BoardsApi.picture`, in a row (150 dpi at half
+  size, 24 px apart, tops aligned) in a frame with 40 px padding named after the textbook and pages,
+  80 px right of everything (empty board — view centre), then `scrollToContent`. A PNG snippet
+  (`SnippetMaterial`: title and PNG `Blob`) — uploaded via `PUT /api/boards/{id}/files/{fileId}` and
+  handed off as `PictureMaterial` (never base64 in `localStorage`), placed beside existing elements
+  or at the view centre and scrolled to; an external board gets the PNG via `ClipboardItem`. A
+  written assignment (`AssignmentMaterial`) — the same row in a frame «<title> · <date>», the task
+  first (a text element or the picture of its formatted text), then the pictures; an external board
+  gets the text only. `placed` reports the board (the assignment remembers it).

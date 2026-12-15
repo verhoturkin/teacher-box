@@ -7,10 +7,11 @@ import { ConfirmationService } from 'primeng/api';
 import { aBoardContent } from '@testing/boards-fixtures';
 import { buttonByText, hostElement } from '@testing/dom';
 import { FakeIsland, anElement, fakeExcalidraw, fakeScene } from '@testing/excalidraw-fake';
+import { fakeInsertChannels } from '@testing/insert-channel-fake';
 import { fakeLiveSockets } from '@testing/live-fake';
 import { testProviders } from '@testing/setup';
 import { BoardBackupsDialog } from '../teacher/board-backups-dialog';
-import { BoardInsert } from '../to-board/board-insert';
+import { BoardInsert, INSERT_CHANNEL } from '../to-board/board-insert';
 import { ThemeMode } from '@core/theme/theme-mode';
 import { BoardCanvas } from './board-canvas';
 import { LIVE_SOCKET } from './board-live';
@@ -24,6 +25,7 @@ describe('BoardPage', () => {
   let island: FakeIsland;
   let host: HTMLElement;
   let sockets: ReturnType<typeof fakeLiveSockets>;
+  let channels: ReturnType<typeof fakeInsertChannels>;
 
   function render(area: 'teacher' | 'cabinet' = 'teacher'): void {
     configure();
@@ -33,11 +35,13 @@ describe('BoardPage', () => {
   function configure(): void {
     island = fakeExcalidraw();
     sockets = fakeLiveSockets();
+    channels = fakeInsertChannels();
     TestBed.configureTestingModule({
       imports: [BoardPage],
       providers: testProviders(
         { provide: ExcalidrawLoader, useValue: { load: () => Promise.resolve(island.modules) } },
         { provide: LIVE_SOCKET, useValue: sockets.open },
+        { provide: INSERT_CHANNEL, useValue: channels.open },
       ),
     });
     backend = TestBed.inject(HttpTestingController);
@@ -344,6 +348,24 @@ describe('BoardPage', () => {
     });
   });
 
+  it('receives live inserts over BroadcastChannel while open and stops on destroy', async () => {
+    render();
+    const scene = await open();
+    const insert = TestBed.inject(BoardInsert);
+
+    await expect(
+      insert.deliver('board-1', { title: 'Вживую', markdown: 'Текст', mode: 'text' }, 50),
+    ).resolves.toBe(true);
+    await vi.waitFor(() => {
+      expect(scene.state.elements).toEqual([expect.objectContaining({ text: 'Вживую\n\nТекст' })]);
+    });
+
+    fixture.destroy();
+    await expect(
+      insert.deliver('board-1', { title: 'После закрытия', markdown: '', mode: 'text' }, 10),
+    ).resolves.toBe(false);
+  });
+
   it('offers the link of an external board', async () => {
     render();
     backend
@@ -353,6 +375,13 @@ describe('BoardPage', () => {
 
     expect(host.querySelector('a[href="https://app.holst.so/board/1"]')).not.toBeNull();
     expect(host.querySelector('tb-board-canvas')).toBeNull();
+    await expect(
+      TestBed.inject(BoardInsert).deliver(
+        'board-1',
+        { title: 'Не на внешнюю', markdown: '', mode: 'text' },
+        10,
+      ),
+    ).resolves.toBe(false);
     await expect(fixture.componentInstance.canLeave()).resolves.toBe(true);
   });
 

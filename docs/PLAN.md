@@ -42,7 +42,7 @@ and video embeds plus existing video hosts without opening CSP to new external o
   `GET /api/me/textbooks/{id}/file` in `TeacherTextbooksController`, `MyTextbooksController` and
   `TextbookResponses` (keep `nosniff`, `no-store` and auth), with MockMvc tests for full, partial
   and unsatisfiable ranges.
-- [ ] 496.2 **F**, *complex* — Live insert into an already open Excalidraw board and PNG snippet
+- [x] 496.2 **F**, *complex* — Live insert into an already open Excalidraw board and PNG snippet
   transfer: extend `BoardInsert` and `ToBoardDialog` (`features/boards/to-board/board-insert.ts`,
   `to-board-dialog.ts`) to accept a PNG `Blob` (uploaded via `PUT /api/boards/{id}/files/{fileId}`
   for Excalidraw or copied via `ClipboardItem` for external boards) and deliver inserts over

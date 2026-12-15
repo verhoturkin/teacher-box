@@ -28,7 +28,7 @@ import { BoardsApi } from '../data-access/boards-api';
 import { BoardContent } from '../data-access/boards.models';
 import { BoardBackupsDialog } from '../teacher/board-backups-dialog';
 import { BoardClipboard } from '../to-board/board-clipboard';
-import { BoardInsert } from '../to-board/board-insert';
+import { BoardInsert, BoardMaterial } from '../to-board/board-insert';
 import { BoardCanvas, BoardCanvasChange, BoardCanvasReady, BoardWheel } from './board-canvas';
 import { BoardLive, LIVE_SOCKET } from './board-live';
 import { collaborators } from './board-presence';
@@ -226,6 +226,7 @@ export class BoardPage implements OnInit, CanLeave {
   private readonly document = inject(DOCUMENT);
   private readonly openSocket = inject(LIVE_SOCKET);
   private editor: BoardCanvasReady['api'] | undefined;
+  private stopInsert: (() => void) | undefined;
 
   /** The board (route parameter). */
   readonly id = input.required<string>();
@@ -345,6 +346,7 @@ export class BoardPage implements OnInit, CanLeave {
     this.document.addEventListener('visibilitychange', this.visibility);
     inject(DestroyRef).onDestroy(() => {
       this.document.removeEventListener('visibilitychange', this.visibility);
+      this.stopInsert?.();
       this.sync()?.stop();
       this.live()?.stop();
     });
@@ -366,6 +368,8 @@ export class BoardPage implements OnInit, CanLeave {
       .open(this.id())
       .pipe(this.state.track())
       .subscribe((content) => {
+        this.stopInsert?.();
+        this.stopInsert = undefined;
         this.sync()?.stop();
         this.live()?.stop();
         this.live.set(null);
@@ -422,11 +426,16 @@ export class BoardPage implements OnInit, CanLeave {
     sync.useLive(live);
     this.live.set(live);
     live.start();
-    const material = this.insert.take(this.id());
-    if (material !== null) {
+    this.stopInsert?.();
+    const place = (material: BoardMaterial): void => {
       void insertMaterial(ready.api, ready.modules, material, this.clipboard, (url) =>
         firstValueFrom(this.api.picture(url)),
       ).catch(() => undefined);
+    };
+    this.stopInsert = this.insert.listen(this.id(), place);
+    const material = this.insert.take(this.id());
+    if (material !== null) {
+      place(material);
     }
   }
 

@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, InjectionToken, inject } from '@angular/core';
 
 /** How a material goes on a board: as a text element or as a picture of the formatted text. */
 export type InsertMode = 'text' | 'image';
@@ -33,20 +33,61 @@ export interface AssignmentMaterial {
   readonly pictures: readonly string[];
 }
 
-export type BoardMaterial = MarkdownMaterial | PagesMaterial | AssignmentMaterial;
+/** A PNG snippet (e.g. a cropped area of a PDF) ready to upload to a board or copy to the clipboard. */
+export interface SnippetMaterial {
+  readonly title: string;
+  readonly blob: Blob;
+}
+
+/**
+ * A PNG snippet already uploaded to the board's files: `picture` is its `/api/boards/{id}/files/{fileId}`
+ * address, `fileId` is the Excalidraw file id. Never stores base64 in `localStorage`.
+ */
+export interface PictureMaterial {
+  readonly title: string;
+  readonly mode: 'picture';
+  readonly picture: string;
+  readonly fileId: string;
+}
+
+export type BoardMaterial = MarkdownMaterial | PagesMaterial | AssignmentMaterial | PictureMaterial;
 
 type StoredMaterial = BoardMaterial & { readonly at: number };
 
+/** The part of a `BroadcastChannel` used for live inserts (tests pass a fake). */
+export interface InsertChannel {
+  postMessage(message: unknown): void;
+  close(): void;
+  addEventListener(type: 'message', listener: (event: { readonly data: unknown }) => void): void;
+  removeEventListener(type: 'message', listener: (event: { readonly data: unknown }) => void): void;
+}
+
+/** Opens a BroadcastChannel when the browser supports it; `null` otherwise. */
+export const INSERT_CHANNEL = new InjectionToken<(name: string) => InsertChannel | null>(
+  'INSERT_CHANNEL',
+  {
+    providedIn: 'root',
+    factory: () => (name) =>
+      typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel(name),
+  },
+);
+
 const PREFIX = 'tb.board-insert.';
+/** BroadcastChannel name shared between portal tabs of the same origin. */
+export const BOARD_INSERT_CHANNEL = 'tb.board-insert';
 /** A material not picked up by then (the tab did not open) is forgotten. */
 export const INSERT_TTL_MS = 2 * 60 * 1000;
+/** How long to wait for an already open board tab to acknowledge a live insert. */
+export const LIVE_INSERT_TIMEOUT_MS = 150;
 
 /**
- * Hands a material from «На доску» to the board editor opened in a new tab: kept in the browser's
- * storage for a short while and taken once (the tabs share nothing else).
+ * Hands a material from «На доску» to the board editor: either live over `BroadcastChannel` to an already
+ * open tab, or via `localStorage` for a short while when opening a new tab (taken once).
  */
 @Injectable({ providedIn: 'root' })
 export class BoardInsert {
+  private readonly openChannel = inject(INSERT_CHANNEL);
+
   put(boardId: string, material: BoardMaterial, now = Date.now()): void {
     try {
       localStorage.setItem(PREFIX + boardId, JSON.stringify({ ...material, at: now }));
@@ -62,46 +103,166 @@ export class BoardInsert {
       localStorage.removeItem(PREFIX + boardId);
       if (text === null) return null;
       const stored: unknown = JSON.parse(text);
-      if (!isMaterial(stored) || now - stored.at > INSERT_TTL_MS) return null;
-      switch (stored.mode) {
-        case 'pages':
-          return { title: stored.title, mode: 'pages', pictures: stored.pictures };
-        case 'assignment':
-          return {
-            title: stored.title,
-            markdown: stored.markdown,
-            mode: 'assignment',
-            frame: stored.frame,
-            text: stored.text,
-            pictures: stored.pictures,
-          };
-        default:
-          return { title: stored.title, markdown: stored.markdown, mode: stored.mode };
+      if (!isStoredMaterial(stored) || now - stored.at > INSERT_TTL_MS) return null;
+      return cleanMaterial(stored);
+    } catch {
+      return null;
+    }
+  }
+
+  /**
+   * Tries to deliver a material to an already open tab of `boardId` via `BroadcastChannel`.
+   * Pings first and addresses only the first responding tab so duplicate tabs never double-insert.
+   * @returns `true` if an open tab acknowledged the insert, `false` otherwise.
+   */
+  deliver(
+    boardId: string,
+    material: BoardMaterial,
+    timeoutMs = LIVE_INSERT_TIMEOUT_MS,
+  ): Promise<boolean> {
+    const channel = this.tryOpenChannel();
+    if (channel === null) return Promise.resolve(false);
+    const id = crypto.randomUUID();
+    return new Promise((resolve) => {
+      let chosenTab: string | null = null;
+      let settled = false;
+      const finish = (delivered: boolean): void => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        channel.removeEventListener('message', onMessage);
+        channel.close();
+        resolve(delivered);
+      };
+      const onMessage = (event: { readonly data: unknown }): void => {
+        if (!isRecord(event.data)) return;
+        const msg = event.data;
+        if (msg['id'] !== id || msg['boardId'] !== boardId) return;
+        if (msg['type'] === 'pong' && typeof msg['tabId'] === 'string' && chosenTab === null) {
+          chosenTab = msg['tabId'];
+          try {
+            channel.postMessage({ type: 'insert', id, boardId, tabId: chosenTab, material });
+          } catch {
+            finish(false);
+          }
+        } else if (msg['type'] === 'ack') {
+          finish(true);
+        }
+      };
+      channel.addEventListener('message', onMessage);
+      const timer = setTimeout(() => {
+        finish(false);
+      }, timeoutMs);
+      try {
+        channel.postMessage({ type: 'ping', id, boardId });
+      } catch {
+        finish(false);
       }
+    });
+  }
+
+  /**
+   * Listens for live inserts targeting `boardId` on `BroadcastChannel`.
+   * @returns a teardown function that closes the listener.
+   */
+  listen(boardId: string, onMaterial: (material: BoardMaterial) => void): () => void {
+    const channel = this.tryOpenChannel();
+    if (channel === null) return () => undefined;
+    const tabId = crypto.randomUUID();
+    const onMessage = (event: { readonly data: unknown }): void => {
+      if (!isRecord(event.data)) return;
+      const msg = event.data;
+      if (msg['boardId'] !== boardId || typeof msg['id'] !== 'string') return;
+      if (msg['type'] === 'ping') {
+        try {
+          channel.postMessage({ type: 'pong', id: msg['id'], boardId, tabId });
+        } catch {
+          // Ignore channel write failures.
+        }
+      } else if (
+        msg['type'] === 'insert' &&
+        msg['tabId'] === tabId &&
+        isBoardMaterial(msg['material'])
+      ) {
+        try {
+          channel.postMessage({ type: 'ack', id: msg['id'], boardId });
+        } catch {
+          // Ignore channel write failures.
+        }
+        onMaterial(cleanMaterial(msg['material']));
+      }
+    };
+    channel.addEventListener('message', onMessage);
+    return () => {
+      channel.removeEventListener('message', onMessage);
+      channel.close();
+    };
+  }
+
+  private tryOpenChannel(): InsertChannel | null {
+    try {
+      return this.openChannel(BOARD_INSERT_CHANNEL);
     } catch {
       return null;
     }
   }
 }
 
-function isMaterial(value: unknown): value is StoredMaterial {
-  if (typeof value !== 'object' || value === null) return false;
-  const material = value as Partial<
-    Record<'title' | 'markdown' | 'mode' | 'pictures' | 'frame' | 'text' | 'at', unknown>
-  >;
-  if (typeof material.title !== 'string' || typeof material.at !== 'number') return false;
-  if (material.mode === 'pages') {
-    return apiPictures(material.pictures);
+function cleanMaterial(material: BoardMaterial): BoardMaterial {
+  switch (material.mode) {
+    case 'pages':
+      return { title: material.title, mode: 'pages', pictures: material.pictures };
+    case 'picture':
+      return {
+        title: material.title,
+        mode: 'picture',
+        picture: material.picture,
+        fileId: material.fileId,
+      };
+    case 'assignment':
+      return {
+        title: material.title,
+        markdown: material.markdown,
+        mode: 'assignment',
+        frame: material.frame,
+        text: material.text,
+        pictures: material.pictures,
+      };
+    default:
+      return { title: material.title, markdown: material.markdown, mode: material.mode };
   }
-  if (typeof material.markdown !== 'string') return false;
-  if (material.mode === 'assignment') {
+}
+
+function isStoredMaterial(value: unknown): value is StoredMaterial {
+  return isRecord(value) && typeof value['at'] === 'number' && isBoardMaterial(value);
+}
+
+function isBoardMaterial(value: unknown): value is BoardMaterial {
+  if (!isRecord(value) || typeof value['title'] !== 'string') return false;
+  if (value['mode'] === 'pages') {
+    return apiPictures(value['pictures']);
+  }
+  if (value['mode'] === 'picture') {
     return (
-      typeof material.frame === 'string' &&
-      isInsertMode(material.text) &&
-      apiPictures(material.pictures)
+      typeof value['picture'] === 'string' &&
+      value['picture'].startsWith('/api/') &&
+      typeof value['fileId'] === 'string' &&
+      value['fileId'].length > 0
     );
   }
-  return isInsertMode(material.mode);
+  if (typeof value['markdown'] !== 'string') return false;
+  if (value['mode'] === 'assignment') {
+    return (
+      typeof value['frame'] === 'string' &&
+      isInsertMode(value['text']) &&
+      apiPictures(value['pictures'])
+    );
+  }
+  return isInsertMode(value['mode']);
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
 }
 
 function isInsertMode(value: unknown): value is InsertMode {

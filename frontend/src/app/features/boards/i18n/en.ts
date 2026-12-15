@@ -141,6 +141,7 @@ export const en: Translation<typeof ru> = {
     noBoards: 'No matching boards',
     pagesPlaced: 'The board has opened in a new tab with the pages added.',
     materialPlaced: 'The board has opened in a new tab with the material added.',
+    addedToOpen: (title: string) => `Added to the open board “${title}”`,
     imageCopied: 'Image copied. Press Ctrl+V to paste it onto the board.',
     textCopied: 'Text copied. Press Ctrl+V to paste it onto the board.',
     openBoard: (title: string) => `Open board “${title}”`,
@@ -155,6 +156,10 @@ export const en: Translation<typeof ru> = {
     openHint: 'In Boards, share a board with the students on this assignment or their group.',
     pagesHint:
       'Choose a board to open in a new tab. The pages will be added in a framed row to the right of the existing content.',
+    snippetHint:
+      'The snippet will be added to the board as an image. If the board is already open, it will appear there without opening a new tab.',
+    snippetClipboardHint:
+      'The snippet will be copied as an image and the board will open in a new tab. Press Ctrl+V to paste it (Cmd+V on a Mac).',
     clipboardHint:
       'The material will be copied and the board will open in a new tab. Press Ctrl+V to paste it (Cmd+V on a Mac).',
     centreHint: 'The board will open in a new tab with the material in the centre.',
@@ -163,5 +168,6 @@ export const en: Translation<typeof ru> = {
     textOnlyHint:
       'Only the assignment text will be copied. Files and textbook pages are excluded. Paste it into the board with Ctrl+V (Cmd+V on a Mac).',
     copyFailed: 'Your browser blocked clipboard access. Try again or copy the text manually.',
+    uploadFailed: 'Could not upload the image to the board. Try again.',
   },
 };

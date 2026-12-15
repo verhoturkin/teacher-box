@@ -6,7 +6,12 @@ import {
   materialHtml,
   materialText,
 } from '../to-board/board-clipboard';
-import { AssignmentMaterial, BoardMaterial, MarkdownMaterial } from '../to-board/board-insert';
+import {
+  AssignmentMaterial,
+  BoardMaterial,
+  MarkdownMaterial,
+  PictureMaterial,
+} from '../to-board/board-insert';
 import type { ExcalidrawModules } from './excalidraw-loader';
 import type { SceneAccess } from './board-sync';
 import { binaryFile } from './excalidraw-data';
@@ -82,17 +87,19 @@ export async function insertMaterial(
   const skeletons =
     material.mode === 'pages'
       ? rowInFrame(access, material.title, await pictureBlocks(access, material, pictures), centre)
-      : material.mode === 'assignment'
-        ? rowInFrame(
-            access,
-            material.frame,
-            [
-              await taskBlock(access, modules, material, clipboard),
-              ...(await pictureBlocks(access, material, pictures)),
-            ],
-            centre,
-          )
-        : [await markdownSkeleton(access, material, centre, clipboard)];
+      : material.mode === 'picture'
+        ? [await pictureSkeleton(access, material, centre, pictures)]
+        : material.mode === 'assignment'
+          ? rowInFrame(
+              access,
+              material.frame,
+              [
+                await taskBlock(access, modules, material, clipboard),
+                ...(await pictureBlocks(access, material, pictures)),
+              ],
+              centre,
+            )
+          : [await markdownSkeleton(access, material, centre, clipboard)];
   const added = modules.convertToExcalidrawElements(skeletons);
   access.updateScene({
     elements: [...access.getSceneElementsIncludingDeleted(), ...added],
@@ -120,6 +127,25 @@ async function markdownSkeleton(
   }
   const block = await textPicture(access, material, clipboard);
   return block.place(centre.x - block.width / 2, centre.y - block.height / 2, 'material');
+}
+
+/** A PNG snippet already uploaded to the board: beside existing elements, or centred on an empty board. */
+async function pictureSkeleton(
+  access: SceneAccess,
+  material: PictureMaterial,
+  centre: { x: number; y: number },
+  pictures: PictureSource,
+): Promise<ExcalidrawElementSkeleton> {
+  const blob = await pictures(material.picture);
+  const file = await binaryFile(material.fileId, blob);
+  const size = await imageSize(file.dataURL);
+  access.addFiles([file]);
+  const width = size.width / PICTURE_SCALE;
+  const height = size.height / PICTURE_SCALE;
+  const drawing = drawingBounds(access);
+  const x = drawing === null ? centre.x - width / 2 : drawing.right + BESIDE_GAP;
+  const y = drawing === null ? centre.y - height / 2 : drawing.top;
+  return imageBlock(file.id, width, height).place(x, y, material.fileId);
 }
 
 /** What goes in a row inside a frame: its size and the element it becomes at a place. */
