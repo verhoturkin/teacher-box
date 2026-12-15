@@ -17,7 +17,8 @@ also selected individually. “By the next lesson” sets the due date to the st
 Below “To”, choose the assignment’s **Course** (shown once you have courses in Materials, see [Textbooks](/teacher/help/textbooks)); it is saved \
 with the assignment.
 4. Textbooks, files, videos and a board appear in the assignment only once you add them. Add textbooks and files with the buttons under “Materials”; \
-they show as one list. Select a name to open it (PDFs and images open in a new tab). Add a video or a board from the “Add” group in the menu on the \
+they show as one list. Select a name to open it (a PDF textbook opens in the built-in viewer in a new tab at its first attached page; images and \
+attached PDF files open in a new tab). Add a video or a board from the “Add” group in the menu on the \
 left (on a tablet, or with the AI assistant open, use the “Video” and “Board” buttons under “Materials” instead). “Board” opens a list of your \
 boards: the one you choose shows in the Board section (the × clears it), and once the assignment is given out the “Add to board” window opens with \
 that board selected. A quiz is not a material: add questions on the Quiz tab. You can remove anything you added, and empty sections take up no room.
@@ -36,7 +37,8 @@ away, so “Done” and Esc just close it. The AI uses the transcript; students 
 assignment has a title, the draft saves itself a couple of seconds after each change, and the header shows when it was last saved. You can leave the \
 editor at any time without losing anything.
 
-“Assign and add to board” creates the assignment, then lets you place its text, images and textbook pages on a board. The assignment remembers the \
+“Assign and add to board” creates the assignment, then lets you place its text, images and textbook pages on a board (straight away if that board \
+is already open in another tab, or in a new tab otherwise). The assignment remembers the \
 board and gives students a “Go to board” button. “Add to board” on the assignment page has the same effect.
 
 ## Manage assignments
@@ -85,8 +87,9 @@ Wed 28 Oct”), the status, the start of the answer, the quiz score and the numb
 opens any other, and “Remind” (for students who have not handed in or are revising) sends the student a notification — no more than once an hour. \
 Counts above the cards show how many are accepted, waiting for review and sent back. “Assign to more” gives the work to other students or groups.
 
-On the right you will find the instructions (long text is folded to three lines until you choose “Show all”), videos, files and textbooks. Select a \
-name to open a file or textbook in a new tab, or use the arrow button to download a file. Change the text, files and textbooks with “Edit”. For an \
+On the right you will find the instructions (long text is folded to three lines until you choose “Show all”), videos, files and textbooks. Selecting a \
+PDF textbook opens it in the built-in viewer at its first attached page; images and attached files open in a new tab, and the arrow button downloads \
+a file. Change the text, files and textbooks with “Edit”. For an \
 assignment with a quiz, “Mistakes by question” appears below: each question has a bar and a count such as “3 of 4”, showing how many students got it \
 wrong.
 
@@ -98,10 +101,12 @@ sits below the students.
 On a phone these become the tabs “Students · Assignment · Mistakes” (“Mistakes” only with a quiz), and “Review N submissions” stays at the bottom of \
 the screen.
 
-In the assignment editor (“Edit” on the assignment page), choose “Textbook” under Materials to select a resource and pages, such as 12-14, 20. Leave \
-pages blank for the whole textbook. Students can access the assigned pages even if the full textbook is not shared with them. Word documents are \
-downloaded in full, with page numbers provided for reference. The pencil changes the pages; the cross removes the attachment. See \
-[Textbooks](/teacher/help/textbooks).
+In the assignment editor (“Edit” on the assignment page), choose “Textbook” under Materials to select a resource and enter pages such as 12-14, 20, \
+or choose **Pick visually** to select pages from thumbnails (Shift-click for a range). Leave pages blank for the whole textbook. You can also start \
+an assignment straight from the PDF viewer: select pages and choose “Create assignment” to open the editor with that textbook and those pages \
+filled in. Students can access the assigned pages even if the full textbook is not shared with them. Word documents are downloaded in full, with \
+page numbers provided for reference. The pencil changes the pages, the cross removes the attachment, and the board button on a textbook row (or \
+“Add to board” in the assignment’s “⋮” menu) sends the bound pages to a board. See [Textbooks](/teacher/help/textbooks).
 
 “Open board” in the “⋮” menu opens a linked board. “Delete…” in the same menu removes the assignment, submissions and files; recovery requires a \
 portal backup.

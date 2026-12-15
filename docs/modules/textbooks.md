@@ -5,7 +5,8 @@ students and groups; PDF pages cut out for homework and rendered as pictures for
 lesson plans and their bank; video links and transcripts. Depends on: `shared`, `identity::api`.
 Schema `textbooks`. ADRs: [0033](../adr/0033-textbooks.md),
 [0047](../adr/0047-video-links-and-transcripts.md),
-[0071](../adr/0071-courses-lesson-plans-and-bank.md).
+[0071](../adr/0071-courses-lesson-plans-and-bank.md),
+[0078](../adr/0078-teacher-pdf-viewer.md).
 
 ## Rules
 
@@ -117,15 +118,35 @@ full reset; files in the portal backup.
 
 - `teacher/textbooks-feed.ts` (`TextbooksFeed`) — the textbooks tab of «Материалы»
   (`/teacher/materials?tab=textbooks`): cards with covers under «Поиск по названию»
-  (case-insensitive, «Ничего не найдено»); a tap opens the title (`shared/files/file-opener.ts`: a
-  PDF or picture in a new tab, a Word file saved); «Учебник · course · PDF, 120 с., 4,2 МБ»,
-  members; «⋮» — «Скачать», «Изменить», «Заменить файл» (a hidden file input opened within the menu
-  click), «Удалить…». `textbook-dialog.ts` — file (on add only; title from the file name; over 100
-  MB refused before sending), kind, title, course, pages of a Word file, members via the
+  (case-insensitive, «Ничего не найдено»); a tap opens the textbook (PDFs in the built-in viewer
+  `/teacher/textbooks/:id`; pictures in a new tab and Word files saved via
+  `shared/files/file-opener.ts`); «Учебник · course · PDF, 120 с., 4,2 МБ», members; «⋮» —
+  «Скачать», «Изменить», «Заменить файл» (a hidden file input opened within the menu click),
+  «Удалить…». `textbook-dialog.ts` — file (on add only; title from the file name; over 100 MB
+  refused before sending), kind, title, course, pages of a Word file, members via the
   `identity/parts` member picker (members absent from the options stay visible and removable).
 - `student/my-textbooks-page.ts` — «Учебники» (`/cabinet/textbooks`): their textbooks with group
   names and the same search; a tap opens one, the download button saves it.
 - `teacher/textbook-to-board-dialog.ts` (in `parts.ts`, also used by homework) — «На доску» (not for
   a Word file): the boards' `ToBoardDialog` in pages mode with a projected «Страницы» field for a
   PDF of more than one page (`page-ranges.ts`: like `PageRanges`, at most 30 pages at once; starts
-  with the given pages or page 1); the frame is «<title>, с. 2-4» (an image — the title).
+  with the given pages or page 1) and «Выбрать визуально» (`PagePickerDialog`); the frame is
+  «<title>, с. 2-4» (an image — the title).
+- `teacher/bind-textbook-dialog.ts` and `teacher/plan-textbooks.ts` (in `parts.ts`) — attach
+  textbooks to homework or lesson plans and manage bound rows: «Выбрать визуально»
+  (`PagePickerDialog`) sits beside the pages input and on each multi-page PDF row in plans; a
+  bound PDF title opens `/teacher/textbooks/:id?page=N` (first bound page) in a new tab.
+- `viewer/` — in-portal teacher PDF viewer ([ADR-0078](../adr/0078-teacher-pdf-viewer.md)):
+  - `pdf-loader.ts` lazy-loads `pdfjs-dist` (blocked in initial chunks by ESLint and
+    `scripts/initial-imports.mjs`), serves worker/cmaps/fonts from `pdfjs-assets/`, disables Wasm
+    (`useWasm: false`), and accepts `PDF_IMPORTS` (`@testing/pdf-fake` in Vitest).
+  - `pdf-viewer-page.ts` (`/teacher/textbooks/:id`, optional `?page=N`): continuous vertical
+    scroll, HiDPI canvas + selectable `TextLayer`, zoom (`0.5`–`3`, step `0.25`, buttons,
+    `Ctrl+wheel`, `Ctrl`+`+`/`-`/`0`, fit width), `Ctrl+F` search (`pdf-search.ts`), collapsible
+    thumbnail rail and page-grid mode (`pdf-thumbnails.ts`), checkbox + `Shift`-click page
+    selection (`pdf-selection.ts`) with floating bar («Выбрано: с. …», «На доску», «Создать
+    задание» → `/teacher/homework/new?textbook=&pages=`, «Сбросить»), and «Текст / Фрагмент» mode
+    (`pdf-crop-overlay.ts`, `pdf-crop.ts`) rendering a rectangular area to PNG for `ToBoardDialog`
+    or clipboard (`ClipboardItem`).
+  - `page-picker-dialog.ts` (`PagePickerDialog`, in `parts.ts`): reusable thumbnail grid over
+    `PdfLoader`, `Shift`-click range selection, `maxPages`, returns normalized `PageRanges` or `''`.

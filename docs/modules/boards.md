@@ -123,8 +123,9 @@ Bot action «Мои доски» (`MyBoardsChatAction`): an Excalidraw board →
   `canLeaveGuard`): bar with back, title, save status «Сохранено» / «Сохранение…» / «Нет связи —
   повторим»; menu «Вернуться к доскам» (+ the teacher's «Резервные копии»), Excalidraw's items, then
   «Тема» (the portal's `ThemeMode`), «Сетка» (`gridModeEnabled`, shared), «Колесо мыши» («Масштаб» /
-  «Прокрутка (тачпад)», `tb.board.wheel`); `ru-RU`. An external board shows only its link. «Назад»
-  goes back in history when opened from a portal page
+  «Прокрутка (тачпад)», `tb.board.wheel`); `ru-RU`; listens on `BroadcastChannel`
+  (`tb.board-insert`) for live inserts from other open portal tabs. An external board shows only
+  its link. «Назад» goes back in history when opened from a portal page
   (`Router.currentNavigation().previousNavigation`), else to the list.
 - `board-sync.ts` — saves changed elements 1 s after the last change (and on leaving, on a hidden
   tab), applies the merged answer with `reconcileElements` (`captureUpdate: NEVER`), polls
@@ -151,7 +152,8 @@ Bot action «Мои доски» (`MyBoardsChatAction`): an Excalidraw board →
 - `editor/excalidraw-theme.scss`, first in the `excalidraw` style bundle: the Cyrillic range of
   Excalidraw's `Assistant` font comes from system sans-serif; its UI variables come from the
   portal's `--p-md-*` roles in both themes; the canvas background stays the board's.
-- `to-board/` — «На доску» (assignment, review, textbooks): a `form` `tb-dialog` with a board select
+- `to-board/` — «На доску» (assignment, review, textbooks, PDF viewer): a `form` `tb-dialog` with a
+  board select
   (search by title) and «Текстом» (default) / «Картинкой», one action «Перенести» (textbook pages
   and PNG snippets have no choice). `[students]` — only the boards of the assignment's students (one
   `GET …?studentId=`; none — «У учеников задания досок нет»), `null` — every board. For an

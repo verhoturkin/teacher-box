@@ -62,15 +62,18 @@ Restoring a backup saves the current board first, so you can restore it later. S
 
 ## Add materials to a board
 
-Choose “Add to board” from an assignment, its editor or a submission review. Search for a board and choose “Text” for editable text or “Image” for a \
-fixed rendering, useful for formulae and tables. Assignments offer boards shared with their students or groups.
+Choose “Add to board” from an assignment, its editor, a submission review, a textbook card or the built-in PDF viewer. Search for a board and, for \
+text materials, choose “Text” for editable text or “Image” for a fixed rendering, useful for formulae and tables. Assignments offer boards shared \
+with their students or groups.
 
-Portal boards open in a new tab with the material already added. An assignment is placed in a frame with its title and today’s date, followed by \
-attached images and textbook pages. PDF and Word attachments remain on the assignment page.
+If the chosen portal board is already open in another browser tab, the material appears on it straight away without opening a new tab; otherwise, \
+the board opens in a new tab. An assignment is placed in a frame with its title and today’s date, followed by attached images and textbook pages. \
+PDF and Word attachments remain on the assignment page.
 
 For external boards, the material is copied to the clipboard. Paste it with Ctrl+V, or Cmd+V on a Mac. Copying images requires HTTPS.
 
-You can also add [textbook pages](/teacher/help/textbooks) from Materials or an attached textbook. Pages are arranged in a framed row on a \
-portal board.
+You can also add [textbook pages](/teacher/help/textbooks) from Materials, an attached textbook or the built-in PDF viewer (arranged in a framed \
+row on a portal board), or crop a rectangular area in the PDF viewer and send it as an image — straight onto a portal board, or copied to the \
+clipboard for an external board.
 `,
 };

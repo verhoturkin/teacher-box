@@ -77,7 +77,7 @@ and video embeds plus existing video hosts without opening CSP to new external o
   thumbnail grid over the PDF.js loader with checkbox and `Shift`-click selection returning a
   normalized `PageRanges` string; wire «Выбрать визуально» beside the pages input in
   `BindTextbookDialog`, `TextbookToBoardDialog` and `PlanTextbooks`.
-- [ ] 498.3 **F**, *simple* — Update RU/EN help articles (`features/help/articles/teacher/`),
+- [x] 498.3 **F**, *simple* — Update RU/EN help articles (`features/help/articles/teacher/`),
   `docs/wiki/` pages, `docs/modules/{textbooks,boards,homework}.md` and `docs/screens.md`.
 
 ### Stage 499 — Audio and video in Materials

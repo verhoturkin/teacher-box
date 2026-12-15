@@ -1763,6 +1763,152 @@ const UNLIMITED_TEXTBOOKS: Readonly<
   ],
 };
 
+/** 498.3: teacher PDF viewer, visual page picker and live board insert. */
+const PDF_VIEWER_498: Readonly<Record<string, readonly (readonly [string, string, string])[]>> = {
+  'teacher.ru': [
+    [
+      'textbooks',
+      'Нажмите на название, чтобы открыть учебник в новой вкладке (PDF и картинки открываются в браузере, файл Word скачивается).',
+      'Нажмите на название или карточку, чтобы открыть учебник: PDF открывается прямо во встроенном просмотрщике портала, картинка — в новой вкладке, а файл Word скачивается.',
+    ],
+    [
+      'textbooks',
+      'У PDF впишите страницы, например «12-14» (не больше 30 за раз); картинка переносится целиком. Выберите доску: из вкладки «Учебники» доступна любая, из задания — доски его учеников. Доска откроется в новой вкладке.',
+      'У PDF впишите страницы, например «12-14» (не больше 30 за раз), или нажмите **«Выбрать визуально»**, чтобы отметить нужные страницы по миниатюрам (диапазон удобно выделять с удерживанием Shift); картинка переносится целиком. Выберите доску: из вкладки «Учебники» доступна любая, из задания — доски его учеников. Если выбранная доска портала уже открыта в другой вкладке, страницы появятся на ней сразу; иначе доска откроется в новой вкладке.',
+    ],
+    [
+      'textbooks',
+      'Ученик видит открытые ему учебники в своём разделе «Материалы» и может их скачать.\n\n## Планы уроков',
+      `Ученик видит открытые ему учебники в своём разделе «Материалы» и может их скачать.
+
+## Встроенный просмотр PDF
+
+Учитель открывает любой PDF-учебник прямо в портале — из списка учебников, плана урока или задания (со страницы задания и плана учебник сразу открывается на первой привязанной странице). Просмотрщик работает в непрерывной вертикальной прокрутке; нужную страницу можно открыть по номеру вверху или стрелками. Масштаб меняется кнопками в панели, колесом мыши с Ctrl (на Mac — Cmd) и клавишами Ctrl+Plus, Ctrl+Minus, Ctrl+0, есть подгонка по ширине.
+
+- **Поиск по документу** — нажмите значок лупы или Ctrl+F (на Mac — Cmd+F): портал найдёт все совпадения в учебнике и подсветит их; Enter и Shift+Enter переходят к следующему и предыдущему совпадению.
+- **Текст и фрагмент** — переключатель вверху выбирает режим:
+  - **Текст** — выделяйте и копируйте текст прямо со страниц учебника;
+  - **Фрагмент** — обведите прямоугольную область на странице, чтобы вырезать картинку. В панели под рамкой нажмите **«На доску»** (фрагмент вставится картинкой на открытую или новую доску портала, а для внешней доски скопируется в буфер обмена) или **«Копировать»** (копирует картинку в буфер обмена; копирование картинок работает по HTTPS).
+- **Миниатюры, сетка страниц и выбор** — боковую панель миниатюр слева можно скрывать и раскрывать, а кнопка сетки открывает все страницы сразу. Отмечайте галочками нужные страницы (с Shift выбирается весь диапазон): внизу появится панель **«Выбрано: с. …»** с кнопками **«На доску»**, **«Создать задание»** (открывает редактор нового задания с уже подставленным учебником и выбранными страницами) и **«Сбросить»**.
+
+Кнопка со стрелкой в правом верхнем углу скачивает исходный PDF-файл целиком.
+
+## Планы уроков`,
+    ],
+    [
+      'textbooks',
+      '2. **Учебники** — «Добавить учебник», выберите учебник и страницы (пусто — весь учебник). Если у плана есть курс, предлагаются только учебники этого курса. ✎ меняет страницы, ✕ убирает учебник; до 20 учебников.',
+      '2. **Учебники** — «Добавить учебник», выберите учебник и впишите страницы (пусто — весь учебник) или нажмите **«Выбрать визуально»**, чтобы отметить страницы по миниатюрам. Если у плана есть курс, предлагаются только учебники этого курса. Нажмите на название PDF-учебника, чтобы открыть его во встроенном просмотрщике в новой вкладке (на первой привязанной странице). Кнопка сетки в строке учебника сразу открывает визуальный выбор страниц, ✎ меняет страницы текстом, ✕ убирает учебник; до 20 учебников.',
+    ],
+    [
+      'boards',
+      'Кнопка «На доску» есть на странице задания, в редакторе задания и при проверке работы. Выберите доску в списке (в нём есть поиск по названию) — из задания предлагаются только доски его учеников и их групп — и способ:',
+      'Кнопка «На доску» есть на странице задания, в редакторе задания, при проверке работы, в карточке учебника и во встроенном просмотрщике PDF. Выберите доску в списке (в нём есть поиск по названию) — из задания предлагаются только доски его учеников и их групп — и способ:',
+    ],
+    [
+      'boards',
+      'Доска Excalidraw откроется в новой вкладке с материалом задания: текстом, картинками из файлов и страницами привязанных учебников. Файлы PDF и Word останутся в задании.',
+      'Если выбранная доска портала уже открыта в другой вкладке браузера, материал появится на ней сразу без открытия новой вкладки; иначе доска откроется в новой вкладке. Задание встаёт во фрейм с названием и датой, а за ним — картинки из файлов и страницы привязанных учебников. Файлы PDF и Word остаются в задании.',
+    ],
+    [
+      'boards',
+      'Страницы учебника тоже можно перенести на доску — из вкладки «Учебники» или из учебника задания ([Учебники](/teacher/help/textbooks)): они встанут в ряд во фрейме. Такие страницы принимает только доска Excalidraw.',
+      'Страницы учебника и вырезанные прямоугольные фрагменты страниц тоже можно перенести на доску — из вкладки «Учебники», из учебника задания или прямо из встроенного просмотрщика PDF ([Учебники](/teacher/help/textbooks)). Страницы встают в ряд во фрейме (их принимает только доска портала), а вырезанный фрагмент вставляется картинкой — на доску портала сразу, а для внешней доски копируется картинкой в буфер обмена.',
+    ],
+    [
+      'homework',
+      'нажмите на название, чтобы открыть учебник или файл (PDF и картинки — в новой вкладке).',
+      'нажмите на название, чтобы открыть файл или учебник (PDF-учебник откроется во встроенном просмотрщике в новой вкладке на первой привязанной странице, картинки и прикреплённые файлы PDF — в новой вкладке).',
+    ],
+    [
+      'homework',
+      '«Выдать и поместить на доску» сначала выдаёт задание, а затем предлагает доску его учеников: текст, картинки и страницы учебников встанут на неё во фрейме. Портал запомнит доску',
+      '«Выдать и поместить на доску» сначала выдаёт задание, а затем предлагает доску его учеников: текст, картинки и страницы учебников встанут на неё во фрейме (если доска уже открыта в другой вкладке, материал появится на ней сразу; иначе доска откроется в новой вкладке). Портал запомнит доску',
+    ],
+    [
+      'homework',
+      'название открывает файл или учебник в новой вкладке, кнопка со стрелкой скачивает файл.',
+      'нажатие на название PDF-учебника открывает его во встроенном просмотрщике на первой привязанной странице, картинки и прикреплённые файлы открываются в новой вкладке, а кнопка со стрелкой скачивает файл.',
+    ],
+    [
+      'homework',
+      'В редакторе задания (кнопка «Изменить» на странице задания) нажмите «Учебник» под «Материалами», выберите учебник из раздела «Учебники» ([Учебники](/teacher/help/textbooks)) и впишите страницы — например, «12-14, 20». Пустое поле — весь учебник. Ученик увидит учебник в задании и скачает только эти страницы (у файла Word — весь файл, а страницы будут подсказкой), даже если сам учебник ему не открыт. Карандаш в строке меняет страницы, крестик — убирает учебник из задания; привязанные страницы можно перенести на доску кнопкой «На доску» в меню «⋮» страницы задания ([Учебники](/teacher/help/textbooks)).',
+      'В редакторе задания (кнопка «Изменить» на странице задания) нажмите «Учебник» под «Материалами», выберите учебник из раздела «Учебники» ([Учебники](/teacher/help/textbooks)) и впишите страницы — например, «12-14, 20» — или нажмите **«Выбрать визуально»**, чтобы отметить их по миниатюрам (с удерживанием Shift выбирается диапазон). Пустое поле — весь учебник. Новое задание можно начать и прямо из просмотрщика PDF: выберите нужные страницы и нажмите «Создать задание» — редактор откроется с уже подставленным учебником и страницами. Ученик увидит учебник в задании и скачает только эти страницы (у файла Word — весь файл, а страницы будут подсказкой), даже если сам учебник ему не открыт. Карандаш в строке меняет страницы, крестик — убирает учебник из задания; привязанные страницы можно перенести на доску кнопкой «На доску» в строке учебника или в меню «⋮» страницы задания ([Учебники](/teacher/help/textbooks)).',
+    ],
+  ],
+  'teacher.en': [
+    [
+      'textbooks',
+      'select a resource to open it. PDFs and images open in the browser; Word files download.',
+      'select a resource to open it: PDFs open in the portal’s built-in viewer, images open in a new tab, and Word files download.',
+    ],
+    [
+      'textbooks',
+      '- **Add to board:** place PDF pages or an image on an Excalidraw board. Enter a range such as 12-14, up to 30 pages at once. Pages appear in a frame to the right of existing content; move the frame to move them together. Word documents cannot be added this way. From an assignment, only its students’ boards are offered; from Textbooks, you can choose any board.',
+      '- **Add to board:** place PDF pages or an image on a portal board. Enter a range such as 12-14 (up to 30 pages at once) or choose **Pick visually** to select pages from thumbnails (hold Shift to select a range). Pages appear in a framed row to the right of existing content — straight away if that portal board is already open in another tab, or in a new tab otherwise; move the frame to move them together. Word documents cannot be added this way. From an assignment, only its students’ boards are offered; from Textbooks, you can choose any board.',
+    ],
+    [
+      'textbooks',
+      'For assignment-specific page access, see [Homework](/teacher/help/homework).\n\n## Lesson plans',
+      `For assignment-specific page access, see [Homework](/teacher/help/homework).
+
+## Built-in PDF viewer
+
+Teachers open any PDF textbook inside the portal — from Textbooks, a lesson plan or an assignment (from an assignment or plan, it opens straight at the first attached page). The viewer scrolls continuously across pages; jump to a page using the header box or the arrows, and zoom with the toolbar buttons, Ctrl + scroll wheel (Cmd on a Mac), Ctrl+Plus/Ctrl+Minus/Ctrl+0 or fit to width.
+
+- **Search inside the PDF:** choose the magnifying glass or press Ctrl+F (Cmd+F on a Mac) to highlight matches across the whole document, then press Enter or Shift+Enter to step through them.
+- **Text and area tools:** switch between the two modes in the top bar:
+  - **Text:** select and copy text straight from the PDF pages;
+  - **Area:** drag a rectangle over a page to crop it as an image, then choose **Add to board** (adds the PNG snippet to an open or new portal board, or copies it to the clipboard for an external board) or **Copy** to put the image on the clipboard (copying images requires HTTPS).
+- **Thumbnails, page grid and page actions:** toggle the thumbnail rail on the left or switch to the full-screen **Page grid**. Tick pages (or hold Shift and click to select a range) to open the floating bar at the bottom with **Add to board**, **Create assignment** (opens the new assignment editor with this textbook and those pages already filled in) and **Clear**.
+
+The download button in the top-right corner saves the full original PDF.
+
+## Lesson plans`,
+    ],
+    [
+      'textbooks',
+      '2. **Textbooks**: choose “Attach a textbook”, then the textbook and its pages (leave blank for the whole textbook). When the plan has a course, only that course’s textbooks are offered. ✎ changes the pages, ✕ removes the textbook; up to 20 textbooks.',
+      '2. **Textbooks**: choose “Attach a textbook”, then pick the textbook and enter its pages (leave blank for the whole textbook) or choose **Pick visually** to select pages from thumbnails. When the plan has a course, only that course’s textbooks are offered. Select an attached PDF’s title to open it in the built-in viewer in a new tab (at its first attached page). On an attached PDF row, the grid icon opens the visual page picker, ✎ changes the pages by typing, and ✕ removes the textbook; up to 20 textbooks.',
+    ],
+    [
+      'boards',
+      'Choose “Add to board” from an assignment, its editor or a submission review. Search for a board and choose “Text” for editable text or “Image” for a fixed rendering, useful for formulae and tables. Assignments offer boards shared with their students or groups.',
+      'Choose “Add to board” from an assignment, its editor, a submission review, a textbook card or the built-in PDF viewer. Search for a board and, for text materials, choose “Text” for editable text or “Image” for a fixed rendering, useful for formulae and tables. Assignments offer boards shared with their students or groups.',
+    ],
+    [
+      'boards',
+      'Excalidraw boards open in a new tab with the material already added.',
+      'If the chosen portal board is already open in another browser tab, the material appears on it straight away without opening a new tab; otherwise, the board opens in a new tab.',
+    ],
+    [
+      'boards',
+      'You can also add [textbook pages](/teacher/help/textbooks) from Materials or an attached textbook. Pages are arranged in a framed row on an Excalidraw board.',
+      'You can also add [textbook pages](/teacher/help/textbooks) from Materials, an attached textbook or the built-in PDF viewer (arranged in a framed row on a portal board), or crop a rectangular area in the PDF viewer and send it as an image — straight onto a portal board, or copied to the clipboard for an external board.',
+    ],
+    [
+      'homework',
+      'Select a name to open it (PDFs and images open in a new tab).',
+      'Select a name to open it (a PDF textbook opens in the built-in viewer in a new tab at its first attached page; images and attached PDF files open in a new tab).',
+    ],
+    [
+      'homework',
+      '“Assign and add to board” creates the assignment, then lets you place its text, images and textbook pages on a board.',
+      '“Assign and add to board” creates the assignment, then lets you place its text, images and textbook pages on a board (straight away if that board is already open in another tab, or in a new tab otherwise).',
+    ],
+    [
+      'homework',
+      'Select a name to open a file or textbook in a new tab, or use the arrow button to download a file.',
+      'Selecting a PDF textbook opens it in the built-in viewer at its first attached page; images and attached files open in a new tab, and the arrow button downloads a file.',
+    ],
+    [
+      'homework',
+      'In the assignment editor (“Edit” on the assignment page), choose “Textbook” under Materials to select a resource and pages, such as 12-14, 20. Leave pages blank for the whole textbook. Students can access the assigned pages even if the full textbook is not shared with them. Word documents are downloaded in full, with page numbers provided for reference. The pencil changes the pages; the cross removes the attachment. See [Textbooks](/teacher/help/textbooks).',
+      'In the assignment editor (“Edit” on the assignment page), choose “Textbook” under Materials to select a resource and enter pages such as 12-14, 20, or choose **Pick visually** to select pages from thumbnails (Shift-click for a range). Leave pages blank for the whole textbook. You can also start an assignment straight from the PDF viewer: select pages and choose “Create assignment” to open the editor with that textbook and those pages filled in. Students can access the assigned pages even if the full textbook is not shared with them. Word documents are downloaded in full, with page numbers provided for reference. The pencil changes the pages, the cross removes the attachment, and the board button on a textbook row (or “Add to board” in the assignment’s “⋮” menu) sends the bound pages to a board. See [Textbooks](/teacher/help/textbooks).',
+    ],
+  ],
+};
+
 const EDITIONS: readonly (readonly [string, Texts])[] = [
   ['teacher.ru', TEACHER_RU],
   ['teacher.en', TEACHER_EN],
@@ -1891,6 +2037,7 @@ describe('help articles after the split into one file per topic', () => {
       ...(VIDEO_ROW[name] ?? []),
       ...(HIDDEN_CANCELLED[name] ?? []),
       ...(UNLIMITED_TEXTBOOKS[name] ?? []),
+      ...(PDF_VIEWER_498[name] ?? []),
     ]) {
       // several reviews of one topic apply in turn
       const reviewed = expected[topic];

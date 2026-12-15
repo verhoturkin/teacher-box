@@ -43,6 +43,9 @@ student's side is in [cabinet](cabinet.md#homework).
   line stay list-wide) and the students a narrow column (320–380 px, *ours*) at the trailing edge,
   grouped by status, empty groups hidden.
 - **Compact:** tabs students / task / mistakes, the main button stuck to the bottom.
+- **Materials:** `ui/textbook-list.ts` (`openable`) opens bound PDFs in
+  `/teacher/textbooks/:id?page=N` (first bound page) via `MaterialOpener`; pictures and attached
+  PDF files open in a new tab, documents download.
 
 ## Review page (boards 14–16)
 
@@ -106,6 +109,10 @@ Tabs task / test (`?tab=quiz`, default left out, `Location.replaceState`); a pho
   counted after the lesson's start; what the teacher chose stays. The hint «Задание к уроку…»
   under the header; the first save links it (`POST …/lessons/{id}/homework`), a failed link is
   tried again by the next save; back and «Выдать» lead to `/teacher/schedule`.
+- **Viewer prefill & bound textbooks:** `/teacher/homework/new?textbook=<id>&pages=…` (from the
+  PDF viewer's «Создать задание») pre-attaches the textbook and normalizes `pages`; clicking a
+  bound PDF inside the editor opens `/teacher/textbooks/:id?page=N` in a new tab so edits are kept;
+  `BindTextbookDialog` offers «Выбрать визуально» (`PagePickerDialog`) beside «Страницы».
 - **Bank item** (`?bank=true` on `new`, `?course=` prefills the course; or a loaded item with
   `bank`; the UI calls it «шаблон», 466.1): the heading «Новый шаблон задания», the chip «Шаблон»
   in the header, a hint under it; no recipients, due date or board (the «add» group and the chips

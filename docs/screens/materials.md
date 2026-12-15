@@ -59,6 +59,11 @@
   `total` and `courseCounts` (`countByCourse`). All stay mounted (the inactive ones `hidden`).
 - The textbook dialog has the «Курс» select («Без курса» first) and «Ученики курса» in
   `tb-member-picker [courses]` (a third section, shown only where courses are given).
+- **Textbooks** (`TextbooksFeed`, `TextbookToBoardDialog`): clicking a PDF card opens
+  `/teacher/textbooks/:id` (`PdfViewerPage`); pictures open in a new tab and Word files download.
+  «На доску» (`TextbookToBoardDialog`) offers «Выбрать визуально» (`PagePickerDialog`) beside
+  «Страницы» for multi-page PDFs and delivers pages live to an already open portal board over
+  `BroadcastChannel` (`tb.board-insert`) before falling back to a new tab.
 - **Plans** (ADR-0071, the bank; the UI calls the bank «шаблоны», decision 12; `LessonPlansFeed`,
   `GET …/textbooks/plans?bank=true`): the templates as tonal cards with the `list_alt` icon — the
   title, «<course> · Использовано N раз» («Без курса», «Ещё не использовался»). No filter; the
@@ -80,8 +85,11 @@
   «Обновить шаблон» — the latter asks (`safe` confirmation); **M3**: the overflow menu ends the
   row, 466.2), and scrolls its column of section cards across the full pane width: «Название», «Курс» (a select while there are courses; its hint says the plan takes
   only the course's textbooks) and the Markdown field «План» (`tb-markdown-field`); «Учебники» with
-  «N из 20» — rows with ✎ (pages, `BindTextbookDialog`) and ✕, «Добавить учебник» opens
-  `BindTextbookDialog [courseId]` (the course's textbooks when a course is set, else all);
+  «N из 20» — rows (`PlanTextbooks`) link PDF titles to `/teacher/textbooks/:id?page=N` in a new
+  tab (first bound page) and show a visual page-picker button (`grid_view`) on multi-page PDFs
+  alongside ✎ (pages, `BindTextbookDialog`, which also has «Выбрать визуально» beside the pages
+  input) and ✕, «Добавить учебник» opens `BindTextbookDialog [courseId]` (the course's textbooks
+  when a course is set, else all);
   «Видео» with «N из 5» — `VideoSection` of 459.2 (automatic YouTube transcripts). The plan saves
   itself 1.5 s after a change (a new one once it has a title — a bank item, as it is made in
   «Материалы»; the address becomes `…/plans/:id`). With `?lessonId=` (from the lesson card,
@@ -111,4 +119,30 @@
 The full-screen board editor shows the teacher an inline warning below the header once the saved
 scene reaches 4 M of its 5 M character limit: make a backup from the menu and create a new board.
 It follows the latest open/save/poll response and disappears below the threshold; students do not
-see a teacher-only instruction.
+see a teacher-only instruction. It also receives live material, page and snippet inserts over
+`BroadcastChannel` (`tb.board-insert`) without reloading or opening a second tab.
+
+## Teacher PDF viewer
+
+`/teacher/textbooks/:id` (`?page=N`, `PdfViewerPage`, `features/textbooks/viewer/`, outside the
+shell, ADR-0078): full-screen in-portal viewer for teacher PDFs (non-PDFs show an empty state with
+«Скачать»).
+
+- **Header:** back (`backToTextbooks` or history back), title, page stepper with numeric input
+  (`←` / `→` arrows), zoom controls (`0.5`–`3`, `Ctrl+wheel`, `Ctrl`+`+`/`-`/`0`, fit width),
+  «Текст / Фрагмент» mode toggle, search (`Ctrl+F`), thumbnail rail toggle, grid-view toggle, and
+  «Скачать».
+- **Reading & search:** continuous vertical scroll over HiDPI canvases with selectable `TextLayer`;
+  `Ctrl+F` opens the search bar across all extracted page texts (`Enter` / `Shift+Enter` to jump,
+  `Esc` to close).
+- **Thumbnails, grid & page selection:** collapsible left rail (`PdfThumbnails` in `rail` mode) and
+  full-screen «Сетка страниц» (`grid` mode); checkboxes with `Shift`-click range selection open the
+  bottom floating bar («Выбрано: с. …», «На доску» via `TextbookToBoardDialog`, «Создать задание»
+  → `/teacher/homework/new?textbook=<id>&pages=…`, «Сбросить»).
+- **Area snippet («Фрагмент»):** `PdfCropOverlay` over each page lets the teacher drag a rectangle
+  and render it to PNG in the browser (`renderPdfCrop`), then choose «На доску» (`ToBoardDialog`
+  with `SnippetMaterial` — live insert / upload for Excalidraw, `ClipboardItem` for external boards)
+  or «Копировать» (clipboard).
+- **Visual page picker (`PagePickerDialog`, in `parts.ts`):** `tb-dialog` thumbnail grid used by
+  `BindTextbookDialog`, `TextbookToBoardDialog` and `PlanTextbooks` for checkbox + `Shift`-click
+  range selection up to `maxPages`.

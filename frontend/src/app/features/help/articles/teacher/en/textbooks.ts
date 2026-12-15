@@ -37,17 +37,37 @@ Set a student’s or a group’s current course on their Profile tab → “Cour
 
 ## Open and manage resources
 
-Search by title or course, pick a type in the Filter menu and select a resource to open it. PDFs and images open in the browser; Word files download. The ⋮ menu provides:
+Search by title or course, pick a type in the Filter menu and select a resource to open it: PDFs open in the portal’s built-in viewer, images open in a \
+new tab, and Word files download. The ⋮ menu provides:
 
 - **Download:** save the original file.
 - **Edit:** change its type, title, course, Word page count and sharing, including students of a course.
-- **Add to board:** place PDF pages or an image on a portal board. Enter a range such as 12-14, up to 30 pages at once. Pages appear in a frame \
-to the right of existing content; move the frame to move them together. Word documents cannot be added this way. From an assignment, only its \
-students’ boards are offered; from Textbooks, you can choose any board.
+- **Add to board:** place PDF pages or an image on a portal board. Enter a range such as 12-14 (up to 30 pages at once) or choose **Pick visually** \
+to select pages from thumbnails (hold Shift to select a range). Pages appear in a framed row to the right of existing content — straight away if \
+that portal board is already open in another tab, or in a new tab otherwise; move the frame to move them together. Word documents cannot be added \
+this way. From an assignment, only its students’ boards are offered; from Textbooks, you can choose any board.
 - **Replace file:** upload a corrected version. PDF pages are counted again.
 - **Delete…:** remove the textbook and its file, including its attachments to assignments.
 
 Students find shared resources under Materials and can download them. For assignment-specific page access, see [Homework](/teacher/help/homework).
+
+## Built-in PDF viewer
+
+Teachers open any PDF textbook inside the portal — from Textbooks, a lesson plan or an assignment (from an assignment or plan, it opens straight at \
+the first attached page). The viewer scrolls continuously across pages; jump to a page using the header box or the arrows, and zoom with the toolbar \
+buttons, Ctrl + scroll wheel (Cmd on a Mac), Ctrl+Plus/Ctrl+Minus/Ctrl+0 or fit to width.
+
+- **Search inside the PDF:** choose the magnifying glass or press Ctrl+F (Cmd+F on a Mac) to highlight matches across the whole document, then \
+press Enter or Shift+Enter to step through them.
+- **Text and area tools:** switch between the two modes in the top bar:
+  - **Text:** select and copy text straight from the PDF pages;
+  - **Area:** drag a rectangle over a page to crop it as an image, then choose **Add to board** (adds the PNG snippet to an open or new portal \
+board, or copies it to the clipboard for an external board) or **Copy** to put the image on the clipboard (copying images requires HTTPS).
+- **Thumbnails, page grid and page actions:** toggle the thumbnail rail on the left or switch to the full-screen **Page grid**. Tick pages (or hold \
+Shift and click to select a range) to open the floating bar at the bottom with **Add to board**, **Create assignment** (opens the new assignment \
+editor with this textbook and those pages already filled in) and **Clear**.
+
+The download button in the top-right corner saves the full original PDF.
 
 ## Lesson plans
 
@@ -56,8 +76,10 @@ and how many times it was used. The course on the left and the search work here 
 
 1. Choose “Create” → “Lesson plan” to open the plan editor: a title, a **Course** (the course selected on the left is filled in) and the plan \
 text (Markdown, with “Text · Preview”).
-2. **Textbooks**: choose “Attach a textbook”, then the textbook and its pages (leave blank for the whole textbook). When the plan has a course, \
-only that course’s textbooks are offered. ✎ changes the pages, ✕ removes the textbook; up to 20 textbooks.
+2. **Textbooks**: choose “Attach a textbook”, then pick the textbook and enter its pages (leave blank for the whole textbook) or choose **Pick \
+visually** to select pages from thumbnails. When the plan has a course, only that course’s textbooks are offered. Select an attached PDF’s title \
+to open it in the built-in viewer in a new tab (at its first attached page). On an attached PDF row, the grid icon opens the visual page picker, \
+✎ changes the pages by typing, and ✕ removes the textbook; up to 20 textbooks.
 3. **Videos**: paste a link (up to 5 videos). A YouTube video gets its transcript automatically, in the video’s language; “Change language” picks \
 other captions. Students see a transcript only when “Show transcript to students” is on.
 4. The plan saves itself a moment after each change (“saved · HH:MM”). **Done** saves the rest and takes you back to Materials.
