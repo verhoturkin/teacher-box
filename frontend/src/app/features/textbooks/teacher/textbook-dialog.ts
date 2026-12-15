@@ -39,6 +39,7 @@ import {
   TEXTBOOK_FILES,
   TEXTBOOK_KIND_LABELS,
   TEXTBOOK_POLICY,
+  detectMediaKind,
   isDocumentFile,
 } from '../textbooks-labels';
 import { T } from '../i18n/texts';
@@ -211,10 +212,12 @@ export class TextbookDialog {
   readonly saved = output<Textbook>();
 
   protected readonly accept = TEXTBOOK_FILES;
-  protected readonly kinds = (['TEXTBOOK', 'WORKBOOK', 'OTHER'] as const).map((value) => ({
-    value,
-    label: TEXTBOOK_KIND_LABELS[value],
-  }));
+  protected readonly kinds = (['TEXTBOOK', 'WORKBOOK', 'AUDIO', 'VIDEO', 'OTHER'] as const).map(
+    (value) => ({
+      value,
+      label: TEXTBOOK_KIND_LABELS[value],
+    }),
+  );
   readonly file = signal<File | null>(null);
   protected readonly fileError = signal<string | null>(null);
 
@@ -248,6 +251,15 @@ export class TextbookDialog {
     const { rejected } = await checkFiles([file], TEXTBOOK_POLICY);
     this.file.set(file);
     this.fileError.set(rejected[0]?.message ?? null);
+    const mediaKind = detectMediaKind(file);
+    if (mediaKind !== null) {
+      this.form.controls.kind.setValue(mediaKind);
+    } else if (
+      this.form.controls.kind.value === 'AUDIO' ||
+      this.form.controls.kind.value === 'VIDEO'
+    ) {
+      this.form.controls.kind.setValue('TEXTBOOK');
+    }
     if (this.form.controls.title.value.trim() === '') {
       this.form.controls.title.setValue(file.name.replace(/\.[^.]+$/, ''));
     }

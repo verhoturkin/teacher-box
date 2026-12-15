@@ -61,7 +61,8 @@ interface PlaceRow {
 }
 
 /** A choice of «Фильтр»: the kind of a board or of a textbook. */
-type FilterValue = 'all' | 'portal' | 'external' | 'TEXTBOOK' | 'WORKBOOK' | 'OTHER';
+type FilterValue =
+  'all' | 'portal' | 'external' | 'TEXTBOOK' | 'WORKBOOK' | 'AUDIO' | 'VIDEO' | 'OTHER';
 
 /** A student or a group the create dialogs of the feeds offer. */
 interface MemberOption {
@@ -446,7 +447,13 @@ export class MaterialsPage implements OnInit {
   });
   protected readonly textbooksFilter = computed<TextbooksFilter>(() => {
     const filter = this.filter();
-    return filter === 'TEXTBOOK' || filter === 'WORKBOOK' || filter === 'OTHER' ? filter : 'all';
+    return filter === 'TEXTBOOK' ||
+      filter === 'WORKBOOK' ||
+      filter === 'AUDIO' ||
+      filter === 'VIDEO' ||
+      filter === 'OTHER'
+      ? filter
+      : 'all';
   });
   protected readonly filterLabel = computed(() => {
     const filter = this.filter();
@@ -459,7 +466,7 @@ export class MaterialsPage implements OnInit {
       kind === 'boards'
         ? (['all', 'portal', 'external'] as const)
         : kind === 'textbooks'
-          ? (['all', 'TEXTBOOK', 'WORKBOOK', 'OTHER'] as const)
+          ? (['all', 'TEXTBOOK', 'WORKBOOK', 'AUDIO', 'VIDEO', 'OTHER'] as const)
           : [];
     return values.map((value) => ({
       label: T.filter[value],

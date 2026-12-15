@@ -87,7 +87,7 @@ and video embeds plus existing video hosts without opening CSP to new external o
   no page count or cut-outs (`textbooks.not-paged`), Flyway migration if `CHECK` constraints cover
   `kind`/`format`, and tests (`TextbookFilesTest`, `TextbookServiceTest`,
   `TeacherTextbooksControllerTest`, `MyTextbooksControllerTest`).
-- [ ] 499.2 **F**, *complex* — In-portal audio and video player dialog for teacher and student
+- [x] 499.2 **F**, *complex* — In-portal audio and video player dialog for teacher and student
   (`features/textbooks/media/media-player-dialog.ts`, exported in `parts.ts`): native
   `<video controls>` and seekable audio player with playback speed (`0.75x`–`2x`) and download;
   wire clicks on `AUDIO`/`VIDEO` items in `TextbooksFeed`, `MyTextbooksFeed`,

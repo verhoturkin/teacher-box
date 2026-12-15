@@ -30,6 +30,7 @@ import { MaterialOpener } from '../material-opener';
               [textbooks]="textbooks()"
               [editable]="true"
               [withBoard]="false"
+              [mediaLoader]="materials.mediaLoader"
               (opened)="materials.textbook($event, { newTab: true })"
               (edit)="editTextbook.emit($event)"
               (remove)="removeTextbook.emit($event)"

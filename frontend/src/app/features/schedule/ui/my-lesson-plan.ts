@@ -65,6 +65,7 @@ let nextId = 0;
                 <tb-textbook-list
                   [textbooks]="textbooks()"
                   [downloadable]="true"
+                  [mediaLoader]="textbookMedia"
                   (opened)="openTextbook($event)"
                   (download)="downloadTextbook($event)"
                 />
@@ -137,6 +138,10 @@ export class MyLessonPlan {
         this.plan.set(plan);
       });
   }
+
+  /** Loads the bound audio/video file for in-portal playback in `TextbookList`. */
+  protected readonly textbookMedia = (textbook: PickedTextbook) =>
+    this.api.myPlanTextbook(this.lesson().id, textbook.textbookId);
 
   /** The bound pages of a PDF or a picture open in a new tab; a Word file is saved. */
   protected openTextbook(textbook: PickedTextbook): void {

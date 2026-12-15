@@ -1,16 +1,21 @@
-import { ChangeDetectionStrategy, Component, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, output, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Button } from 'primeng/button';
 import { Tooltip } from 'primeng/tooltip';
 import { ListRow } from '@shared/ui/list-row';
-import { PickedTextbook } from '../data-access/textbooks.models';
+import { TextbooksApi } from '../data-access/textbooks-api';
+import { PickedTextbook, isMediaFormat } from '../data-access/textbooks.models';
 import { T } from '../i18n/texts';
+import { MediaItem, MediaPlayerDialog } from '../media/media-player-dialog';
 import { firstPage } from '../page-ranges';
 import { TEXTBOOK_KIND_ICONS, TEXTBOOK_KIND_LABELS } from '../textbooks-labels';
 import { PagePickerDialog } from '../viewer/page-picker-dialog';
 
-/** «Учебник · с. 12-14» or «Рабочая тетрадь · весь учебник». */
+/** «Учебник · с. 12-14», «Рабочая тетрадь · весь учебник», or «Аудио» / «Видео». */
 function pagesText(textbook: PickedTextbook): string {
+  if (isMediaFormat(textbook.format)) {
+    return TEXTBOOK_KIND_LABELS[textbook.kind];
+  }
   return [
     TEXTBOOK_KIND_LABELS[textbook.kind],
     textbook.pages === null ? T.planEditor.whole : T.planEditor.pages(textbook.pages),
@@ -20,7 +25,7 @@ function pagesText(textbook: PickedTextbook): string {
 /** The textbooks of a lesson plan with their pages: the pages change, a textbook goes. */
 @Component({
   selector: 'tb-plan-textbooks',
-  imports: [ListRow, RouterLink, Button, Tooltip, PagePickerDialog],
+  imports: [ListRow, RouterLink, Button, Tooltip, MediaPlayerDialog, PagePickerDialog],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (textbooks().length > 0) {
@@ -42,6 +47,15 @@ function pagesText(textbook: PickedTextbook): string {
                 >
                   {{ textbook.title }}
                 </a>
+              } @else if (isMedia(textbook)) {
+                <button
+                  type="button"
+                  class="tb-list__title tb-link-button"
+                  [attr.aria-label]="t.open(textbook.title)"
+                  (click)="openMedia(textbook)"
+                >
+                  {{ textbook.title }}
+                </button>
               } @else {
                 <span class="tb-list__title">{{ textbook.title }}</span>
               }
@@ -92,6 +106,7 @@ function pagesText(textbook: PickedTextbook): string {
           (picked)="onPagesPicked($event)"
         />
       }
+      <tb-media-player-dialog [(visible)]="mediaVisible" [media]="playingMedia()" />
     }
   `,
 })
@@ -99,6 +114,7 @@ export class PlanTextbooks {
   protected readonly t = T.planEditor;
   protected readonly icons = TEXTBOOK_KIND_ICONS;
   protected readonly details = pagesText;
+  private readonly api = inject(TextbooksApi);
 
   readonly textbooks = input.required<readonly PickedTextbook[]>();
   readonly edit = output<PickedTextbook>();
@@ -107,6 +123,22 @@ export class PlanTextbooks {
 
   protected readonly picking = signal<PickedTextbook | null>(null);
   protected readonly pickerVisible = signal(false);
+  protected readonly playingMedia = signal<MediaItem | null>(null);
+  protected readonly mediaVisible = signal(false);
+
+  protected isMedia(textbook: PickedTextbook): boolean {
+    return isMediaFormat(textbook.format);
+  }
+
+  protected openMedia(textbook: PickedTextbook): void {
+    if (!isMediaFormat(textbook.format)) return;
+    this.playingMedia.set({
+      title: textbook.title,
+      format: textbook.format,
+      source: () => this.api.file(textbook.textbookId),
+    });
+    this.mediaVisible.set(true);
+  }
 
   protected canPickVisually(textbook: PickedTextbook): boolean {
     return textbook.format === 'PDF' && (textbook.pageCount ?? 0) > 1;

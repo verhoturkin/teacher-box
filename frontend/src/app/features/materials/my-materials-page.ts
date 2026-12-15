@@ -149,7 +149,13 @@ export class MyMaterialsPage {
   });
   protected readonly textbooksFilter = computed<TextbooksFilter>(() => {
     const chip = this.chip();
-    return chip === 'TEXTBOOK' || chip === 'WORKBOOK' || chip === 'OTHER' ? chip : 'all';
+    return chip === 'TEXTBOOK' ||
+      chip === 'WORKBOOK' ||
+      chip === 'AUDIO' ||
+      chip === 'VIDEO' ||
+      chip === 'OTHER'
+      ? chip
+      : 'all';
   });
 
   protected readonly segments = computed<readonly Segment<MaterialsTab>[]>(() => [
@@ -163,7 +169,7 @@ export class MyMaterialsPage {
             { value: 'portal', label: T.chips.portal },
             { value: 'external', label: T.chips.external },
           ]
-        : (['TEXTBOOK', 'WORKBOOK', 'OTHER'] as const).map((kind) => ({
+        : (['TEXTBOOK', 'WORKBOOK', 'AUDIO', 'VIDEO', 'OTHER'] as const).map((kind) => ({
             value: kind,
             label: T.chips[kind],
           }));

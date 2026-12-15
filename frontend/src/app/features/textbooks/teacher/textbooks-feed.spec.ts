@@ -288,4 +288,44 @@ describe('TextbooksFeed', () => {
     expect(created).toHaveBeenCalled();
     expect(host.querySelector('.tb-material-card img')?.getAttribute('src')).toBe('blob:cover');
   });
+
+  it('opens audio and video cards in MediaPlayerDialog and hides «На доску» for media', async () => {
+    vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:audio-1');
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined);
+    await render([
+      aTextbook({
+        id: 'tb-audio',
+        kind: 'AUDIO',
+        title: 'Аудирование 1',
+        format: 'AUDIO',
+        filename: 'track.mp3',
+        contentType: 'audio/mpeg',
+        pageCount: null,
+        hasCover: false,
+      }),
+      aTextbook({
+        id: 'tb-video',
+        kind: 'VIDEO',
+        title: 'Видеоурок',
+        format: 'VIDEO',
+        filename: 'lesson.mp4',
+        contentType: 'video/mp4',
+        pageCount: null,
+        hasCover: false,
+      }),
+    ]);
+
+    const open = vi.spyOn(TestBed.inject(FileOpener), 'open').mockImplementation(() => undefined);
+    requireButton('Открыть Аудирование 1').click();
+    await fixture.whenStable();
+    backend
+      .expectOne('/api/teacher/textbooks/tb-audio/file')
+      .flush(new Blob(['mp3'], { type: 'audio/mpeg' }));
+    await fixture.whenStable();
+    expect(open).not.toHaveBeenCalled();
+    expect(document.body.querySelector('audio')).not.toBeNull();
+
+    await openMenu('Видеоурок');
+    expect(() => menuItemByText('На доску')).toThrow();
+  });
 });

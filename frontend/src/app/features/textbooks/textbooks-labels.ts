@@ -8,22 +8,77 @@ export const TEXTBOOK_KIND_LABELS: Readonly<Record<TextbookKind, string>> = T.ki
 export const TEXTBOOK_KIND_ICONS: Readonly<Record<TextbookKind, string>> = {
   TEXTBOOK: 'tb-i tb-i-menu_book',
   WORKBOOK: 'tb-i tb-i-stylus_note',
+  AUDIO: 'tb-i tb-i-headphones',
+  VIDEO: 'tb-i tb-i-smart_display',
   OTHER: 'tb-i tb-i-draft',
 };
 
 export const TEXTBOOK_FORMAT_LABELS: Readonly<Record<TextbookFormat, string>> = T.formats;
 
+const AUDIO_EXTENSIONS = new Set([
+  'mp3',
+  'wav',
+  'ogg',
+  'oga',
+  'opus',
+  'm4a',
+  'aac',
+  'flac',
+  'wma',
+  'mka',
+]);
+
+const VIDEO_EXTENSIONS = new Set([
+  'mp4',
+  'm4v',
+  'webm',
+  'mov',
+  'ogv',
+  'avi',
+  'mpeg',
+  'mpg',
+  'wmv',
+  'flv',
+  'mkv',
+  '3gp',
+]);
+
 /** Files a textbook takes (the backend checks them by content). */
-export const TEXTBOOK_FILES = '.pdf,.doc,.docx,.png,.jpg,.jpeg,.webp,.gif';
+export const TEXTBOOK_FILES =
+  '.pdf,.doc,.docx,.png,.jpg,.jpeg,.webp,.gif,.mp3,.wav,.ogg,.oga,.opus,.m4a,.aac,.flac,.wma,.mka,.mp4,.m4v,.webm,.mov,.ogv,.avi,.mpeg,.mpg,.wmv,.flv,.mkv,.3gp,audio/*,video/*';
 
 /** What a textbook file may be before it is sent: the type, as the backend checks it. */
 export const TEXTBOOK_POLICY: FilePolicy = {
-  extensions: ['pdf', 'doc', 'docx', 'png', 'jpg', 'jpeg', 'webp', 'gif'],
+  extensions: [
+    'pdf',
+    'doc',
+    'docx',
+    'png',
+    'jpg',
+    'jpeg',
+    'webp',
+    'gif',
+    ...AUDIO_EXTENSIONS,
+    ...VIDEO_EXTENSIONS,
+  ],
 };
 
 /** A Word file: the teacher gives its number of pages. */
 export function isDocumentFile(name: string): boolean {
   return /\.docx?$/i.test(name);
+}
+
+/** Detects whether a picked file is audio or video from its MIME type or extension. */
+export function detectMediaKind(file: Pick<File, 'name' | 'type'>): 'AUDIO' | 'VIDEO' | null {
+  const mime = file.type.toLowerCase();
+  if (mime.startsWith('audio/')) return 'AUDIO';
+  if (mime.startsWith('video/')) return 'VIDEO';
+  const dot = file.name.lastIndexOf('.');
+  if (dot < 0) return null;
+  const ext = file.name.slice(dot + 1).toLowerCase();
+  if (AUDIO_EXTENSIONS.has(ext)) return 'AUDIO';
+  if (VIDEO_EXTENSIONS.has(ext)) return 'VIDEO';
+  return null;
 }
 
 /** «120 с.»; nothing when unknown. */
@@ -35,7 +90,9 @@ export function pagesText(pageCount: number | null): string | null {
 export function fileText(textbook: Pick<Textbook, 'format' | 'pageCount' | 'size'>): string {
   return [
     TEXTBOOK_FORMAT_LABELS[textbook.format],
-    pagesText(textbook.format === 'IMAGE' ? null : textbook.pageCount),
+    pagesText(
+      textbook.format === 'PDF' || textbook.format === 'DOCUMENT' ? textbook.pageCount : null,
+    ),
     formatFileSize(textbook.size),
   ]
     .filter((part) => part !== null)

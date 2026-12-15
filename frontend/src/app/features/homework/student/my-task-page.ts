@@ -169,6 +169,7 @@ import { QuizSection } from './quiz-section';
                   <tb-textbook-list
                     [textbooks]="task.assignment.textbooks"
                     [downloadable]="true"
+                    [mediaLoader]="textbookMedia"
                     (opened)="openTextbook(task.taskId, $event)"
                     (download)="downloadTextbook(task.taskId, $event)"
                   />
@@ -682,6 +683,10 @@ export class MyTaskPage {
       },
     });
   }
+
+  /** Loads the bound audio/video file for in-portal playback in `TextbookList`. */
+  protected readonly textbookMedia = (textbook: BoundTextbook) =>
+    this.api.myTextbook(this.taskId(), textbook.textbookId);
 
   /** The bound pages of a PDF or a picture open in a new tab; a Word file is saved. */
   protected openTextbook(taskId: string, textbook: BoundTextbook): void {

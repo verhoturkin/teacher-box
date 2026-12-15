@@ -1,5 +1,5 @@
+import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
 import { buttonByText, hostElement, readableText } from '@testing/dom';
 import { fakePdf } from '@testing/pdf-fake';
 import { testProviders } from '@testing/setup';
@@ -97,8 +97,40 @@ describe('PlanTextbooks', () => {
     fixture.destroy();
   });
 
+  it('opens bound audio and video items in MediaPlayerDialog', async () => {
+    vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:plan-video');
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined);
+    TestBed.configureTestingModule({ imports: [PlanTextbooks], providers: testProviders() });
+    const backend = TestBed.inject(HttpTestingController);
+    const fixture = TestBed.createComponent(PlanTextbooks);
+    const videoBook: PickedTextbook = {
+      textbookId: 'tb-vid',
+      kind: 'VIDEO',
+      title: 'Разбор темы',
+      courseName: null,
+      format: 'VIDEO',
+      pageCount: null,
+      pages: null,
+    };
+    fixture.componentRef.setInput('textbooks', [videoBook]);
+    await fixture.whenStable();
+    const host = hostElement(fixture);
+
+    expect(readableText(host)).toContain('Видео');
+    expect(readableText(host)).not.toContain('весь учебник');
+    buttonByText(host, 'Открыть Разбор темы').click();
+    await fixture.whenStable();
+    backend
+      .expectOne('/api/teacher/textbooks/tb-vid/file')
+      .flush(new Blob(['mp4'], { type: 'video/mp4' }));
+    await fixture.whenStable();
+    expect(document.body.querySelector('video')).not.toBeNull();
+    backend.verify();
+    fixture.destroy();
+  });
+
   it('renders nothing when empty', async () => {
-    TestBed.configureTestingModule({ imports: [PlanTextbooks], providers: [provideRouter([])] });
+    TestBed.configureTestingModule({ imports: [PlanTextbooks], providers: testProviders() });
     const fixture = TestBed.createComponent(PlanTextbooks);
     fixture.componentRef.setInput('textbooks', []);
     await fixture.whenStable();

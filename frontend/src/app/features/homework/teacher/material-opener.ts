@@ -1,5 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { Router } from '@angular/router';
+import { Observable } from 'rxjs';
 import { TextbooksApi, firstPage } from '@features/textbooks/parts';
 import { FileOpener, isShowable } from '@shared/files/file-opener';
 import { HomeworkApi } from '../data-access/homework-api';
@@ -18,6 +19,10 @@ export class MaterialOpener {
   private readonly textbooks = inject(TextbooksApi);
   private readonly opener = inject(FileOpener);
   private readonly router = inject(Router);
+
+  /** Loads the teacher's file for in-portal audio/video playback in `TextbookList`. */
+  readonly mediaLoader = (textbook: BoundTextbook): Observable<Blob> =>
+    this.textbooks.file(textbook.textbookId);
 
   textbook(textbook: BoundTextbook, options?: { readonly newTab?: boolean }): void {
     if (textbook.format === 'PDF') {

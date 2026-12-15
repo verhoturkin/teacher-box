@@ -5,12 +5,16 @@ export const en: Translation<typeof ru> = {
   kinds: {
     TEXTBOOK: 'Textbook',
     WORKBOOK: 'Workbook',
+    AUDIO: 'Audio',
+    VIDEO: 'Video',
     OTHER: 'Other',
   },
   formats: {
     IMAGE: 'image',
     PDF: 'PDF',
     DOCUMENT: 'Word',
+    AUDIO: 'audio',
+    VIDEO: 'video',
   },
   pages: (count: number) => `${String(count)} p.`,
   group: (name: string) => `group “${name}”`,
@@ -27,7 +31,7 @@ export const en: Translation<typeof ru> = {
     notFoundHint: 'Try a different textbook title',
     emptyTitle: 'No textbooks yet',
     emptyHint:
-      'Add a PDF, Word document or image with “New textbook”. Share it with students or groups, attach it to assignments or add pages to a board.',
+      'Add a PDF, Word document, image, audio or video with “New textbook”. Share it with students or groups, attach it to assignments or add pages to a board.',
     replaced: (title: string) => `File replaced for “${title}”`,
     replaceFailed: 'Could not replace the file',
     deleteHeader: 'Delete the textbook?',
@@ -46,7 +50,7 @@ export const en: Translation<typeof ru> = {
     file: 'File',
     chooseFile: 'Choose file',
     otherFile: 'Choose another file',
-    fileHint: 'PDF, Word (DOC, DOCX) or image.',
+    fileHint: 'PDF, Word (DOC, DOCX), image, audio or video.',
     kind: 'Type',
     title: 'Title',
     titlePlaceholder: 'For example, Spotlight 5',
@@ -313,5 +317,18 @@ export const en: Translation<typeof ru> = {
     apply: 'Apply',
     tooMany: (count: number, max: number) =>
       `${String(count)} pages selected — choose at most ${String(max)}.`,
+  },
+  media: {
+    what: 'the file',
+    play: 'Play',
+    pause: 'Pause',
+    position: 'Playback position',
+    speed: 'Playback speed',
+    speedValue: (rate: number) => `${String(rate)}×`,
+    download: 'Download',
+    unsupportedTitle: 'This format cannot be played in the browser',
+    unsupportedHint: 'Download the file to open it in a player on your device.',
+    videoLabel: (title: string) => `Video: ${title}`,
+    audioLabel: (title: string) => `Audio: ${title}`,
   },
 };

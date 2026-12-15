@@ -5,12 +5,16 @@ export const ru = {
   kinds: {
     TEXTBOOK: 'Учебник',
     WORKBOOK: 'Рабочая тетрадь',
+    AUDIO: 'Аудио',
+    VIDEO: 'Видео',
     OTHER: 'Другое',
   },
   formats: {
     IMAGE: 'картинка',
     PDF: 'PDF',
     DOCUMENT: 'Word',
+    AUDIO: 'аудио',
+    VIDEO: 'видео',
   },
   pages: (count: number) => `${String(count)} с.`,
   group: (name: string) => `группа «${name}»`,
@@ -27,7 +31,7 @@ export const ru = {
     notFoundHint: 'Измените запрос: поиск идёт по названию учебника',
     emptyTitle: 'Учебников пока нет',
     emptyHint:
-      'Нажмите «Новый учебник» и выберите файл: PDF, Word или картинку. Учебник можно открыть ученикам и группам, привязать к заданию и показать на доске.',
+      'Нажмите «Новый учебник» и выберите файл: PDF, Word, картинку, аудио или видео. Материал можно открыть ученикам и группам, привязать к заданию и показать на доске.',
     replaced: (title: string) => `Файл учебника «${title}» заменён`,
     replaceFailed: 'Не удалось заменить файл',
     deleteHeader: 'Удалить учебник?',
@@ -46,7 +50,7 @@ export const ru = {
     file: 'Файл',
     chooseFile: 'Выбрать файл',
     otherFile: 'Другой файл',
-    fileHint: 'PDF, Word (DOC, DOCX) или картинка.',
+    fileHint: 'PDF, Word (DOC, DOCX), картинка, аудио или видео.',
     kind: 'Вид',
     title: 'Название',
     titlePlaceholder: 'Например, Spotlight 5',
@@ -311,5 +315,18 @@ export const ru = {
     apply: 'Выбрать',
     tooMany: (count: number, max: number) =>
       `Выбрано ${String(count)} с. — можно не больше ${String(max)}.`,
+  },
+  media: {
+    what: 'файл',
+    play: 'Воспроизвести',
+    pause: 'Пауза',
+    position: 'Позиция воспроизведения',
+    speed: 'Скорость воспроизведения',
+    speedValue: (rate: number) => `${String(rate)}×`,
+    download: 'Скачать',
+    unsupportedTitle: 'Не удалось воспроизвести этот формат в браузере',
+    unsupportedHint: 'Скачайте файл, чтобы открыть его в плеере на устройстве.',
+    videoLabel: (title: string) => `Видео: ${title}`,
+    audioLabel: (title: string) => `Аудио: ${title}`,
   },
 };

@@ -141,7 +141,9 @@ export class TextbookToBoardDialog {
   readonly material = computed(() => {
     const textbook = this.textbook();
     const parsed = this.parsed();
-    if (textbook === null || textbook.format === 'DOCUMENT') return null;
+    if (textbook === null || (textbook.format !== 'PDF' && textbook.format !== 'IMAGE')) {
+      return null;
+    }
     return {
       title: this.multiPage()
         ? T.toBoard.title(textbook.title, parsed?.text ?? '')

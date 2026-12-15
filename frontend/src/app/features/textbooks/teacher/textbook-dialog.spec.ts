@@ -181,4 +181,28 @@ describe('TextbookDialog', () => {
     expect(change.request.body).toMatchObject({ pageCount: null, groupIds: ['g-1'] });
     change.flush(aTextbook());
   });
+
+  it('auto-selects VIDEO or AUDIO kind from the picked file and hides page count', async () => {
+    const dialog = await open();
+    await pick(new File(['mp4'], 'Разбор.mp4', { type: 'video/mp4' }));
+    expect(dialog.form.controls.kind.value).toBe('VIDEO');
+    expect(dialog.form.controls.title.value).toBe('Разбор');
+    expect(document.body.querySelector('#textbook-pages')).toBeNull();
+
+    await pick(new File(['mp3'], 'Аудио 1.mp3', { type: 'audio/mpeg' }));
+    expect(dialog.form.controls.kind.value).toBe('AUDIO');
+    expect(document.body.querySelector('#textbook-pages')).toBeNull();
+
+    await pick(new File(['%PDF-'], 'Книга.pdf', { type: 'application/pdf' }));
+    expect(dialog.form.controls.kind.value).toBe('TEXTBOOK');
+
+    await pick(new File(['mp4'], 'Урок.mp4', { type: 'video/mp4' }));
+    expect(dialog.form.controls.kind.value).toBe('VIDEO');
+    buttonByText(document.body, 'Добавить').click();
+    const create = backend.expectOne({ method: 'POST', url: '/api/teacher/textbooks' });
+    const form = formData(create.request.body);
+    expect(form.get('kind')).toBe('VIDEO');
+    expect(form.has('pageCount')).toBe(false);
+    create.flush(aTextbook({ kind: 'VIDEO', format: 'VIDEO', pageCount: null, hasCover: false }));
+  });
 });

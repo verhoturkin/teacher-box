@@ -21,6 +21,8 @@ export const ru = {
     external: 'Внешние',
     TEXTBOOK: 'Учебники',
     WORKBOOK: 'Рабочие тетради',
+    AUDIO: 'Аудио',
+    VIDEO: 'Видео',
     OTHER: 'Другое',
   },
   /** The student's page: the chips of the boards. */
@@ -31,6 +33,8 @@ export const ru = {
     external: 'Внешние',
     TEXTBOOK: 'Учебники',
     WORKBOOK: 'Рабочие тетради',
+    AUDIO: 'Аудио',
+    VIDEO: 'Видео',
     OTHER: 'Другое',
   },
   search: 'Название, ученик или группа',

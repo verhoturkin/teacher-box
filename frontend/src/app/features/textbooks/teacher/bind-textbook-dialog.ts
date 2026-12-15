@@ -205,8 +205,11 @@ export class BindTextbookDialog {
       ? null
       : { id: found.id, title: found.title, format: found.format, pageCount: found.pageCount };
   });
-  /** An image is one page: nothing to choose. */
-  protected readonly paged = computed(() => this.chosen()?.format !== 'IMAGE');
+  /** Only PDF and Word files have pages to choose; images, audio and video do not. */
+  protected readonly paged = computed(() => {
+    const format = this.chosen()?.format;
+    return format === undefined || format === 'PDF' || format === 'DOCUMENT';
+  });
   /** Multi-page PDF: visual thumbnail picker is available beside the pages input. */
   protected readonly canPickVisually = computed(() => {
     const chosen = this.chosen();

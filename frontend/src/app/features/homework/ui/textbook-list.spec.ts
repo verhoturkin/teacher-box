@@ -1,9 +1,11 @@
 import { TestBed } from '@angular/core/testing';
+import { of } from 'rxjs';
 import { providePrimeNG } from 'primeng/config';
 import { boundTextbook } from '@testing/homework-fixtures';
 import { buttonByText, hostElement, readableText } from '@testing/dom';
+import { testProviders } from '@testing/setup';
 import { BoundTextbook } from '../data-access/homework.models';
-import { TextbookList } from './textbook-list';
+import { TextbookList, boundPagesText, boundTextbookFilename } from './textbook-list';
 
 describe('TextbookList', () => {
   it('renders nothing when empty and keeps the title plain unless openable, downloadable or editable', async () => {
@@ -65,5 +67,53 @@ describe('TextbookList', () => {
     expect(toBoard).toEqual(['tb-1']);
     expect(edited).toEqual(['tb-1']);
     expect(removed).toEqual(['tb-2']);
+  });
+
+  it('plays bound AUDIO and VIDEO items in MediaPlayerDialog when mediaLoader is provided', async () => {
+    vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:hw-audio');
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined);
+    TestBed.configureTestingModule({ imports: [TextbookList], providers: testProviders() });
+    const fixture = TestBed.createComponent(TextbookList);
+    const audio = boundTextbook({
+      textbookId: 'tb-audio',
+      kind: 'AUDIO',
+      title: 'Аудирование',
+      format: 'AUDIO',
+      pages: null,
+      pageCount: null,
+    });
+    const video = boundTextbook({
+      textbookId: 'tb-video',
+      kind: 'VIDEO',
+      title: 'Видеоурок',
+      format: 'VIDEO',
+      pages: null,
+      pageCount: null,
+    });
+    expect(boundPagesText(audio)).toBe('Аудио · Английский');
+    expect(boundTextbookFilename(audio, 'audio/mpeg')).toBe('Аудирование.mp3');
+    expect(boundTextbookFilename(video, 'video/mp4')).toBe('Видеоурок.mp4');
+
+    const loaded: string[] = [];
+    const opened: string[] = [];
+    fixture.componentRef.setInput('textbooks', [audio, video]);
+    fixture.componentRef.setInput('editable', true);
+    fixture.componentRef.setInput('mediaLoader', (book: BoundTextbook) => {
+      loaded.push(book.textbookId);
+      return of(new Blob(['media'], { type: 'audio/mpeg' }));
+    });
+    fixture.componentInstance.opened.subscribe((book) => opened.push(book.textbookId));
+    await fixture.whenStable();
+    const host = hostElement(fixture);
+
+    expect(host.querySelector('button[aria-label="На доску: Аудирование"]')).toBeNull();
+    expect(host.querySelector('button[aria-label="На доску: Видеоурок"]')).toBeNull();
+
+    buttonByText(host, 'Открыть Аудирование').click();
+    await fixture.whenStable();
+    expect(opened).toEqual([]);
+    expect(loaded).toEqual(['tb-audio']);
+    expect(document.body.querySelector('audio')).not.toBeNull();
+    fixture.destroy();
   });
 });

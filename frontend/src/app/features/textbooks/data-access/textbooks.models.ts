@@ -1,8 +1,13 @@
 /** What a textbook is (ADR-0033). */
-export type TextbookKind = 'TEXTBOOK' | 'WORKBOOK' | 'OTHER';
+export type TextbookKind = 'TEXTBOOK' | 'WORKBOOK' | 'AUDIO' | 'VIDEO' | 'OTHER';
 
-/** The file: a PDF and an image have pages to cut out and show; a Word file has none. */
-export type TextbookFormat = 'IMAGE' | 'PDF' | 'DOCUMENT';
+/** The file: a PDF and an image have pages to cut out and show; Word, audio and video have none. */
+export type TextbookFormat = 'IMAGE' | 'PDF' | 'DOCUMENT' | 'AUDIO' | 'VIDEO';
+
+/** Whether the file plays in the built-in audio/video player. */
+export function isMediaFormat(format: TextbookFormat): format is 'AUDIO' | 'VIDEO' {
+  return format === 'AUDIO' || format === 'VIDEO';
+}
 
 /** `COURSE` — the students of the course and the members of its groups (ADR-0071). */
 export type TextbookMemberType = 'STUDENT' | 'GROUP' | 'COURSE';
