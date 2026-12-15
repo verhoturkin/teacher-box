@@ -271,6 +271,7 @@ export const en: Translation<typeof ru> = {
     toggleRail: 'Toggle page thumbnails',
     gridView: 'Page grid',
     pageView: 'Single page view',
+    backToReading: 'Back to reading',
     download: 'Download',
     thumbnailsLabel: 'Textbook pages',
     openPage: (page: number) => `Open page ${String(page)}`,

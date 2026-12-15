@@ -56,7 +56,7 @@ function clamp(value: number, min: number, max: number): number {
         [style.width.%]="rect.width * 100"
         [style.height.%]="rect.height * 100"
       ></div>
-    } @else {
+    } @else if (showHint()) {
       <div class="tb-pdf-crop__hint" aria-live="polite">{{ t.cropHint }}</div>
     }
 
@@ -164,7 +164,10 @@ export class PdfCropOverlay {
 
   /** Disables action buttons and shows loading on «На доску» while the PNG is being rendered. */
   readonly busy = input(false);
+  /** Whether to show the floating hint pill when no area is selected yet. */
+  readonly showHint = input(true);
 
+  readonly selectionStart = output();
   readonly toBoard = output<NormalizedCropRect>();
   readonly copySnippet = output<NormalizedCropRect>();
   readonly cancelled = output();
@@ -224,6 +227,7 @@ export class PdfCropOverlay {
     };
     this.dragging.set(true);
     this.selectionRect.set(null);
+    this.selectionStart.emit();
     this.draftRect.set({
       x: startX / bounds.width,
       y: startY / bounds.height,

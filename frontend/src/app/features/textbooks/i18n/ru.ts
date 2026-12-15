@@ -269,6 +269,7 @@ export const ru = {
     toggleRail: 'Показать или скрыть миниатюры',
     gridView: 'Сетка страниц',
     pageView: 'Режим просмотра страницы',
+    backToReading: 'Вернуться к просмотру',
     download: 'Скачать',
     thumbnailsLabel: 'Страницы учебника',
     openPage: (page: number) => `Открыть страницу ${String(page)}`,

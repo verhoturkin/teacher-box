@@ -134,26 +134,27 @@ describe('PdfViewerPage', () => {
     create();
     await flushTextbook();
 
+    const pageInput = host().querySelector<HTMLInputElement>('input[aria-label="Номер страницы"]')!;
+
     button('Следующая страница').click();
     await vi.waitFor(() => {
       fixture.detectChanges();
       expect(fake.textLayers.at(-1)?.pageNumber).toBe(2);
+      expect(pageInput.value).toBe('2');
     });
 
     button('Предыдущая страница').click();
-    await vi.waitFor(() => {
-      fixture.detectChanges();
-      expect(fake.textLayers.at(-1)?.pageNumber).toBe(1);
-    });
+    fixture.detectChanges();
+    expect(pageInput.value).toBe('1');
 
     // Page input jump.
-    const pageInput = host().querySelector<HTMLInputElement>('input[aria-label="Номер страницы"]')!;
     pageInput.value = '4';
     pageInput.dispatchEvent(new Event('input'));
     pageInput.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
     await vi.waitFor(() => {
       fixture.detectChanges();
       expect(fake.textLayers.at(-1)?.pageNumber).toBe(4);
+      expect(pageInput.value).toBe('4');
     });
 
     // Invalid input resets to current page.
@@ -168,12 +169,11 @@ describe('PdfViewerPage', () => {
     await vi.waitFor(() => {
       fixture.detectChanges();
       expect(fake.textLayers.at(-1)?.pageNumber).toBe(3);
+      expect(pageInput.value).toBe('3');
     });
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
-    await vi.waitFor(() => {
-      fixture.detectChanges();
-      expect(fake.textLayers.at(-1)?.pageNumber).toBe(4);
-    });
+    fixture.detectChanges();
+    expect(pageInput.value).toBe('4');
   });
 
   it('zooms in, zooms out and fits to stage width', async () => {
@@ -250,11 +250,14 @@ describe('PdfViewerPage', () => {
       host().querySelectorAll('.tb-pdf-page__text-layer mark.tb-pdf-match--active'),
     ).toHaveLength(1);
 
-    // Shift+Enter goes back to match 2 on page 1.
+    // Shift+Enter goes back to match 2 on page 1 (page 1 is already rendered in continuous scroll).
     searchInput!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', shiftKey: true }));
     await vi.waitFor(() => {
       fixture.detectChanges();
-      expect(fake.textLayers.at(-1)?.pageNumber).toBe(1);
+      expect(
+        host().querySelector<HTMLInputElement>('input[aria-label="Номер страницы"]')?.value,
+      ).toBe('1');
+      expect(host().querySelector('.tb-pdf-page__search-status')?.textContent).toBe('2 из 3');
     });
 
     // Unmatched query shows «Ничего не найдено».
@@ -306,13 +309,28 @@ describe('PdfViewerPage', () => {
     fixture.detectChanges();
     expect(host().querySelector('.tb-pdf-page__rail')).toBeNull();
 
-    // Switch to page-grid mode.
-    button('Сетка страниц').click();
+    // Switch to page-grid mode: header button is highlighted and grid toolbar has «Вернуться к просмотру».
+    const gridBtn = button('Сетка страниц');
+    gridBtn.click();
     fixture.detectChanges();
     expect(host().querySelector('.tb-pdf-page__grid')).not.toBeNull();
     expect(host().querySelectorAll('.tb-pdf-page__grid .tb-pdf-thumb')).toHaveLength(4);
+    const activeGridBtn = button('Режим просмотра страницы');
+    expect(activeGridBtn.getAttribute('aria-pressed')).toBe('true');
+    expect(activeGridBtn.classList.contains('tb-pdf-page__toggle--active')).toBe(true);
+    const backToReadingBtn = [
+      ...host().querySelectorAll<HTMLButtonElement>('.tb-pdf-page__grid-bar button'),
+    ].find((b) => b.textContent.trim() === 'Вернуться к просмотру');
+    expect(backToReadingBtn).toBeDefined();
 
-    // Clicking page 4 in grid jumps to page 4 and returns to single-page mode.
+    // Clicking «Вернуться к просмотру» exits grid mode back to reading view.
+    backToReadingBtn!.click();
+    fixture.detectChanges();
+    expect(host().querySelector('.tb-pdf-page__grid')).toBeNull();
+
+    // Re-enter grid and click page 4 card to jump to page 4 and exit grid mode.
+    button('Сетка страниц').click();
+    fixture.detectChanges();
     button('Открыть страницу 4').click();
     await vi.waitFor(() => {
       fixture.detectChanges();
@@ -565,5 +583,296 @@ describe('PdfViewerPage', () => {
     fixture.detectChanges();
     expect(host().querySelector('tb-pdf-crop-overlay')).toBeNull();
     expect(textLayer.classList.contains('tb-pdf-page__text-layer--inactive')).toBe(false);
+  });
+
+  it('renders all page slots in continuous scroll, lazily renders via IntersectionObserver and syncs current page on scroll', async () => {
+    let ioCallback: IntersectionObserverCallback | null = null;
+    const observed: Element[] = [];
+    const disconnect = vi.fn();
+
+    class FakeIntersectionObserver implements IntersectionObserver {
+      readonly root = null;
+      readonly rootMargin = '';
+      readonly thresholds = [0];
+      constructor(cb: IntersectionObserverCallback) {
+        ioCallback = cb;
+      }
+      observe(target: Element): void {
+        observed.push(target);
+      }
+      unobserve(): void {
+        // noop
+      }
+      disconnect(): void {
+        disconnect();
+      }
+      takeRecords(): IntersectionObserverEntry[] {
+        return [];
+      }
+    }
+
+    vi.stubGlobal('IntersectionObserver', FakeIntersectionObserver);
+    try {
+      create(4);
+      await flushTextbook([aTextbook({ id: 'tb-1', title: 'Spotlight 5', pageCount: 4 })]);
+
+      const slots = [...host().querySelectorAll<HTMLElement>('.tb-pdf-page__sheet')];
+      expect(slots).toHaveLength(4);
+      expect(slots[0]?.style.width).toBe('595px');
+      expect(slots[0]?.style.height).toBe('842px');
+      expect(observed).toContain(slots[2]);
+
+      // IntersectionObserver entering page 3 triggers lazy render of page 3.
+      const rect = new DOMRect(0, 0, 595, 842);
+      const entry: IntersectionObserverEntry = {
+        target: slots[2]!,
+        isIntersecting: true,
+        boundingClientRect: rect,
+        intersectionRatio: 1,
+        intersectionRect: rect,
+        rootBounds: rect,
+        time: 0,
+      };
+      ioCallback!([entry], new FakeIntersectionObserver(() => undefined));
+      await vi.waitFor(() => {
+        expect(fake.textLayers.some((t) => t.pageNumber === 3)).toBe(true);
+      });
+
+      // Scrolling so page 3 is most visible updates header page input without calling scrollIntoView.
+      const stage = host().querySelector<HTMLElement>('.tb-pdf-page__stage')!;
+      vi.spyOn(stage, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 800, 900));
+      vi.spyOn(slots[0]!, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, -1800, 595, 842));
+      vi.spyOn(slots[1]!, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, -900, 595, 842));
+      vi.spyOn(slots[2]!, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 20, 595, 842));
+      vi.spyOn(slots[3]!, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 920, 595, 842));
+
+      stage.dispatchEvent(new Event('scroll'));
+      fixture.detectChanges();
+
+      const pageInput = host().querySelector<HTMLInputElement>(
+        'input[aria-label="Номер страницы"]',
+      )!;
+      expect(pageInput.value).toBe('3');
+
+      // Clicking Next page calls scrollIntoView on page 4's slot.
+      const scrollSpy = vi.fn();
+      slots[3]!.scrollIntoView = scrollSpy;
+      button('Следующая страница').click();
+      fixture.detectChanges();
+      expect(scrollSpy).toHaveBeenCalledWith({ behavior: 'smooth', block: 'start' });
+      expect(pageInput.value).toBe('4');
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('supports Ctrl+wheel and Ctrl+keyboard zoom without affecting inputs or plain scroll', async () => {
+    create();
+    await flushTextbook();
+
+    const stage = host().querySelector<HTMLElement>('.tb-pdf-page__stage')!;
+    const zoomLabel = () => host().querySelector('.tb-pdf-page__zoom-label')?.textContent.trim();
+    expect(zoomLabel()).toBe('100%');
+
+    // Plain wheel does not preventDefault or zoom.
+    const plainWheel = new WheelEvent('wheel', { deltaY: -100, cancelable: true });
+    stage.dispatchEvent(plainWheel);
+    fixture.detectChanges();
+    expect(plainWheel.defaultPrevented).toBe(false);
+    expect(zoomLabel()).toBe('100%');
+
+    // Ctrl + wheel up zooms in and prevents default browser zoom.
+    const ctrlWheelIn = new WheelEvent('wheel', { deltaY: -100, ctrlKey: true, cancelable: true });
+    stage.dispatchEvent(ctrlWheelIn);
+    fixture.detectChanges();
+    expect(ctrlWheelIn.defaultPrevented).toBe(true);
+    expect(zoomLabel()).toBe('125%');
+
+    // Meta + wheel down zooms out.
+    const metaWheelOut = new WheelEvent('wheel', { deltaY: 100, metaKey: true, cancelable: true });
+    stage.dispatchEvent(metaWheelOut);
+    fixture.detectChanges();
+    expect(metaWheelOut.defaultPrevented).toBe(true);
+    expect(zoomLabel()).toBe('100%');
+
+    // Keyboard Ctrl+=, Ctrl+-, Ctrl+0.
+    const keyIn = new KeyboardEvent('keydown', { key: '=', ctrlKey: true, cancelable: true });
+    document.dispatchEvent(keyIn);
+    fixture.detectChanges();
+    expect(keyIn.defaultPrevented).toBe(true);
+    expect(zoomLabel()).toBe('125%');
+
+    const keyReset = new KeyboardEvent('keydown', { key: '0', ctrlKey: true, cancelable: true });
+    document.dispatchEvent(keyReset);
+    fixture.detectChanges();
+    expect(keyReset.defaultPrevented).toBe(true);
+    expect(zoomLabel()).toBe('100%');
+
+    const keyOut = new KeyboardEvent('keydown', { key: '-', ctrlKey: true, cancelable: true });
+    document.dispatchEvent(keyOut);
+    fixture.detectChanges();
+    expect(keyOut.defaultPrevented).toBe(true);
+    expect(zoomLabel()).toBe('75%');
+
+    // Does not interfere with input fields.
+    const pageInput = host().querySelector<HTMLInputElement>('input[aria-label="Номер страницы"]')!;
+    const inputKey = new KeyboardEvent('keydown', {
+      key: '+',
+      ctrlKey: true,
+      bubbles: true,
+      cancelable: true,
+    });
+    pageInput.dispatchEvent(inputKey);
+    fixture.detectChanges();
+    expect(zoomLabel()).toBe('75%');
+  });
+
+  it('crops on any page sheet in continuous scroll and passes that page number to the board title', async () => {
+    create();
+    await flushTextbook([aTextbook({ id: 'tb-1', title: 'Spotlight 5', pageCount: 4 })]);
+
+    const png = new Blob(['png-page-3'], { type: 'image/png' });
+    vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation((cb) => {
+      cb(png);
+    });
+
+    // Switch to Фрагмент mode.
+    const snippetBtn = [
+      ...host().querySelectorAll<HTMLElement>('p-selectbutton .p-togglebutton'),
+    ].find((btn) => btn.textContent.trim() === 'Фрагмент');
+    snippetBtn!.click();
+    fixture.detectChanges();
+
+    const overlays = [...host().querySelectorAll<HTMLElement>('tb-pdf-crop-overlay')];
+    expect(overlays).toHaveLength(4);
+    // Only the current page (page 1) displays the hint initially.
+    expect(overlays[0]?.querySelector('.tb-pdf-crop__hint')).not.toBeNull();
+    expect(overlays[2]?.querySelector('.tb-pdf-crop__hint')).toBeNull();
+
+    // Drag directly on page 3's crop overlay while currentPage is still 1.
+    const overlay3 = overlays[2]!;
+    vi.spyOn(overlay3, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 400, 600));
+    const makeEvent = (type: string, clientX: number, clientY: number) => {
+      const ev = new MouseEvent(type, {
+        bubbles: true,
+        cancelable: true,
+        button: 0,
+        clientX,
+        clientY,
+      });
+      Object.defineProperty(ev, 'pointerId', { value: 1 });
+      return ev;
+    };
+    overlay3.dispatchEvent(makeEvent('pointerdown', 40, 60));
+    overlay3.dispatchEvent(makeEvent('pointermove', 240, 360));
+    overlay3.dispatchEvent(makeEvent('pointerup', 240, 360));
+    fixture.detectChanges();
+
+    const toBoardBtn = overlay3.querySelector<HTMLButtonElement>('[role="toolbar"] button')!;
+    toBoardBtn.click();
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      const pending = backend.match('/api/teacher/boards');
+      expect(pending.length).toBe(1);
+      pending[0]!.flush([]);
+    });
+
+    // Verify the snippet render targeted page 3.
+    expect(fake.renders.at(-1)?.pageNumber).toBe(3);
+  });
+
+  it('serializes canvas renders during rapid zooming so previous render settles before next begins', async () => {
+    const base = fakePdf(2);
+    const activeCanvases = new Set<HTMLCanvasElement>();
+    let concurrentViolations = 0;
+    let releaseFirstZoom: (() => void) | null = null;
+    let stageRenderCount = 0;
+
+    const strictCanvasEngine: FakePdf['engine'] = {
+      isCancelledError: base.engine.isCancelledError,
+      loadDocument: (source) => {
+        const task = base.engine.loadDocument(source);
+        return {
+          ...task,
+          promise: task.promise.then((doc) => ({
+            ...doc,
+            getPage: async (n) => {
+              const p = await doc.getPage(n);
+              return {
+                ...p,
+                render: (opts) => {
+                  const isStage = opts.canvas.classList.contains('tb-pdf-page__canvas');
+                  if (!isStage) {
+                    return p.render(opts);
+                  }
+                  stageRenderCount++;
+                  if (activeCanvases.has(opts.canvas)) {
+                    concurrentViolations++;
+                    return {
+                      promise: Promise.reject(new Error('Cannot use the same canvas')),
+                      cancel: () => undefined,
+                    };
+                  }
+                  if (stageRenderCount === 2) {
+                    // Hold the first zoom render open until cancelled and released asynchronously.
+                    activeCanvases.add(opts.canvas);
+                    let rejectTask!: (err: Error) => void;
+                    const promise = new Promise<void>((_, reject) => {
+                      rejectTask = reject;
+                    });
+                    return {
+                      promise,
+                      cancel: () => {
+                        releaseFirstZoom = () => {
+                          activeCanvases.delete(opts.canvas);
+                          const err = new Error('cancelled');
+                          err.name = 'RenderingCancelledException';
+                          rejectTask(err);
+                        };
+                      },
+                    };
+                  }
+                  return p.render(opts);
+                },
+              };
+            },
+          })),
+        };
+      },
+    };
+
+    create(2, { overrideEngine: strictCanvasEngine });
+    fixture.detectChanges();
+    backend
+      .expectOne('/api/teacher/textbooks')
+      .flush([aTextbook({ id: 'tb-1', title: 'Spotlight 5', pageCount: 2 })]);
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(stageRenderCount).toBe(1);
+    });
+
+    // Rapid zoom in twice while first zoom render is still active on the canvas.
+    button('Увеличить').click();
+    fixture.detectChanges();
+    await vi.waitFor(() => {
+      expect(stageRenderCount).toBe(2);
+    });
+
+    button('Увеличить').click();
+    fixture.detectChanges();
+    await vi.waitFor(() => {
+      expect(releaseFirstZoom).not.toBeNull();
+    });
+
+    // Release the cancelled first zoom render; the final 150% render should now run cleanly.
+    releaseFirstZoom!();
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(stageRenderCount).toBe(3);
+    });
+
+    expect(concurrentViolations).toBe(0);
+    expect(host().querySelector('[role="alert"]')).toBeNull();
+    expect(host().querySelector('.tb-pdf-page__zoom-label')?.textContent.trim()).toBe('150%');
   });
 });

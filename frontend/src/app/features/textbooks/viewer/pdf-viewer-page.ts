@@ -12,6 +12,7 @@ import {
   signal,
   untracked,
   viewChild,
+  viewChildren,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -51,10 +52,34 @@ const ZOOM_MIN = 0.5;
 const ZOOM_MAX = 3;
 const ZOOM_STEP = 0.25;
 const FIT_HORIZONTAL_PADDING = 48;
+const DEFAULT_PAGE_WIDTH = 595;
+const DEFAULT_PAGE_HEIGHT = 842;
+const RENDER_ROOT_MARGIN = '600px 0px';
+const MAX_RENDERED_PAGES = 15;
+const EVICT_DISTANCE = 6;
+const PROGRAMMATIC_SCROLL_MS = 600;
 
 type ViewerMode = 'page' | 'grid';
 type InteractionMode = 'text' | 'snippet';
 type ViewerOutcome = 'ready' | 'not-found' | 'not-pdf';
+
+interface PageSize {
+  readonly width: number;
+  readonly height: number;
+}
+
+interface RenderedPageState {
+  readonly scale: number;
+  readonly textDivs: readonly HTMLElement[];
+  readonly textOriginals: readonly string[];
+}
+
+interface ActivePageTasks {
+  readonly scale: number;
+  readonly render: PdfRenderTask;
+  readonly text: PdfTextLayerTask;
+  readonly done: Promise<unknown>;
+}
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
@@ -75,8 +100,9 @@ function isEditableTarget(target: EventTarget | null): boolean {
 
 /**
  * Full-screen teacher PDF viewer (`/teacher/textbooks/:id`, ADR-0078, 497.2): streams the PDF via
- * lazy `pdfjs-dist`, renders HiDPI pages with a selectable `TextLayer`, supports full-document
- * search (`Ctrl+F`), collapsible thumbnail rail, page-grid mode and Shift-click page selection.
+ * lazy `pdfjs-dist`, renders HiDPI pages in continuous vertical scroll with selectable `TextLayer`,
+ * supports `Ctrl+wheel` and keyboard zoom, full-document search (`Ctrl+F`), collapsible thumbnail
+ * rail, page-grid mode, area snippet cropping and Shift-click page selection.
  */
 @Component({
   selector: 'tb-pdf-viewer-page',
@@ -99,169 +125,219 @@ function isEditableTarget(target: EventTarget | null): boolean {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="tb-pdf-page">
-      <header class="tb-pdf-page__bar">
-        <div class="tb-pdf-page__bar-start">
-          @if (returnable) {
-            <button pButton type="button" [text]="true" severity="secondary" (click)="back()">
-              <i pButtonIcon class="tb-i tb-i-arrow_back" aria-hidden="true"></i>
-              <span pButtonLabel>{{ backLabel }}</span>
-            </button>
-          } @else {
-            <a
-              pButton
-              [text]="true"
-              severity="secondary"
-              [routerLink]="['/teacher/materials']"
-              [queryParams]="{ tab: 'textbooks' }"
-            >
-              <i pButtonIcon class="tb-i tb-i-arrow_back" aria-hidden="true"></i>
-              <span pButtonLabel>{{ backLabel }}</span>
-            </a>
-          }
-          <h1 class="tb-pdf-page__title">{{ textbook()?.title ?? t.textbook }}</h1>
-        </div>
-
-        @if (pdfDoc() !== null && numPages() > 0) {
-          <div class="tb-pdf-page__controls">
-            <div class="tb-pdf-page__group">
-              <button
-                pButton
-                type="button"
-                [text]="true"
-                [rounded]="true"
-                severity="secondary"
-                [disabled]="currentPage() <= 1"
-                [pTooltip]="t.previousPage"
-                [attr.aria-label]="t.previousPage"
-                (click)="previousPage()"
-              >
-                <i pButtonIcon class="tb-i tb-i-chevron_left" aria-hidden="true"></i>
+      <div class="tb-pdf-page__top">
+        <header class="tb-pdf-page__bar">
+          <div class="tb-pdf-page__bar-start">
+            @if (returnable) {
+              <button pButton type="button" [text]="true" severity="secondary" (click)="back()">
+                <i pButtonIcon class="tb-i tb-i-arrow_back" aria-hidden="true"></i>
+                <span pButtonLabel>{{ backLabel }}</span>
               </button>
-              <div class="tb-pdf-page__pager">
-                <input
-                  #pageInput
-                  pInputText
-                  type="text"
-                  inputmode="numeric"
-                  class="tb-pdf-page__page-input"
-                  [attr.aria-label]="t.pageInput"
-                  [value]="pageInputValue()"
-                  (input)="onPageInput($event)"
-                  (keydown.enter)="commitPageInput(pageInput)"
-                  (blur)="commitPageInput(pageInput)"
-                />
-                <span class="tb-pdf-page__page-total">{{ t.ofPages(numPages()) }}</span>
-              </div>
-              <button
+            } @else {
+              <a
                 pButton
-                type="button"
                 [text]="true"
-                [rounded]="true"
                 severity="secondary"
-                [disabled]="currentPage() >= numPages()"
-                [pTooltip]="t.nextPage"
-                [attr.aria-label]="t.nextPage"
-                (click)="nextPage()"
+                [routerLink]="['/teacher/materials']"
+                [queryParams]="{ tab: 'textbooks' }"
               >
-                <i pButtonIcon class="tb-i tb-i-chevron_right" aria-hidden="true"></i>
-              </button>
-            </div>
-
-            <div class="tb-pdf-page__group">
-              <button
-                pButton
-                type="button"
-                [text]="true"
-                [rounded]="true"
-                severity="secondary"
-                [disabled]="scale() <= zoomMin"
-                [pTooltip]="t.zoomOut"
-                [attr.aria-label]="t.zoomOut"
-                (click)="zoomOut()"
-              >
-                <i pButtonIcon class="tb-i tb-i-remove" aria-hidden="true"></i>
-              </button>
-              <span class="tb-pdf-page__zoom-label" role="status">{{
-                t.zoomLevel(zoomPercent())
-              }}</span>
-              <button
-                pButton
-                type="button"
-                [text]="true"
-                [rounded]="true"
-                severity="secondary"
-                [disabled]="scale() >= zoomMax"
-                [pTooltip]="t.zoomIn"
-                [attr.aria-label]="t.zoomIn"
-                (click)="zoomIn()"
-              >
-                <i pButtonIcon class="tb-i tb-i-add" aria-hidden="true"></i>
-              </button>
-              <button
-                pButton
-                type="button"
-                [text]="true"
-                [rounded]="true"
-                severity="secondary"
-                [pTooltip]="t.fitWidth"
-                [attr.aria-label]="t.fitWidth"
-                (click)="fitWidth()"
-              >
-                <i pButtonIcon class="tb-i tb-i-open_in_full" aria-hidden="true"></i>
-              </button>
-            </div>
+                <i pButtonIcon class="tb-i tb-i-arrow_back" aria-hidden="true"></i>
+                <span pButtonLabel>{{ backLabel }}</span>
+              </a>
+            }
+            <h1 class="tb-pdf-page__title">{{ textbook()?.title ?? t.textbook }}</h1>
           </div>
 
-          <div class="tb-pdf-page__bar-end">
-            <p-selectbutton
-              [options]="interactionModes"
-              optionLabel="label"
-              optionValue="value"
-              [allowEmpty]="false"
-              [disabled]="viewMode() === 'grid'"
-              [ariaLabel]="t.interactionMode"
-              [ngModel]="interactionMode()"
-              (ngModelChange)="setInteractionMode($event)"
+          @if (pdfDoc() !== null && numPages() > 0) {
+            <div class="tb-pdf-page__controls">
+              <div class="tb-pdf-page__group">
+                <button
+                  pButton
+                  type="button"
+                  [text]="true"
+                  [rounded]="true"
+                  severity="secondary"
+                  [disabled]="currentPage() <= 1"
+                  [pTooltip]="t.previousPage"
+                  [attr.aria-label]="t.previousPage"
+                  (click)="previousPage()"
+                >
+                  <i pButtonIcon class="tb-i tb-i-chevron_left" aria-hidden="true"></i>
+                </button>
+                <div class="tb-pdf-page__pager">
+                  <input
+                    #pageInput
+                    pInputText
+                    type="text"
+                    inputmode="numeric"
+                    class="tb-pdf-page__page-input"
+                    [attr.aria-label]="t.pageInput"
+                    [value]="pageInputValue()"
+                    (input)="onPageInput($event)"
+                    (keydown.enter)="commitPageInput(pageInput)"
+                    (blur)="commitPageInput(pageInput)"
+                  />
+                  <span class="tb-pdf-page__page-total">{{ t.ofPages(numPages()) }}</span>
+                </div>
+                <button
+                  pButton
+                  type="button"
+                  [text]="true"
+                  [rounded]="true"
+                  severity="secondary"
+                  [disabled]="currentPage() >= numPages()"
+                  [pTooltip]="t.nextPage"
+                  [attr.aria-label]="t.nextPage"
+                  (click)="nextPage()"
+                >
+                  <i pButtonIcon class="tb-i tb-i-chevron_right" aria-hidden="true"></i>
+                </button>
+              </div>
+
+              <div class="tb-pdf-page__group">
+                <button
+                  pButton
+                  type="button"
+                  [text]="true"
+                  [rounded]="true"
+                  severity="secondary"
+                  [disabled]="scale() <= zoomMin"
+                  [pTooltip]="t.zoomOut"
+                  [attr.aria-label]="t.zoomOut"
+                  (click)="zoomOut()"
+                >
+                  <i pButtonIcon class="tb-i tb-i-remove" aria-hidden="true"></i>
+                </button>
+                <span class="tb-pdf-page__zoom-label" role="status">{{
+                  t.zoomLevel(zoomPercent())
+                }}</span>
+                <button
+                  pButton
+                  type="button"
+                  [text]="true"
+                  [rounded]="true"
+                  severity="secondary"
+                  [disabled]="scale() >= zoomMax"
+                  [pTooltip]="t.zoomIn"
+                  [attr.aria-label]="t.zoomIn"
+                  (click)="zoomIn()"
+                >
+                  <i pButtonIcon class="tb-i tb-i-add" aria-hidden="true"></i>
+                </button>
+                <button
+                  pButton
+                  type="button"
+                  [text]="true"
+                  [rounded]="true"
+                  severity="secondary"
+                  [pTooltip]="t.fitWidth"
+                  [attr.aria-label]="t.fitWidth"
+                  (click)="fitWidth()"
+                >
+                  <i pButtonIcon class="tb-i tb-i-open_in_full" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="tb-pdf-page__bar-end">
+              <p-selectbutton
+                [options]="interactionModes"
+                optionLabel="label"
+                optionValue="value"
+                [allowEmpty]="false"
+                [disabled]="viewMode() === 'grid'"
+                [ariaLabel]="t.interactionMode"
+                [ngModel]="interactionMode()"
+                (ngModelChange)="setInteractionMode($event)"
+              />
+              <button
+                pButton
+                type="button"
+                [text]="!searchOpen()"
+                [rounded]="true"
+                severity="secondary"
+                [class.tb-pdf-page__toggle--active]="searchOpen()"
+                [pTooltip]="t.search"
+                [attr.aria-label]="t.search"
+                [attr.aria-pressed]="searchOpen()"
+                (click)="toggleSearch()"
+              >
+                <i pButtonIcon class="tb-i tb-i-search" aria-hidden="true"></i>
+              </button>
+              <button
+                pButton
+                type="button"
+                [text]="!railOpen() || viewMode() === 'grid'"
+                [rounded]="true"
+                severity="secondary"
+                [class.tb-pdf-page__toggle--active]="railOpen() && viewMode() === 'page'"
+                [disabled]="viewMode() === 'grid'"
+                [pTooltip]="t.toggleRail"
+                [attr.aria-label]="t.toggleRail"
+                [attr.aria-pressed]="railOpen() && viewMode() === 'page'"
+                (click)="toggleRail()"
+              >
+                <i pButtonIcon class="tb-i tb-i-view_list" aria-hidden="true"></i>
+              </button>
+              <button
+                pButton
+                type="button"
+                [text]="viewMode() !== 'grid'"
+                [rounded]="true"
+                severity="secondary"
+                [class.tb-pdf-page__toggle--active]="viewMode() === 'grid'"
+                [pTooltip]="viewMode() === 'grid' ? t.pageView : t.gridView"
+                [attr.aria-label]="viewMode() === 'grid' ? t.pageView : t.gridView"
+                [attr.aria-pressed]="viewMode() === 'grid'"
+                (click)="toggleGrid()"
+              >
+                <i pButtonIcon class="tb-i tb-i-grid_view" aria-hidden="true"></i>
+              </button>
+              <button
+                pButton
+                type="button"
+                [text]="true"
+                [rounded]="true"
+                severity="secondary"
+                [loading]="busy.is('download')"
+                [pTooltip]="t.download"
+                [attr.aria-label]="t.download"
+                (click)="download()"
+              >
+                <i pButtonIcon class="tb-i tb-i-download" aria-hidden="true"></i>
+              </button>
+            </div>
+          }
+        </header>
+
+        @if (searchOpen() && pdfDoc() !== null) {
+          <div class="tb-pdf-page__search" role="search" [attr.aria-label]="t.searchLabel">
+            <input
+              #searchInput
+              pInputText
+              type="search"
+              class="tb-pdf-page__search-input"
+              [placeholder]="t.searchPlaceholder"
+              [attr.aria-label]="t.searchLabel"
+              [value]="searchQuery()"
+              (input)="onSearchInput($event)"
+              (keydown.enter)="onSearchEnter($event, false)"
+              (keydown.shift.enter)="onSearchEnter($event, true)"
+              (keydown.escape)="closeSearch()"
             />
+            <span class="tb-pdf-page__search-status" role="status">{{ searchStatusText() }}</span>
             <button
               pButton
               type="button"
-              [text]="!searchOpen()"
+              [text]="true"
               [rounded]="true"
               severity="secondary"
-              [pTooltip]="t.search"
-              [attr.aria-label]="t.search"
-              [attr.aria-pressed]="searchOpen()"
-              (click)="toggleSearch()"
+              [disabled]="searchMatches().length === 0"
+              [pTooltip]="t.previousMatch"
+              [attr.aria-label]="t.previousMatch"
+              (click)="previousMatch()"
             >
-              <i pButtonIcon class="tb-i tb-i-search" aria-hidden="true"></i>
-            </button>
-            <button
-              pButton
-              type="button"
-              [text]="!railOpen() || viewMode() === 'grid'"
-              [rounded]="true"
-              severity="secondary"
-              [disabled]="viewMode() === 'grid'"
-              [pTooltip]="t.toggleRail"
-              [attr.aria-label]="t.toggleRail"
-              [attr.aria-pressed]="railOpen() && viewMode() === 'page'"
-              (click)="toggleRail()"
-            >
-              <i pButtonIcon class="tb-i tb-i-view_list" aria-hidden="true"></i>
-            </button>
-            <button
-              pButton
-              type="button"
-              [text]="viewMode() !== 'grid'"
-              [rounded]="true"
-              severity="secondary"
-              [pTooltip]="viewMode() === 'grid' ? t.pageView : t.gridView"
-              [attr.aria-label]="viewMode() === 'grid' ? t.pageView : t.gridView"
-              [attr.aria-pressed]="viewMode() === 'grid'"
-              (click)="toggleGrid()"
-            >
-              <i pButtonIcon class="tb-i tb-i-grid_view" aria-hidden="true"></i>
+              <i pButtonIcon class="tb-i tb-i-expand_less" aria-hidden="true"></i>
             </button>
             <button
               pButton
@@ -269,76 +345,31 @@ function isEditableTarget(target: EventTarget | null): boolean {
               [text]="true"
               [rounded]="true"
               severity="secondary"
-              [loading]="busy.is('download')"
-              [pTooltip]="t.download"
-              [attr.aria-label]="t.download"
-              (click)="download()"
+              [disabled]="searchMatches().length === 0"
+              [pTooltip]="t.nextMatch"
+              [attr.aria-label]="t.nextMatch"
+              (click)="nextMatch()"
             >
-              <i pButtonIcon class="tb-i tb-i-download" aria-hidden="true"></i>
+              <i pButtonIcon class="tb-i tb-i-expand_more" aria-hidden="true"></i>
+            </button>
+            <button
+              pButton
+              type="button"
+              [text]="true"
+              [rounded]="true"
+              severity="secondary"
+              [pTooltip]="t.closeSearch"
+              [attr.aria-label]="t.closeSearch"
+              (click)="closeSearch()"
+            >
+              <i pButtonIcon class="tb-i tb-i-close" aria-hidden="true"></i>
             </button>
           </div>
         }
-      </header>
-
-      @if (searchOpen() && pdfDoc() !== null) {
-        <div class="tb-pdf-page__search" role="search" [attr.aria-label]="t.searchLabel">
-          <input
-            #searchInput
-            pInputText
-            type="search"
-            class="tb-pdf-page__search-input"
-            [placeholder]="t.searchPlaceholder"
-            [attr.aria-label]="t.searchLabel"
-            [value]="searchQuery()"
-            (input)="onSearchInput($event)"
-            (keydown.enter)="onSearchEnter($event, false)"
-            (keydown.shift.enter)="onSearchEnter($event, true)"
-            (keydown.escape)="closeSearch()"
-          />
-          <span class="tb-pdf-page__search-status" role="status">{{ searchStatusText() }}</span>
-          <button
-            pButton
-            type="button"
-            [text]="true"
-            [rounded]="true"
-            severity="secondary"
-            [disabled]="searchMatches().length === 0"
-            [pTooltip]="t.previousMatch"
-            [attr.aria-label]="t.previousMatch"
-            (click)="previousMatch()"
-          >
-            <i pButtonIcon class="tb-i tb-i-expand_less" aria-hidden="true"></i>
-          </button>
-          <button
-            pButton
-            type="button"
-            [text]="true"
-            [rounded]="true"
-            severity="secondary"
-            [disabled]="searchMatches().length === 0"
-            [pTooltip]="t.nextMatch"
-            [attr.aria-label]="t.nextMatch"
-            (click)="nextMatch()"
-          >
-            <i pButtonIcon class="tb-i tb-i-expand_more" aria-hidden="true"></i>
-          </button>
-          <button
-            pButton
-            type="button"
-            [text]="true"
-            [rounded]="true"
-            severity="secondary"
-            [pTooltip]="t.closeSearch"
-            [attr.aria-label]="t.closeSearch"
-            (click)="closeSearch()"
-          >
-            <i pButtonIcon class="tb-i tb-i-close" aria-hidden="true"></i>
-          </button>
-        </div>
-      }
+      </div>
 
       <main class="tb-pdf-page__body">
-        <tb-load-state [state]="state" [what]="t.what" (retry)="load()">
+        <tb-load-state class="tb-pdf-page__load" [state]="state" [what]="t.what" (retry)="load()">
           @switch (outcome()) {
             @case ('not-found') {
               <div class="tb-pdf-page__empty">
@@ -369,17 +400,32 @@ function isEditableTarget(target: EventTarget | null): boolean {
               @if (pdfDoc(); as doc) {
                 @if (pdfEngine(); as engine) {
                   @if (viewMode() === 'grid') {
-                    <tb-pdf-thumbnails
-                      class="tb-pdf-page__grid"
-                      mode="grid"
-                      [document]="doc"
-                      [engine]="engine"
-                      [numPages]="numPages()"
-                      [currentPage]="currentPage()"
-                      [selectedPages]="selection.selected()"
-                      (pageSelect)="openPageFromGrid($event)"
-                      (pageToggle)="onPageToggle($event)"
-                    />
+                    <div class="tb-pdf-page__grid-view">
+                      <div class="tb-pdf-page__grid-bar">
+                        <span class="tb-pdf-page__grid-title">{{ t.gridView }}</span>
+                        <button
+                          pButton
+                          type="button"
+                          severity="secondary"
+                          [rounded]="true"
+                          (click)="exitGrid()"
+                        >
+                          <i pButtonIcon class="tb-i tb-i-arrow_back" aria-hidden="true"></i>
+                          <span pButtonLabel>{{ t.backToReading }}</span>
+                        </button>
+                      </div>
+                      <tb-pdf-thumbnails
+                        class="tb-pdf-page__grid"
+                        mode="grid"
+                        [document]="doc"
+                        [engine]="engine"
+                        [numPages]="numPages()"
+                        [currentPage]="currentPage()"
+                        [selectedPages]="selection.selected()"
+                        (pageSelect)="openPageFromGrid($event)"
+                        (pageToggle)="onPageToggle($event)"
+                      />
+                    </div>
                   } @else {
                     <div class="tb-pdf-page__workspace">
                       @if (railOpen()) {
@@ -397,24 +443,36 @@ function isEditableTarget(target: EventTarget | null): boolean {
                         </aside>
                       }
                       <div #stage class="tb-pdf-page__stage">
-                        <div class="tb-pdf-page__sheet">
-                          <canvas #pageCanvas class="tb-pdf-page__canvas"></canvas>
-                          <div
-                            #textLayer
-                            class="tb-pdf-page__text-layer textLayer"
-                            [class.tb-pdf-page__text-layer--inactive]="
-                              interactionMode() === 'snippet'
-                            "
-                            [style.--total-scale-factor]="renderedScale()"
-                          ></div>
-                          @if (interactionMode() === 'snippet') {
-                            <tb-pdf-crop-overlay
-                              #cropOverlay
-                              [busy]="snippetBusy()"
-                              (toBoard)="sendSnippetToBoard($event)"
-                              (copySnippet)="copySnippet($event)"
-                              (cancelled)="onCropCancel()"
-                            />
+                        <div class="tb-pdf-page__pages">
+                          @for (pageNumber of pageNumbers(); track pageNumber) {
+                            <div
+                              #pageSlot
+                              class="tb-pdf-page__sheet"
+                              [attr.data-page]="pageNumber"
+                              [style.width.px]="slotWidth(pageNumber)"
+                              [style.height.px]="slotHeight(pageNumber)"
+                            >
+                              <canvas class="tb-pdf-page__canvas"></canvas>
+                              <div
+                                class="tb-pdf-page__text-layer textLayer"
+                                [class.tb-pdf-page__text-layer--inactive]="
+                                  interactionMode() === 'snippet'
+                                "
+                                [style.--total-scale-factor]="pageRenderedScale(pageNumber)"
+                              ></div>
+                              @if (interactionMode() === 'snippet') {
+                                <tb-pdf-crop-overlay
+                                  [busy]="snippetBusy()"
+                                  [showHint]="
+                                    activeCropPage() === null && pageNumber === currentPage()
+                                  "
+                                  (selectionStart)="onCropStart(pageNumber)"
+                                  (toBoard)="sendSnippetToBoard(pageNumber, $event)"
+                                  (copySnippet)="copySnippet(pageNumber, $event)"
+                                  (cancelled)="onCropCancel()"
+                                />
+                              }
+                            </div>
                           }
                         </div>
                       </div>
@@ -478,13 +536,19 @@ function isEditableTarget(target: EventTarget | null): boolean {
     :host {
       display: block;
       height: 100dvh;
+      overflow: hidden;
     }
 
     .tb-pdf-page {
-      display: flex;
-      flex-direction: column;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
       height: 100%;
+      overflow: hidden;
       background: var(--p-md-surface);
+    }
+
+    .tb-pdf-page__top {
+      min-width: 0;
     }
 
     .tb-pdf-page__bar {
@@ -523,6 +587,11 @@ function isEditableTarget(target: EventTarget | null): boolean {
       flex-wrap: wrap;
       align-items: center;
       gap: var(--tb-space-1);
+    }
+
+    .tb-pdf-page__toggle--active {
+      background: var(--p-md-secondary-container);
+      color: var(--p-md-on-secondary-container);
     }
 
     .tb-pdf-page__group {
@@ -575,10 +644,18 @@ function isEditableTarget(target: EventTarget | null): boolean {
 
     .tb-pdf-page__body {
       position: relative;
-      flex: 1;
       min-height: 0;
+      overflow: hidden;
       display: flex;
       flex-direction: column;
+    }
+
+    .tb-pdf-page__load {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+      height: 100%;
     }
 
     .tb-pdf-page__empty {
@@ -587,6 +664,31 @@ function isEditableTarget(target: EventTarget | null): boolean {
       justify-content: center;
       flex: 1;
       padding: var(--tb-space-6);
+    }
+
+    .tb-pdf-page__grid-view {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .tb-pdf-page__grid-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--tb-space-3);
+      padding: var(--tb-space-2) var(--tb-space-4);
+      border-bottom: 1px solid var(--p-md-outline-variant);
+      background: var(--p-md-surface-container-low);
+    }
+
+    .tb-pdf-page__grid-title {
+      color: var(--p-md-on-surface);
+      font: var(--tb-type-title-s);
+      letter-spacing: var(--tb-tracking-title-s);
     }
 
     .tb-pdf-page__grid {
@@ -598,28 +700,39 @@ function isEditableTarget(target: EventTarget | null): boolean {
       display: flex;
       flex: 1;
       min-height: 0;
+      height: 100%;
+      overflow: hidden;
     }
 
     .tb-pdf-page__rail {
       flex: 0 0 auto;
       min-height: 0;
+      height: 100%;
+      overflow: hidden;
     }
 
     .tb-pdf-page__stage {
       flex: 1;
       min-width: 0;
       min-height: 0;
+      height: 100%;
       overflow: auto;
-      display: flex;
-      justify-content: center;
-      align-items: flex-start;
       padding: var(--tb-space-6);
       background: var(--p-md-surface-container-lowest);
+    }
+
+    .tb-pdf-page__pages {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--tb-space-5);
+      min-width: fit-content;
     }
 
     .tb-pdf-page__sheet {
       position: relative;
       flex: 0 0 auto;
+      scroll-margin-top: var(--tb-space-4);
       background: var(--p-md-surface);
       border: 1px solid var(--p-md-outline-variant);
       border-radius: var(--tb-shape-xs);
@@ -655,10 +768,11 @@ function isEditableTarget(target: EventTarget | null): boolean {
       left: 50%;
       z-index: 20;
       display: inline-flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       align-items: center;
       justify-content: center;
       gap: var(--tb-space-2);
+      width: max-content;
       max-width: calc(100% - var(--tb-space-8));
       padding: var(--tb-space-2) var(--tb-space-3);
       border: 1px solid var(--p-md-outline-variant);
@@ -668,12 +782,25 @@ function isEditableTarget(target: EventTarget | null): boolean {
       transform: translateX(-50%);
     }
 
+    .tb-pdf-page__selection-bar button {
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
     .tb-pdf-page__selection-label {
       padding: 0 var(--tb-space-2);
       color: var(--p-md-on-surface);
       font: var(--tb-type-label-l-emphasized);
       letter-spacing: var(--tb-tracking-label-l-emphasized);
       white-space: nowrap;
+    }
+
+    @media (max-width: 48rem) {
+      .tb-pdf-page__selection-bar {
+        flex-wrap: wrap;
+        width: calc(100% - var(--tb-space-6));
+        border-radius: var(--tb-shape-lg);
+      }
     }
 
     :host ::ng-deep .tb-pdf-page__text-layer :is(span, br) {
@@ -743,10 +870,12 @@ export class PdfViewerPage implements OnInit {
   protected readonly pdfEngine = signal<PdfEngine | null>(null);
   protected readonly pdfDoc = signal<PdfDocument | null>(null);
   protected readonly numPages = signal(0);
+  protected readonly pageNumbers = computed(() =>
+    Array.from({ length: Math.max(0, this.numPages()) }, (_, index) => index + 1),
+  );
   protected readonly currentPage = signal(1);
   protected readonly pageInputValue = signal('1');
   protected readonly scale = signal(1);
-  protected readonly renderedScale = signal(1);
   protected readonly zoomPercent = computed(() => Math.round(this.scale() * 100));
   protected readonly viewMode = signal<ViewerMode>('page');
   protected readonly interactionMode = signal<InteractionMode>('text');
@@ -759,6 +888,7 @@ export class PdfViewerPage implements OnInit {
   protected readonly snippetToBoardOpen = signal(false);
   protected readonly snippetMaterial = signal<SnippetMaterial | null>(null);
   protected readonly snippetBusy = signal(false);
+  protected readonly activeCropPage = signal<number | null>(null);
   protected readonly boardTextbook = computed<BoardTextbook | null>(() => {
     const current = this.textbook();
     if (current === null) return null;
@@ -784,22 +914,33 @@ export class PdfViewerPage implements OnInit {
     return this.t.matchCount(this.activeMatchIndex() + 1, total);
   });
 
+  private readonly defaultPageSize = signal<PageSize>({
+    width: DEFAULT_PAGE_WIDTH,
+    height: DEFAULT_PAGE_HEIGHT,
+  });
+  private readonly pageSizes = signal<ReadonlyMap<number, PageSize>>(new Map());
+  private readonly renderedScales = signal<ReadonlyMap<number, number>>(new Map());
+
   private readonly stageRef = viewChild<ElementRef<HTMLElement>>('stage');
-  private readonly canvasRef = viewChild<ElementRef<HTMLCanvasElement>>('pageCanvas');
-  private readonly textLayerRef = viewChild<ElementRef<HTMLElement>>('textLayer');
+  private readonly pageSlots = viewChildren<ElementRef<HTMLElement>>('pageSlot');
   private readonly searchInputRef = viewChild<ElementRef<HTMLInputElement>>('searchInput');
-  private readonly cropOverlayRef = viewChild<PdfCropOverlay>('cropOverlay');
+  private readonly cropOverlays = viewChildren(PdfCropOverlay);
 
   private loadingTask: PdfLoadingTask | null = null;
-  private activeRenderTask: PdfRenderTask | null = null;
-  private activeTextLayerTask: PdfTextLayerTask | null = null;
-  private lastTextDivs: readonly HTMLElement[] = [];
-  private lastTextOriginals: readonly string[] = [];
-  private currentBaseWidth = 0;
+  private readonly activeTasks = new Map<number, ActivePageTasks>();
+  private readonly settlingRenders = new Map<number, Promise<unknown>>();
+  private readonly pageRenderGen = new Map<number, number>();
+  private readonly renderedPages = new Map<number, RenderedPageState>();
+  private readonly visiblePages = new Set<number>();
+  private readonly slotElements = new Map<number, HTMLElement>();
+  private pageObserver: IntersectionObserver | null = null;
+  private pendingScrollTarget: number | null = null;
+  private pendingScrollBehavior: ScrollBehavior = 'instant';
+  private programmaticScrollTarget: number | null = null;
+  private programmaticScrollTimer: ReturnType<typeof setTimeout> | null = null;
   private pageTexts: Map<number, string> | null = null;
   private textExtractPromise: Promise<Map<number, string>> | null = null;
   private loadGeneration = 0;
-  private renderGeneration = 0;
   private searchGeneration = 0;
   private readonly destroyed = signal(false);
 
@@ -817,19 +958,31 @@ export class PdfViewerPage implements OnInit {
         this.closeSearch();
       } else if (this.interactionMode() === 'snippet' && this.viewMode() === 'page') {
         event.preventDefault();
-        const overlay = this.cropOverlayRef();
-        if (overlay?.hasSelection()) {
-          overlay.clear();
+        if (this.cropOverlays().some((overlay) => overlay.hasSelection())) {
+          this.clearAllCrops();
         } else {
           this.interactionMode.set('text');
         }
       } else if (this.viewMode() === 'grid') {
         event.preventDefault();
-        this.viewMode.set('page');
+        this.exitGrid();
       }
       return;
     }
     if (this.pdfDoc() === null || this.viewMode() !== 'page' || isEditableTarget(event.target)) {
+      return;
+    }
+    if (event.ctrlKey || event.metaKey) {
+      if (event.key === '+' || event.key === '=') {
+        event.preventDefault();
+        this.zoomIn();
+      } else if (event.key === '-' || event.key === '_') {
+        event.preventDefault();
+        this.zoomOut();
+      } else if (event.key === '0') {
+        event.preventDefault();
+        this.resetZoom();
+      }
       return;
     }
     if (event.key === 'ArrowLeft') {
@@ -841,28 +994,75 @@ export class PdfViewerPage implements OnInit {
     }
   };
 
+  private readonly onStageWheel = (event: WheelEvent): void => {
+    if (this.pdfDoc() === null) return;
+    if (event.ctrlKey || event.metaKey) {
+      event.preventDefault();
+      if (event.deltaY === 0) return;
+      this.zoomBy(event.deltaY < 0 ? ZOOM_STEP : -ZOOM_STEP);
+      return;
+    }
+    this.clearProgrammaticScroll();
+  };
+
+  private readonly onStageScroll = (): void => {
+    this.updateCurrentPageFromScroll();
+  };
+
+  private readonly onStageUserInteract = (): void => {
+    this.clearProgrammaticScroll();
+  };
+
   constructor() {
     this.document.addEventListener('keydown', this.onKeydown);
     inject(DestroyRef).onDestroy(() => {
       this.destroyed.set(true);
       this.document.removeEventListener('keydown', this.onKeydown);
-      this.cancelActiveRender();
+      this.clearProgrammaticScroll();
+      this.teardownStage();
       void this.destroyDocument();
     });
 
-    effect(() => {
+    effect((onCleanup) => {
       const doc = this.pdfDoc();
       const engine = this.pdfEngine();
-      const pageNumber = this.currentPage();
-      const scale = this.scale();
       const mode = this.viewMode();
-      const canvas = this.canvasRef()?.nativeElement;
-      const textLayer = this.textLayerRef()?.nativeElement;
-      if (doc === null || engine === null || mode !== 'page' || !canvas || !textLayer) {
+      const stage = this.stageRef()?.nativeElement;
+      const slots = this.pageSlots();
+      if (doc === null || engine === null || mode !== 'page' || !stage || slots.length === 0) {
         return;
       }
       untracked(() => {
-        void this.renderCurrentPage(doc, engine, pageNumber, scale, canvas, textLayer);
+        this.setupStage(doc, engine, stage, slots);
+      });
+      onCleanup(() => {
+        this.teardownStage(stage);
+      });
+    });
+
+    effect(() => {
+      const scale = this.scale();
+      const doc = this.pdfDoc();
+      const engine = this.pdfEngine();
+      const mode = this.viewMode();
+      if (doc === null || engine === null || mode !== 'page' || this.slotElements.size === 0) {
+        return;
+      }
+      untracked(() => {
+        this.onScaleChanged(doc, engine, scale);
+      });
+    });
+
+    effect(() => {
+      const page = this.currentPage();
+      const doc = this.pdfDoc();
+      const engine = this.pdfEngine();
+      const mode = this.viewMode();
+      if (doc === null || engine === null || mode !== 'page' || this.slotElements.size === 0) {
+        return;
+      }
+      untracked(() => {
+        this.ensurePageRendered(doc, engine, page, this.scale());
       });
     });
 
@@ -870,9 +1070,8 @@ export class PdfViewerPage implements OnInit {
       const query = this.searchQuery();
       const matches = this.searchMatches();
       const activeIdx = this.activeMatchIndex();
-      const page = this.currentPage();
       untracked(() => {
-        this.applyHighlights(query, matches, activeIdx, page);
+        this.applyHighlightsToAll(query, matches, activeIdx);
       });
     });
   }
@@ -883,7 +1082,7 @@ export class PdfViewerPage implements OnInit {
 
   load(): void {
     const generation = ++this.loadGeneration;
-    this.cancelActiveRender();
+    this.teardownStage();
     void this.destroyDocument();
     this.selection.clear();
     this.searchMatches.set([]);
@@ -909,6 +1108,20 @@ export class PdfViewerPage implements OnInit {
       });
   }
 
+  protected slotWidth(pageNumber: number): number {
+    const size = this.pageSizes().get(pageNumber) ?? this.defaultPageSize();
+    return Math.max(1, Math.floor(size.width * this.scale()));
+  }
+
+  protected slotHeight(pageNumber: number): number {
+    const size = this.pageSizes().get(pageNumber) ?? this.defaultPageSize();
+    return Math.max(1, Math.floor(size.height * this.scale()));
+  }
+
+  protected pageRenderedScale(pageNumber: number): number {
+    return this.renderedScales().get(pageNumber) ?? this.scale();
+  }
+
   protected back(): void {
     if (this.returnable) {
       this.location.back();
@@ -917,15 +1130,21 @@ export class PdfViewerPage implements OnInit {
     }
   }
 
-  protected goToPage(pageNumber: number): void {
+  protected goToPage(pageNumber: number, behavior: ScrollBehavior = 'smooth'): void {
     const total = this.numPages();
     if (total < 1) return;
     const clamped = clamp(Math.trunc(pageNumber), 1, total);
     if (clamped !== this.currentPage()) {
-      this.cropOverlayRef()?.clear();
+      this.clearAllCrops();
     }
     this.currentPage.set(clamped);
     this.pageInputValue.set(String(clamped));
+    if (this.viewMode() === 'page') {
+      this.scrollToPage(clamped, behavior);
+    } else {
+      this.pendingScrollTarget = clamped;
+      this.pendingScrollBehavior = 'instant';
+    }
   }
 
   protected previousPage(): void {
@@ -956,21 +1175,27 @@ export class PdfViewerPage implements OnInit {
   }
 
   protected zoomIn(): void {
-    this.scale.set(clamp(Math.round((this.scale() + ZOOM_STEP) * 100) / 100, ZOOM_MIN, ZOOM_MAX));
+    this.zoomBy(ZOOM_STEP);
   }
 
   protected zoomOut(): void {
-    this.scale.set(clamp(Math.round((this.scale() - ZOOM_STEP) * 100) / 100, ZOOM_MIN, ZOOM_MAX));
+    this.zoomBy(-ZOOM_STEP);
+  }
+
+  protected resetZoom(): void {
+    this.setScaleAnchored(1);
   }
 
   protected fitWidth(): void {
     const stageWidth = this.stageRef()?.nativeElement.clientWidth ?? 0;
-    if (stageWidth <= FIT_HORIZONTAL_PADDING || this.currentBaseWidth <= 0) {
-      this.scale.set(1);
+    const baseWidth =
+      this.pageSizes().get(this.currentPage())?.width ?? this.defaultPageSize().width;
+    if (stageWidth <= FIT_HORIZONTAL_PADDING || baseWidth <= 0) {
+      this.setScaleAnchored(1);
       return;
     }
-    const next = (stageWidth - FIT_HORIZONTAL_PADDING) / this.currentBaseWidth;
-    this.scale.set(clamp(Math.round(next * 100) / 100, ZOOM_MIN, ZOOM_MAX));
+    const next = (stageWidth - FIT_HORIZONTAL_PADDING) / baseWidth;
+    this.setScaleAnchored(next);
   }
 
   protected toggleRail(): void {
@@ -978,17 +1203,38 @@ export class PdfViewerPage implements OnInit {
   }
 
   protected toggleGrid(): void {
-    this.cropOverlayRef()?.clear();
-    this.viewMode.update((mode) => (mode === 'grid' ? 'page' : 'grid'));
+    if (this.viewMode() === 'grid') {
+      this.exitGrid();
+    } else {
+      this.clearAllCrops();
+      this.viewMode.set('grid');
+    }
+  }
+
+  protected exitGrid(): void {
+    this.pendingScrollTarget = this.currentPage();
+    this.pendingScrollBehavior = 'instant';
+    this.viewMode.set('page');
   }
 
   protected setInteractionMode(mode: InteractionMode): void {
-    this.cropOverlayRef()?.clear();
+    this.clearAllCrops();
     this.interactionMode.set(mode);
   }
 
+  protected onCropStart(pageNumber: number): void {
+    this.activeCropPage.set(pageNumber);
+    const overlays = this.cropOverlays();
+    const active = overlays[pageNumber - 1];
+    for (const overlay of overlays) {
+      if (overlay !== active) {
+        overlay.clear();
+      }
+    }
+  }
+
   protected onCropCancel(): void {
-    this.cropOverlayRef()?.clear();
+    this.clearAllCrops();
   }
 
   protected openPagesToBoard(): void {
@@ -1005,11 +1251,10 @@ export class PdfViewerPage implements OnInit {
     });
   }
 
-  protected async sendSnippetToBoard(rect: NormalizedCropRect): Promise<void> {
+  protected async sendSnippetToBoard(pageNumber: number, rect: NormalizedCropRect): Promise<void> {
     const doc = this.pdfDoc();
     const current = this.textbook();
     if (doc === null || current === null || this.snippetBusy()) return;
-    const pageNumber = this.currentPage();
     this.snippetBusy.set(true);
     try {
       const page = await doc.getPage(pageNumber);
@@ -1029,10 +1274,9 @@ export class PdfViewerPage implements OnInit {
     }
   }
 
-  protected async copySnippet(rect: NormalizedCropRect): Promise<void> {
+  protected async copySnippet(pageNumber: number, rect: NormalizedCropRect): Promise<void> {
     const doc = this.pdfDoc();
     if (doc === null || this.snippetBusy()) return;
-    const pageNumber = this.currentPage();
     this.snippetBusy.set(true);
     let blob: Blob;
     try {
@@ -1049,7 +1293,7 @@ export class PdfViewerPage implements OnInit {
       await this.boardClipboard.copyBlob(blob);
       if (!this.destroyed()) {
         this.snackbar.success(this.t.snippetCopied);
-        this.cropOverlayRef()?.clear();
+        this.clearAllCrops();
       }
     } catch {
       if (!this.destroyed()) {
@@ -1061,11 +1305,13 @@ export class PdfViewerPage implements OnInit {
   }
 
   protected onSnippetPlaced(): void {
-    this.cropOverlayRef()?.clear();
+    this.clearAllCrops();
   }
 
   protected openPageFromGrid(page: number): void {
-    this.goToPage(page);
+    this.goToPage(page, 'instant');
+    this.pendingScrollTarget = this.currentPage();
+    this.pendingScrollBehavior = 'instant';
     this.viewMode.set('page');
   }
 
@@ -1137,6 +1383,39 @@ export class PdfViewerPage implements OnInit {
     });
   }
 
+  private zoomBy(delta: number): void {
+    this.setScaleAnchored(this.scale() + delta);
+  }
+
+  private setScaleAnchored(target: number): void {
+    const oldScale = this.scale();
+    const nextScale = clamp(Math.round(target * 100) / 100, ZOOM_MIN, ZOOM_MAX);
+    if (nextScale === oldScale) return;
+
+    const stage = this.stageRef()?.nativeElement;
+    const ratio = nextScale / oldScale;
+    const prevScrollTop = stage?.scrollTop ?? 0;
+    const prevScrollLeft = stage?.scrollLeft ?? 0;
+    const halfHeight = (stage?.clientHeight ?? 0) / 2;
+    const halfWidth = (stage?.clientWidth ?? 0) / 2;
+
+    this.scale.set(nextScale);
+    if (stage) {
+      queueMicrotask(() => {
+        if (this.destroyed()) return;
+        stage.scrollTop = Math.max(0, (prevScrollTop + halfHeight) * ratio - halfHeight);
+        stage.scrollLeft = Math.max(0, (prevScrollLeft + halfWidth) * ratio - halfWidth);
+      });
+    }
+  }
+
+  private clearAllCrops(): void {
+    this.activeCropPage.set(null);
+    for (const overlay of this.cropOverlays()) {
+      overlay.clear();
+    }
+  }
+
   private async openPdf(textbook: Textbook, generation: number): Promise<void> {
     try {
       const engine = await this.pdfLoader.load();
@@ -1156,9 +1435,26 @@ export class PdfViewerPage implements OnInit {
         return;
       }
       this.loadingTask = null;
+
+      if (doc.numPages > 0) {
+        const firstPage = await doc.getPage(1);
+        if (this.destroyed() || generation !== this.loadGeneration) {
+          await doc.destroy();
+          return;
+        }
+        const base = firstPage.getViewport({ scale: 1 });
+        if (base.width > 0 && base.height > 0) {
+          const size = { width: base.width, height: base.height };
+          this.defaultPageSize.set(size);
+          this.pageSizes.set(new Map([[1, size]]));
+        }
+      }
+
+      const initial = parseInitialPage(this.page(), doc.numPages);
+      this.pendingScrollTarget = initial > 1 ? initial : null;
+      this.pendingScrollBehavior = 'instant';
       this.pdfDoc.set(doc);
       this.numPages.set(doc.numPages);
-      const initial = parseInitialPage(this.page(), doc.numPages);
       this.currentPage.set(initial);
       this.pageInputValue.set(String(initial));
     } catch (error: unknown) {
@@ -1168,23 +1464,149 @@ export class PdfViewerPage implements OnInit {
     }
   }
 
-  private async renderCurrentPage(
+  private setupStage(
+    doc: PdfDocument,
+    engine: PdfEngine,
+    stage: HTMLElement,
+    slots: readonly ElementRef<HTMLElement>[],
+  ): void {
+    this.slotElements.clear();
+    const byElement = new Map<Element, number>();
+    for (const ref of slots) {
+      const el = ref.nativeElement;
+      const page = Number(el.dataset['page']);
+      if (Number.isInteger(page) && page >= 1) {
+        this.slotElements.set(page, el);
+        byElement.set(el, page);
+      }
+    }
+
+    stage.addEventListener('wheel', this.onStageWheel, { passive: false });
+    stage.addEventListener('scroll', this.onStageScroll, { passive: true });
+    stage.addEventListener('pointerdown', this.onStageUserInteract, { passive: true });
+    stage.addEventListener('touchstart', this.onStageUserInteract, { passive: true });
+
+    if (typeof IntersectionObserver === 'function') {
+      this.pageObserver = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            const page = byElement.get(entry.target);
+            if (page === undefined) continue;
+            if (entry.isIntersecting) {
+              this.visiblePages.add(page);
+              this.ensurePageRendered(doc, engine, page, this.scale());
+            } else {
+              this.visiblePages.delete(page);
+            }
+          }
+          this.evictFarPages();
+        },
+        { root: stage, rootMargin: RENDER_ROOT_MARGIN },
+      );
+      for (const el of this.slotElements.values()) {
+        this.pageObserver.observe(el);
+      }
+    }
+
+    if (this.pendingScrollTarget !== null) {
+      const target = this.pendingScrollTarget;
+      const behavior = this.pendingScrollBehavior;
+      this.pendingScrollTarget = null;
+      this.scrollToPage(target, behavior);
+    }
+
+    this.ensurePageRendered(doc, engine, this.currentPage(), this.scale());
+  }
+
+  private teardownStage(stage?: HTMLElement): void {
+    const target = stage ?? this.stageRef()?.nativeElement;
+    if (target) {
+      target.removeEventListener('wheel', this.onStageWheel);
+      target.removeEventListener('scroll', this.onStageScroll);
+      target.removeEventListener('pointerdown', this.onStageUserInteract);
+      target.removeEventListener('touchstart', this.onStageUserInteract);
+    }
+    this.pageObserver?.disconnect();
+    this.pageObserver = null;
+    this.cancelAllRenders();
+    this.renderedPages.clear();
+    this.visiblePages.clear();
+    this.slotElements.clear();
+    this.renderedScales.set(new Map());
+  }
+
+  private onScaleChanged(doc: PdfDocument, engine: PdfEngine, scale: number): void {
+    this.cancelAllRenders();
+    const toRender = new Set<number>(this.visiblePages);
+    toRender.add(this.currentPage());
+
+    for (const pageNumber of [...this.renderedPages.keys()]) {
+      if (!toRender.has(pageNumber)) {
+        this.clearRenderedSlot(pageNumber);
+      }
+    }
+    for (const pageNumber of toRender) {
+      this.ensurePageRendered(doc, engine, pageNumber, scale);
+    }
+  }
+
+  private ensurePageRendered(
     doc: PdfDocument,
     engine: PdfEngine,
     pageNumber: number,
     scale: number,
-    canvas: HTMLCanvasElement,
-    textLayer: HTMLElement,
+  ): void {
+    if (this.destroyed() || this.pdfDoc() !== doc || this.viewMode() !== 'page') return;
+    const rendered = this.renderedPages.get(pageNumber);
+    if (rendered?.scale === scale) return;
+    const active = this.activeTasks.get(pageNumber);
+    if (active?.scale === scale) return;
+    void this.renderPage(doc, engine, pageNumber, scale);
+  }
+
+  private async renderPage(
+    doc: PdfDocument,
+    engine: PdfEngine,
+    pageNumber: number,
+    scale: number,
   ): Promise<void> {
-    const generation = ++this.renderGeneration;
-    this.cancelActiveRender();
+    const slot = this.slotElements.get(pageNumber);
+    if (!slot) return;
+    const canvas = slot.querySelector<HTMLCanvasElement>('.tb-pdf-page__canvas');
+    const textLayer = slot.querySelector<HTMLElement>('.tb-pdf-page__text-layer');
+    if (!canvas || !textLayer) return;
+
+    this.cancelPageRender(pageNumber);
+    const gen = (this.pageRenderGen.get(pageNumber) ?? 0) + 1;
+    this.pageRenderGen.set(pageNumber, gen);
 
     try {
+      const pending = this.settlingRenders.get(pageNumber);
+      if (pending !== undefined) {
+        await pending;
+      }
+      if (
+        this.destroyed() ||
+        this.pdfDoc() !== doc ||
+        this.scale() !== scale ||
+        this.pageRenderGen.get(pageNumber) !== gen
+      ) {
+        return;
+      }
+
       const page = await doc.getPage(pageNumber);
-      if (this.destroyed() || generation !== this.renderGeneration) return;
+      if (
+        this.destroyed() ||
+        this.pdfDoc() !== doc ||
+        this.scale() !== scale ||
+        this.pageRenderGen.get(pageNumber) !== gen
+      ) {
+        return;
+      }
 
       const baseViewport = page.getViewport({ scale: 1 });
-      this.currentBaseWidth = baseViewport.width;
+      this.recordPageSize(pageNumber, baseViewport.width, baseViewport.height);
+
       const viewport = page.getViewport({ scale });
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
@@ -1192,38 +1614,171 @@ export class PdfViewerPage implements OnInit {
       canvas.height = Math.max(1, Math.floor(viewport.height * dpr));
       canvas.style.width = `${String(Math.floor(viewport.width))}px`;
       canvas.style.height = `${String(Math.floor(viewport.height))}px`;
-      this.renderedScale.set(viewport.scale);
+      this.setRenderedScale(pageNumber, viewport.scale);
 
       const renderTask = page.render({
         canvas,
         viewport,
         transform: dpr !== 1 ? [dpr, 0, 0, dpr, 0, 0] : undefined,
       });
-      this.activeRenderTask = renderTask;
 
       textLayer.replaceChildren();
       const textTask = page.renderTextLayer(textLayer, viewport);
-      this.activeTextLayerTask = textTask;
+      const done = Promise.allSettled([renderTask.promise, textTask.promise]).then(() => {
+        if (this.settlingRenders.get(pageNumber) === done) {
+          this.settlingRenders.delete(pageNumber);
+        }
+      });
+      const tasks: ActivePageTasks = { scale, render: renderTask, text: textTask, done };
+      this.activeTasks.set(pageNumber, tasks);
+      this.settlingRenders.set(pageNumber, done);
 
       await Promise.all([renderTask.promise, textTask.promise]);
-      if (this.destroyed() || generation !== this.renderGeneration) return;
+      if (this.activeTasks.get(pageNumber) !== tasks) return;
+      this.activeTasks.delete(pageNumber);
+      if (
+        this.destroyed() ||
+        this.pdfDoc() !== doc ||
+        this.scale() !== scale ||
+        this.pageRenderGen.get(pageNumber) !== gen
+      ) {
+        return;
+      }
 
-      this.activeRenderTask = null;
-      this.activeTextLayerTask = null;
-      this.lastTextDivs = textTask.textDivs;
-      this.lastTextOriginals = textTask.textDivs.map(
+      const originals = textTask.textDivs.map(
         (div, index) => textTask.textItems[index] ?? div.textContent,
       );
-      this.applyHighlights(
+      this.renderedPages.set(pageNumber, {
+        scale,
+        textDivs: textTask.textDivs,
+        textOriginals: originals,
+      });
+      this.applyHighlightsForPage(
+        pageNumber,
         this.searchQuery(),
         this.searchMatches(),
         this.activeMatchIndex(),
-        pageNumber,
       );
+      this.evictFarPages();
     } catch (error: unknown) {
-      if (this.destroyed() || generation !== this.renderGeneration) return;
+      const active = this.activeTasks.get(pageNumber);
+      if (active?.scale === scale) {
+        this.activeTasks.delete(pageNumber);
+      }
+      if (
+        this.destroyed() ||
+        this.pdfDoc() !== doc ||
+        this.scale() !== scale ||
+        this.pageRenderGen.get(pageNumber) !== gen
+      ) {
+        return;
+      }
       if (engine.isCancelledError(error)) return;
       this.state.fail(error);
+    }
+  }
+
+  private recordPageSize(pageNumber: number, width: number, height: number): void {
+    if (width <= 0 || height <= 0) return;
+    const existing = this.pageSizes().get(pageNumber);
+    if (existing?.width === width && existing.height === height) return;
+    const next = new Map(this.pageSizes());
+    next.set(pageNumber, { width, height });
+    this.pageSizes.set(next);
+  }
+
+  private setRenderedScale(pageNumber: number, value: number): void {
+    if (this.renderedScales().get(pageNumber) === value) return;
+    const next = new Map(this.renderedScales());
+    next.set(pageNumber, value);
+    this.renderedScales.set(next);
+  }
+
+  private evictFarPages(): void {
+    if (this.renderedPages.size <= MAX_RENDERED_PAGES) return;
+    const current = this.currentPage();
+    for (const pageNumber of [...this.renderedPages.keys()]) {
+      if (!this.visiblePages.has(pageNumber) && Math.abs(pageNumber - current) > EVICT_DISTANCE) {
+        this.clearRenderedSlot(pageNumber);
+      }
+    }
+  }
+
+  private clearRenderedSlot(pageNumber: number): void {
+    this.cancelPageRender(pageNumber);
+    this.renderedPages.delete(pageNumber);
+    const slot = this.slotElements.get(pageNumber);
+    if (slot) {
+      const canvas = slot.querySelector<HTMLCanvasElement>('.tb-pdf-page__canvas');
+      if (canvas) {
+        canvas.width = 0;
+        canvas.height = 0;
+      }
+      slot.querySelector<HTMLElement>('.tb-pdf-page__text-layer')?.replaceChildren();
+    }
+  }
+
+  private scrollToPage(pageNumber: number, behavior: ScrollBehavior): void {
+    const slot = this.slotElements.get(pageNumber);
+    if (!slot || typeof slot.scrollIntoView !== 'function') return;
+    if (behavior === 'smooth') {
+      this.clearProgrammaticScroll();
+      this.programmaticScrollTarget = pageNumber;
+      this.programmaticScrollTimer = setTimeout(() => {
+        this.programmaticScrollTarget = null;
+        this.programmaticScrollTimer = null;
+      }, PROGRAMMATIC_SCROLL_MS);
+    } else {
+      this.clearProgrammaticScroll();
+    }
+    slot.scrollIntoView({ behavior, block: 'start' });
+  }
+
+  private clearProgrammaticScroll(): void {
+    this.programmaticScrollTarget = null;
+    if (this.programmaticScrollTimer !== null) {
+      clearTimeout(this.programmaticScrollTimer);
+      this.programmaticScrollTimer = null;
+    }
+  }
+
+  private updateCurrentPageFromScroll(): void {
+    const stage = this.stageRef()?.nativeElement;
+    if (!stage || this.slotElements.size === 0) return;
+    const stageRect = stage.getBoundingClientRect();
+    if (stageRect.height <= 0) return;
+
+    const stageCenter = (stageRect.top + stageRect.bottom) / 2;
+    let bestPage: number | null = null;
+    let bestOverlap = -1;
+    let bestDistance = Number.POSITIVE_INFINITY;
+
+    for (const [pageNumber, slot] of this.slotElements) {
+      const rect = slot.getBoundingClientRect();
+      const overlap = Math.max(
+        0,
+        Math.min(rect.bottom, stageRect.bottom) - Math.max(rect.top, stageRect.top),
+      );
+      const center = (rect.top + rect.bottom) / 2;
+      const distance = Math.abs(center - stageCenter);
+      if (overlap > bestOverlap || (overlap === bestOverlap && distance < bestDistance)) {
+        bestOverlap = overlap;
+        bestDistance = distance;
+        bestPage = pageNumber;
+      }
+    }
+
+    if (bestPage === null) return;
+    if (this.programmaticScrollTarget !== null) {
+      if (bestPage === this.programmaticScrollTarget) {
+        this.clearProgrammaticScroll();
+      } else {
+        return;
+      }
+    }
+    if (bestPage !== this.currentPage()) {
+      this.currentPage.set(bestPage);
+      this.pageInputValue.set(String(bestPage));
     }
   }
 
@@ -1252,6 +1807,8 @@ export class PdfViewerPage implements OnInit {
     const first = matches[0];
     if (first !== undefined) {
       if (this.viewMode() === 'grid') {
+        this.pendingScrollTarget = first.pageNumber;
+        this.pendingScrollBehavior = 'instant';
         this.viewMode.set('page');
       }
       if (first.pageNumber !== this.currentPage()) {
@@ -1265,6 +1822,8 @@ export class PdfViewerPage implements OnInit {
     if (!match) return;
     this.activeMatchIndex.set(index);
     if (this.viewMode() === 'grid') {
+      this.pendingScrollTarget = match.pageNumber;
+      this.pendingScrollBehavior = 'instant';
       this.viewMode.set('page');
     }
     if (match.pageNumber !== this.currentPage()) {
@@ -1272,16 +1831,27 @@ export class PdfViewerPage implements OnInit {
     }
   }
 
-  private applyHighlights(
+  private applyHighlightsToAll(
     query: string,
     matches: readonly PdfSearchMatch[],
     activeIndex: number,
-    pageNumber: number,
   ): void {
-    if (this.lastTextDivs.length === 0) return;
+    for (const pageNumber of this.renderedPages.keys()) {
+      this.applyHighlightsForPage(pageNumber, query, matches, activeIndex);
+    }
+  }
+
+  private applyHighlightsForPage(
+    pageNumber: number,
+    query: string,
+    matches: readonly PdfSearchMatch[],
+    activeIndex: number,
+  ): void {
+    const rendered = this.renderedPages.get(pageNumber);
+    if (!rendered || rendered.textDivs.length === 0) return;
     const active = matches[activeIndex];
     const activeOnPage = active?.pageNumber === pageNumber ? active.matchIndexOnPage : null;
-    highlightTextLayer(this.lastTextDivs, this.lastTextOriginals, query, activeOnPage);
+    highlightTextLayer(rendered.textDivs, rendered.textOriginals, query, activeOnPage);
   }
 
   private ensurePageTexts(doc: PdfDocument): Promise<Map<number, string>> {
@@ -1303,18 +1873,26 @@ export class PdfViewerPage implements OnInit {
     return this.textExtractPromise;
   }
 
-  private cancelActiveRender(): void {
-    this.activeRenderTask?.cancel();
-    this.activeRenderTask = null;
-    this.activeTextLayerTask?.cancel();
-    this.activeTextLayerTask = null;
+  private cancelPageRender(pageNumber: number): void {
+    this.pageRenderGen.set(pageNumber, (this.pageRenderGen.get(pageNumber) ?? 0) + 1);
+    const tasks = this.activeTasks.get(pageNumber);
+    if (!tasks) return;
+    this.activeTasks.delete(pageNumber);
+    tasks.render.cancel();
+    tasks.text.cancel();
+  }
+
+  private cancelAllRenders(): void {
+    for (const pageNumber of [...this.activeTasks.keys()]) {
+      this.cancelPageRender(pageNumber);
+    }
   }
 
   private async destroyDocument(): Promise<void> {
     this.pageTexts = null;
     this.textExtractPromise = null;
-    this.lastTextDivs = [];
-    this.lastTextOriginals = [];
+    this.pageSizes.set(new Map());
+    this.defaultPageSize.set({ width: DEFAULT_PAGE_WIDTH, height: DEFAULT_PAGE_HEIGHT });
     const task = this.loadingTask;
     this.loadingTask = null;
     if (task !== null) {
