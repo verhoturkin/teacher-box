@@ -52,7 +52,7 @@ export function boundTextbookFilename(textbook: BoundTextbook, contentType: stri
               ><i [class]="icons[textbook.kind]"></i
             ></span>
             <div class="tb-list__text">
-              @if (downloadable() || editable()) {
+              @if (openable() || downloadable() || editable()) {
                 <button
                   type="button"
                   class="tb-list__title tb-link-button"
@@ -127,6 +127,8 @@ export function boundTextbookFilename(textbook: BoundTextbook, contentType: stri
 export class TextbookList {
   protected readonly t = T.textbooks;
   readonly textbooks = input.required<readonly BoundTextbook[]>();
+  /** The title opens the textbook (the teacher's assignment page, without `editable` or `downloadable`). */
+  readonly openable = input(false);
   /**
    * The student: a tap on the title opens the bound pages, the button saves them. The teacher (`editable`) opens
    * the textbook by its title too.

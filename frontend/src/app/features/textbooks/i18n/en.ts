@@ -172,6 +172,7 @@ export const en: Translation<typeof ru> = {
     bindTitle: 'Attach textbook to plan',
     whole: 'whole textbook',
     pages: (pages: string) => `pp. ${pages}`,
+    open: (title: string) => `Open ${title}`,
     editPages: (title: string) => `Change pages: ${title}`,
     unbind: (title: string) => `Remove ${title}`,
     videos: 'Videos',

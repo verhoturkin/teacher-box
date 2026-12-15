@@ -1,27 +1,32 @@
 import { Injectable, inject } from '@angular/core';
-import { TextbooksApi } from '@features/textbooks/parts';
+import { Router } from '@angular/router';
+import { TextbooksApi, firstPage } from '@features/textbooks/parts';
 import { FileOpener, isShowable } from '@shared/files/file-opener';
 import { HomeworkApi } from '../data-access/homework-api';
 import { Attachment, BoundTextbook } from '../data-access/homework.models';
 import { boundTextbookFilename } from '../ui/textbook-list';
 
-/** The lowest page of `12-14, 20`; none for the whole textbook. */
-export function firstPage(pages: string | null): number | null {
-  const numbers = (pages ?? '').match(/\d+/g)?.map(Number) ?? [];
-  return numbers.length === 0 ? null : Math.min(...numbers);
-}
+export { firstPage };
 
 /**
- * Teacher: opens the materials of an assignment by their names — a PDF or a picture in a new tab, anything else is
- * saved. A bound textbook opens whole, a PDF at its first bound page.
+ * Teacher: opens the materials of an assignment by their names — a bound PDF in the built-in viewer (at its
+ * first bound page, if any), a picture or attached PDF in a new tab, anything else is saved.
  */
 @Injectable({ providedIn: 'root' })
 export class MaterialOpener {
   private readonly homework = inject(HomeworkApi);
   private readonly textbooks = inject(TextbooksApi);
   private readonly opener = inject(FileOpener);
+  private readonly router = inject(Router);
 
   textbook(textbook: BoundTextbook): void {
+    if (textbook.format === 'PDF') {
+      const page = firstPage(textbook.pages);
+      void this.router.navigate(['/teacher/textbooks', textbook.textbookId], {
+        queryParams: page === null ? {} : { page },
+      });
+      return;
+    }
     this.opener.open(
       this.textbooks.file(textbook.textbookId),
       textbook.format !== 'DOCUMENT',

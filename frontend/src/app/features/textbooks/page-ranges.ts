@@ -1,5 +1,17 @@
 /** Most pages put on a board at once: each is a picture of about a megabyte. */
 export const MAX_BOARD_PAGES = 30;
+/** Most pages bound at once, as the backend's `PageRanges` allows. */
+export const MAX_BOUND_PAGES = 500;
+
+/** The lowest 1-based page in a range string such as `12-14, 20`; `null` when none. */
+export function firstPage(pages: string | null): number | null {
+  const numbers =
+    (pages ?? '')
+      .match(/\d+/g)
+      ?.map(Number)
+      .filter((page) => page >= 1) ?? [];
+  return numbers.length === 0 ? null : Math.min(...numbers);
+}
 
 /** Pages the teacher wrote, as the backend's `PageRanges` reads them. */
 export interface ParsedPages {

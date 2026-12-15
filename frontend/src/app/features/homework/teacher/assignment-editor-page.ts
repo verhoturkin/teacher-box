@@ -82,7 +82,10 @@ import {
   CoursesApi,
   LessonPlan,
   LessonPlansApi,
+  MAX_BOUND_PAGES,
+  TextbooksApi,
   VideoDraft,
+  parsePages,
   videoDraft,
   videoInputs,
 } from '@features/textbooks/parts';
@@ -342,6 +345,7 @@ export class AssignmentEditorPage implements OnInit, OnChanges, CanLeave {
   private readonly injector = inject(Injector);
   private readonly coursesApi = inject(CoursesApi);
   private readonly plansApi = inject(LessonPlansApi);
+  private readonly textbooksApi = inject(TextbooksApi);
 
   /** Route parameter of `/teacher/homework/:assignmentId/edit`; none — a new assignment. */
   readonly assignmentId = input<string>();
@@ -355,6 +359,10 @@ export class AssignmentEditorPage implements OnInit, OnChanges, CanLeave {
   readonly bank = input<string>();
   /** Query `?course=` of a new bank item of «Материалы» → «Создать»: the course open there. */
   readonly course = input<string>();
+  /** Query `?textbook=` of a new assignment (e.g. from the PDF viewer): pre-fills the bound textbook. */
+  readonly textbook = input<string>();
+  /** Query `?pages=` alongside `?textbook=`: pre-fills the bound page ranges. */
+  readonly pages = input<string>();
   /** Route data: reads the lesson of `?lessonId=`. */
   readonly lessonOf = input<LessonOf>();
   /** Route data: links a new assignment to the lesson of `?lessonId=`. */
@@ -633,6 +641,7 @@ export class AssignmentEditorPage implements OnInit, OnChanges, CanLeave {
         this.form.controls.courseId.setValue(this.course() ?? null);
       }
       this.drafts.mark(this.snapshot());
+      this.prefillFromTextbook();
       if (!this.bankItem()) {
         this.who.load();
         this.who.loadLessons(this.upcomingLessons());
@@ -931,6 +940,46 @@ export class AssignmentEditorPage implements OnInit, OnChanges, CanLeave {
         return assignment;
       }),
     );
+  }
+
+  /**
+   * A new assignment opened from the PDF viewer (`?textbook=<id>&pages=<ranges>`): pre-fills the bound
+   * textbook and normalized page ranges once the teacher's textbooks load; unknown IDs or invalid ranges
+   * are ignored gracefully.
+   */
+  private prefillFromTextbook(): void {
+    const id = this.textbook()?.trim();
+    if (!id) {
+      return;
+    }
+    this.textbooksApi.list(quietContext()).subscribe({
+      next: (textbooks) => {
+        const found = textbooks.find((item) => item.id === id);
+        if (
+          found === undefined ||
+          this.materials.textbooks().some((item) => item.textbookId === found.id)
+        ) {
+          return;
+        }
+        const rawPages = this.pages()?.trim() ?? '';
+        const parsed =
+          rawPages === '' || found.format === 'IMAGE'
+            ? null
+            : parsePages(rawPages, found.pageCount, MAX_BOUND_PAGES);
+        this.materials.pick({
+          textbookId: found.id,
+          kind: found.kind,
+          title: found.title,
+          courseName: found.courseName,
+          format: found.format,
+          pageCount: found.pageCount,
+          pages: parsed?.text ?? null,
+        });
+      },
+      error: () => {
+        // the teacher picks textbooks as for any assignment
+      },
+    });
   }
 
   /**

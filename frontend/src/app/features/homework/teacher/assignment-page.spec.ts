@@ -438,10 +438,15 @@ describe('AssignmentPage', () => {
       fixture.destroy();
     });
 
-    it('lists a bound textbook with its pages', async () => {
+    it('lists a bound textbook with its pages and opens a PDF in the viewer', async () => {
       const { host, fixture } = await render(assignmentDetails({ textbooks: [boundTextbook()] }));
+      const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
 
       expect(readableText(host)).toContain('Учебник · Английский · с. 12-14');
+      buttonByText(host, 'Открыть Spotlight 5').click();
+      expect(navigate).toHaveBeenCalledWith(['/teacher/textbooks', 'tb-1'], {
+        queryParams: { page: 12 },
+      });
       fixture.destroy();
     });
   });

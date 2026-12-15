@@ -172,6 +172,7 @@ export const ru = {
     bindTitle: 'Учебник к плану',
     whole: 'весь учебник',
     pages: (pages: string) => `с. ${pages}`,
+    open: (title: string) => `Открыть ${title}`,
     editPages: (title: string) => `Изменить страницы: ${title}`,
     unbind: (title: string) => `Убрать ${title}`,
     videos: 'Видео',

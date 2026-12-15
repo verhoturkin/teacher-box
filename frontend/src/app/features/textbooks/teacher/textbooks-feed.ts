@@ -8,6 +8,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { Router } from '@angular/router';
 import { ListRow } from '@shared/ui/list-row';
 import { Observable } from 'rxjs';
 import { MenuItem } from 'primeng/api';
@@ -126,6 +127,7 @@ export class TextbooksFeed {
   private readonly confirm = inject(Confirm);
   private readonly fileSaver = inject(FileSaver);
   private readonly fileOpener = inject(FileOpener);
+  private readonly router = inject(Router);
   private readonly snackbar = inject(Snackbar);
 
   /** The search text of the page: the title, the course, a student's or a group's name. */
@@ -219,8 +221,12 @@ export class TextbooksFeed {
     this.dialogVisible.set(true);
   }
 
-  /** A PDF or a picture opens in a new tab; a Word file is saved. */
+  /** A PDF opens in the built-in viewer; a picture opens in a new tab; a Word file is saved. */
   protected open(textbook: Textbook): void {
+    if (textbook.format === 'PDF') {
+      void this.router.navigate(['/teacher/textbooks', textbook.id]);
+      return;
+    }
     this.fileOpener.open(
       this.api.file(textbook.id),
       textbook.format !== 'DOCUMENT',

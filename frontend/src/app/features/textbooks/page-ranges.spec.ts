@@ -1,4 +1,4 @@
-import { MAX_BOARD_PAGES, formatPageRanges, parsePages } from './page-ranges';
+import { MAX_BOARD_PAGES, firstPage, formatPageRanges, parsePages } from './page-ranges';
 
 describe('parsePages', () => {
   it('reads pages like the backend', () => {
@@ -25,5 +25,15 @@ describe('formatPageRanges', () => {
     expect(formatPageRanges([0, -2, 1.5])).toBe('');
     expect(formatPageRanges([7, 2, 1, 3, 2, 5, 6])).toBe('1-3, 5-7');
     expect(formatPageRanges([4])).toBe('4');
+  });
+});
+
+describe('firstPage', () => {
+  it('returns the lowest 1-based page or null', () => {
+    expect(firstPage('12-14, 20')).toBe(12);
+    expect(firstPage('20, 7-8')).toBe(7);
+    expect(firstPage('0')).toBeNull();
+    expect(firstPage('')).toBeNull();
+    expect(firstPage(null)).toBeNull();
   });
 });

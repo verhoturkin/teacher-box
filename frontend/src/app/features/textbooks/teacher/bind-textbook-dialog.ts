@@ -22,10 +22,7 @@ import { FieldErrors, revealErrors } from '@shared/ui/field-errors';
 import { TextbooksApi } from '../data-access/textbooks-api';
 import { PickedTextbook, Textbook } from '../data-access/textbooks.models';
 import { T } from '../i18n/texts';
-import { parsePages } from '../page-ranges';
-
-/** Most pages bound at once, as the backend's `PageRanges` allows. */
-const MAX_BOUND_PAGES = 500;
+import { MAX_BOUND_PAGES, parsePages } from '../page-ranges';
 
 /** Pages like «12-14, 20» (the backend normalizes and checks them). */
 export const PAGES_PATTERN = /^\s*\d+(\s*[-–—]\s*\d+)?(\s*[,;\s]\s*\d+(\s*[-–—]\s*\d+)?)*\s*$/;

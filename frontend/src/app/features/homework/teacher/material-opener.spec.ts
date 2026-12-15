@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpTestingController } from '@angular/common/http/testing';
+import { Router } from '@angular/router';
 import { FileOpener } from '@shared/files/file-opener';
 import { attachment, boundTextbook } from '@testing/homework-fixtures';
 import { testProviders } from '@testing/setup';
@@ -12,20 +13,31 @@ describe('MaterialOpener', () => {
     expect(firstPage(null)).toBeNull();
   });
 
-  it('opens a textbook whole at its first page and a file of the assignment', async () => {
+  it('opens a bound PDF in the viewer with ?page=N, and opens images, Word and files as before', async () => {
     TestBed.configureTestingModule({ providers: testProviders() });
     const backend = TestBed.inject(HttpTestingController);
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     const open = vi.spyOn(TestBed.inject(FileOpener), 'open').mockImplementation((content) => {
       content.subscribe();
     });
     const materials = TestBed.inject(MaterialOpener);
 
     materials.textbook(boundTextbook({ textbookId: 't-1', pages: '12-14' }));
-    backend.expectOne('/api/teacher/textbooks/t-1/file').flush(new Blob(['%PDF']));
-    const [, showable, filename, page] = open.mock.calls[0] ?? [];
+    expect(navigate).toHaveBeenCalledWith(['/teacher/textbooks', 't-1'], {
+      queryParams: { page: 12 },
+    });
+
+    materials.textbook(boundTextbook({ textbookId: 't-2', pages: null }));
+    expect(navigate).toHaveBeenCalledWith(['/teacher/textbooks', 't-2'], { queryParams: {} });
+    expect(open).not.toHaveBeenCalled();
+
+    materials.textbook(boundTextbook({ textbookId: 'img', format: 'IMAGE', pages: null }));
+    backend
+      .expectOne('/api/teacher/textbooks/img/file')
+      .flush(new Blob(['PNG'], { type: 'image/png' }));
+    const [, showable, filename] = open.mock.calls[0] ?? [];
     expect(showable).toBe(true);
-    expect(page).toBe(12);
-    expect(filename?.(new Blob([], { type: 'application/pdf' }))).toBe('Spotlight 5.pdf');
+    expect(filename?.(new Blob([], { type: 'image/png' }))).toBe('Spotlight 5.png');
 
     materials.textbook(boundTextbook({ textbookId: 'w', format: 'DOCUMENT', pages: null }));
     backend.expectOne('/api/teacher/textbooks/w/file').flush(new Blob(['PK']));

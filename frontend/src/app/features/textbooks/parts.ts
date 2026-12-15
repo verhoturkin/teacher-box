@@ -3,7 +3,7 @@
  * Pages are in index.ts.
  */
 export { TextbooksApi, textbookPageUrl } from './data-access/textbooks-api';
-export { MAX_BOARD_PAGES, parsePages } from './page-ranges';
+export { MAX_BOARD_PAGES, MAX_BOUND_PAGES, firstPage, parsePages } from './page-ranges';
 export type {
   MyTextbook,
   Textbook,

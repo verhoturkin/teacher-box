@@ -67,7 +67,7 @@ and video embeds plus existing video hosts without opening CSP to new external o
 
 ### Stage 498 — Entry points, visual page picker and docs
 
-- [ ] 498.1 **F**, *simple* — Open teacher PDFs in `/teacher/textbooks/:id` (with `?page=N` where
+- [x] 498.1 **F**, *simple* — Open teacher PDFs in `/teacher/textbooks/:id` (with `?page=N` where
   bound) from `TextbooksFeed` (`features/textbooks/teacher/textbooks-feed.ts`),
   `homework/ui/textbook-list.ts` and `textbooks/teacher/plan-textbooks.ts`; pre-fill bound textbook
   and pages from `?textbook=&pages=` in `AssignmentEditorPage`

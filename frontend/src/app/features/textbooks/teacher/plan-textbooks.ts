@@ -1,9 +1,11 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { Button } from 'primeng/button';
 import { Tooltip } from 'primeng/tooltip';
 import { ListRow } from '@shared/ui/list-row';
 import { PickedTextbook } from '../data-access/textbooks.models';
 import { T } from '../i18n/texts';
+import { firstPage } from '../page-ranges';
 import { TEXTBOOK_KIND_ICONS, TEXTBOOK_KIND_LABELS } from '../textbooks-labels';
 
 /** «Учебник · с. 12-14» or «Рабочая тетрадь · весь учебник». */
@@ -17,7 +19,7 @@ function pagesText(textbook: PickedTextbook): string {
 /** The textbooks of a lesson plan with their pages: the pages change, a textbook goes. */
 @Component({
   selector: 'tb-plan-textbooks',
-  imports: [ListRow, Button, Tooltip],
+  imports: [ListRow, RouterLink, Button, Tooltip],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (textbooks().length > 0) {
@@ -28,7 +30,18 @@ function pagesText(textbook: PickedTextbook): string {
               ><i [class]="icons[textbook.kind]"></i
             ></span>
             <div class="tb-list__text">
-              <span class="tb-list__title">{{ textbook.title }}</span>
+              @if (textbook.format === 'PDF') {
+                <a
+                  class="tb-list__title tb-list__link"
+                  [routerLink]="['/teacher/textbooks', textbook.textbookId]"
+                  [queryParams]="pageParams(textbook)"
+                  [attr.aria-label]="t.open(textbook.title)"
+                >
+                  {{ textbook.title }}
+                </a>
+              } @else {
+                <span class="tb-list__title">{{ textbook.title }}</span>
+              }
               <span class="tb-list__supporting">{{ details(textbook) }}</span>
             </div>
             <div class="tb-list__trail tb-list__trail--icons">
@@ -65,4 +78,9 @@ export class PlanTextbooks {
   readonly textbooks = input.required<readonly PickedTextbook[]>();
   readonly edit = output<PickedTextbook>();
   readonly remove = output<PickedTextbook>();
+
+  protected pageParams(textbook: PickedTextbook): { page?: number } {
+    const page = firstPage(textbook.pages);
+    return page === null ? {} : { page };
+  }
 }
