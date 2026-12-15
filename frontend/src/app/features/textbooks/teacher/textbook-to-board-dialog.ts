@@ -10,12 +10,14 @@ import {
   untracked,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { Button } from 'primeng/button';
 import { InputText } from 'primeng/inputtext';
-import { ToBoardDialog } from '@features/boards/parts';
+import { EmbedMaterial, ToBoardDialog, portalMediaEmbedUrl } from '@features/boards/parts';
 import { textbookPageUrl } from '../data-access/textbooks-api';
-import { TextbookFormat } from '../data-access/textbooks.models';
+import { TextbookFormat, isMediaFormat } from '../data-access/textbooks.models';
 import { MAX_BOARD_PAGES, parsePages } from '../page-ranges';
 import { T } from '../i18n/texts';
+import { PagePickerDialog } from '../viewer/page-picker-dialog';
 
 /** The textbook whose pages go on a board. */
 export interface BoardTextbook {
@@ -31,7 +33,7 @@ export interface BoardTextbook {
  */
 @Component({
   selector: 'tb-textbook-to-board-dialog',
-  imports: [FormsModule, InputText, ToBoardDialog],
+  imports: [FormsModule, Button, InputText, ToBoardDialog, PagePickerDialog],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (built()) {
@@ -39,21 +41,31 @@ export interface BoardTextbook {
         [(visible)]="visible"
         [title]="textbook()?.title ?? ''"
         [pages]="material()"
+        [embed]="embed()"
         [students]="students()"
       >
         @if (multiPage()) {
           <div class="tb-field tb-textbook-pages">
             <label for="board-pages">{{ t.pages }}</label>
-            <input
-              pInputText
-              id="board-pages"
-              [ngModel]="pagesText()"
-              (ngModelChange)="pagesText.set($event)"
-              [placeholder]="t.pagesPlaceholder"
-              autocomplete="off"
-              [attr.aria-invalid]="parsed() === null"
-              aria-describedby="board-pages-hint"
-            />
+            <div class="tb-textbook-pages__row">
+              <input
+                pInputText
+                id="board-pages"
+                [ngModel]="pagesText()"
+                (ngModelChange)="pagesText.set($event)"
+                [placeholder]="t.pagesPlaceholder"
+                autocomplete="off"
+                [attr.aria-invalid]="parsed() === null"
+                aria-describedby="board-pages-hint"
+              />
+              <p-button
+                type="button"
+                icon="tb-i tb-i-grid_view"
+                [label]="t.pickVisually"
+                severity="secondary"
+                (onClick)="pickerVisible.set(true)"
+              />
+            </div>
             <small
               id="board-pages-hint"
               [class]="parsed() === null ? 'tb-field__error' : 'tb-hint'"
@@ -63,16 +75,41 @@ export interface BoardTextbook {
           </div>
         }
       </tb-to-board-dialog>
+
+      @if (multiPage() && textbook(); as book) {
+        <tb-page-picker-dialog
+          [(visible)]="pickerVisible"
+          [textbookId]="book.id"
+          [title]="book.title"
+          [pageCount]="book.pageCount"
+          [initialPages]="pagesText()"
+          [maxPages]="maxBoardPages"
+          (picked)="pagesText.set($event)"
+        />
+      }
     }
   `,
   styles: `
     .tb-textbook-pages {
       margin-bottom: var(--tb-space-3);
     }
+
+    .tb-textbook-pages__row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--tb-space-2);
+    }
+
+    .tb-textbook-pages__row input {
+      flex: 1 1 10rem;
+      min-width: 0;
+    }
   `,
 })
 export class TextbookToBoardDialog {
   protected readonly t = T.toBoard;
+  protected readonly maxBoardPages = MAX_BOARD_PAGES;
   readonly visible = model(false);
   /** Built when first opened (`openedOnce`): hidden, its form is not built with the page. */
   protected readonly built = openedOnce(this.visible);
@@ -83,6 +120,7 @@ export class TextbookToBoardDialog {
   readonly initialPages = input<string | null>(null);
 
   readonly pagesText = signal('1');
+  protected readonly pickerVisible = signal(false);
 
   /** A PDF of more than one page: the teacher chooses the pages. */
   protected readonly multiPage = computed(() => {
@@ -104,13 +142,29 @@ export class TextbookToBoardDialog {
   readonly material = computed(() => {
     const textbook = this.textbook();
     const parsed = this.parsed();
-    if (textbook === null || textbook.format === 'DOCUMENT') return null;
+    if (textbook === null || (textbook.format !== 'PDF' && textbook.format !== 'IMAGE')) {
+      return null;
+    }
     return {
       title: this.multiPage()
         ? T.toBoard.title(textbook.title, parsed?.text ?? '')
         : textbook.title,
       mode: 'pages' as const,
       pictures: (parsed?.pages ?? []).map((page) => textbookPageUrl(textbook.id, page)),
+    };
+  });
+  /** An audio or video embed for `AUDIO` and `VIDEO` materials; `null` for other formats. */
+  readonly embed = computed<EmbedMaterial | null>(() => {
+    const textbook = this.textbook();
+    if (textbook === null || !isMediaFormat(textbook.format)) {
+      return null;
+    }
+    const mediaKind = textbook.format === 'AUDIO' ? 'audio' : 'video';
+    return {
+      title: textbook.title,
+      mode: 'embed',
+      url: portalMediaEmbedUrl(textbook.id, mediaKind),
+      mediaKind,
     };
   });
 
@@ -120,6 +174,11 @@ export class TextbookToBoardDialog {
         const initial = this.initialPages();
         untracked(() => {
           this.pagesText.set(initial ?? '1');
+          this.pickerVisible.set(false);
+        });
+      } else {
+        untracked(() => {
+          this.pickerVisible.set(false);
         });
       }
     });

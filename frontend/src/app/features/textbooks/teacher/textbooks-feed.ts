@@ -8,6 +8,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { Router } from '@angular/router';
 import { ListRow } from '@shared/ui/list-row';
 import { Observable } from 'rxjs';
 import { MenuItem } from 'primeng/api';
@@ -26,7 +27,8 @@ import { MaterialCard } from '@shared/ui/material-card';
 import { MaterialSort, sortMaterials } from '@shared/ui/material-sort';
 import { countByCourse } from '../course-options';
 import { TextbooksApi } from '../data-access/textbooks-api';
-import { Textbook, TextbookKind } from '../data-access/textbooks.models';
+import { Textbook, TextbookKind, isMediaFormat } from '../data-access/textbooks.models';
+import { MediaItem, MediaPlayerDialog } from '../media/media-player-dialog';
 import {
   TEXTBOOK_FILES,
   TEXTBOOK_KIND_ICONS,
@@ -58,6 +60,7 @@ export type CourseFilter = 'all' | 'none' | (string & {});
     Menu,
     EmptyState,
     LoadStateView,
+    MediaPlayerDialog,
     TextbookDialog,
     TextbookToBoardDialog,
   ],
@@ -76,6 +79,7 @@ export type CourseFilter = 'all' | 'none' | (string & {});
                 [ref]="textbook.hasCover ? textbook.id : null"
                 [version]="textbook.updatedAt"
                 [icon]="icons[textbook.kind]"
+                [tonal]="!textbook.hasCover"
                 [actionsLabel]="t.actions(textbook.title)"
                 [menuOpen]="menuFor()?.id === textbook.id"
                 [busy]="replacing() === textbook.id"
@@ -108,6 +112,7 @@ export type CourseFilter = 'all' | 'none' | (string & {});
       appendTo="body"
       (onHide)="menuFor.set(null)"
     />
+    <tb-media-player-dialog [(visible)]="mediaVisible" [media]="playingMedia()" />
     <tb-textbook-to-board-dialog [(visible)]="boardVisible" [textbook]="boardTextbook()" />
     <tb-textbook-dialog
       [(visible)]="dialogVisible"
@@ -126,6 +131,7 @@ export class TextbooksFeed {
   private readonly confirm = inject(Confirm);
   private readonly fileSaver = inject(FileSaver);
   private readonly fileOpener = inject(FileOpener);
+  private readonly router = inject(Router);
   private readonly snackbar = inject(Snackbar);
 
   /** The search text of the page: the title, the course, a student's or a group's name. */
@@ -169,6 +175,8 @@ export class TextbooksFeed {
   protected readonly dialogVisible = signal(false);
   protected readonly boardTextbook = signal<Textbook | null>(null);
   protected readonly boardVisible = signal(false);
+  protected readonly playingMedia = signal<MediaItem | null>(null);
+  protected readonly mediaVisible = signal(false);
   /** The textbook whose file is being replaced. */
   protected readonly replacing = signal<string | null>(null);
   private replaceTarget: Textbook | null = null;
@@ -219,8 +227,22 @@ export class TextbooksFeed {
     this.dialogVisible.set(true);
   }
 
-  /** A PDF or a picture opens in a new tab; a Word file is saved. */
+  /** A PDF opens in the built-in viewer; audio/video play in the player dialog; a picture opens in a new tab; Word is saved. */
   protected open(textbook: Textbook): void {
+    if (textbook.format === 'PDF') {
+      void this.router.navigate(['/teacher/textbooks', textbook.id]);
+      return;
+    }
+    if (isMediaFormat(textbook.format)) {
+      this.playingMedia.set({
+        title: textbook.title,
+        format: textbook.format,
+        filename: textbook.filename,
+        source: () => this.api.file(textbook.id),
+      });
+      this.mediaVisible.set(true);
+      return;
+    }
     this.fileOpener.open(
       this.api.file(textbook.id),
       textbook.format !== 'DOCUMENT',
@@ -295,9 +317,8 @@ export class TextbooksFeed {
           this.download(textbook);
         },
       },
-      ...(textbook.format === 'DOCUMENT'
-        ? []
-        : [
+      ...(textbook.format === 'PDF' || textbook.format === 'IMAGE' || isMediaFormat(textbook.format)
+        ? [
             {
               label: T.list.toBoard,
               icon: 'tb-i tb-i-co_present',
@@ -305,7 +326,8 @@ export class TextbooksFeed {
                 this.openBoard(textbook);
               },
             },
-          ]),
+          ]
+        : []),
       {
         label: T.list.edit,
         icon: 'tb-i tb-i-edit',

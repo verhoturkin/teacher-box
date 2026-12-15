@@ -235,6 +235,7 @@ function pickedOf(plan: LessonPlan): PickedTextbook[] {
               <tb-plan-textbooks
                 [textbooks]="textbooks()"
                 (edit)="editTextbook($event)"
+                (pagesPicked)="pickTextbook($event)"
                 (remove)="removeTextbook($event)"
               />
               @if (textbooks().length < maxTextbooks) {

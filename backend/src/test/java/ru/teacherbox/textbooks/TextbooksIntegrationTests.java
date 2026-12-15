@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.jayway.jsonpath.JsonPath;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.Arrays;
 import java.util.UUID;
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
@@ -96,6 +97,7 @@ class TextbooksIntegrationTests {
                 .exchange();
         assertThat(download).hasStatusOk().hasHeader("X-Content-Type-Options", "nosniff")
                 .hasHeader("Cache-Control", "no-store")
+                .hasHeader("Accept-Ranges", "bytes")
                 .hasContentType("application/pdf");
         assertThat(download.getResponse().getHeader("Content-Disposition")).startsWith("attachment");
         UUID stranger = directory.addStudent("Чужой");
@@ -251,6 +253,81 @@ class TextbooksIntegrationTests {
         assertThat(mvc.get().uri("/api/me/textbooks").with(teacher())).hasStatus(HttpStatus.FORBIDDEN);
         assertThat(mvc.get().uri("/api/me/textbooks/" + UUID.randomUUID() + "/file").with(teacher()))
                 .hasStatus(HttpStatus.FORBIDDEN);
+    }
+
+    @Test
+    void textbookFilesSupportByteRangeStreamingAndRejectUnsatisfiableRanges() throws Exception {
+        UUID anna = directory.addStudent("Анна");
+        UUID stranger = directory.addStudent("Чужой");
+        byte[] pdf = TestFiles.pdf(2);
+        long size = pdf.length;
+        MvcTestResult created = create(file("Поток.pdf", pdf), "TEXTBOOK", "Поток", null, anna, null);
+        assertThat(created).hasStatus(HttpStatus.CREATED);
+        String id = JsonPath.read(created.getResponse().getContentAsString(), "$.id");
+
+        for (String uri : new String[] {"/api/teacher/textbooks/" + id + "/file", "/api/me/textbooks/" + id + "/file"}) {
+            RequestPostProcessor user = uri.startsWith("/api/teacher") ? teacher() : TestUsers.student(anna);
+
+            MvcTestResult full = mvc.get().uri(uri).with(user).exchange();
+            assertThat(full).hasStatusOk()
+                    .hasHeader("Accept-Ranges", "bytes")
+                    .hasHeader("X-Content-Type-Options", "nosniff")
+                    .hasHeader("Cache-Control", "no-store")
+                    .hasContentType("application/pdf");
+            assertThat(full.getResponse().getHeaders("Accept-Ranges")).containsExactly("bytes");
+            assertThat(full.getResponse().getContentAsByteArray()).isEqualTo(pdf);
+
+            MvcTestResult firstChunk = mvc.get().uri(uri).with(user).header("Range", "bytes=0-15").exchange();
+            assertPartial(firstChunk, pdf, 0, 15, size);
+
+            MvcTestResult openEnded = mvc.get().uri(uri).with(user).header("Range", "bytes=25-").exchange();
+            assertPartial(openEnded, pdf, 25, (int) size - 1, size);
+
+            MvcTestResult suffix = mvc.get().uri(uri).with(user).header("Range", "bytes=-32").exchange();
+            assertPartial(suffix, pdf, (int) size - 32, (int) size - 1, size);
+
+            MvcTestResult clamped = mvc.get().uri(uri).with(user).header("Range", "bytes=10-999999").exchange();
+            assertPartial(clamped, pdf, 10, (int) size - 1, size);
+
+            for (String badRange : new String[] {
+                "bytes=" + size + "-" + (size + 10),
+                "bytes=20-10",
+                "items=0-5",
+                "bytes=",
+                "bytes=-0",
+                ""
+            }) {
+                MvcTestResult unsatisfiable = mvc.get().uri(uri).with(user).header("Range", badRange).exchange();
+                assertThat(unsatisfiable).as("range %s on %s", badRange, uri)
+                        .hasStatus(HttpStatus.REQUESTED_RANGE_NOT_SATISFIABLE)
+                        .hasHeader("Content-Range", "bytes */" + size)
+                        .hasHeader("Accept-Ranges", "bytes")
+                        .hasHeader("X-Content-Type-Options", "nosniff")
+                        .hasHeader("Cache-Control", "no-store");
+            }
+        }
+
+        assertThat(mvc.get().uri("/api/me/textbooks/" + id + "/file").with(TestUsers.student(stranger))
+                .header("Range", "bytes=0-15")).hasStatus(HttpStatus.NOT_FOUND);
+        assertThat(mvc.get().uri("/api/me/textbooks/" + id + "/file").with(TestUsers.student(stranger))
+                .header("Range", "bytes=999999-")).hasStatus(HttpStatus.NOT_FOUND);
+        assertThat(mvc.get().uri("/api/me/textbooks/" + id + "/file").with(teacher())
+                .header("Range", "bytes=0-15")).hasStatus(HttpStatus.FORBIDDEN);
+        assertThat(mvc.get().uri("/api/teacher/textbooks/" + id + "/file").with(TestUsers.student(anna))
+                .header("Range", "bytes=0-15")).hasStatus(HttpStatus.FORBIDDEN);
+    }
+
+    private static void assertPartial(MvcTestResult result, byte[] full, int start, int end, long totalSize) {
+        assertThat(result).hasStatus(HttpStatus.PARTIAL_CONTENT)
+                .hasHeader("Accept-Ranges", "bytes")
+                .hasHeader("Content-Range", "bytes " + start + "-" + end + "/" + totalSize)
+                .hasHeader("X-Content-Type-Options", "nosniff")
+                .hasHeader("Cache-Control", "no-store")
+                .hasContentType("application/pdf");
+        assertThat(result.getResponse().getHeaders("Accept-Ranges")).containsExactly("bytes");
+        assertThat(result.getResponse().getHeader("Content-Disposition")).startsWith("attachment");
+        assertThat(result.getResponse().getContentLengthLong()).isEqualTo(end - start + 1L);
+        assertThat(result.getResponse().getContentAsByteArray()).isEqualTo(Arrays.copyOfRange(full, start, end + 1));
     }
 
     private RequestPostProcessor teacher() {

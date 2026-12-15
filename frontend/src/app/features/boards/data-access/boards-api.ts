@@ -144,6 +144,11 @@ export class BoardsApi {
     return this.http.get(url, { responseType: 'blob', context: quietContext() });
   }
 
+  /** A portal audio or video file embedded on a board (ADR-0079). */
+  mediaFile(url: string): Observable<Blob> {
+    return this.http.get(url, { responseType: 'blob', context: quietContext() });
+  }
+
   backups(boardId: string): Observable<BoardBackup[]> {
     return this.http.get<BoardBackup[]>(`/api/teacher/boards/${boardId}/backups`, {
       context: quietContext(),

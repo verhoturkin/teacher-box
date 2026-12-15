@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DOCUMENT,
   computed,
   effect,
   inject,
@@ -10,12 +11,13 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { of } from 'rxjs';
+import { firstValueFrom, of } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { Message } from 'primeng/message';
 import { RadioButton } from 'primeng/radiobutton';
 import { Select } from 'primeng/select';
 import { quietContext } from '@core/http/api-error.interceptor';
+import { Snackbar } from '@core/snackbar/snackbar';
 import { openedOnce } from '@shared/ui/dialog/opened-once';
 import { TbDialog } from '@shared/ui/dialog/dialog';
 import { EmptyState } from '@shared/ui/empty-state';
@@ -23,16 +25,26 @@ import { BoardsApi } from '../data-access/boards-api';
 import { Board } from '../data-access/boards.models';
 import { BOARD_KIND_LABELS, boardMembersText, boardRoute } from '../boards-labels';
 import { BoardClipboard } from './board-clipboard';
-import { BoardInsert, InsertMode, PagesMaterial } from './board-insert';
+import {
+  BoardInsert,
+  BoardMaterial,
+  EmbedMaterial,
+  InsertMode,
+  PagesMaterial,
+  PictureMaterial,
+  SnippetMaterial,
+} from './board-insert';
 import { T } from '../i18n/texts';
 import { SHARED_T } from '@shared/i18n/texts';
 
 /** What happened to the material. */
 export interface Placed {
-  readonly mode: InsertMode | 'pages';
+  readonly mode: InsertMode | 'pages' | 'picture' | 'embed';
   readonly board: Board;
   /** Where the board opened. */
   readonly href: string;
+  /** Whether the material was delivered directly to an already open board tab. */
+  readonly live?: boolean;
 }
 
 /**
@@ -66,7 +78,7 @@ export interface Placed {
         } @else {
           <ng-content />
           <p class="tb-muted">{{ hint() }}</p>
-          @if (needsClipboard() && !richClipboard) {
+          @if (embed() === null && needsClipboard() && !richClipboard) {
             <p class="tb-muted">{{ t.https }}</p>
           }
           <div class="tb-field tb-to-board">
@@ -95,7 +107,7 @@ export interface Placed {
               </ng-template>
             </p-select>
           </div>
-          @if (pages() === null) {
+          @if (pages() === null && snippet() === null && embed() === null) {
             <ul class="tb-list" role="radiogroup" [attr.aria-label]="t.how">
               @for (option of modes; track option.mode) {
                 <li
@@ -126,8 +138,12 @@ export interface Placed {
               {{ t.pagesPlaced }}
             } @else if (placed.board.kind === 'EXCALIDRAW') {
               {{ t.materialPlaced }}
+            } @else if (placed.mode === 'embed') {
+              {{ t.linkCopied }}
             } @else {
-              {{ placed.mode === 'image' ? t.imageCopied : t.textCopied }}
+              {{
+                placed.mode === 'image' || placed.mode === 'picture' ? t.imageCopied : t.textCopied
+              }}
             }
             <a [href]="placed.href" target="_blank" rel="noopener">{{
               t.openBoard(placed.board.title)
@@ -188,6 +204,11 @@ export interface Placed {
       opacity: 0.38;
       cursor: not-allowed;
     }
+
+    .tb-to-board + .tb-list,
+    .tb-form-message {
+      margin-top: var(--tb-space-4);
+    }
   `,
 })
 export class ToBoardDialog {
@@ -195,7 +216,9 @@ export class ToBoardDialog {
   protected readonly t = T.toBoard;
   private readonly api = inject(BoardsApi);
   private readonly clipboard = inject(BoardClipboard);
+  private readonly document = inject(DOCUMENT);
   private readonly insert = inject(BoardInsert);
+  private readonly snackbar = inject(Snackbar);
 
   readonly visible = model(false);
   /** Built when first opened (`openedOnce`): hidden, its form is not built with the page. */
@@ -210,6 +233,10 @@ export class ToBoardDialog {
   readonly students = input<readonly string[] | null>(null);
   /** Pages of a textbook instead of the Markdown: only Excalidraw boards take them. */
   readonly pages = input<PagesMaterial | null>(null);
+  /** A PNG snippet instead of the Markdown: uploaded for Excalidraw, copied for external boards. */
+  readonly snippet = input<SnippetMaterial | null>(null);
+  /** An audio or video embed instead of the Markdown: placed on Excalidraw or copied as a link. */
+  readonly embed = input<EmbedMaterial | null>(null);
   /**
    * A written assignment: on an Excalidraw board the text goes into a frame of this name, followed by `pictures`;
    * an external board gets the text only.
@@ -262,6 +289,12 @@ export class ToBoardDialog {
   /** An external board gets the material through the clipboard. */
   protected readonly needsClipboard = computed(() => this.chosenBoard()?.kind === 'LINK');
   protected readonly hint = computed(() => {
+    if (this.embed() !== null) {
+      return this.needsClipboard() ? T.toBoard.embedClipboardHint : T.toBoard.embedHint;
+    }
+    if (this.snippet() !== null) {
+      return this.needsClipboard() ? T.toBoard.snippetClipboardHint : T.toBoard.snippetHint;
+    }
     if (this.pages() !== null) return T.toBoard.pagesHint;
     if (this.needsClipboard()) {
       return this.frame() === null ? T.toBoard.clipboardHint : T.toBoard.textOnlyHint;
@@ -274,17 +307,29 @@ export class ToBoardDialog {
     return mode === 'image' && this.needsClipboard() && !this.richClipboard;
   }
 
-  /** There is a board to put the material on (pages also need their pictures). */
+  /** There is a board to put the material on (pages need pictures; external snippets need rich clipboard). */
   protected readonly canPlace = computed(() => {
     if (this.chosenBoard() === null) return false;
+    if (this.embed() !== null) return true;
+    if (this.snippet() !== null) return !this.needsClipboard() || this.richClipboard;
     const material = this.pages();
     return material === null || material.pictures.length > 0;
   });
 
   protected transfer(): void {
+    const embed = this.embed();
+    if (embed !== null) {
+      void this.placeEmbed(embed);
+      return;
+    }
+    const snippet = this.snippet();
+    if (snippet !== null) {
+      void this.placeSnippet(snippet);
+      return;
+    }
     const material = this.pages();
     if (material !== null) {
-      this.placePages(material);
+      void this.placePages(material);
     } else {
       void this.place(this.mode());
     }
@@ -327,8 +372,7 @@ export class ToBoardDialog {
     this.done.set(null);
     if (board.kind === 'EXCALIDRAW') {
       const frame = this.frame();
-      this.insert.put(
-        board.id,
+      const material: BoardMaterial =
         frame === null
           ? { title: this.title(), markdown: this.markdown(), mode }
           : {
@@ -338,9 +382,8 @@ export class ToBoardDialog {
               frame,
               text: mode,
               pictures: this.pictures(),
-            },
-      );
-      this.open({ mode, board, href: boardRoute('teacher', board.id) });
+            };
+      await this.deliverToExcalidraw(board, material, mode);
       return;
     }
     this.copying.set(true);
@@ -359,15 +402,104 @@ export class ToBoardDialog {
     }
   }
 
-  /** Pages go only on an Excalidraw board: it opens with them at the centre. */
-  placePages(material: PagesMaterial): void {
+  /** Pages go only on an Excalidraw board: live if open, else in a new tab. */
+  async placePages(material: PagesMaterial): Promise<void> {
     const board = this.chosenBoard();
     if (board === null) {
       return;
     }
     this.error.set(null);
+    this.done.set(null);
+    await this.deliverToExcalidraw(board, material, 'pages');
+  }
+
+  /** A PNG snippet: uploaded to an Excalidraw board (live or new tab), or copied for an external one. */
+  async placeSnippet(snippet: SnippetMaterial): Promise<void> {
+    const board = this.chosenBoard();
+    if (board === null) {
+      return;
+    }
+    this.error.set(null);
+    this.done.set(null);
+    if (board.kind === 'EXCALIDRAW') {
+      this.copying.set(true);
+      try {
+        const fileId = crypto.randomUUID();
+        await firstValueFrom(this.api.uploadFile(board.id, fileId, snippet.blob));
+        const material: PictureMaterial = {
+          title: snippet.title,
+          mode: 'picture',
+          picture: `/api/boards/${board.id}/files/${encodeURIComponent(fileId)}`,
+          fileId,
+        };
+        await this.deliverToExcalidraw(board, material, 'picture');
+      } catch {
+        this.error.set(T.toBoard.uploadFailed);
+      } finally {
+        this.copying.set(false);
+      }
+      return;
+    }
+    this.copying.set(true);
+    try {
+      await this.clipboard.copyBlob(snippet.blob);
+      this.open({ mode: 'picture', board, href: board.url ?? '' });
+    } catch {
+      this.error.set(T.toBoard.copyFailed);
+    } finally {
+      this.copying.set(false);
+    }
+  }
+
+  /** An audio or video embed: placed on an Excalidraw board (live or new tab), or copied as a link for an external one. */
+  async placeEmbed(embed: EmbedMaterial): Promise<void> {
+    const board = this.chosenBoard();
+    if (board === null) {
+      return;
+    }
+    this.error.set(null);
+    this.done.set(null);
+    if (board.kind === 'EXCALIDRAW') {
+      await this.deliverToExcalidraw(board, embed, 'embed');
+      return;
+    }
+    this.copying.set(true);
+    try {
+      const origin = this.document.location.origin;
+      const link =
+        embed.url.startsWith('/') && origin !== 'null'
+          ? new URL(embed.url, origin).href
+          : embed.url;
+      await this.clipboard.copyLink(link);
+      this.open({ mode: 'embed', board, href: board.url ?? '' });
+    } catch {
+      this.error.set(T.toBoard.copyFailed);
+    } finally {
+      this.copying.set(false);
+    }
+  }
+
+  /** Delivers live to an open board tab if one acknowledges; else falls back to a new tab. */
+  private async deliverToExcalidraw(
+    board: Board,
+    material: BoardMaterial,
+    mode: Placed['mode'],
+  ): Promise<void> {
+    const href = boardRoute('teacher', board.id);
+    this.copying.set(true);
+    try {
+      if (await this.insert.deliver(board.id, material)) {
+        const placed: Placed = { mode, board, href, live: true };
+        this.placed.emit(placed);
+        this.snackbar.success(T.toBoard.addedToOpen(board.title));
+        this.visible.set(false);
+        return;
+      }
+    } finally {
+      this.copying.set(false);
+    }
     this.insert.put(board.id, material);
-    this.open({ mode: 'pages', board, href: boardRoute('teacher', board.id) });
+    this.open({ mode, board, href });
   }
 
   /** Still within the click's activation; if the browser blocks the tab, the message has a link. */

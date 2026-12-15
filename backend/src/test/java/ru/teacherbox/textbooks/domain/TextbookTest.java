@@ -70,7 +70,8 @@ class TextbookTest {
     void findsTheTypeByTheFirstBytes() {
         assertThat(TextbookFiles.typeOf("x.bin", ascii("GIF89a")).contentType()).isEqualTo("image/gif");
         assertThat(TextbookFiles.typeOf("x", ascii("RIFF0000WEBPVP8 ")).contentType()).isEqualTo("image/webp");
-        assertThatThrownBy(() -> TextbookFiles.typeOf("x", ascii("RIFF0000WAVE")))
+        assertThat(TextbookFiles.typeOf("x", ascii("RIFF0000WAVE")).contentType()).isEqualTo("audio/wav");
+        assertThatThrownBy(() -> TextbookFiles.typeOf("x", ascii("RIFF0000XXXX")))
                 .hasFieldOrPropertyWithValue("code", "textbooks.file-type-not-allowed");
     }
 

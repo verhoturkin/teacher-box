@@ -3,8 +3,10 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ToBoardDialog } from '@features/boards/parts';
 import { aBoard } from '@testing/boards-fixtures';
-import { bodyText, requireElement, typeInto } from '@testing/dom';
+import { bodyText, buttonByText, requireElement, typeInto } from '@testing/dom';
+import { fakePdf } from '@testing/pdf-fake';
 import { testProviders } from '@testing/setup';
+import { PDF_IMPORTS } from '../viewer/pdf-loader';
 import { BoardTextbook, TextbookToBoardDialog } from './textbook-to-board-dialog';
 
 describe('TextbookToBoardDialog', () => {
@@ -12,9 +14,13 @@ describe('TextbookToBoardDialog', () => {
   let backend: HttpTestingController;
 
   beforeEach(() => {
+    const pdf = fakePdf(5);
     TestBed.configureTestingModule({
       imports: [TextbookToBoardDialog],
-      providers: testProviders(),
+      providers: [
+        ...testProviders(),
+        { provide: PDF_IMPORTS, useValue: () => Promise.resolve(pdf.engine) },
+      ],
     });
     backend = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(TextbookToBoardDialog);
@@ -79,5 +85,71 @@ describe('TextbookToBoardDialog', () => {
       pageCount: 10,
     });
     expect(fixture.componentInstance.material()).toBeNull();
+    expect(fixture.componentInstance.embed()).toBeNull();
+  });
+
+  it('passes canonical embed materials for audio and video textbooks', async () => {
+    const audioId = '12345678-1234-4abc-8def-1234567890aa';
+    const board = await open({
+      id: audioId,
+      title: 'Аудирование 1',
+      format: 'AUDIO',
+      pageCount: null,
+    });
+    expect(document.body.querySelector('#board-pages')).toBeNull();
+    expect(board.pages()).toBeNull();
+    expect(board.embed()).toEqual({
+      title: 'Аудирование 1',
+      mode: 'embed',
+      url: `/media/textbooks/${audioId}?kind=audio`,
+      mediaKind: 'audio',
+    });
+
+    fixture.componentInstance.visible.set(false);
+    await fixture.whenStable();
+
+    const videoId = '12345678-1234-4abc-8def-1234567890bb';
+    const videoBoard = await open({
+      id: videoId,
+      title: 'Видеоурок',
+      format: 'VIDEO',
+      pageCount: null,
+    });
+    expect(videoBoard.embed()).toEqual({
+      title: 'Видеоурок',
+      mode: 'embed',
+      url: `/media/textbooks/${videoId}?kind=video`,
+      mediaKind: 'video',
+    });
+  });
+
+  it('fills the pages input from the visual page picker', async () => {
+    const board = await open(
+      { id: 'tb-1', title: 'Spotlight 5', format: 'PDF', pageCount: 5 },
+      '1',
+    );
+    buttonByText(document.body, 'Выбрать визуально').click();
+    await fixture.whenStable();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    fixture.detectChanges();
+
+    const cards = Array.from(
+      document.body.querySelectorAll<HTMLButtonElement>('.tb-pdf-thumb__open'),
+    );
+    expect(cards).toHaveLength(5);
+    cards[2]?.click();
+    fixture.detectChanges();
+
+    buttonByText(
+      requireElement(document.body, '.tb-page-picker__footer', HTMLElement),
+      'Выбрать',
+    ).click();
+    await fixture.whenStable();
+
+    expect(fixture.componentInstance.pagesText()).toBe('1, 3');
+    expect(board.pages()?.pictures).toEqual([
+      '/api/teacher/textbooks/tb-1/pages/1',
+      '/api/teacher/textbooks/tb-1/pages/3',
+    ]);
   });
 });

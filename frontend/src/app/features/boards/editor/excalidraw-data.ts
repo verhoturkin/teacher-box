@@ -1,5 +1,6 @@
 import type { FileId, OrderedExcalidrawElement } from '@excalidraw/excalidraw/element/types';
 import type { AppState, BinaryFileData, DataURL, LibraryItems } from '@excalidraw/excalidraw/types';
+import { isAllowedEmbed, isSafeHttpUrl } from './board-embeds';
 
 /** The image types a board keeps (the server takes the same, never SVG). */
 const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'] as const;
@@ -36,9 +37,39 @@ export function isSyncable(element: OrderedExcalidrawElement): boolean {
     : element.width !== 0 || element.height !== 0;
 }
 
-/** The elements of a stored drawing; nothing when the JSON is not a drawing. */
-export function elementsOf(values: readonly unknown[]): readonly OrderedExcalidrawElement[] {
-  return isElements(values) ? values : [];
+/**
+ * Keeps only safe links on an element from the server (ADR-0079): `embeddable` elements may hold
+ * only allowlisted video hosts or portal media links; all other elements may hold only `http(s)`
+ * URLs. Unsafe links (`javascript:`, `data:`, disallowed embeds) are cleared to `null`.
+ */
+export function sanitizeElementLink(
+  element: OrderedExcalidrawElement,
+  origin?: string,
+): OrderedExcalidrawElement {
+  const link: unknown = element.link;
+  if (typeof link !== 'string' || link === '') return element;
+  const allowed =
+    element.type === 'embeddable' ? isAllowedEmbed(link, origin) : isSafeHttpUrl(link);
+  return allowed ? element : { ...element, link: null };
+}
+
+/** The elements of a stored drawing with unsafe links cleared; nothing when the JSON is not a drawing. */
+export function elementsOf(
+  values: readonly unknown[],
+  origin?: string,
+): readonly OrderedExcalidrawElement[] {
+  if (!isElements(values)) return [];
+  let sanitized: OrderedExcalidrawElement[] | null = null;
+  for (let index = 0; index < values.length; index++) {
+    const element = values[index];
+    if (element === undefined) continue;
+    const clean = sanitizeElementLink(element, origin);
+    if (clean !== element) {
+      sanitized ??= values.slice();
+      sanitized[index] = clean;
+    }
+  }
+  return sanitized ?? values;
 }
 
 /** Library items from the server (plain JSON): every one has an id and elements; nothing otherwise. */

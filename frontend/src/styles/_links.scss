@@ -102,6 +102,17 @@ a.p-menu-item-link:hover {
   text-underline-offset: 0.15em;
 }
 
+/*
+ * A link inside a severity message (p-message) sits on a coloured role container, where `--p-md-primary`
+ * loses contrast: inherit the container's on-role colour and underline it (WCAG 1.4.1, ADR-0023).
+ */
+.p-message a:not(.p-button) {
+  color: inherit;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
 .tb-row {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));

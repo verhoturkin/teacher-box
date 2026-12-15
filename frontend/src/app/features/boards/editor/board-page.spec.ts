@@ -7,14 +7,15 @@ import { ConfirmationService } from 'primeng/api';
 import { aBoardContent } from '@testing/boards-fixtures';
 import { buttonByText, hostElement } from '@testing/dom';
 import { FakeIsland, anElement, fakeExcalidraw, fakeScene } from '@testing/excalidraw-fake';
+import { fakeInsertChannels } from '@testing/insert-channel-fake';
 import { fakeLiveSockets } from '@testing/live-fake';
 import { testProviders } from '@testing/setup';
 import { BoardBackupsDialog } from '../teacher/board-backups-dialog';
-import { BoardInsert } from '../to-board/board-insert';
+import { BoardInsert, INSERT_CHANNEL } from '../to-board/board-insert';
 import { ThemeMode } from '@core/theme/theme-mode';
 import { BoardCanvas } from './board-canvas';
 import { LIVE_SOCKET } from './board-live';
-import { BoardPage, WHEEL_KEY } from './board-page';
+import { BoardPage, PAN_KEY, WHEEL_KEY } from './board-page';
 import { POINTER_INTERVAL_MS } from './board-live';
 import { ExcalidrawLoader } from './excalidraw-loader';
 
@@ -24,6 +25,7 @@ describe('BoardPage', () => {
   let island: FakeIsland;
   let host: HTMLElement;
   let sockets: ReturnType<typeof fakeLiveSockets>;
+  let channels: ReturnType<typeof fakeInsertChannels>;
 
   function render(area: 'teacher' | 'cabinet' = 'teacher'): void {
     configure();
@@ -33,11 +35,13 @@ describe('BoardPage', () => {
   function configure(): void {
     island = fakeExcalidraw();
     sockets = fakeLiveSockets();
+    channels = fakeInsertChannels();
     TestBed.configureTestingModule({
       imports: [BoardPage],
       providers: testProviders(
         { provide: ExcalidrawLoader, useValue: { load: () => Promise.resolve(island.modules) } },
         { provide: LIVE_SOCKET, useValue: sockets.open },
+        { provide: INSERT_CHANNEL, useValue: channels.open },
       ),
     });
     backend = TestBed.inject(HttpTestingController);
@@ -160,8 +164,9 @@ describe('BoardPage', () => {
     expect(host.textContent).not.toContain('Резервные копии');
   });
 
-  it('switches the portal theme, the board’s grid and the wheel from the menu', async () => {
+  it('switches the portal theme, the board’s grid, the wheel and the pan button from the menu', async () => {
     localStorage.removeItem(WHEEL_KEY);
+    localStorage.removeItem(PAN_KEY);
     render('cabinet');
     const scene = await open();
     const theme = TestBed.inject(ThemeMode);
@@ -169,7 +174,7 @@ describe('BoardPage', () => {
 
     expect(
       island.settings.map((setting) => ('title' in setting ? setting.title : setting.label)),
-    ).toEqual(['Тема', 'Сетка', 'Колесо мыши']);
+    ).toEqual(['Тема', 'Сетка', 'Колесо мыши', 'Перемещение доски']);
     expect(island.setting(theme.choice() === 'system' ? 'Как в системе' : 'Светлая').checked).toBe(
       true,
     );
@@ -201,8 +206,28 @@ describe('BoardPage', () => {
     expect(localStorage.getItem(WHEEL_KEY)).toBe('scroll');
     const canvas = fixture.debugElement.query(By.directive(BoardCanvas)).injector.get(BoardCanvas);
     expect(canvas.wheel()).toBe('scroll');
+
+    expect(island.setting('Средняя кнопка').checked).toBe(true);
+    expect(canvas.pan()).toBe('middle');
+    island.setting('Правая кнопка').onSelect();
+    fixture.detectChanges();
+    expect(island.setting('Правая кнопка').checked).toBe(true);
+    expect(localStorage.getItem(PAN_KEY)).toBe('right');
+    expect(canvas.pan()).toBe('right');
+
     localStorage.removeItem(WHEEL_KEY);
+    localStorage.removeItem(PAN_KEY);
     backend.match(() => true);
+  });
+
+  it('restores the saved right-button pan preference from device storage', async () => {
+    localStorage.setItem(PAN_KEY, 'right');
+    render('cabinet');
+    await open();
+
+    const canvas = fixture.debugElement.query(By.directive(BoardCanvas)).injector.get(BoardCanvas);
+    expect(canvas.pan()).toBe('right');
+    expect(island.setting('Правая кнопка').checked).toBe(true);
   });
 
   it('works with the others in real time: their cursors, strokes and saves', async () => {
@@ -344,6 +369,45 @@ describe('BoardPage', () => {
     });
   });
 
+  it('receives live inserts over BroadcastChannel while open and stops on destroy', async () => {
+    render();
+    const scene = await open();
+    const insert = TestBed.inject(BoardInsert);
+
+    await expect(
+      insert.deliver('board-1', { title: 'Вживую', markdown: 'Текст', mode: 'text' }, 50),
+    ).resolves.toBe(true);
+    await vi.waitFor(() => {
+      expect(scene.state.elements).toEqual([expect.objectContaining({ text: 'Вживую\n\nТекст' })]);
+    });
+
+    await expect(
+      insert.deliver(
+        'board-1',
+        {
+          title: 'Аудио',
+          mode: 'embed',
+          url: '/media/textbooks/12345678-1234-4abc-8def-1234567890ab?kind=audio',
+          mediaKind: 'audio',
+        },
+        50,
+      ),
+    ).resolves.toBe(true);
+    await vi.waitFor(() => {
+      expect(scene.state.elements).toContainEqual(
+        expect.objectContaining({
+          type: 'embeddable',
+          link: '/media/textbooks/12345678-1234-4abc-8def-1234567890ab?kind=audio',
+        }),
+      );
+    });
+
+    fixture.destroy();
+    await expect(
+      insert.deliver('board-1', { title: 'После закрытия', markdown: '', mode: 'text' }, 10),
+    ).resolves.toBe(false);
+  });
+
   it('offers the link of an external board', async () => {
     render();
     backend
@@ -353,6 +417,13 @@ describe('BoardPage', () => {
 
     expect(host.querySelector('a[href="https://app.holst.so/board/1"]')).not.toBeNull();
     expect(host.querySelector('tb-board-canvas')).toBeNull();
+    await expect(
+      TestBed.inject(BoardInsert).deliver(
+        'board-1',
+        { title: 'Не на внешнюю', markdown: '', mode: 'text' },
+        10,
+      ),
+    ).resolves.toBe(false);
     await expect(fixture.componentInstance.canLeave()).resolves.toBe(true);
   });
 
@@ -365,6 +436,47 @@ describe('BoardPage', () => {
     buttonByText(host, 'Повторить').click();
     await open();
     expect(host.querySelector('tb-board-canvas')).not.toBeNull();
+  });
+
+  it('loads embedded portal media using the teacher endpoint and maps HTTP errors', async () => {
+    render('teacher');
+    await open();
+    const loadMedia = island.last().loadMedia;
+    expect(loadMedia).toBeDefined();
+    if (!loadMedia) return;
+
+    const audio = new Blob(['mp3'], { type: 'audio/mpeg' });
+    const okPromise = loadMedia('12345678-1234-4abc-8def-1234567890ab');
+    backend
+      .expectOne('/api/teacher/textbooks/12345678-1234-4abc-8def-1234567890ab/file')
+      .flush(audio);
+    expect(await okPromise).toEqual({ ok: true, blob: audio });
+
+    const notFoundPromise = loadMedia('12345678-1234-4abc-8def-1234567890ab');
+    backend
+      .expectOne('/api/teacher/textbooks/12345678-1234-4abc-8def-1234567890ab/file')
+      .flush(null, { status: 404, statusText: 'Not Found' });
+    expect(await notFoundPromise).toEqual({ ok: false, reason: 'not-found' });
+
+    const failedPromise = loadMedia('12345678-1234-4abc-8def-1234567890ab');
+    backend
+      .expectOne('/api/teacher/textbooks/12345678-1234-4abc-8def-1234567890ab/file')
+      .flush(null, { status: 500, statusText: 'Server Error' });
+    expect(await failedPromise).toEqual({ ok: false, reason: 'failed' });
+  });
+
+  it('loads embedded portal media using the student endpoint and maps 403 to forbidden', async () => {
+    render('cabinet');
+    await open();
+    const loadMedia = island.last().loadMedia;
+    expect(loadMedia).toBeDefined();
+    if (!loadMedia) return;
+
+    const forbiddenPromise = loadMedia('12345678-1234-4abc-8def-1234567890ab');
+    backend
+      .expectOne('/api/me/textbooks/12345678-1234-4abc-8def-1234567890ab/file')
+      .flush(null, { status: 403, statusText: 'Forbidden' });
+    expect(await forbiddenPromise).toEqual({ ok: false, reason: 'forbidden' });
   });
 });
 

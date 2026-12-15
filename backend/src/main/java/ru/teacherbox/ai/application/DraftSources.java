@@ -112,7 +112,7 @@ public class DraftSources {
     private Material textbook(TextbookPages source) {
         TextbookSummary summary = textbooks.find(source.textbookId()).orElseThrow(DraftSources::notFound);
         return switch (summary.format()) {
-            case DOCUMENT -> throw unsupported();
+            case DOCUMENT, AUDIO, VIDEO -> throw unsupported();
             case IMAGE -> new Material(material(summary.title(), textbooks.file(summary.id())), null);
             case PDF -> {
                 PageRanges pages = pages(source.pages(), summary);

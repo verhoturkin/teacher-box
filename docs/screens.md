@@ -36,7 +36,8 @@ Calendar, lesson card, requests — [screens/schedule.md](screens/schedule.md).
 
 ## Homework (teacher)
 
-List, assignment, review, editor, AI pane — [screens/homework.md](screens/homework.md).
+List, assignment, review, editor, AI pane, PDF textbooks —
+[screens/homework.md](screens/homework.md).
 
 ## Payments (teacher)
 
@@ -44,6 +45,7 @@ List, assignment, review, editor, AI pane — [screens/homework.md](screens/home
 
 ## Materials
 
+Materials list-detail, media player, plan editor, board embeds and warning, teacher PDF viewer —
 [screens/materials.md](screens/materials.md).
 
 ## Settings (teacher)

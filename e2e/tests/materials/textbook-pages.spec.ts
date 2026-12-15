@@ -12,13 +12,36 @@ const TEACHER_PASSWORD = process.env['E2E_TEACHER_PASSWORD'] ?? 'e2e-teacher-pas
 const RUN = Date.now().toString(36);
 const STUDENT = `Ученик с учебником ${RUN}`;
 const TEXTBOOK = `Spotlight ${RUN}`;
+const AUDIO = `Listening ${RUN}`;
 const LOGIN = `book${RUN}`;
 const PASSWORD = `pass-${RUN}-book`;
 
 test.describe.configure({ mode: 'serial' });
 
+let studentId = '';
 let textbookId = '';
 let taskId = '';
+
+/** A minimal valid 8-bit mono 8 kHz WAV file (0.1 s of silence). */
+function wav(): Buffer {
+  const dataSize = 800;
+  const buf = Buffer.alloc(44 + dataSize);
+  buf.write('RIFF', 0, 'ascii');
+  buf.writeUInt32LE(36 + dataSize, 4);
+  buf.write('WAVE', 8, 'ascii');
+  buf.write('fmt ', 12, 'ascii');
+  buf.writeUInt32LE(16, 16);
+  buf.writeUInt16LE(1, 20);
+  buf.writeUInt16LE(1, 22);
+  buf.writeUInt32LE(8000, 24);
+  buf.writeUInt32LE(8000, 28);
+  buf.writeUInt16LE(1, 32);
+  buf.writeUInt16LE(8, 34);
+  buf.write('data', 36, 'ascii');
+  buf.writeUInt32LE(dataSize, 40);
+  buf.fill(0x80, 44);
+  return buf;
+}
 
 /** A small PDF of A4 pages, each with its number. */
 function pdf(pages: number): Buffer {
@@ -69,6 +92,7 @@ test.beforeAll(async ({ request }) => {
     student: { id: string };
     invite: { token: string };
   };
+  studentId = student.id;
   const accepted = await request.post(`/api/auth/invites/${invite.token}/accept`, {
     data: { login: LOGIN, password: PASSWORD },
   });
@@ -186,4 +210,83 @@ test('the status bar takes the top bar colour, the installed navigation bar the 
     .evaluate((element) => getComputedStyle(element).backgroundColor);
   expect(rgb(manifest.theme_color)).toBe(bottom);
   expect(manifest.icons.map((icon) => icon.sizes)).toContain('512x512');
+});
+
+test('PDF file endpoint serves HTTP Range requests (206 Partial Content)', async ({ request }) => {
+  const headers = await bearer(request);
+  const partial = await request.get(`/api/teacher/textbooks/${textbookId}/file`, {
+    headers: { ...headers, Range: 'bytes=0-7' },
+  });
+  expect(partial.status()).toBe(206);
+  expect(partial.headers()['accept-ranges']).toBe('bytes');
+  expect(partial.headers()['content-range']).toMatch(/^bytes 0-7\/\d+$/);
+  expect((await partial.body()).toString('latin1')).toBe('%PDF-1.4');
+});
+
+test('the teacher opens a PDF in the in-portal viewer, searches, selects pages and starts homework', async ({
+  page,
+}) => {
+  await signIn(page);
+  await page.goto('/teacher/materials?tab=textbooks');
+  await page.getByRole('button', { name: `Открыть ${TEXTBOOK}` }).click();
+  await expect(page).toHaveURL(new RegExp(`/teacher/textbooks/${textbookId}$`));
+  await expect(page.locator('.tb-pdf-page__canvas').first()).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText('из 5')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Поиск по документу (Ctrl+F)' }).click();
+  await page.getByRole('searchbox', { name: 'Поиск по тексту учебника' }).fill('Page 3');
+  await expect(page.getByText('1 из 1')).toBeVisible({ timeout: 10_000 });
+  await page.getByRole('button', { name: 'Закрыть поиск' }).click();
+
+  await page.getByRole('checkbox', { name: 'Выбрать страницу 2' }).click();
+  await page.getByRole('checkbox', { name: 'Выбрать страницу 3' }).click();
+  const bar = page.getByRole('toolbar', { name: 'Действия с выбранными страницами' });
+  await expect(bar).toContainText('Выбрано: с. 2-3');
+  await bar.getByRole('button', { name: 'Создать задание' }).click();
+  await expect(page).toHaveURL(
+    new RegExp(`/teacher/homework/new\\?textbook=${textbookId}&pages=2-3$`),
+  );
+});
+
+test('audio uploaded to Materials plays in the in-portal player for teacher and student', async ({
+  page,
+  request,
+}) => {
+  const headers = await bearer(request);
+  const audio = await request.post('/api/teacher/textbooks', {
+    headers,
+    multipart: {
+      file: { name: `${AUDIO}.wav`, mimeType: 'audio/wav', buffer: wav() },
+      kind: 'AUDIO',
+      title: AUDIO,
+      courseId: await courseId(request, headers, 'Английский'),
+      studentIds: studentId,
+    },
+  });
+  expect(audio.ok()).toBe(true);
+
+  await signIn(page);
+  await page.goto('/teacher/materials?tab=textbooks');
+  const feed = page.locator('tb-textbooks-feed');
+  const row = feed.getByRole('list', { name: 'Список учебников' }).getByRole('listitem').filter({
+    hasText: AUDIO,
+  });
+  await expect(row).toContainText('Аудио');
+  await row.getByRole('button', { name: `Открыть ${AUDIO}` }).click();
+  const dialog = page.getByRole('dialog', { name: AUDIO });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.locator('audio')).toHaveAttribute('src', /^blob:/);
+  await dialog.getByRole('button', { name: 'Закрыть' }).click();
+
+  await signIn(page, 1280, LOGIN, PASSWORD);
+  await page.goto('/cabinet/materials?tab=textbooks');
+  const studentRow = page
+    .getByRole('list', { name: 'Список учебников' })
+    .getByRole('listitem')
+    .filter({ hasText: AUDIO });
+  await expect(studentRow).toContainText('Аудио');
+  await studentRow.getByRole('button', { name: `Открыть ${AUDIO}` }).click();
+  const studentDialog = page.getByRole('dialog', { name: AUDIO });
+  await expect(studentDialog).toBeVisible();
+  await expect(studentDialog.locator('audio')).toHaveAttribute('src', /^blob:/);
 });

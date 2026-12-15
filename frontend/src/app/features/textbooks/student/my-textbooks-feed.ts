@@ -15,7 +15,8 @@ import { LoadState } from '@shared/ui/load-state';
 import { LoadStateView } from '@shared/ui/load-state-view';
 import { MaterialCard } from '@shared/ui/material-card';
 import { TextbooksApi } from '../data-access/textbooks-api';
-import { MyTextbook } from '../data-access/textbooks.models';
+import { MyTextbook, isMediaFormat } from '../data-access/textbooks.models';
+import { MediaItem, MediaPlayerDialog } from '../media/media-player-dialog';
 import { TEXTBOOK_KIND_ICONS, textbookDetails } from '../textbooks-labels';
 import { TextbooksFilter } from '../teacher/textbooks-feed';
 import { T } from '../i18n/texts';
@@ -26,7 +27,7 @@ import { T } from '../i18n/texts';
  */
 @Component({
   selector: 'tb-my-textbooks-feed',
-  imports: [ListRow, MaterialCard, EmptyState, LoadStateView],
+  imports: [ListRow, MaterialCard, EmptyState, LoadStateView, MediaPlayerDialog],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <tb-load-state [state]="state" [what]="t.what" [compact]="limit() > 0" (retry)="load()">
@@ -42,6 +43,7 @@ import { T } from '../i18n/texts';
                 [ref]="textbook.hasCover ? textbook.id : null"
                 [version]="textbook.updatedAt"
                 [icon]="icons[textbook.kind]"
+                [tonal]="!textbook.hasCover"
                 (open)="open(textbook)"
               />
             </li>
@@ -55,6 +57,7 @@ import { T } from '../i18n/texts';
         <tb-empty-state icon="tb-i-menu_book" [title]="t.emptyTitle" [hint]="t.emptyHint" />
       }
     </tb-load-state>
+    <tb-media-player-dialog [(visible)]="mediaVisible" [media]="playingMedia()" />
   `,
 })
 export class MyTextbooksFeed implements OnInit {
@@ -71,6 +74,8 @@ export class MyTextbooksFeed implements OnInit {
   protected readonly icons = TEXTBOOK_KIND_ICONS;
   protected readonly state = new LoadState();
   protected readonly textbooks = signal<MyTextbook[]>([]);
+  protected readonly playingMedia = signal<MediaItem | null>(null);
+  protected readonly mediaVisible = signal(false);
   /** How many textbooks the student has (before the search and the filter). */
   readonly total = computed(() => this.textbooks().length);
   protected readonly shown = computed(() => {
@@ -113,8 +118,18 @@ export class MyTextbooksFeed implements OnInit {
     return [textbookDetails(textbook), groups].filter((part) => part !== null).join(' · ');
   }
 
-  /** A PDF or a picture opens in a new tab; a Word file is saved. */
+  /** Audio and video play in the built-in player; a PDF or a picture opens in a new tab; a Word file is saved. */
   protected open(textbook: MyTextbook): void {
+    if (isMediaFormat(textbook.format)) {
+      this.playingMedia.set({
+        title: textbook.title,
+        format: textbook.format,
+        filename: textbook.filename,
+        source: () => this.api.myFile(textbook.id),
+      });
+      this.mediaVisible.set(true);
+      return;
+    }
     this.fileOpener.open(
       this.api.myFile(textbook.id),
       textbook.format !== 'DOCUMENT',

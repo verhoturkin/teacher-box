@@ -20,10 +20,20 @@ export interface StageLayout {
   readonly tiles: readonly CallParticipant[];
 }
 
-export function stageLayout(participants: readonly CallParticipant[]): StageLayout {
+export interface StageLayoutOptions {
+  /** Inside Picture-in-Picture, skip the local user's own shared screen to avoid mirroring it. */
+  readonly hideLocalScreen?: boolean;
+}
+
+export function stageLayout(
+  participants: readonly CallParticipant[],
+  options: StageLayoutOptions = {},
+): StageLayout {
   const local = participants.find((person) => person.local) ?? null;
   const others = participants.filter((person) => !person.local);
-  const sharing = others.find((person) => person.screen !== null) ?? (local?.screen ? local : null);
+  const sharing =
+    others.find((person) => person.screen !== null) ??
+    (!options.hideLocalScreen && local?.screen ? local : null);
   if (sharing !== null) {
     return {
       kind: 'screen',

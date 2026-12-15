@@ -3,13 +3,14 @@
  * Pages are in index.ts.
  */
 export { TextbooksApi, textbookPageUrl } from './data-access/textbooks-api';
-export { MAX_BOARD_PAGES, parsePages } from './page-ranges';
-export type {
-  MyTextbook,
-  Textbook,
-  TextbookFormat,
-  TextbookKind,
-  PickedTextbook,
+export { MAX_BOARD_PAGES, MAX_BOUND_PAGES, firstPage, parsePages } from './page-ranges';
+export {
+  isMediaFormat,
+  type MyTextbook,
+  type Textbook,
+  type TextbookFormat,
+  type TextbookKind,
+  type PickedTextbook,
 } from './data-access/textbooks.models';
 export { BindTextbookDialog } from './teacher/bind-textbook-dialog';
 export { TEXTBOOK_KIND_ICONS, TEXTBOOK_KIND_LABELS } from './textbooks-labels';
@@ -30,6 +31,8 @@ export { CourseField } from './teacher/course-field';
 export { MyTextbooksFeed } from './student/my-textbooks-feed';
 export { TextbookToBoardDialog } from './teacher/textbook-to-board-dialog';
 export type { BoardTextbook } from './teacher/textbook-to-board-dialog';
+export { PagePickerDialog } from './viewer/page-picker-dialog';
+export { MediaPlayerDialog, type MediaFormat, type MediaItem } from './media/media-player-dialog';
 export { VideosApi } from './data-access/videos-api';
 export type {
   CaptionTrack,

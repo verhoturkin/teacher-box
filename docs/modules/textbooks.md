@@ -5,12 +5,14 @@ students and groups; PDF pages cut out for homework and rendered as pictures for
 lesson plans and their bank; video links and transcripts. Depends on: `shared`, `identity::api`.
 Schema `textbooks`. ADRs: [0033](../adr/0033-textbooks.md),
 [0047](../adr/0047-video-links-and-transcripts.md),
-[0071](../adr/0071-courses-lesson-plans-and-bank.md).
+[0071](../adr/0071-courses-lesson-plans-and-bank.md),
+[0078](../adr/0078-teacher-pdf-viewer.md).
 
 ## Rules
 
-- **Kinds:** `TEXTBOOK` «Учебник», `WORKBOOK` «Рабочая тетрадь», `OTHER` «Другое». Title 1–200;
-  course — `courseId` of an existing course (404 `textbooks.course-not-found`), `null` — none.
+- **Kinds:** `TEXTBOOK` «Учебник», `WORKBOOK` «Рабочая тетрадь», `AUDIO` «Аудио», `VIDEO` «Видео»,
+  `OTHER` «Другое». Title 1–200; course — `courseId` of an existing course (404
+  `textbooks.course-not-found`), `null` — none.
 - **Courses** ([ADR-0071](../adr/0071-courses-lesson-plans-and-bank.md)): name 1–100
   (`textbooks.course-invalid`), unique ignoring case (409 `textbooks.course-exists`, `name_key =
   lower(name)`), a new one goes last (`position`); renamed with `version`. A student and a group
@@ -35,14 +37,18 @@ Schema `textbooks`. ADRs: [0033](../adr/0033-textbooks.md),
   `textbooks.plan-not-in-bank`; `lessonId` is only echoed — the link is `schedule`'s. Editing a bank
   item never changes its copies; deleting it keeps them (`source_id` → null). `uses` — the working
   plans with this `source_id`.
-- **File** (`TextbookFiles`), one per textbook: png, jpeg, webp, gif, PDF — by the first bytes; DOC
-  (OLE) and DOCX (ZIP) — by the first bytes and the extension; nothing else (no SVG). Empty —
-  `textbooks.file-empty`; no upper size limit. The served content type is the one found, never the
-  client's. Stored in the `textbooks` namespace; replacing deletes the old file, deleting the
-  textbook deletes its file.
+- **File** (`TextbookFiles`), one per textbook: png, jpeg, webp, gif, PDF, audio (mp3, wav, ogg,
+  webm, m4a, aac, flac, wma, mka) and video (mp4, webm, mov, m4v, avi, mpg/mpeg, wmv, flv, mkv,
+  3gp, ogv) — by the first bytes (shared containers use brand / codec bytes, extension and client
+  content type); DOC (OLE) and DOCX (ZIP) — by the first bytes and the extension; nothing else (no
+  SVG). Empty — `textbooks.file-empty`; no upper size limit. The served content type is the one
+  found, never the client's. Stored in the `textbooks` namespace; replacing deletes the old file,
+  deleting the textbook deletes its file.
 - **Format** (`TextbookFormat`): `IMAGE` (one page), `PDF` (pages counted by PDFBox; broken or
   password-protected — `textbooks.pdf-unreadable`), `DOCUMENT` (pages — the teacher's number or
-  none, kept when replaced by another document; no cut-outs, no pictures — `textbooks.not-paged`).
+  none, kept when replaced by another document; no cut-outs, no pictures — `textbooks.not-paged`),
+  `AUDIO`, `VIDEO` (no page count — `null`, no cover — 404 `textbooks.cover-not-found`, no
+  cut-outs or page pictures — `textbooks.not-paged`).
 - **Members:** students and groups like boards — new ones must be current students and active groups
   (`textbooks.student-not-found`, `textbooks.group-not-found`); existing ones stay when they leave.
   `COURSE` members («Ученики курса») — students whose current course it is and members of current
@@ -55,11 +61,13 @@ Schema `textbooks`. ADRs: [0033](../adr/0033-textbooks.md),
   its turned width); an image textbook's page 1 is the file itself.
 - **Cover:** a PDF — its first page at most 600 px wide (`PdfPages.cover`), a PNG in the namespace
   (`cover_key`), made on upload and file replace (the old one deleted), or on the first request if
-  missing; an image — the file itself. A Word file has no cover (`hasCover` false, the feed shows
-  the format icon): rendering DOC / DOCX would need LibreOffice or a commercial library.
-- Downloads are always attachments with `nosniff`, `no-store`; page pictures `private, max-age=300`.
-  No upload size limit: Spring multipart limits are `-1` and nginx sets `client_max_body_size 0`
-  for `/api/teacher/textbooks`.
+  missing; an image — the file itself. Word, audio and video files have no cover (`hasCover` false,
+  the feed shows the format icon): rendering DOC / DOCX or video thumbnails would need external
+  tools.
+- Downloads are always attachments with `nosniff`, `no-store` and byte-range support
+  (`Accept-Ranges: bytes`, 206 / 416); page pictures `private, max-age=300`. No upload size limit:
+  Spring multipart limits are `-1` and nginx sets `client_max_body_size 0` for
+  `/api/teacher/textbooks`.
 
 ## Contract (`textbooks::api`)
 
@@ -106,7 +114,7 @@ full reset; files in the portal backup.
 | `PUT /api/teacher/textbooks/students/{studentId}/course`, `PUT …/groups/{groupId}/course` `{courseId \| null}` (204); `GET …/course-links` → `{students: [{studentId, courseId}], groups: [{groupId, courseId}]}` | teacher |
 | `PUT /api/teacher/textbooks/{id}` (JSON with `version`, `courseId`, `courseIds`), `PUT /{id}/file` (multipart `file`, `version`), `DELETE /{id}` | teacher |
 | `GET /api/teacher/textbooks/{id}/file`, `GET /{id}/pages/{n}` (picture), `GET /{id}/cover` | teacher |
-| `GET /api/me/textbooks` (with `groupNames`, `courseName`, newest change first), `GET /api/me/textbooks/{id}/file`, `GET /api/me/textbooks/{id}/cover` (404 for others' textbooks and a Word file) | student |
+| `GET /api/me/textbooks` (with `groupNames`, `courseName`, newest change first), `GET /api/me/textbooks/{id}/file`, `GET /api/me/textbooks/{id}/cover` (404 for others' textbooks and non-cover files) | student |
 | `GET /api/teacher/textbooks/plans` (`?bank=true` — the bank with `uses`, else working plans; last changed first), `POST {title, body, courseId, bank, textbooks: [{textbookId, pages}], videos}` (201), `GET/PUT/DELETE …/plans/{id}` (`PUT` — whole content with `version`; `DELETE` 204), `POST …/{id}/finish`, `POST …/{id}/bank`, `POST …/{id}/use {lessonId}` → 201 `{lessonId, plan}` | teacher |
 | `POST /api/teacher/textbooks/videos/captions` `{url}` → `{title, tracks: [{language, automatic}], suggested}`; `POST …/videos/transcript` `{url, language?, automatic?}` → `{title, language, automatic, transcript, truncated, otherTracks}` (nothing saved) | teacher |
 
@@ -115,16 +123,48 @@ full reset; files in the portal backup.
 `features/textbooks/` (pages in `index.ts`, types in `parts.ts`), labels in `textbooks-labels.ts`:
 
 - `teacher/textbooks-feed.ts` (`TextbooksFeed`) — the textbooks tab of «Материалы»
-  (`/teacher/materials?tab=textbooks`): cards with covers under «Поиск по названию»
-  (case-insensitive, «Ничего не найдено»); a tap opens the title (`shared/files/file-opener.ts`: a
-  PDF or picture in a new tab, a Word file saved); «Учебник · course · PDF, 120 с., 4,2 МБ»,
-  members; «⋮» — «Скачать», «Изменить», «Заменить файл» (a hidden file input opened within the menu
-  click), «Удалить…». `textbook-dialog.ts` — file (on add only; title from the file name; over 100
-  MB refused before sending), kind, title, course, pages of a Word file, members via the
+  (`/teacher/materials?tab=textbooks`): cards with covers (or a tonal format icon for Word, audio
+  and video) under «Поиск по названию» (case-insensitive, «Ничего не найдено»); a tap opens the
+  item (PDFs in `/teacher/textbooks/:id`; audio and video in `MediaPlayerDialog`; pictures in a new
+  tab and Word files saved via `shared/files/file-opener.ts`); «Учебник · course · PDF, 120 с.,
+  PDF, 120 с., 4,2 МБ», members; «⋮» — «Скачать», «На доску» (PDF, image, audio and video),
+  «Изменить», «Заменить файл» (a hidden file input opened within the menu click), «Удалить…».
+  `textbook-dialog.ts` — file (on add only; title from the file name; auto-selects `AUDIO` or
+  `VIDEO` via `detectMediaKind`, reverting to `TEXTBOOK` for non-media files), kind (`TEXTBOOK`,
+  `WORKBOOK`, `AUDIO`, `VIDEO`, `OTHER`), title, course, pages of a Word file, members via the
   `identity/parts` member picker (members absent from the options stay visible and removable).
-- `student/my-textbooks-page.ts` — «Учебники» (`/cabinet/textbooks`): their textbooks with group
-  names and the same search; a tap opens one, the download button saves it.
-- `teacher/textbook-to-board-dialog.ts` (in `parts.ts`, also used by homework) — «На доску» (not for
-  a Word file): the boards' `ToBoardDialog` in pages mode with a projected «Страницы» field for a
-  PDF of more than one page (`page-ranges.ts`: like `PageRanges`, at most 30 pages at once; starts
-  with the given pages or page 1); the frame is «<title>, с. 2-4» (an image — the title).
+- `student/my-textbooks-page.ts` (`MyMaterialsPage` / `MyTextbooksFeed`) — «Материалы»
+  (`/cabinet/materials?tab=textbooks`, old `/cabinet/textbooks` redirects): their items with group
+  names, «Аудио» / «Видео» filter chips and search; audio and video open in `MediaPlayerDialog`,
+  PDFs and pictures open in a new tab, Word files download.
+- `media/media-player-dialog.ts` (`MediaPlayerDialog`, exported in `parts.ts`) — authenticated
+  in-portal player used by `TextbooksFeed`, `MyTextbooksFeed`, `homework/ui/textbook-list.ts`,
+  `textbooks/teacher/plan-textbooks.ts` and `schedule/ui/my-lesson-plan.ts`: native `<video
+  controls playsinline>` for video, seekable M3 audio player for audio, playback speed
+  (`0.75×`–`2×`), download button (`FileSaver`), and a fallback notice with download when the
+  browser cannot decode the codec.
+- `teacher/textbook-to-board-dialog.ts` (in `parts.ts`, also used by homework) — «На доску» (for
+  PDF, image, audio and video; not Word): delegates to boards' `ToBoardDialog` in `pages` mode for
+  PDFs/images (with a projected «Страницы» field for multi-page PDFs via `page-ranges.ts`, up to 30
+  pages, and «Выбрать визуально» `PagePickerDialog`; frame «<title>, с. 2-4», or title for an
+  image) or in `embed` mode (`EmbedMaterial` with `portalMediaEmbedUrl`,
+  [ADR-0079](../adr/0079-board-embeds-and-media.md)) for audio and video.
+- `teacher/bind-textbook-dialog.ts` and `teacher/plan-textbooks.ts` (in `parts.ts`) — attach
+  textbooks and media to homework or lesson plans and manage bound rows: «Выбрать визуально»
+  (`PagePickerDialog`) sits beside the pages input and on each multi-page PDF row in plans; a
+  bound PDF title opens `/teacher/textbooks/:id?page=N` (first bound page) in a new tab, and an
+  audio/video title opens `MediaPlayerDialog` in place.
+- `viewer/` — in-portal teacher PDF viewer ([ADR-0078](../adr/0078-teacher-pdf-viewer.md)):
+  - `pdf-loader.ts` lazy-loads `pdfjs-dist` (blocked in initial chunks by ESLint and
+    `scripts/initial-imports.mjs`), serves worker/cmaps/fonts from `pdfjs-assets/`, disables Wasm
+    (`useWasm: false`), and accepts `PDF_IMPORTS` (`@testing/pdf-fake` in Vitest).
+  - `pdf-viewer-page.ts` (`/teacher/textbooks/:id`, optional `?page=N`): continuous vertical
+    scroll, HiDPI canvas + selectable `TextLayer`, zoom (`0.5`–`3`, step `0.25`, buttons,
+    `Ctrl+wheel`, `Ctrl`+`+`/`-`/`0`, fit width), `Ctrl+F` search (`pdf-search.ts`), collapsible
+    thumbnail rail and page-grid mode (`pdf-thumbnails.ts`), checkbox + `Shift`-click page
+    selection (`pdf-selection.ts`) with floating bar («Выбрано: с. …», «На доску», «Создать
+    задание» → `/teacher/homework/new?textbook=&pages=`, «Сбросить»), and «Текст / Фрагмент» mode
+    (`pdf-crop-overlay.ts`, `pdf-crop.ts`) rendering a rectangular area to PNG for `ToBoardDialog`
+    or clipboard (`ClipboardItem`).
+  - `page-picker-dialog.ts` (`PagePickerDialog`, in `parts.ts`): reusable thumbnail grid over
+    `PdfLoader`, `Shift`-click range selection, `maxPages`, returns normalized `PageRanges` or `''`.

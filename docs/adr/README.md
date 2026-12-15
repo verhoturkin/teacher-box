@@ -43,12 +43,12 @@ same commit.
 | [0025](0025-page-states.md) | Page states: loading, error, empty, feedback | active | design-system |
 | [0026](0026-decision-buttons-and-dialogs.md) | Decision buttons and dialogs | amended by 0045, 0050 | design-system |
 | [0027](0027-bottom-navigation.md) | Bottom bar: four sections and «Ещё» | amended by 0048 | design-system |
-| [0028](0028-excalidraw-boards.md) | Excalidraw boards: kinds, members, scenes, backups, React island | active | [boards](../modules/boards.md) |
+| [0028](0028-excalidraw-boards.md) | Excalidraw boards: kinds, members, scenes, backups, React island | amended by 0078, 0079 | [boards](../modules/boards.md) |
 | [0029](0029-live-boards.md) | Live boards: WebSocket with a one-time ticket, relayed cursors and elements | active | [boards](../modules/boards.md) |
 | [0030](0030-livekit-calls.md) | Built-in video calls on own LiveKit, rooms `tb-<ownerId>` | amended by 0060 | [meetings](../modules/meetings.md) |
 | [0031](0031-split-variant-only.md) | Only the split variant; backend no longer serves the SPA | active | README, [operations](../operations.md) |
 | [0032](0032-ready-images-and-installer.md) | Ready GHCR images (amd64 / arm64), `compose.yaml`, Caddy, `install.sh` | amended by 0062, 0063 | README, [operations](../operations.md) |
-| [0033](0033-textbooks.md) | Textbooks module; PDF pages by PDFBox for homework and boards | amended by 0071 | [textbooks](../modules/textbooks.md) |
+| [0033](0033-textbooks.md) | Textbooks module; PDF pages by PDFBox for homework and boards | amended by 0071, 0078 | [textbooks](../modules/textbooks.md) |
 | [0034](0034-md3-colors-from-material-color-utilities.md) | MD3 colours from `material-color-utilities` (Fidelity from the portal colour) | active | design-system |
 | [0035](0035-interface-languages.md) | Interface languages: typed TS dictionaries per module, language per device | active | design-system |
 | [0036](0036-server-texts-in-the-users-language.md) | Server texts in the account's language; Java dictionary enums | amended by 0061 | [identity](../modules/identity.md), [notifications](../modules/notifications.md) |
@@ -93,3 +93,5 @@ same commit.
 | [0075](0075-backup-format-2.md) | Backup format 2: blobs by hash, checked backups, encrypted Drive copies | active | [platform](../modules/platform.md) |
 | [0076](0076-backup-checks-new-blobs.md) | A backup checks only the blobs of its new files; a restore checks all | active | [platform](../modules/platform.md) |
 | [0077](0077-stability-of-1x.md) | What 1.x keeps stable: upgrades, backup format 2, `TEACHERBOX_*` variables | active | [platform](../modules/platform.md) |
+| [0078](0078-teacher-pdf-viewer.md) | In-portal teacher PDF viewer: self-hosted PDF.js, `Range` streaming, `BroadcastChannel` insert, client PNG crop | active | [textbooks](../modules/textbooks.md), [boards](../modules/boards.md) |
+| [0079](0079-board-embeds-and-media.md) | Board links and safe embeds: `http(s)` links, CSP video hosts, role-resolved portal audio/video | active | [boards](../modules/boards.md) |

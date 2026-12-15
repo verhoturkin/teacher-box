@@ -215,7 +215,8 @@ layouts — `docs/screens.md`.
   its page). A new assignment is created without students, gets its materials, then is given out —
   the notice goes with the materials in place; a failed material leaves it saved with an error
   toast. «… и поместить на доску» saves, then opens `ToBoardDialog` (`teacher/assignment-board.ts`);
-  `placed` → `PUT …/board`.
+  `placed` → `PUT …/board`. Opening `/teacher/homework/new?textbook=<id>&pages=…` (from the PDF
+  viewer) pre-attaches the textbook with pages parsed via `parsePages`.
 - **AI pane:** from expanded width on the right, sharing the width equally; compact / medium — a
   modal right drawer with focus return. `HomeworkAiState` is scoped to the editor, so requests,
   sources, draft and generation survive closing the pane. Applying a draft needs Insert / Replace;
@@ -226,10 +227,12 @@ layouts — `docs/screens.md`.
   tab); «Ученики» with «Добавить» → `teacher/assign-more-dialog.ts`. «На доску» frame «<title> ·
   dd.MM.yyyy»; pictures — png / jpeg / webp / gif files, then bound textbook pages (a whole PDF from
   page 1, an image — itself, a document — none), at most 30.
-- **Textbooks:** `ui/textbook-list.ts` (the student's tap opens the pages in a new tab, download as
-  `boundTextbookFilename`; the teacher's tap opens the whole textbook, a PDF at its first bound
-  page); `teacher/bind-textbook-dialog.ts` (a not-yet-bound textbook, pages checked by
-  `parsePages`).
+- **Textbooks:** `ui/textbook-list.ts` + `teacher/material-opener.ts`: the student's tap opens the
+  bound pages in a new tab, download as `boundTextbookFilename`; the teacher's tap opens a bound PDF
+  in `/teacher/textbooks/:id?page=N` at its first bound page (in-app on the assignment page, in a
+  new tab from the editor), images in a new tab and documents saved; `BindTextbookDialog`
+  (`@features/textbooks/parts`) offers «Выбрать визуально» (`PagePickerDialog`) beside the pages
+  field, checked by `parsePages`.
 - **Review** (`task-review-page.ts`): «student · срок · status · попытка N», «Открыть на доске»,
   collapsible «Задание», «Ответ ученика», «Проверка» (below extra-large — a form; from extra-large —
   the side sheet; on a phone (< 600) the M3 floating toolbar with the comment, draft and grade in a

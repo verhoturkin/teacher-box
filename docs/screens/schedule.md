@@ -100,9 +100,10 @@ of `textbooks` does not import `schedule`: the route (`app.routes.ts`, `linkToLe
   and each video by name. A dangling plan id shows the compact load error with «Повторить» when
   opened; «⋮» still takes it off. Folded by default.
 - **Student and parent**: only with a plan — the same row without «⋮»; opened, under it on the
-  card: the Markdown text, «Учебники» (the homework `TextbookList`: open the bound pages,
-  download) and «Видео» (`VideoList` with the player, transcripts only when shown). Addresses
-  follow `API_SCOPE`; the plan is read once per lesson (the row needs its title).
+  card: the Markdown text, «Учебники» (the homework `TextbookList`: open bound pages, play
+  audio/video in `MediaPlayerDialog`, download) and «Видео» (`VideoList` with the player,
+  transcripts only when shown). Addresses follow `API_SCOPE`; the plan is read once per lesson (the
+  row needs its title).
 
 ## Lesson homework
 

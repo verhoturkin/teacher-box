@@ -35,6 +35,10 @@ change wins. Images load gradually so you can start drawing immediately.
 The frame is on the toolbar next to the shapes (key F): \
 draw it around part of the board to gather shapes into a titled group.
 
+Elements on a portal board support clickable http(s) links and embedded media players for YouTube, Rutube, VK Video, and audio or video files \
+uploaded to Materials. Portal audio and video play straight on the board; students can only play files shared with them, their group or their course \
+(if a file is not shared or has been deleted, a clear notice appears in place of the player).
+
 The top status shows “Saved”, “Saving…” or “Offline — reconnecting…”. If the live connection drops, the portal retries and checks for changes \
 periodically.
 
@@ -43,6 +47,8 @@ The board menu (☰) contains:
 - **Theme:** Light, Dark or System, shared with the portal theme setting;
 - **Grid:** visible to everyone on this board;
 - **Mouse wheel:** Zoom, or Scroll (touchpad). In scroll mode, pinch or use Ctrl to zoom. This preference is saved on your device.
+- **Pan board:** Middle button (default) or Right button (hold the right button and drag to move around the board; a plain right-click still opens \
+the context menu). This preference is saved on your device.
 
 Use “Back” to return to the page you came from, or “Back to boards” after opening a direct link. The portal waits for unsaved changes and the preview \
 to be saved before returning. If you are offline, it asks whether to leave without saving. Closing the browser or tab may interrupt saving.
@@ -62,15 +68,23 @@ Restoring a backup saves the current board first, so you can restore it later. S
 
 ## Add materials to a board
 
-Choose “Add to board” from an assignment, its editor or a submission review. Search for a board and choose “Text” for editable text or “Image” for a \
-fixed rendering, useful for formulae and tables. Assignments offer boards shared with their students or groups.
+Choose “Add to board” from an assignment, its editor, a submission review, a textbook card or the built-in PDF viewer. Search for a board and, for \
+text materials, choose “Text” for editable text or “Image” for a fixed rendering, useful for formulae and tables. Assignments offer boards shared \
+with their students or groups.
 
-Portal boards open in a new tab with the material already added. An assignment is placed in a frame with its title and today’s date, followed by \
-attached images and textbook pages. PDF and Word attachments remain on the assignment page.
+If the chosen portal board is already open in another browser tab, the material appears on it straight away without opening a new tab; otherwise, \
+the board opens in a new tab. An assignment is placed in a frame with its title and today’s date, followed by attached images and textbook pages. \
+PDF and Word attachments remain on the assignment page.
 
 For external boards, the material is copied to the clipboard. Paste it with Ctrl+V, or Cmd+V on a Mac. Copying images requires HTTPS.
 
-You can also add [textbook pages](/teacher/help/textbooks) from Materials or an attached textbook. Pages are arranged in a framed row on a \
-portal board.
+You can also add [textbook pages](/teacher/help/textbooks) from Materials, an attached textbook or the built-in PDF viewer (arranged in a framed \
+row on a portal board), crop a rectangular area in the PDF viewer and send it as an image (straight onto a portal board, or copied to the \
+clipboard for an external board), or send uploaded audio and video from Materials (placed as an interactive player on a portal board, or copied as \
+a link for an external board).
+
+Images added to a portal board — textbook pages, attached pictures, image-mode text and cropped snippets — are locked automatically so the eraser \
+does not delete them while you draw over them; the frame and text elements stay unlocked. Right-click an image and choose “Unlock” whenever you \
+want to move or remove it.
 `,
 };

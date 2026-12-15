@@ -9,6 +9,7 @@ import {
   inject,
   signal,
   input,
+  untracked,
   viewChild,
   ViewEncapsulation,
 } from '@angular/core';
@@ -23,7 +24,7 @@ import { CallChat } from './call-chat';
 import { CallParticipant } from './call-engine';
 import { CallControls } from './call-controls';
 import { gridSize, stageLayout } from './call-layout';
-import { openPip } from './call-pip';
+import { pipSupported, tryOpenPip } from './call-pip';
 import { CallSelf } from './call-self';
 import { CallSession } from './call-session';
 import { CallTile } from './call-tile';
@@ -49,6 +50,7 @@ const IDLE_MS = 3000;
     class: 'tb-call-window',
     '[class.tb-call-window--chat]': 'chat()',
     '[class.tb-call-window--pip]': 'session.pip()',
+    '[class.tb-call-window--sharing]': 'sharingInPip()',
     '[class.tb-call-window--idle]': 'idle()',
     '(pointermove)': 'wake()',
     role: 'dialog',
@@ -97,16 +99,45 @@ const IDLE_MS = 3000;
         <p>{{ t.joining }}</p>
       </div>
     } @else {
-      @if (session.audioBlocked()) {
-        <p-message severity="info" styleClass="tb-call-window__notice">
-          <span>{{ t.audioBlocked }}</span>
+      @if (session.audioBlocked() || pipPrompt()) {
+        <div class="tb-call-window__notices">
+          @if (session.audioBlocked()) {
+            <p-message severity="info" styleClass="tb-call-window__notice">
+              <span>{{ t.audioBlocked }}</span>
+              <p-button
+                [label]="t.startAudio"
+                severity="secondary"
+                [text]="true"
+                (onClick)="session.startAudio()"
+              />
+            </p-message>
+          }
+          @if (pipPrompt()) {
+            <p-message severity="info" styleClass="tb-call-window__notice">
+              <span>{{ t.sharingScreen }}</span>
+              <p-button
+                [label]="t.minimizeToPip"
+                icon="tb-i tb-i-picture_in_picture_alt"
+                (onClick)="float()"
+              />
+            </p-message>
+          }
+        </div>
+      }
+      @if (sharingInPip()) {
+        <div class="tb-call-window__sharing" role="status">
+          <span class="tb-call-window__sharing-label">
+            <i class="tb-i tb-i-present_to_all" aria-hidden="true"></i>
+            <span>{{ t.sharingScreen }}</span>
+          </span>
           <p-button
-            [label]="t.startAudio"
-            severity="secondary"
+            [label]="t.stopSharing"
+            icon="tb-i tb-i-stop"
+            severity="danger"
             [text]="true"
-            (onClick)="session.startAudio()"
+            (onClick)="session.toggleScreen()"
           />
-        </p-message>
+        </div>
       }
       <div class="tb-call-stage" [class]="'tb-call-stage tb-call-stage--' + layout().kind">
         @if (layout().main; as main) {
@@ -175,12 +206,26 @@ export class CallWindow implements AfterViewInit {
   );
   /** The tile menu opens in the tab's document, so the floating window has none. */
   protected readonly moderation = computed(() => this.teacher && !this.session.pip());
-  protected readonly layout = computed(() => stageLayout(this.session.participants()));
+  protected readonly canPip = pipSupported();
   private readonly mobile = injectMobile();
-  protected readonly grid = computed(() => gridSize(this.layout().tiles.length, this.mobile()));
+  /** One-click PiP prompt in the full tab while sharing screen (e.g. if browser activation expired). */
+  protected readonly pipPrompt = computed(
+    () => this.session.screen() && !this.session.pip() && this.canPip && !this.mobile(),
+  );
+  /** Compact indicator and stop-sharing action inside PiP while sharing the local screen. */
+  protected readonly sharingInPip = computed(() => this.session.pip() && this.session.screen());
+  protected readonly layout = computed(() =>
+    stageLayout(this.session.participants(), { hideLocalScreen: this.session.pip() }),
+  );
+  protected readonly grid = computed(() =>
+    gridSize(this.layout().tiles.length, this.mobile() || this.session.pip()),
+  );
   private readonly title = viewChild.required<ElementRef<HTMLElement>>('title');
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private floating: Window | null = null;
+  private destroyed = false;
+  private openingPip = false;
+  private autoPipAttempted = false;
   /** The pointer rests in the floating window: its title bar and controls fade out. */
   protected readonly idle = signal(false);
   private idleTimer: ReturnType<typeof setTimeout> | undefined;
@@ -192,7 +237,24 @@ export class CallWindow implements AfterViewInit {
         this.floating?.close();
       }
     });
+    // Opening local screen sharing floats the call so the user keeps seeing participants
+    let wasSharing = untracked(() => this.session.screen());
+    effect(() => {
+      const sharing = this.session.screen();
+      if (!sharing) {
+        this.autoPipAttempted = false;
+      } else if (!wasSharing && !this.autoPipAttempted) {
+        this.autoPipAttempted = true;
+        untracked(() => {
+          if (this.canPip && !this.mobile() && !this.session.pip()) {
+            void this.float();
+          }
+        });
+      }
+      wasSharing = sharing;
+    });
     inject(DestroyRef).onDestroy(() => {
+      this.destroyed = true;
       clearTimeout(this.idleTimer);
       this.floating?.close();
     });
@@ -227,11 +289,27 @@ export class CallWindow implements AfterViewInit {
 
   /** Moves this window to a floating one; closing it brings the call back. */
   protected async float(): Promise<void> {
-    this.floating = await openPip(this.element, () => {
+    if (this.floating !== null || this.openingPip || !this.canPip) {
+      return;
+    }
+    if (this.session.screen()) {
+      this.autoPipAttempted = true;
+    }
+    this.openingPip = true;
+    const pip = await tryOpenPip(this.element, () => {
       this.floating = null;
       this.session.pip.set(false);
     });
-    this.floating.document.title = `${this.session.target()?.title ?? ''} — ${this.portal.name()}`;
+    this.openingPip = false;
+    if (pip === null) {
+      return;
+    }
+    if (this.destroyed) {
+      pip.close();
+      return;
+    }
+    this.floating = pip;
+    pip.document.title = `${this.session.target()?.title ?? ''} — ${this.portal.name()}`;
     this.session.pip.set(true);
   }
 

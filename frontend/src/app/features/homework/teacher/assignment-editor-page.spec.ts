@@ -7,9 +7,9 @@ import { assignmentDetails, attachment, boundTextbook } from '@testing/homework-
 import { buttonByText, hostElement, readableText } from '@testing/dom';
 import { By } from '@angular/platform-browser';
 import { aBoard } from '@testing/boards-fixtures';
-import { aCourse } from '@testing/textbooks-fixtures';
+import { aCourse, aTextbook } from '@testing/textbooks-fixtures';
 import { ToBoardDialog } from '@features/boards/parts';
-import { exactButton, lessonIn, useEditorHarness } from '@testing/homework-editor';
+import { EDITOR_STUDENTS, exactButton, lessonIn, useEditorHarness } from '@testing/homework-editor';
 import { AssignmentEditorPage } from './assignment-editor-page';
 import { questionDraft } from './question-drafts';
 import { videoDraft } from '@features/textbooks/parts';
@@ -362,5 +362,92 @@ describe('AssignmentEditorPage', () => {
     buttonByText(hostElement(editor.fixture), 'Повторить').click();
     const retry: TestRequest = editor.backend.expectOne('/api/teacher/homework/assignments/a-1');
     retry.flush(assignmentDetails());
+  });
+
+  it('pre-fills bound textbook and pages from ?textbook=&pages= on create mode and saves them', async () => {
+    editor.open();
+    editor.fixture.componentRef.setInput('textbook', 'tb-1');
+    editor.fixture.componentRef.setInput('pages', ' 14, 12-13 ');
+    await editor.fixture.whenStable();
+    editor.backend.expectOne('/api/teacher/students').flush(EDITOR_STUDENTS);
+    editor.backend
+      .expectOne((request) => request.url === '/api/teacher/schedule/lessons')
+      .flush([]);
+    editor.backend.expectOne('/api/teacher/textbooks').flush([aTextbook({ id: 'tb-1' })]);
+    editor.flushStatus(false);
+    editor.flushGroups();
+    editor.flushCourses([]);
+    await editor.fixture.whenStable();
+
+    const page = editor.fixture.componentInstance;
+    const host = hostElement(editor.fixture);
+    expect(readableText(host)).toContain('Spotlight 5');
+    expect(readableText(host)).toContain('Учебник · Английский · с. 12-14');
+    expect(host.querySelector('tb-textbook-list li')).not.toBeNull();
+
+    page.form.patchValue({
+      description: 'Чтение',
+      members: [{ kind: 'STUDENT', id: 's-1' }],
+    });
+    page.save();
+    editor.backend
+      .expectOne({ method: 'POST', url: '/api/teacher/homework/assignments' })
+      .flush(assignmentDetails({ id: 'a-10', tasks: [] }));
+    const bound = editor.backend.expectOne('/api/teacher/homework/assignments/a-10/textbooks');
+    expect(bound.request.body).toEqual({ textbookId: 'tb-1', pages: '12-14' });
+    bound.flush(assignmentDetails({ id: 'a-10' }));
+    editor.backend
+      .expectOne('/api/teacher/homework/assignments/a-10/students')
+      .flush(assignmentDetails({ id: 'a-10' }));
+    await editor.fixture.whenStable();
+  });
+
+  it('ignores unknown ?textbook= IDs, falls back to whole textbook for invalid pages, and skips pre-fill on edit', async () => {
+    editor.open();
+    editor.fixture.componentRef.setInput('textbook', 'missing');
+    editor.fixture.componentRef.setInput('pages', '1-2');
+    await editor.fixture.whenStable();
+    editor.backend.expectOne('/api/teacher/students').flush(EDITOR_STUDENTS);
+    editor.backend
+      .expectOne((request) => request.url === '/api/teacher/schedule/lessons')
+      .flush([]);
+    editor.backend.expectOne('/api/teacher/textbooks').flush([aTextbook({ id: 'tb-1' })]);
+    editor.flushStatus(false);
+    editor.flushGroups();
+    editor.flushCourses([]);
+    await editor.fixture.whenStable();
+    expect(hostElement(editor.fixture).querySelector('tb-textbook-list li')).toBeNull();
+
+    editor.fixture.destroy();
+    editor.open();
+    editor.fixture.componentRef.setInput('textbook', 'tb-1');
+    editor.fixture.componentRef.setInput('pages', '999');
+    await editor.fixture.whenStable();
+    editor.backend.expectOne('/api/teacher/students').flush(EDITOR_STUDENTS);
+    editor.backend
+      .expectOne((request) => request.url === '/api/teacher/schedule/lessons')
+      .flush([]);
+    editor.backend
+      .expectOne('/api/teacher/textbooks')
+      .flush([aTextbook({ id: 'tb-1', pageCount: 120 })]);
+    editor.flushStatus(false);
+    editor.flushGroups();
+    editor.flushCourses([]);
+    await editor.fixture.whenStable();
+    expect(readableText(hostElement(editor.fixture))).toContain('Учебник · Английский · целиком');
+
+    editor.fixture.destroy();
+    editor.fixture = TestBed.createComponent(AssignmentEditorPage);
+    editor.fixture.componentRef.setInput('assignmentId', 'a-1');
+    editor.fixture.componentRef.setInput('textbook', 'tb-1');
+    editor.fixture.componentRef.setInput('pages', '1-2');
+    await editor.fixture.whenStable();
+    editor.backend
+      .expectOne('/api/teacher/homework/assignments/a-1')
+      .flush(assignmentDetails({ textbooks: [] }));
+    editor.flushStatus(false);
+    editor.flushCourses([]);
+    editor.backend.expectNone('/api/teacher/textbooks');
+    await editor.fixture.whenStable();
   });
 });

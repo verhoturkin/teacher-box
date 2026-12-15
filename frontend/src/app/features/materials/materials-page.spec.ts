@@ -177,6 +177,10 @@ describe('MaterialsPage', () => {
     await pick('Фильтр', 'Рабочие тетради');
     expect(shownTitles('textbooks')).toEqual(['Рабочая тетрадь']);
     expect(buttonByText(host, 'Фильтр: Рабочие тетради')).toBeTruthy();
+    await pick('Фильтр: Рабочие тетради', 'Аудио');
+    expect(shownTitles('textbooks')).toEqual([]);
+    await pick('Фильтр: Аудио', 'Видео');
+    expect(shownTitles('textbooks')).toEqual([]);
     // another kind starts with «Все» again
     fixture.componentRef.setInput('tab', 'plans');
     await fixture.whenStable();

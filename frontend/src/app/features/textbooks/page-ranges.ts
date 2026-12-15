@@ -1,5 +1,17 @@
 /** Most pages put on a board at once: each is a picture of about a megabyte. */
 export const MAX_BOARD_PAGES = 30;
+/** Most pages bound at once, as the backend's `PageRanges` allows. */
+export const MAX_BOUND_PAGES = 500;
+
+/** The lowest 1-based page in a range string such as `12-14, 20`; `null` when none. */
+export function firstPage(pages: string | null): number | null {
+  const numbers =
+    (pages ?? '')
+      .match(/\d+/g)
+      ?.map(Number)
+      .filter((page) => page >= 1) ?? [];
+  return numbers.length === 0 ? null : Math.min(...numbers);
+}
 
 /** Pages the teacher wrote, as the backend's `PageRanges` reads them. */
 export interface ParsedPages {
@@ -36,14 +48,18 @@ export function parsePages(
   }
   if (pages.size === 0) return null;
   const sorted = [...pages].sort((a, b) => a - b);
-  return { pages: sorted, text: rangesText(sorted) };
+  return { pages: sorted, text: formatPageRanges(sorted) };
 }
 
-function rangesText(pages: readonly number[]): string {
+/** Formats 1-based page numbers into a compact `PageRanges` string such as `1-3, 7`. */
+export function formatPageRanges(pages: Iterable<number>): string {
+  const unique = [...new Set(pages)].filter((page) => Number.isInteger(page) && page >= 1);
+  if (unique.length === 0) return '';
+  unique.sort((a, b) => a - b);
   const parts: string[] = [];
-  let start = pages[0] ?? 0;
+  let start = unique[0] ?? 0;
   let previous = start;
-  for (const page of pages.slice(1)) {
+  for (const page of unique.slice(1)) {
     if (page !== previous + 1) {
       parts.push(start === previous ? String(start) : `${String(start)}-${String(previous)}`);
       start = page;

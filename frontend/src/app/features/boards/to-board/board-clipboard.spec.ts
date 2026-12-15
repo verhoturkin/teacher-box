@@ -84,6 +84,37 @@ describe('BoardClipboard', () => {
     await expect(written()['image/png']).resolves.toBe(png);
   });
 
+  it('copies an existing PNG blob or fails without the rich clipboard', async () => {
+    const png = new Blob(['png'], { type: 'image/png' });
+    await expect(clipboard.copyBlob(png)).rejects.toThrow('asynchronous clipboard');
+
+    richClipboard();
+    await clipboard.copyBlob(png);
+    expect(written()['image/png']).toBe(png);
+
+    const untyped = new Blob(['png']);
+    await clipboard.copyBlob(untyped);
+    expect(written()['image/png']).toBe(untyped);
+  });
+
+  it('copies a link via navigator.clipboard.writeText or falls back to CDK Clipboard', async () => {
+    const writeText = vi.fn<(text: string) => Promise<void>>(() => Promise.resolve());
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+    await clipboard.copyLink('https://portal.example/media/textbooks/1?kind=audio');
+    expect(writeText).toHaveBeenCalledWith('https://portal.example/media/textbooks/1?kind=audio');
+
+    Reflect.deleteProperty(navigator, 'clipboard');
+    const copy = vi
+      .spyOn(TestBed.inject(Clipboard), 'copy')
+      .mockReturnValueOnce(true)
+      .mockReturnValueOnce(false);
+    await clipboard.copyLink('https://portal.example/media/textbooks/1?kind=video');
+    expect(copy).toHaveBeenCalledWith('https://portal.example/media/textbooks/1?kind=video');
+    await expect(
+      clipboard.copyLink('https://portal.example/media/textbooks/1?kind=video'),
+    ).rejects.toThrow('The link was not copied');
+  });
+
   describe('picture', () => {
     let context: PictureContext & { drawn: HTMLImageElement[] };
 

@@ -83,3 +83,8 @@ export class TextbooksApi {
 export function textbookPageUrl(textbookId: string, page: number): string {
   return `/api/teacher/textbooks/${textbookId}/pages/${String(page)}`;
 }
+
+/** The raw textbook file (supports HTTP `Range` for streaming PDF.js, fetched with the teacher's token). */
+export function textbookFileUrl(textbookId: string): string {
+  return `/api/teacher/textbooks/${textbookId}/file`;
+}

@@ -30,6 +30,8 @@ export const en: Translation<typeof ru> = {
     frame: 'Frame',
     zoom: 'Zoom',
     scroll: 'Scroll (touchpad)',
+    panMiddle: 'Middle button',
+    panRight: 'Right button',
     saved: 'Saved',
     saving: 'Saving…',
     offline: 'Offline — reconnecting…',
@@ -38,10 +40,18 @@ export const en: Translation<typeof ru> = {
     theme: 'Theme',
     grid: 'Grid',
     wheel: 'Mouse wheel',
+    pan: 'Pan board',
     leaveHeader: 'Leave without saving?',
     leaveMessage:
       'You are offline and your latest changes have not been saved. Leaving now will lose those changes.',
     leave: 'Leave',
+    embedVideo: 'Video',
+    embedAudio: 'Audio',
+    embedLoading: 'Loading…',
+    embedNotFound: 'File is unavailable or was deleted',
+    embedForbidden: 'Material is not available',
+    embedFailed: 'Could not load the file',
+    embedUnavailable: 'This link cannot be embedded',
   },
   cards: {
     portal: 'Portal boards',
@@ -141,8 +151,10 @@ export const en: Translation<typeof ru> = {
     noBoards: 'No matching boards',
     pagesPlaced: 'The board has opened in a new tab with the pages added.',
     materialPlaced: 'The board has opened in a new tab with the material added.',
+    addedToOpen: (title: string) => `Added to the open board “${title}”`,
     imageCopied: 'Image copied. Press Ctrl+V to paste it onto the board.',
     textCopied: 'Text copied. Press Ctrl+V to paste it onto the board.',
+    linkCopied: 'Link copied. Press Ctrl+V to paste it onto the board.',
     openBoard: (title: string) => `Open board “${title}”`,
     transfer: 'Add',
     how: 'Add as',
@@ -154,14 +166,24 @@ export const en: Translation<typeof ru> = {
     createHint: 'Create a board in “Boards”.',
     openHint: 'In Boards, share a board with the students on this assignment or their group.',
     pagesHint:
-      'Choose a board to open in a new tab. The pages will be added in a framed row to the right of the existing content.',
+      'Choose a board: the pages will be added in a framed row to the right of the existing content — right away if the board is already open, or in a new tab otherwise.',
+    snippetHint:
+      'The snippet will be added to the board as an image. If the board is already open, it will appear there without opening a new tab.',
+    snippetClipboardHint:
+      'The snippet will be copied as an image and the board will open in a new tab. Press Ctrl+V to paste it (Cmd+V on a Mac).',
+    embedHint:
+      'A player will be added to the board. If the board is already open, it will appear there without opening a new tab.',
+    embedClipboardHint:
+      'The link to the material will be copied and the board will open in a new tab. Paste it onto the board with Ctrl+V (Cmd+V on a Mac).',
     clipboardHint:
       'The material will be copied and the board will open in a new tab. Press Ctrl+V to paste it (Cmd+V on a Mac).',
-    centreHint: 'The board will open in a new tab with the material in the centre.',
+    centreHint:
+      'The material will appear in the centre of the view — right away if the board is already open, or in a new tab otherwise.',
     assignmentHint:
-      'The board will open in a new tab with the assignment in a frame: text, followed by attached images and textbook pages.',
+      'The assignment will be added in a frame (text, followed by attached images and textbook pages) — right away if the board is already open, or in a new tab otherwise.',
     textOnlyHint:
       'Only the assignment text will be copied. Files and textbook pages are excluded. Paste it into the board with Ctrl+V (Cmd+V on a Mac).',
     copyFailed: 'Your browser blocked clipboard access. Try again or copy the text manually.',
+    uploadFailed: 'Could not upload the image to the board. Try again.',
   },
 };

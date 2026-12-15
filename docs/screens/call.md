@@ -32,9 +32,16 @@
   with reduced motion) when the pointer leaves the window or rests 3 s, and come back on pointer
   move, hover or keyboard focus; the crossed microphone on the tile stays. No «waiting» note, no
   chat and no tile menu (menus open in the tab); the window title is «<call> — <portal name>» (Chromium paints the
-  portal origin above it — not changeable). Closing it brings the node back; the tab shows the
-  portal meanwhile. Elsewhere (Firefox, Safari, phones) the call stays in the full window — the
-  only fallback (421.2); the portal can be opened in another tab.
+  portal origin above it — not changeable). Starting local screen sharing opens PiP automatically
+  (if browser user activation expired after `getDisplayMedia`, a «Вы показываете экран» notice with
+  «Свернуть в миниатюру» stays in the full tab until PiP opens or sharing stops); inside PiP during
+  own screen sharing, the stage hides the recursive local screen and shows the participants' cameras
+  with an always-visible compact «Вы показываете экран» bar and «Остановить» button, plus an active
+  stop-sharing button in the compact toolbar. When a remote participant shares their screen inside
+  PiP, the stage stacks the screen above a compact horizontal camera filmstrip so cameras stay
+  visible in narrow windows. Closing it brings the node back; the tab shows the portal meanwhile.
+  Elsewhere (Firefox, Safari, phones) the call stays in the full window — the only fallback (421.2);
+  the portal can be opened in another tab.
 - **States:** connecting (`role="status"`), reconnecting (warning container), ended with its reason
   (`role="alert"`, close / rejoin); blocked sound — a message with «enable sound». Joins and leaves
   are announced in a polite live region.

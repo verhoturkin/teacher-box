@@ -112,12 +112,20 @@ class DraftSourcesTest {
     @Test
     void refusesWhatTheModelCannotRead() {
         UUID word = textbook(TextbookFormat.DOCUMENT, 10);
+        UUID audio = textbook(TextbookFormat.AUDIO, null);
+        UUID video = textbook(TextbookFormat.VIDEO, null);
         UUID assignment = UUID.randomUUID();
         UUID text = UUID.randomUUID();
         when(files.file(assignment, text)).thenReturn(new AssignmentFile("a.txt", "text/plain", 1,
                 new ByteArrayResource(new byte[] {1})));
 
         assertThatThrownBy(() -> sources.read(List.of(new TextbookPages(word, null))))
+                .isInstanceOfSatisfying(BusinessRuleException.class,
+                        e -> assertThat(e.code()).isEqualTo("ai.source-unsupported"));
+        assertThatThrownBy(() -> sources.read(List.of(new TextbookPages(audio, null))))
+                .isInstanceOfSatisfying(BusinessRuleException.class,
+                        e -> assertThat(e.code()).isEqualTo("ai.source-unsupported"));
+        assertThatThrownBy(() -> sources.read(List.of(new TextbookPages(video, null))))
                 .isInstanceOfSatisfying(BusinessRuleException.class,
                         e -> assertThat(e.code()).isEqualTo("ai.source-unsupported"));
         assertThatThrownBy(() -> sources.read(List.of(new AssignmentFileRef(assignment, text))))

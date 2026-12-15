@@ -10,3 +10,6 @@ export { MyBoardsFeed } from './student/my-boards-feed';
 export { MyBoardButton } from './student/my-board-button';
 export { MyBoardLinks } from './student/my-board-links';
 export { ToBoardDialog, type Placed } from './to-board/to-board-dialog';
+export { BoardClipboard } from './to-board/board-clipboard';
+export { portalMediaEmbedUrl } from './editor/board-embeds';
+export type { EmbedMaterial, SnippetMaterial } from './to-board/board-insert';

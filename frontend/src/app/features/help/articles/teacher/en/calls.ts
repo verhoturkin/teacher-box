@@ -23,7 +23,8 @@ student once every three minutes. Once they join, the row says “… is waiting
 
 - **Microphone and camera:** turn either on or off. A red, crossed-out control means it is off.
 - **Your preview:** in a two-person call, drag your camera preview to another corner. The portal remembers the position.
-- **Share screen:** on a computer, share a window, browser tab or entire screen.
+- **Share screen:** on a computer, share a window, browser tab or entire screen. In Chrome and Edge, the call opens in a floating mini-window showing \
+the other participants’ cameras (without mirroring your own screen) and a “Stop” button; if the browser did not open it automatically, select “Minimise to mini-window”.
 - **Settings:** change devices or adjust echo cancellation, noise suppression and automatic gain control. These are on by default; try turning them \
 off if audio sounds clipped or muffled. Your choices are saved.
 - **Connection details:** inspect each participant’s connection quality, protocol, ports, delay and audio loss. Share these details with the \

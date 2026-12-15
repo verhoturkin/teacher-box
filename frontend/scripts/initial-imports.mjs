@@ -11,6 +11,9 @@ const LAZY_ONLY = {
   '@material/material-color-utilities':
     'the colour library (84 kB): the default roles are constants (npm run colors), other ones are ' +
     'computed once behind import() — core/theme/portal-accent.ts (ADR-0034)',
+  'pdfjs-dist':
+    'the PDF viewer library: loaded lazily behind import() — ' +
+    'features/textbooks/viewer/pdf-loader.ts (ADR-0078)',
 };
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');

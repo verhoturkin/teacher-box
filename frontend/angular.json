@@ -35,6 +35,21 @@
                 "glob": "**/*.woff2",
                 "input": "node_modules/@excalidraw/excalidraw/dist/prod/fonts",
                 "output": "excalidraw-assets/fonts"
+              },
+              {
+                "glob": "pdf.worker.min.mjs",
+                "input": "node_modules/pdfjs-dist/build",
+                "output": "pdfjs-assets"
+              },
+              {
+                "glob": "**/*.bcmap",
+                "input": "node_modules/pdfjs-dist/cmaps",
+                "output": "pdfjs-assets/cmaps"
+              },
+              {
+                "glob": "**/*",
+                "input": "node_modules/pdfjs-dist/standard_fonts",
+                "output": "pdfjs-assets/standard_fonts"
               }
             ],
             "styles": [

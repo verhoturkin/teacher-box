@@ -317,3 +317,16 @@ test('a student generates a board preview when drawing and leaving', async ({ pa
   });
   expect(preview.status()).toBe(200);
 });
+
+test('the board main menu lets the user switch the pan mouse button', async ({ page }) => {
+  await signIn(page, 'teacher', TEACHER_PASSWORD);
+  await page.goto(`/teacher/boards/${boardId}`);
+  await editorReady(page);
+  await page.locator('.excalidraw .main-menu-trigger').click();
+  await expect(page.locator('.excalidraw .dropdown-menu')).toContainText('Перемещение доски');
+  await page
+    .locator('.excalidraw .dropdown-menu-item')
+    .filter({ hasText: 'Правая кнопка' })
+    .click();
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('tb.board.pan'))).toBe('right');
+});

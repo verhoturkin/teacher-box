@@ -49,6 +49,17 @@ describe('MyMaterialsPage', () => {
         format: 'DOCUMENT',
         courseName: null,
       }),
+      aMyTextbook({
+        id: 'tb-3',
+        kind: 'AUDIO',
+        title: 'Аудиозапись',
+        groupNames: [],
+        hasCover: false,
+        format: 'AUDIO',
+        filename: 'track.mp3',
+        pageCount: null,
+        courseName: null,
+      }),
     ]);
     await fixture.whenStable();
     host = hostElement(fixture);
@@ -84,7 +95,7 @@ describe('MyMaterialsPage', () => {
     await render();
 
     expect(host.querySelector('h1')?.textContent).toContain('Материалы');
-    expect(segments()).toEqual(['Доски3', 'Учебники2']);
+    expect(segments()).toEqual(['Доски3', 'Учебники3']);
     expect([...host.querySelectorAll('.tb-filter-chip')].map((c) => c.textContent.trim())).toEqual([
       'Все',
       'На портале',
@@ -126,13 +137,32 @@ describe('MyMaterialsPage', () => {
       'Все',
       'Учебники',
       'Рабочие тетради',
+      'Аудио',
+      'Видео',
       'Другое',
     ]);
-    expect(titles('textbooks')).toEqual(['Spotlight 5', 'Тетрадь']);
+    expect(titles('textbooks')).toEqual(['Spotlight 5', 'Тетрадь', 'Аудиозапись']);
     expect(host.querySelector('tb-my-textbooks-feed')?.textContent).toContain('Группа: ОГЭ');
     chip('Рабочие тетради').click();
     await fixture.whenStable();
     expect(titles('textbooks')).toEqual(['Тетрадь']);
+    chip('Аудио').click();
+    await fixture.whenStable();
+    expect(titles('textbooks')).toEqual(['Аудиозапись']);
+
+    vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:my-audio');
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined);
+    host
+      .querySelector<HTMLButtonElement>('tb-my-textbooks-feed button.tb-material-card__title')
+      ?.click();
+    await fixture.whenStable();
+    backend
+      .expectOne('/api/me/textbooks/tb-3/file')
+      .flush(new Blob(['mp3'], { type: 'audio/mpeg' }));
+    await fixture.whenStable();
+    expect(document.body.querySelector('audio')).not.toBeNull();
+    expect(opener.open).not.toHaveBeenCalled();
+
     chip('Все').click();
     const search = host.querySelector<HTMLInputElement>('input[type="search"]');
     if (search === null) throw new Error('No search');
@@ -158,7 +188,7 @@ describe('MyMaterialsPage', () => {
     await render();
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
 
-    buttonByText(host, 'Учебники2').click();
+    buttonByText(host, 'Учебники3').click();
 
     expect(navigate).toHaveBeenCalledWith([], {
       queryParams: { tab: 'textbooks' },

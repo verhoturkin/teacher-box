@@ -236,4 +236,160 @@ describe('CallWindow in Picture-in-Picture', () => {
     expect(floating.close).toHaveBeenCalledTimes(2);
     vi.unstubAllGlobals();
   });
+
+  it('auto-opens PiP on local screen share and shows other cameras with a stop bar instead of own screen', async () => {
+    const floating = Object.assign(new EventTarget(), {
+      document: document.implementation.createHTMLDocument(),
+      close: vi.fn(() => floating.dispatchEvent(new Event('pagehide'))),
+    });
+    const requestWindow = vi.fn(() => Promise.resolve(floating));
+    vi.stubGlobal('documentPictureInPicture', { requestWindow });
+    TestBed.configureTestingModule({ imports: [CallWindow], providers: testProviders() });
+    const session = TestBed.inject(CallSession);
+    const anna = aParticipant({ id: 'a', name: 'Анна', local: false, camera: aMediaRef('c') });
+    session.phase.set('connected');
+    session.target.set({ ownerId: 'g-1', title: 'ОГЭ' });
+    session.participants.set([aParticipant(), anna]);
+    const fixture = TestBed.createComponent(CallWindow);
+    const place = document.createElement('div');
+    const host = hostElement(fixture);
+    place.append(host);
+    await fixture.whenStable();
+
+    // Starting local screen share opens PiP automatically
+    session.participants.set([aParticipant({ screen: aMediaRef('s') }), anna]);
+    await fixture.whenStable();
+    await Promise.resolve();
+    await fixture.whenStable();
+
+    expect(requestWindow).toHaveBeenCalledTimes(1);
+    expect(session.pip()).toBe(true);
+    expect(host.classList).toContain('tb-call-window--pip');
+    expect(host.classList).toContain('tb-call-window--sharing');
+    // Shows other participant's camera (pair layout), NOT the recursive own shared screen
+    expect(host.querySelector('.tb-call-stage--pair')).not.toBeNull();
+    expect(host.querySelector('.tb-call-stage--screen')).toBeNull();
+    expect(host.textContent).toContain('Анна');
+    expect(host.textContent).not.toContain('Экран: Ольга');
+    expect(host.querySelector('.tb-call-window__sharing')?.textContent).toContain(
+      'Вы показываете экран',
+    );
+
+    const stop = vi.spyOn(session, 'toggleScreen').mockResolvedValue();
+    buttonByText(host, 'Остановить').click();
+    expect(stop).toHaveBeenCalledTimes(1);
+
+    fixture.destroy();
+    vi.unstubAllGlobals();
+  });
+
+  it('falls back to a one-click minimize button when browser activation expires after getDisplayMedia', async () => {
+    const floating = Object.assign(new EventTarget(), {
+      document: document.implementation.createHTMLDocument(),
+      close: vi.fn(() => floating.dispatchEvent(new Event('pagehide'))),
+    });
+    const requestWindow = vi
+      .fn()
+      .mockRejectedValueOnce(new DOMException('Requires user activation', 'NotAllowedError'))
+      .mockResolvedValueOnce(floating);
+    vi.stubGlobal('documentPictureInPicture', { requestWindow });
+    TestBed.configureTestingModule({ imports: [CallWindow], providers: testProviders() });
+    const session = TestBed.inject(CallSession);
+    const anna = aParticipant({ id: 'a', name: 'Анна', local: false });
+    session.phase.set('connected');
+    session.target.set({ ownerId: 'g-1', title: 'ОГЭ' });
+    session.participants.set([aParticipant(), anna]);
+    const fixture = TestBed.createComponent(CallWindow);
+    const place = document.createElement('div');
+    const host = hostElement(fixture);
+    place.append(host);
+    await fixture.whenStable();
+
+    session.participants.set([aParticipant({ screen: aMediaRef('s') }), anna]);
+    await fixture.whenStable();
+    await Promise.resolve();
+    await fixture.whenStable();
+
+    // Auto-open failed gracefully: still in full tab, prompt is shown
+    expect(requestWindow).toHaveBeenCalledTimes(1);
+    expect(session.pip()).toBe(false);
+    expect(host.textContent).toContain('Вы показываете экран');
+    const minimize = buttonByText(host, 'Свернуть в миниатюру');
+    expect(minimize).toBeDefined();
+
+    // Clicking the prompt button now has fresh user activation and opens PiP
+    minimize.click();
+    await fixture.whenStable();
+    await Promise.resolve();
+    await fixture.whenStable();
+    expect(requestWindow).toHaveBeenCalledTimes(2);
+    expect(session.pip()).toBe(true);
+    expect(host.querySelector('.tb-call-window__notices')).toBeNull();
+
+    fixture.destroy();
+    vi.unstubAllGlobals();
+  });
+
+  it('keeps remote shared screen and camera tiles visible inside PiP', async () => {
+    const floating = Object.assign(new EventTarget(), {
+      document: document.implementation.createHTMLDocument(),
+      close: vi.fn(() => floating.dispatchEvent(new Event('pagehide'))),
+    });
+    vi.stubGlobal('documentPictureInPicture', {
+      requestWindow: vi.fn(() => Promise.resolve(floating)),
+    });
+    TestBed.configureTestingModule({ imports: [CallWindow], providers: testProviders() });
+    const session = TestBed.inject(CallSession);
+    const anna = aParticipant({
+      id: 'a',
+      name: 'Анна',
+      local: false,
+      camera: aMediaRef('c'),
+      screen: aMediaRef('s'),
+    });
+    session.phase.set('connected');
+    session.target.set({ ownerId: 'g-1', title: 'ОГЭ' });
+    session.participants.set([aParticipant(), anna]);
+    const fixture = TestBed.createComponent(CallWindow);
+    const place = document.createElement('div');
+    const host = hostElement(fixture);
+    place.append(host);
+    await fixture.whenStable();
+
+    host.querySelector<HTMLButtonElement>('button[aria-label="Поверх других окон"]')?.click();
+    await fixture.whenStable();
+    await Promise.resolve();
+    await fixture.whenStable();
+
+    expect(host.classList).toContain('tb-call-window--pip');
+    expect(host.querySelector('.tb-call-stage--screen')).not.toBeNull();
+    expect(host.querySelector('.tb-call-stage__main')?.textContent).toContain('Экран: Анна');
+    expect(host.querySelectorAll('.tb-call-stage__tiles tb-call-tile')).toHaveLength(2);
+    expect(host.querySelector('.tb-call-window__sharing')).toBeNull();
+
+    fixture.destroy();
+    vi.unstubAllGlobals();
+  });
+
+  it('does not show the PiP minimize prompt when Document Picture-in-Picture is unsupported', async () => {
+    vi.stubGlobal('documentPictureInPicture', undefined);
+    TestBed.configureTestingModule({ imports: [CallWindow], providers: testProviders() });
+    const session = TestBed.inject(CallSession);
+    const anna = aParticipant({ id: 'a', name: 'Анна', local: false });
+    session.phase.set('connected');
+    session.target.set({ ownerId: 'g-1', title: 'ОГЭ' });
+    session.participants.set([aParticipant(), anna]);
+    const fixture = TestBed.createComponent(CallWindow);
+    const host = hostElement(fixture);
+    await fixture.whenStable();
+
+    session.participants.set([aParticipant({ screen: aMediaRef('s') }), anna]);
+    await fixture.whenStable();
+    expect(session.pip()).toBe(false);
+    expect(host.querySelector('.tb-call-window__notices')).toBeNull();
+    expect(host.textContent).not.toContain('Свернуть в миниатюру');
+
+    fixture.destroy();
+    vi.unstubAllGlobals();
+  });
 });

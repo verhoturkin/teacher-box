@@ -12,6 +12,7 @@ import {
   untracked,
 } from '@angular/core';
 import { Location } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Router, RouterLink } from '@angular/router';
 import type { ExcalidrawInitialDataState } from '@excalidraw/excalidraw/types';
 import { firstValueFrom } from 'rxjs';
@@ -28,8 +29,15 @@ import { BoardsApi } from '../data-access/boards-api';
 import { BoardContent } from '../data-access/boards.models';
 import { BoardBackupsDialog } from '../teacher/board-backups-dialog';
 import { BoardClipboard } from '../to-board/board-clipboard';
-import { BoardInsert } from '../to-board/board-insert';
-import { BoardCanvas, BoardCanvasChange, BoardCanvasReady, BoardWheel } from './board-canvas';
+import { BoardInsert, BoardMaterial } from '../to-board/board-insert';
+import {
+  BoardCanvas,
+  BoardCanvasChange,
+  BoardCanvasReady,
+  BoardPan,
+  BoardWheel,
+} from './board-canvas';
+import { type BoardMediaLoader, portalMediaFileUrl } from './board-embeds';
 import { BoardLive, LIVE_SOCKET } from './board-live';
 import { collaborators } from './board-presence';
 import { BoardSync, SaveStatus } from './board-sync';
@@ -41,6 +49,9 @@ import { T } from '../i18n/texts';
 /** Device setting: what the mouse wheel does on boards. */
 export const WHEEL_KEY = 'tb.board.wheel';
 
+/** Device setting: which mouse button drags the canvas to pan on boards. */
+export const PAN_KEY = 'tb.board.pan';
+
 const THEMES: readonly { readonly choice: ThemeChoice; readonly label: string }[] = [
   { choice: 'light', label: T.editor.light },
   { choice: 'dark', label: T.editor.dark },
@@ -50,6 +61,11 @@ const THEMES: readonly { readonly choice: ThemeChoice; readonly label: string }[
 const WHEELS: readonly { readonly wheel: BoardWheel; readonly label: string }[] = [
   { wheel: 'zoom', label: T.editor.zoom },
   { wheel: 'scroll', label: T.editor.scroll },
+];
+
+const PANS: readonly { readonly pan: BoardPan; readonly label: string }[] = [
+  { pan: 'middle', label: T.editor.panMiddle },
+  { pan: 'right', label: T.editor.panRight },
 ];
 
 const STATUS_LABELS: Readonly<Record<SaveStatus, string>> = {
@@ -114,9 +130,11 @@ const STATUS_LABELS: Readonly<Record<SaveStatus, string>> = {
                 [menu]="menu()"
                 [settings]="settings()"
                 [wheel]="wheel()"
+                [pan]="pan()"
                 [collaborating]="live()?.connected() ?? false"
                 (pointerMove)="live()?.pointer($event)"
                 [library]="library"
+                [loadMedia]="loadMedia"
                 (ready)="attach($event)"
                 (sceneChange)="changed($event)"
               />
@@ -226,6 +244,7 @@ export class BoardPage implements OnInit, CanLeave {
   private readonly document = inject(DOCUMENT);
   private readonly openSocket = inject(LIVE_SOCKET);
   private editor: BoardCanvasReady['api'] | undefined;
+  private stopInsert: (() => void) | undefined;
 
   /** The board (route parameter). */
   readonly id = input.required<string>();
@@ -255,7 +274,7 @@ export class BoardPage implements OnInit, CanLeave {
     return content === null
       ? null
       : {
-          elements: elementsOf(content.elements),
+          elements: elementsOf(content.elements, this.document.location.origin),
           appState: sharedAppState(content.appState),
           scrollToContent: true,
         };
@@ -284,6 +303,9 @@ export class BoardPage implements OnInit, CanLeave {
   protected readonly grid = signal(false);
   protected readonly wheel = signal<BoardWheel>(
     readDeviceSetting(WHEEL_KEY) === 'scroll' ? 'scroll' : 'zoom',
+  );
+  protected readonly pan = signal<BoardPan>(
+    readDeviceSetting(PAN_KEY) === 'right' ? 'right' : 'middle',
   );
   protected readonly settings = computed<BoardMenuSetting[]>(() => [
     {
@@ -317,12 +339,37 @@ export class BoardPage implements OnInit, CanLeave {
         },
       })),
     },
+    {
+      title: T.editor.pan,
+      items: PANS.map(({ pan, label }) => ({
+        label,
+        checked: this.pan() === pan,
+        onSelect: () => {
+          this.pan.set(pan);
+          writeDeviceSetting(PAN_KEY, pan);
+        },
+      })),
+    },
   ]);
 
   /** The user's own library of shapes, kept on the server for all their boards. */
   protected readonly library: BoardLibrary = {
     load: async () => libraryItemsOf(await firstValueFrom(this.api.library())),
     save: (items) => firstValueFrom(this.api.saveLibrary(items)),
+  };
+
+  /** Fetches an embedded portal audio or video file using the current viewer's role endpoint (ADR-0079). */
+  protected readonly loadMedia: BoardMediaLoader = async (textbookId) => {
+    const url = portalMediaFileUrl(textbookId, this.area());
+    try {
+      return { ok: true, blob: await firstValueFrom(this.api.mediaFile(url)) };
+    } catch (error: unknown) {
+      if (error instanceof HttpErrorResponse) {
+        if (error.status === 403) return { ok: false, reason: 'forbidden' };
+        if (error.status === 404) return { ok: false, reason: 'not-found' };
+      }
+      return { ok: false, reason: 'failed' };
+    }
   };
 
   /** Leaving the tab saves at once; coming back asks for the others' changes. */
@@ -345,6 +392,7 @@ export class BoardPage implements OnInit, CanLeave {
     this.document.addEventListener('visibilitychange', this.visibility);
     inject(DestroyRef).onDestroy(() => {
       this.document.removeEventListener('visibilitychange', this.visibility);
+      this.stopInsert?.();
       this.sync()?.stop();
       this.live()?.stop();
     });
@@ -366,6 +414,8 @@ export class BoardPage implements OnInit, CanLeave {
       .open(this.id())
       .pipe(this.state.track())
       .subscribe((content) => {
+        this.stopInsert?.();
+        this.stopInsert = undefined;
         this.sync()?.stop();
         this.live()?.stop();
         this.live.set(null);
@@ -422,11 +472,16 @@ export class BoardPage implements OnInit, CanLeave {
     sync.useLive(live);
     this.live.set(live);
     live.start();
-    const material = this.insert.take(this.id());
-    if (material !== null) {
+    this.stopInsert?.();
+    const place = (material: BoardMaterial): void => {
       void insertMaterial(ready.api, ready.modules, material, this.clipboard, (url) =>
         firstValueFrom(this.api.picture(url)),
       ).catch(() => undefined);
+    };
+    this.stopInsert = this.insert.listen(this.id(), place);
+    const material = this.insert.take(this.id());
+    if (material !== null) {
+      place(material);
     }
   }
 

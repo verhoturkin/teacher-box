@@ -150,6 +150,8 @@ const FOLD_LINES = 3;
               <div class="tb-list-group tb-asg__block">
                 <tb-textbook-list
                   [textbooks]="assignment.textbooks"
+                  [openable]="true"
+                  [mediaLoader]="materials.mediaLoader"
                   (opened)="materials.textbook($event)"
                 />
                 <tb-attachment-list
@@ -265,6 +267,8 @@ const FOLD_LINES = 3;
                   />
                   <tb-textbook-list
                     [textbooks]="assignment.textbooks"
+                    [openable]="true"
+                    [mediaLoader]="materials.mediaLoader"
                     (opened)="materials.textbook($event)"
                   />
                 </section>

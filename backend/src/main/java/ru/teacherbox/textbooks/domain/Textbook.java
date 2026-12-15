@@ -14,7 +14,7 @@ import ru.teacherbox.textbooks.api.TextbookKind;
  *
  * @param courseId  the course it belongs to; {@code null} — none
  * @param pageCount pages of the file: counted for a PDF, 1 for an image, the teacher's number (or none) for a
- *                  document
+ *                  document, {@code null} for audio and video
  */
 public record Textbook(UUID id, TextbookKind kind, String title, @Nullable UUID courseId,
         @Nullable Integer pageCount, TextbookFile file, Instant createdAt, Instant updatedAt, long version) {
@@ -63,6 +63,7 @@ public record Textbook(UUID id, TextbookKind kind, String title, @Nullable UUID 
             case PDF -> filePages;
             case IMAGE -> 1;
             case DOCUMENT -> teachers;
+            case AUDIO, VIDEO -> null;
         };
     }
 

@@ -33,12 +33,18 @@ const NO_LIVEKIT = {
     'livekit-client is imported only in features/meetings/call/livekit-engine.ts (ADR-0030).',
 };
 
+/** PDF.js is a lazy chunk (ADR-0078): only the textbook viewer loader may import it. */
+const NO_PDFJS = {
+  regex: '^pdfjs-dist(/|$)',
+  message: 'pdfjs-dist is imported only in features/textbooks/viewer/pdf-loader.ts (ADR-0078).',
+};
+
 /** The board editor folder: the only place allowed to import React and Excalidraw. */
 const BOARD_EDITOR_FILES = ['src/app/features/boards/editor/**/*.ts'];
 
 /** Builds no-restricted-imports options: the global rules plus area-specific patterns. */
 function restrictImports(...patterns) {
-  return ['error', { patterns: [NO_DEEP_RELATIVE, NO_REACT, NO_LIVEKIT, ...patterns] }];
+  return ['error', { patterns: [NO_DEEP_RELATIVE, NO_REACT, NO_LIVEKIT, NO_PDFJS, ...patterns] }];
 }
 
 /**
@@ -195,7 +201,16 @@ module.exports = defineConfig([
     rules: {
       'no-restricted-imports': [
         'error',
-        { patterns: [NO_DEEP_RELATIVE, NO_REACT, ...featureRules('meetings')] },
+        { patterns: [NO_DEEP_RELATIVE, NO_REACT, NO_PDFJS, ...featureRules('meetings')] },
+      ],
+    },
+  },
+  {
+    files: ['src/app/features/textbooks/viewer/pdf-loader.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        { patterns: [NO_DEEP_RELATIVE, NO_REACT, NO_LIVEKIT, ...featureRules('textbooks')] },
       ],
     },
   },
@@ -204,7 +219,7 @@ module.exports = defineConfig([
     rules: {
       'no-restricted-imports': [
         'error',
-        { patterns: [NO_DEEP_RELATIVE, ...featureRules('boards')] },
+        { patterns: [NO_DEEP_RELATIVE, NO_PDFJS, ...featureRules('boards')] },
       ],
     },
   },

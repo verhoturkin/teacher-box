@@ -35,6 +35,8 @@ function textbookPictures(textbook: BoundTextbook): string[] {
       return (parsed?.pages ?? []).map((page) => textbookPageUrl(textbook.textbookId, page));
     }
     case 'DOCUMENT':
+    case 'AUDIO':
+    case 'VIDEO':
       return [];
   }
 }

@@ -56,7 +56,11 @@ public class TextbookService {
     static final String NAMESPACE = "textbooks";
 
     /** A file received from a client; its name is cleaned before it is stored. */
-    public record Upload(@Nullable String filename, long size, InputStreamSource content) {
+    public record Upload(@Nullable String filename, @Nullable String contentType, long size,
+            InputStreamSource content) {
+        public Upload(@Nullable String filename, long size, InputStreamSource content) {
+            this(filename, null, size, content);
+        }
     }
 
     /** A student, a group or a course of a textbook; the name is missing when it is gone. */
@@ -66,7 +70,7 @@ public class TextbookService {
     /**
      * @param courseId   the course of the textbook (ADR-0071); {@code null} — none
      * @param courseName its name
-     * @param hasCover   a PDF and an image have a cover ({@link #cover}), a Word file has none
+     * @param hasCover   a PDF and an image have a cover ({@link #cover}), documents, audio and video have none
      */
     public record TextbookView(UUID id, TextbookKind kind, String title, @Nullable UUID courseId,
             @Nullable String courseName,
@@ -199,7 +203,7 @@ public class TextbookService {
 
     /**
      * The cover of a textbook the user may open: the first page of a PDF as a thumbnail (made once, kept in
-     * the storage), an image as it is. A Word file has none: 404.
+     * the storage), an image as it is. Documents, audio and video have none: 404.
      */
     @Transactional
     public Cover cover(CurrentUser user, UUID textbookId) {
@@ -210,7 +214,8 @@ public class TextbookService {
         return switch (textbook.file().format()) {
             case IMAGE -> new Cover(textbook.file().contentType(), load(textbook));
             case PDF -> new Cover("image/png", storage.load(NAMESPACE, makeCover(textbook)));
-            case DOCUMENT -> throw new NotFoundException("textbooks.cover-not-found", "A Word file has no cover");
+            case DOCUMENT, AUDIO, VIDEO -> throw new NotFoundException("textbooks.cover-not-found",
+                    "This file has no cover");
         };
     }
 
@@ -240,7 +245,7 @@ public class TextbookService {
                 yield new PagePicture(textbook.file().contentType(), load(textbook));
             }
             case PDF -> new PagePicture("image/png", new ByteArrayResource(pdf.picture(load(textbook), page)));
-            case DOCUMENT -> throw notPaged();
+            case DOCUMENT, AUDIO, VIDEO -> throw notPaged();
         };
     }
 
@@ -308,7 +313,7 @@ public class TextbookService {
     }
 
     private static BusinessRuleException notPaged() {
-        return new BusinessRuleException("textbooks.not-paged", "Pages of a Word file cannot be shown");
+        return new BusinessRuleException("textbooks.not-paged", "Pages of this file cannot be shown");
     }
 
     private Textbook find(UUID textbookId) {
@@ -350,7 +355,8 @@ public class TextbookService {
     }
 
     private static boolean hasCover(Textbook textbook) {
-        return textbook.file().format() != TextbookFormat.DOCUMENT;
+        TextbookFormat format = textbook.file().format();
+        return format == TextbookFormat.IMAGE || format == TextbookFormat.PDF;
     }
 
     /** The key of the PDF's cover file: made from the first page when the textbook has none yet. */
@@ -387,7 +393,7 @@ public class TextbookService {
             input.mark(TextbookFiles.HEAD);
             byte[] head = input.readNBytes(TextbookFiles.HEAD);
             input.reset();
-            type = TextbookFiles.typeOf(filename, head);
+            type = TextbookFiles.typeOf(filename, head, upload.contentType());
             stored = storage.store(NAMESPACE, input);
         } catch (IOException e) {
             throw new UncheckedIOException("Cannot read an uploaded textbook", e);

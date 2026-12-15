@@ -1,17 +1,28 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output, signal } from '@angular/core';
+import { Observable } from 'rxjs';
 import { ListRow } from '@shared/ui/list-row';
 import { Button } from 'primeng/button';
 import { Tooltip } from 'primeng/tooltip';
-import { TEXTBOOK_KIND_ICONS, TEXTBOOK_KIND_LABELS } from '@features/textbooks/parts';
+import {
+  MediaItem,
+  MediaPlayerDialog,
+  TEXTBOOK_KIND_ICONS,
+  TEXTBOOK_KIND_LABELS,
+  isMediaFormat,
+} from '@features/textbooks/parts';
 import { BoundTextbook } from '../data-access/homework.models';
 import { T } from '../i18n/texts';
 
-/** «Учебник · с. 12-14» or «Учебник · весь учебник». */
+/** «Учебник · с. 12-14», «Учебник · весь учебник», or «Аудио · Английский». */
 export function boundPagesText(textbook: BoundTextbook): string {
   return [
     TEXTBOOK_KIND_LABELS[textbook.kind],
     textbook.courseName,
-    textbook.pages === null ? T.textbooks.whole : T.textbooks.pages(textbook.pages),
+    isMediaFormat(textbook.format)
+      ? null
+      : textbook.pages === null
+        ? T.textbooks.whole
+        : T.textbooks.pages(textbook.pages),
   ]
     .filter((part) => part !== null)
     .join(' · ');
@@ -25,6 +36,25 @@ const EXTENSIONS: Readonly<Record<string, string>> = {
   'image/jpeg': 'jpg',
   'image/webp': 'webp',
   'image/gif': 'gif',
+  'audio/mpeg': 'mp3',
+  'audio/wav': 'wav',
+  'audio/ogg': 'ogg',
+  'audio/webm': 'webm',
+  'audio/mp4': 'm4a',
+  'audio/aac': 'aac',
+  'audio/flac': 'flac',
+  'audio/x-ms-wma': 'wma',
+  'audio/x-matroska': 'mka',
+  'video/mp4': 'mp4',
+  'video/webm': 'webm',
+  'video/quicktime': 'mov',
+  'video/ogg': 'ogv',
+  'video/x-msvideo': 'avi',
+  'video/mpeg': 'mpg',
+  'video/x-ms-wmv': 'wmv',
+  'video/x-flv': 'flv',
+  'video/x-matroska': 'mkv',
+  'video/3gpp': '3gp',
 };
 
 /** The name to save the student's download under: «Spotlight 5 (с. 12-14).pdf». */
@@ -41,7 +71,7 @@ export function boundTextbookFilename(textbook: BoundTextbook, contentType: stri
  */
 @Component({
   selector: 'tb-textbook-list',
-  imports: [ListRow, Button, Tooltip],
+  imports: [ListRow, Button, Tooltip, MediaPlayerDialog],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (textbooks().length > 0) {
@@ -52,12 +82,12 @@ export function boundTextbookFilename(textbook: BoundTextbook, contentType: stri
               ><i [class]="icons[textbook.kind]"></i
             ></span>
             <div class="tb-list__text">
-              @if (downloadable() || editable()) {
+              @if (openable() || downloadable() || editable()) {
                 <button
                   type="button"
                   class="tb-list__title tb-link-button"
                   [attr.aria-label]="t.open(textbook.title)"
-                  (click)="opened.emit(textbook)"
+                  (click)="onOpen(textbook)"
                 >
                   {{ textbook.title }}
                 </button>
@@ -81,7 +111,7 @@ export function boundTextbookFilename(textbook: BoundTextbook, contentType: stri
             }
             @if (editable()) {
               <div class="tb-list__trail tb-list__trail--icons">
-                @if (withBoard() && textbook.format !== 'DOCUMENT') {
+                @if (withBoard() && (textbook.format === 'PDF' || textbook.format === 'IMAGE')) {
                   <p-button
                     icon="tb-i tb-i-co_present"
                     [text]="true"
@@ -115,6 +145,7 @@ export function boundTextbookFilename(textbook: BoundTextbook, contentType: stri
           </li>
         }
       </ul>
+      <tb-media-player-dialog [(visible)]="mediaVisible" [media]="playingMedia()" />
     }
   `,
   styles: `
@@ -127,6 +158,8 @@ export function boundTextbookFilename(textbook: BoundTextbook, contentType: stri
 export class TextbookList {
   protected readonly t = T.textbooks;
   readonly textbooks = input.required<readonly BoundTextbook[]>();
+  /** The title opens the textbook (the teacher's assignment page, without `editable` or `downloadable`). */
+  readonly openable = input(false);
   /**
    * The student: a tap on the title opens the bound pages, the button saves them. The teacher (`editable`) opens
    * the textbook by its title too.
@@ -136,6 +169,8 @@ export class TextbookList {
   readonly editable = input(false);
   /** The teacher's «На доску» beside the pages; the editor has none. */
   readonly withBoard = input(true);
+  /** Authenticated blob loader for in-portal playback of `AUDIO`/`VIDEO` items. */
+  readonly mediaLoader = input<((textbook: BoundTextbook) => Observable<Blob>) | null>(null);
   readonly opened = output<BoundTextbook>();
   readonly download = output<BoundTextbook>();
   readonly edit = output<BoundTextbook>();
@@ -144,4 +179,20 @@ export class TextbookList {
 
   protected readonly icons = TEXTBOOK_KIND_ICONS;
   protected readonly details = boundPagesText;
+  protected readonly playingMedia = signal<MediaItem | null>(null);
+  protected readonly mediaVisible = signal(false);
+
+  protected onOpen(textbook: BoundTextbook): void {
+    const loader = this.mediaLoader();
+    if (loader !== null && isMediaFormat(textbook.format)) {
+      this.playingMedia.set({
+        title: textbook.title,
+        format: textbook.format,
+        source: () => loader(textbook),
+      });
+      this.mediaVisible.set(true);
+      return;
+    }
+    this.opened.emit(textbook);
+  }
 }

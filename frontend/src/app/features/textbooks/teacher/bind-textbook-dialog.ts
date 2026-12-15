@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Button } from 'primeng/button';
 import { InputText } from 'primeng/inputtext';
 import { Select } from 'primeng/select';
 import { Observable, of } from 'rxjs';
@@ -22,10 +23,8 @@ import { FieldErrors, revealErrors } from '@shared/ui/field-errors';
 import { TextbooksApi } from '../data-access/textbooks-api';
 import { PickedTextbook, Textbook } from '../data-access/textbooks.models';
 import { T } from '../i18n/texts';
-import { parsePages } from '../page-ranges';
-
-/** Most pages bound at once, as the backend's `PageRanges` allows. */
-const MAX_BOUND_PAGES = 500;
+import { MAX_BOUND_PAGES, parsePages } from '../page-ranges';
+import { PagePickerDialog } from '../viewer/page-picker-dialog';
 
 /** Pages like «12-14, 20» (the backend normalizes and checks them). */
 export const PAGES_PATTERN = /^\s*\d+(\s*[-–—]\s*\d+)?(\s*[,;\s]\s*\d+(\s*[-–—]\s*\d+)?)*\s*$/;
@@ -38,7 +37,15 @@ export const PAGES_PATTERN = /^\s*\d+(\s*[-–—]\s*\d+)?(\s*[,;\s]\s*\d+(\s*[-
  */
 @Component({
   selector: 'tb-bind-textbook-dialog',
-  imports: [ReactiveFormsModule, InputText, Select, FieldErrors, TbDialog],
+  imports: [
+    ReactiveFormsModule,
+    Button,
+    InputText,
+    Select,
+    FieldErrors,
+    TbDialog,
+    PagePickerDialog,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (built()) {
@@ -85,19 +92,54 @@ export const PAGES_PATTERN = /^\s*\d+(\s*[-–—]\s*\d+)?(\s*[,;\s]\s*\d+(\s*[-
             @if (paged()) {
               <div class="tb-field">
                 <label for="bind-pages">{{ t.pages }}</label>
-                <input
-                  pInputText
-                  id="bind-pages"
-                  formControlName="pages"
-                  [placeholder]="t.pagesPlaceholder"
-                  autocomplete="off"
-                />
+                <div class="tb-bind-pages__row">
+                  <input
+                    pInputText
+                    id="bind-pages"
+                    formControlName="pages"
+                    [placeholder]="t.pagesPlaceholder"
+                    autocomplete="off"
+                  />
+                  @if (canPickVisually()) {
+                    <p-button
+                      type="button"
+                      icon="tb-i tb-i-grid_view"
+                      [label]="t.pickVisually"
+                      severity="secondary"
+                      (onClick)="pickerVisible.set(true)"
+                    />
+                  }
+                </div>
                 <small class="tb-hint">{{ pagesHint() }}</small>
               </div>
             }
           </form>
         }
       </tb-dialog>
+
+      @if (canPickVisually() && chosen(); as book) {
+        <tb-page-picker-dialog
+          [(visible)]="pickerVisible"
+          [textbookId]="book.id"
+          [title]="book.title"
+          [pageCount]="book.pageCount"
+          [initialPages]="pages.value"
+          (picked)="onPagesPicked($event)"
+        />
+      }
+    }
+  `,
+  styles: `
+    .tb-bind-pages__row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--tb-space-2);
+    }
+
+    .tb-bind-pages__row input {
+      flex: 1 1 10rem;
+      min-width: 0;
     }
   `,
 })
@@ -123,6 +165,7 @@ export class BindTextbookDialog {
   protected readonly loaded = signal(false);
   /** The failure of the check of the pages. */
   protected readonly localError = signal<string | null>(null);
+  protected readonly pickerVisible = signal(false);
 
   readonly textbook = new FormControl<string | null>(null, [Validators.required]);
   readonly pages = new FormControl('', {
@@ -147,13 +190,31 @@ export class BindTextbookDialog {
       (textbook) => !taken.has(textbook.id) && (course === null || textbook.courseId === course),
     );
   });
-  private readonly chosen = computed(() => {
+  protected readonly chosen = computed(() => {
     const bound = this.bound();
-    if (bound !== null) return { format: bound.format, pageCount: bound.pageCount };
-    return this.textbooks().find((textbook) => textbook.id === this.chosenId()) ?? null;
+    if (bound !== null) {
+      return {
+        id: bound.textbookId,
+        title: bound.title,
+        format: bound.format,
+        pageCount: bound.pageCount,
+      };
+    }
+    const found = this.textbooks().find((textbook) => textbook.id === this.chosenId());
+    return found === undefined
+      ? null
+      : { id: found.id, title: found.title, format: found.format, pageCount: found.pageCount };
   });
-  /** An image is one page: nothing to choose. */
-  protected readonly paged = computed(() => this.chosen()?.format !== 'IMAGE');
+  /** Only PDF and Word files have pages to choose; images, audio and video do not. */
+  protected readonly paged = computed(() => {
+    const format = this.chosen()?.format;
+    return format === undefined || format === 'PDF' || format === 'DOCUMENT';
+  });
+  /** Multi-page PDF: visual thumbnail picker is available beside the pages input. */
+  protected readonly canPickVisually = computed(() => {
+    const chosen = this.chosen();
+    return chosen !== null && chosen.format === 'PDF' && (chosen.pageCount ?? 0) > 1;
+  });
   protected readonly pagesHint = computed(() => {
     const chosen = this.chosen();
     const count = chosen?.pageCount ?? null;
@@ -169,6 +230,7 @@ export class BindTextbookDialog {
     reset: () => {
       const bound = this.bound();
       this.localError.set(null);
+      this.pickerVisible.set(false);
       this.textbook.reset(bound?.textbookId ?? null);
       this.pages.reset(bound?.pages ?? '');
       if (bound === null) {
@@ -186,6 +248,12 @@ export class BindTextbookDialog {
       }
     },
   });
+
+  protected onPagesPicked(ranges: string): void {
+    this.pages.setValue(ranges);
+    this.pages.markAsDirty();
+    this.localError.set(null);
+  }
 
   save(): void {
     this.localError.set(null);

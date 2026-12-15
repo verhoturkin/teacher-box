@@ -143,6 +143,15 @@ server {
         try_files $uri =404;
     }
 
+    # PDF.js self-hosted module worker (.mjs, ADR-0078): nginx's default mime.types omits .mjs,
+    # while module workers require a JavaScript MIME type under X-Content-Type-Options: nosniff.
+    location ~* \.mjs$ {
+        include /etc/nginx/snippets/security-headers.conf;
+        add_header Cache-Control "no-cache" always;
+        default_type application/javascript;
+        try_files $uri =404;
+    }
+
     # Hashed build artifacts never change.
     location ~* ^/(?:[^/]+\.(?:js|css)|media/.+)$ {
         include /etc/nginx/snippets/security-headers.conf;
