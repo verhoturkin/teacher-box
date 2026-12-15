@@ -24,6 +24,7 @@ export const en: Translation<typeof ru> = {
     signIn: 'Sign in',
     invite: 'Invitation',
     board: 'Board',
+    textbook: 'Textbook',
     setup: 'Initial setup',
     assignment: 'Assignment',
     newAssignment: 'New assignment',

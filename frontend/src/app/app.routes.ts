@@ -219,6 +219,13 @@ export const routes: Routes = [
     loadComponent: boardPage,
   },
   {
+    // The teacher's PDF viewer takes the whole screen: outside the shell, same guards (ADR-0078).
+    path: 'teacher/textbooks/:id',
+    title: N.textbook,
+    canActivate: [roleGuard('TEACHER'), setupGuard],
+    loadComponent: () => import('@features/textbooks').then((m) => m.PdfViewerPage),
+  },
+  {
     // The first setup takes the whole screen, no rail (ADR-0014, sketch OnbFlow).
     path: 'teacher/setup',
     title: N.setup,

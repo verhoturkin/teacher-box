@@ -22,6 +22,7 @@ export const ru = {
     signIn: 'Вход',
     invite: 'Приглашение',
     board: 'Доска',
+    textbook: 'Учебник',
     setup: 'Первоначальная настройка',
     assignment: 'Задание',
     newAssignment: 'Новое задание',

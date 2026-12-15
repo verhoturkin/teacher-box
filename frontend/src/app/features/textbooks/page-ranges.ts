@@ -36,14 +36,18 @@ export function parsePages(
   }
   if (pages.size === 0) return null;
   const sorted = [...pages].sort((a, b) => a - b);
-  return { pages: sorted, text: rangesText(sorted) };
+  return { pages: sorted, text: formatPageRanges(sorted) };
 }
 
-function rangesText(pages: readonly number[]): string {
+/** Formats 1-based page numbers into a compact `PageRanges` string such as `1-3, 7`. */
+export function formatPageRanges(pages: Iterable<number>): string {
+  const unique = [...new Set(pages)].filter((page) => Number.isInteger(page) && page >= 1);
+  if (unique.length === 0) return '';
+  unique.sort((a, b) => a - b);
   const parts: string[] = [];
-  let start = pages[0] ?? 0;
+  let start = unique[0] ?? 0;
   let previous = start;
-  for (const page of pages.slice(1)) {
+  for (const page of unique.slice(1)) {
     if (page !== previous + 1) {
       parts.push(start === previous ? String(start) : `${String(start)}-${String(previous)}`);
       start = page;

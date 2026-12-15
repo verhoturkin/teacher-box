@@ -1,4 +1,4 @@
-import { MAX_BOARD_PAGES, parsePages } from './page-ranges';
+import { MAX_BOARD_PAGES, formatPageRanges, parsePages } from './page-ranges';
 
 describe('parsePages', () => {
   it('reads pages like the backend', () => {
@@ -16,5 +16,14 @@ describe('parsePages', () => {
     }
     expect(parsePages(`1-${String(MAX_BOARD_PAGES + 1)}`, null)).toBeNull();
     expect(parsePages('1-20, 30-45', null)).toBeNull();
+  });
+});
+
+describe('formatPageRanges', () => {
+  it('formats sorted compact ranges and ignores duplicates or invalid numbers', () => {
+    expect(formatPageRanges([])).toBe('');
+    expect(formatPageRanges([0, -2, 1.5])).toBe('');
+    expect(formatPageRanges([7, 2, 1, 3, 2, 5, 6])).toBe('1-3, 5-7');
+    expect(formatPageRanges([4])).toBe('4');
   });
 });

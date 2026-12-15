@@ -54,7 +54,7 @@ and video embeds plus existing video hosts without opening CSP to new external o
 - [x] 497.1 **F**, *complex* — Add lazy-loaded `pdfjs-dist` with a self-hosted worker (no CDN,
   Angular build asset, CSP check, `scripts/initial-imports.mjs` clean, fake loader in `@testing/`
   for Vitest) and add `docs/adr/0078-teacher-pdf-viewer.md` (+ row in `docs/adr/README.md`).
-- [ ] 497.2 **F**, *complex* — Full-screen teacher PDF viewer `/teacher/textbooks/:id`
+- [x] 497.2 **F**, *complex* — Full-screen teacher PDF viewer `/teacher/textbooks/:id`
   (`features/textbooks/viewer/pdf-viewer-page.ts`, `app.routes.ts`): canvas rendering with zoom and
   page navigation, `TextLayer` for text selection and copy, full-document search (`Ctrl+F`) with
   highlights and next/previous navigation, collapsible thumbnail rail and page-grid mode, checkbox
