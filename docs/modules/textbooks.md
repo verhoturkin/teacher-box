@@ -10,8 +10,9 @@ Schema `textbooks`. ADRs: [0033](../adr/0033-textbooks.md),
 
 ## Rules
 
-- **Kinds:** `TEXTBOOK` «Учебник», `WORKBOOK` «Рабочая тетрадь», `OTHER` «Другое». Title 1–200;
-  course — `courseId` of an existing course (404 `textbooks.course-not-found`), `null` — none.
+- **Kinds:** `TEXTBOOK` «Учебник», `WORKBOOK` «Рабочая тетрадь», `AUDIO` «Аудио», `VIDEO` «Видео»,
+  `OTHER` «Другое». Title 1–200; course — `courseId` of an existing course (404
+  `textbooks.course-not-found`), `null` — none.
 - **Courses** ([ADR-0071](../adr/0071-courses-lesson-plans-and-bank.md)): name 1–100
   (`textbooks.course-invalid`), unique ignoring case (409 `textbooks.course-exists`, `name_key =
   lower(name)`), a new one goes last (`position`); renamed with `version`. A student and a group
@@ -36,14 +37,18 @@ Schema `textbooks`. ADRs: [0033](../adr/0033-textbooks.md),
   `textbooks.plan-not-in-bank`; `lessonId` is only echoed — the link is `schedule`'s. Editing a bank
   item never changes its copies; deleting it keeps them (`source_id` → null). `uses` — the working
   plans with this `source_id`.
-- **File** (`TextbookFiles`), one per textbook: png, jpeg, webp, gif, PDF — by the first bytes; DOC
-  (OLE) and DOCX (ZIP) — by the first bytes and the extension; nothing else (no SVG). Empty —
-  `textbooks.file-empty`; no upper size limit. The served content type is the one found, never the
-  client's. Stored in the `textbooks` namespace; replacing deletes the old file, deleting the
-  textbook deletes its file.
+- **File** (`TextbookFiles`), one per textbook: png, jpeg, webp, gif, PDF, audio (mp3, wav, ogg,
+  webm, m4a, aac, flac, wma, mka) and video (mp4, webm, mov, m4v, avi, mpg/mpeg, wmv, flv, mkv,
+  3gp, ogv) — by the first bytes (shared containers use brand / codec bytes, extension and client
+  content type); DOC (OLE) and DOCX (ZIP) — by the first bytes and the extension; nothing else (no
+  SVG). Empty — `textbooks.file-empty`; no upper size limit. The served content type is the one
+  found, never the client's. Stored in the `textbooks` namespace; replacing deletes the old file,
+  deleting the textbook deletes its file.
 - **Format** (`TextbookFormat`): `IMAGE` (one page), `PDF` (pages counted by PDFBox; broken or
   password-protected — `textbooks.pdf-unreadable`), `DOCUMENT` (pages — the teacher's number or
-  none, kept when replaced by another document; no cut-outs, no pictures — `textbooks.not-paged`).
+  none, kept when replaced by another document; no cut-outs, no pictures — `textbooks.not-paged`),
+  `AUDIO`, `VIDEO` (no page count — `null`, no cover — 404 `textbooks.cover-not-found`, no
+  cut-outs or page pictures — `textbooks.not-paged`).
 - **Members:** students and groups like boards — new ones must be current students and active groups
   (`textbooks.student-not-found`, `textbooks.group-not-found`); existing ones stay when they leave.
   `COURSE` members («Ученики курса») — students whose current course it is and members of current
@@ -56,8 +61,9 @@ Schema `textbooks`. ADRs: [0033](../adr/0033-textbooks.md),
   its turned width); an image textbook's page 1 is the file itself.
 - **Cover:** a PDF — its first page at most 600 px wide (`PdfPages.cover`), a PNG in the namespace
   (`cover_key`), made on upload and file replace (the old one deleted), or on the first request if
-  missing; an image — the file itself. A Word file has no cover (`hasCover` false, the feed shows
-  the format icon): rendering DOC / DOCX would need LibreOffice or a commercial library.
+  missing; an image — the file itself. Word, audio and video files have no cover (`hasCover` false,
+  the feed shows the format icon): rendering DOC / DOCX or video thumbnails would need external
+  tools.
 - Downloads are always attachments with `nosniff`, `no-store` and byte-range support
   (`Accept-Ranges: bytes`, 206 / 416); page pictures `private, max-age=300`. No upload size limit:
   Spring multipart limits are `-1` and nginx sets `client_max_body_size 0` for
@@ -108,7 +114,7 @@ full reset; files in the portal backup.
 | `PUT /api/teacher/textbooks/students/{studentId}/course`, `PUT …/groups/{groupId}/course` `{courseId \| null}` (204); `GET …/course-links` → `{students: [{studentId, courseId}], groups: [{groupId, courseId}]}` | teacher |
 | `PUT /api/teacher/textbooks/{id}` (JSON with `version`, `courseId`, `courseIds`), `PUT /{id}/file` (multipart `file`, `version`), `DELETE /{id}` | teacher |
 | `GET /api/teacher/textbooks/{id}/file`, `GET /{id}/pages/{n}` (picture), `GET /{id}/cover` | teacher |
-| `GET /api/me/textbooks` (with `groupNames`, `courseName`, newest change first), `GET /api/me/textbooks/{id}/file`, `GET /api/me/textbooks/{id}/cover` (404 for others' textbooks and a Word file) | student |
+| `GET /api/me/textbooks` (with `groupNames`, `courseName`, newest change first), `GET /api/me/textbooks/{id}/file`, `GET /api/me/textbooks/{id}/cover` (404 for others' textbooks and non-cover files) | student |
 | `GET /api/teacher/textbooks/plans` (`?bank=true` — the bank with `uses`, else working plans; last changed first), `POST {title, body, courseId, bank, textbooks: [{textbookId, pages}], videos}` (201), `GET/PUT/DELETE …/plans/{id}` (`PUT` — whole content with `version`; `DELETE` 204), `POST …/{id}/finish`, `POST …/{id}/bank`, `POST …/{id}/use {lessonId}` → 201 `{lessonId, plan}` | teacher |
 | `POST /api/teacher/textbooks/videos/captions` `{url}` → `{title, tracks: [{language, automatic}], suggested}`; `POST …/videos/transcript` `{url, language?, automatic?}` → `{title, language, automatic, transcript, truncated, otherTracks}` (nothing saved) | teacher |
 

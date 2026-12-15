@@ -85,6 +85,6 @@ final class TextbookResponses {
     }
 
     static Upload upload(MultipartFile file) {
-        return new Upload(file.getOriginalFilename(), file.getSize(), file);
+        return new Upload(file.getOriginalFilename(), file.getContentType(), file.getSize(), file);
     }
 }

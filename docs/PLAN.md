@@ -82,7 +82,7 @@ and video embeds plus existing video hosts without opening CSP to new external o
 
 ### Stage 499 — Audio and video in Materials
 
-- [ ] 499.1 **B**, *simple* — Add `AUDIO` and `VIDEO` to `TextbookFormat` and `TextbookKind`,
+- [x] 499.1 **B**, *simple* — Add `AUDIO` and `VIDEO` to `TextbookFormat` and `TextbookKind`,
   magic-byte detection in `TextbookFiles` (mp3, wav, ogg, webm, m4a/aac, flac; mp4, webm, mov/m4v),
   no page count or cut-outs (`textbooks.not-paged`), Flyway migration if `CHECK` constraints cover
   `kind`/`format`, and tests (`TextbookFilesTest`, `TextbookServiceTest`,
