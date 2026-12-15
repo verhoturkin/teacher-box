@@ -56,6 +56,7 @@ describe('insertMaterial', () => {
       x: 400 - TEXT_WIDTH / 2,
       y: 300,
     });
+    expect(state.elements[1]?.locked).not.toBe(true);
     expect(state.updates).toEqual([expect.objectContaining({ captureUpdate: 'IMMEDIATELY' })]);
   });
 
@@ -119,6 +120,7 @@ describe('insertMaterial', () => {
       height: 200,
       x: 0,
       y: 200,
+      locked: true,
     });
   });
 
@@ -154,11 +156,13 @@ describe('insertMaterial', () => {
         x: 400 - rowWidth / 2,
         y: 300 - 877 / 2,
         width: 620,
+        locked: true,
       }),
       expect.objectContaining({
         type: 'image',
         x: 400 - rowWidth / 2 + 620 + PAGE_GAP,
         y: 300 - 877 / 2,
+        locked: true,
       }),
       expect.objectContaining({
         type: 'frame',
@@ -169,6 +173,7 @@ describe('insertMaterial', () => {
         height: 877 + 2 * FRAME_PADDING,
       }),
     ]);
+    expect(state.elements[3]?.locked).not.toBe(true);
   });
 
   it('puts a written assignment in a dated frame: the text, then its pictures', async () => {
@@ -218,8 +223,19 @@ describe('insertMaterial', () => {
     const top = 300 - 877 / 2;
     expect(state.elements).toEqual([
       expect.objectContaining({ type: 'text', text: 'Дроби\n\nРешите', x: left, y: top }),
-      expect.objectContaining({ type: 'image', x: left + 300 + PAGE_GAP, y: top, width: 620 }),
-      expect.objectContaining({ type: 'image', x: left + 300 + 620 + 2 * PAGE_GAP, y: top }),
+      expect.objectContaining({
+        type: 'image',
+        x: left + 300 + PAGE_GAP,
+        y: top,
+        width: 620,
+        locked: true,
+      }),
+      expect.objectContaining({
+        type: 'image',
+        x: left + 300 + 620 + 2 * PAGE_GAP,
+        y: top,
+        locked: true,
+      }),
       expect.objectContaining({
         type: 'frame',
         name: 'Дроби · 12.10.2026',
@@ -230,6 +246,8 @@ describe('insertMaterial', () => {
         height: 877 + 2 * FRAME_PADDING,
       }),
     ]);
+    expect(state.elements[0]?.locked).not.toBe(true);
+    expect(state.elements[3]?.locked).not.toBe(true);
     expect(scrollToContent).toHaveBeenCalled();
   });
 
@@ -259,13 +277,21 @@ describe('insertMaterial', () => {
 
     expect(picture.picture).toHaveBeenCalled();
     expect(state.elements).toEqual([
-      expect.objectContaining({ type: 'image', x: 0, y: 200, width: 800, height: 200 }),
+      expect.objectContaining({
+        type: 'image',
+        x: 0,
+        y: 200,
+        width: 800,
+        height: 200,
+        locked: true,
+      }),
       expect.objectContaining({
         type: 'frame',
         children: ['page-0'],
         width: 800 + 2 * FRAME_PADDING,
       }),
     ]);
+    expect(state.elements[1]?.locked).not.toBe(true);
   });
 
   it('puts pages to the right of the drawing and shows them', async () => {
@@ -293,8 +319,10 @@ describe('insertMaterial', () => {
       type: 'image',
       x: 300 + BESIDE_GAP + FRAME_PADDING,
       y: -50 + FRAME_PADDING,
+      locked: true,
     });
     expect(state.elements[3]).toMatchObject({ type: 'frame', x: 300 + BESIDE_GAP, y: -50 });
+    expect(state.elements[3]?.locked).not.toBe(true);
     expect(scrollToContent).toHaveBeenCalledWith(state.elements.slice(2), {
       fitToContent: true,
       animate: true,
@@ -338,6 +366,7 @@ describe('insertMaterial', () => {
         height: 200,
         x: 200,
         y: 200,
+        locked: true,
       }),
     ]);
     expect(scrollToContent).toHaveBeenCalledWith(state.elements, {
@@ -377,6 +406,7 @@ describe('insertMaterial', () => {
       height: 200,
       x: 300 + BESIDE_GAP,
       y: -50,
+      locked: true,
     });
   });
 
@@ -538,6 +568,7 @@ describe('insertMaterial', () => {
         y: 300 - EMBED_AUDIO_HEIGHT / 2,
       }),
     ]);
+    expect(state.elements[0]?.locked).not.toBe(true);
     expect(scrollToContent).toHaveBeenCalledWith(state.elements, {
       fitToContent: true,
       animate: true,
@@ -566,6 +597,7 @@ describe('insertMaterial', () => {
       x: 300 + BESIDE_GAP,
       y: -50,
     });
+    expect(state.elements[1]?.locked).not.toBe(true);
 
     const audioUrl = '/media/textbooks/12345678-1234-4abc-8def-1234567890ab?kind=audio';
     await insertMaterial(
@@ -584,5 +616,6 @@ describe('insertMaterial', () => {
       x: 300 + BESIDE_GAP + EMBED_VIDEO_WIDTH + BESIDE_GAP,
       y: -50,
     });
+    expect(state.elements[2]?.locked).not.toBe(true);
   });
 });

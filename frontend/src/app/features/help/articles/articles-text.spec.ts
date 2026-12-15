@@ -2089,6 +2089,50 @@ A resource disappears from this list if your teacher stops sharing it with you o
   ],
 };
 
+/** 501.1: inserted images on a portal board are locked automatically so the eraser leaves them intact. */
+const BOARD_LOCK_IMAGES_501: Readonly<
+  Record<string, readonly (readonly [string, string, string])[]>
+> = {
+  'teacher.ru': [
+    [
+      'boards',
+      'встроенным плеером на доску портала (или копируются ссылкой для внешней доски).',
+      'встроенным плеером на доску портала (или копируются ссылкой для внешней доски).\n\n' +
+        'Перенесённые на доску портала картинки — страницы учебника, изображения из задания, текст картинкой и вырезанные фрагменты — сразу блокируются, ' +
+        'чтобы ластик случайно не стирал их при работе, а рамка и текстовые элементы остаются свободными. Чтобы передвинуть или удалить картинку, щёлкните ' +
+        'по ней правой кнопкой мыши и выберите «Разблокировать».',
+    ],
+  ],
+  'teacher.en': [
+    [
+      'boards',
+      'a link for an external board).',
+      'a link for an external board).\n\n' +
+        'Images added to a portal board — textbook pages, attached pictures, image-mode text and cropped snippets — are locked automatically so the eraser ' +
+        'does not delete them while you draw over them; the frame and text elements stay unlocked. Right-click an image and choose “Unlock” whenever you ' +
+        'want to move or remove it.',
+    ],
+  ],
+  'student.ru': [
+    [
+      'lesson',
+      'Картинки доски появляются по мере загрузки — рисовать можно, не дожидаясь их.',
+      'Картинки доски появляются по мере загрузки — рисовать можно, не дожидаясь их. ' +
+        'Перенесённые на доску страницы учебника, картинки и фрагменты сразу блокируются, чтобы ластик их не стирал (разблокировать можно правой кнопкой → ' +
+        '«Разблокировать»).',
+    ],
+  ],
+  'student.en': [
+    [
+      'lesson',
+      'Images appear as they load, so you can start drawing straight away.',
+      'Images appear as they load, so you can start drawing straight away. ' +
+        'Pages, pictures and cropped snippets added to the board are locked automatically so the eraser leaves them intact; if you need to move or remove ' +
+        'one, right-click it and choose “Unlock”.',
+    ],
+  ],
+};
+
 const EDITIONS: readonly (readonly [string, Texts])[] = [
   ['teacher.ru', TEACHER_RU],
   ['teacher.en', TEACHER_EN],
@@ -2219,6 +2263,7 @@ describe('help articles after the split into one file per topic', () => {
       ...(UNLIMITED_TEXTBOOKS[name] ?? []),
       ...(PDF_VIEWER_498[name] ?? []),
       ...(BOARD_MEDIA_500[name] ?? []),
+      ...(BOARD_LOCK_IMAGES_501[name] ?? []),
     ]) {
       // several reviews of one topic apply in turn
       const reviewed = expected[topic];

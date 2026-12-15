@@ -316,11 +316,12 @@ async function pictureBlocks(
   );
 }
 
+/** Locks inserted images by default so the eraser leaves them intact while keeping frames/text editable. */
 function imageBlock(fileId: BinaryFileData['id'], width: number, height: number): Block {
   return {
     width,
     height,
-    place: (x, y, id) => ({ type: 'image', id, x, y, width, height, fileId }),
+    place: (x, y, id) => ({ type: 'image', id, x, y, width, height, fileId, locked: true }),
   };
 }
 

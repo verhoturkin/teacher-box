@@ -115,7 +115,7 @@ and video embeds plus existing video hosts without opening CSP to new external o
 
 ### Stage 501 — Board ergonomics (auto-lock images and pan button)
 
-- [ ] 501.1 **F**, *simple* — Auto-lock inserted images on transfer to an Excalidraw board
+- [x] 501.1 **F**, *simple* — Auto-lock inserted images on transfer to an Excalidraw board
   (`features/boards/editor/material-insert.ts`): set `locked: true` on every inserted `image`
   element (textbook pages, assignment pictures, picture-mode tasks, PNG snippets) so the eraser
   leaves them intact while keeping the enclosing `frame` and text elements unlocked; update

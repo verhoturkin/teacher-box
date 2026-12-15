@@ -28,7 +28,9 @@ Open “Materials” → “Boards” to see boards shared with you or your grou
 lesson card also links directly to its boards.
 
 A **portal board** opens full screen. You and your teacher can draw together and see each other’s cursors. Changes are saved automatically. \
-The status at the top shows “Saved”, “Saving…” or “Offline — reconnecting…”. Images appear as they load, so you can start drawing straight away.
+The status at the top shows “Saved”, “Saving…” or “Offline — reconnecting…”. Images appear as they load, so you can start drawing straight away. \
+Pages, pictures and cropped snippets added to the board are locked automatically so the eraser leaves them intact; if you need to move or remove \
+one, right-click it and choose “Unlock”.
 
 The board menu (☰) contains the theme, grid and mouse-wheel settings. Choose “Zoom” or “Scroll (touchpad)” to suit your device. Use “Back” to return \
 to where you opened the board, or “Back to boards” if you followed a direct link. These actions are also in the board menu.

@@ -183,4 +183,7 @@ Bot action «Мои доски» (`MyBoardsChatAction`): an Excalidraw board →
   scrolled to; an external board gets the full `origin`-resolved link via `BoardClipboard.copyLink`.
   A written assignment (`AssignmentMaterial`) — the same row in a frame «<title> · <date>», the
   task first (a text element or the picture of its formatted text), then the pictures; an external
-  board gets the text only. `placed` reports the board (the assignment remembers it).
+  board gets the text only. Every inserted `image` element (textbook pages, assignment pictures,
+  picture-mode tasks and PNG snippets) is created with `locked: true` so the eraser leaves it
+  intact while the enclosing `frame`, `text` and `embeddable` elements stay unlocked. `placed`
+  reports the board (the assignment remembers it).

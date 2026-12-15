@@ -80,5 +80,9 @@ You can also add [textbook pages](/teacher/help/textbooks) from Materials, an at
 row on a portal board), crop a rectangular area in the PDF viewer and send it as an image (straight onto a portal board, or copied to the \
 clipboard for an external board), or send uploaded audio and video from Materials (placed as an interactive player on a portal board, or copied as \
 a link for an external board).
+
+Images added to a portal board — textbook pages, attached pictures, image-mode text and cropped snippets — are locked automatically so the eraser \
+does not delete them while you draw over them; the frame and text elements stay unlocked. Right-click an image and choose “Unlock” whenever you \
+want to move or remove it.
 `,
 };
