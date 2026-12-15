@@ -1,0 +1,321 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
+import { ButtonDirective, ButtonIcon, ButtonLabel } from 'primeng/button';
+import { T } from '../i18n/texts';
+import type { NormalizedCropRect } from './pdf-crop';
+
+/** Minimum selection size in CSS pixels on each axis to guard against accidental clicks. */
+export const MIN_CROP_PX = 16;
+
+interface DragOrigin {
+  readonly pointerId: number;
+  readonly startX: number;
+  readonly startY: number;
+  readonly hostLeft: number;
+  readonly hostTop: number;
+  readonly hostWidth: number;
+  readonly hostHeight: number;
+}
+
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, value));
+}
+
+/**
+ * Rectangular area-selection overlay rendered over `.tb-pdf-page__sheet` in «Фрагмент» mode
+ * (497.3): supports pointer drag to draw a crop region with an outer dim mask, minimum-size guard,
+ * and an anchored floating action strip («На доску», «Копировать», «Отмена»).
+ */
+@Component({
+  selector: 'tb-pdf-crop-overlay',
+  imports: [ButtonDirective, ButtonIcon, ButtonLabel],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    class: 'tb-pdf-crop',
+    role: 'region',
+    '[attr.aria-label]': 't.cropArea',
+    '(pointerdown)': 'onPointerDown($event)',
+    '(pointermove)': 'onPointerMove($event)',
+    '(pointerup)': 'onPointerUp($event)',
+    '(pointercancel)': 'onPointerCancel($event)',
+  },
+  template: `
+    @if (activeRect(); as rect) {
+      <div
+        class="tb-pdf-crop__box"
+        [style.left.%]="rect.x * 100"
+        [style.top.%]="rect.y * 100"
+        [style.width.%]="rect.width * 100"
+        [style.height.%]="rect.height * 100"
+      ></div>
+    } @else {
+      <div class="tb-pdf-crop__hint" aria-live="polite">{{ t.cropHint }}</div>
+    }
+
+    @if (!dragging() && selectionRect(); as rect) {
+      <div
+        class="tb-pdf-crop__actions"
+        role="toolbar"
+        [attr.aria-label]="t.cropActions"
+        [class.tb-pdf-crop__actions--above]="placeActionsAbove()"
+        [style.left.%]="actionsLeftPercent()"
+        [style.top.%]="actionsTopPercent()"
+      >
+        <button pButton type="button" [rounded]="true" [loading]="busy()" (click)="onToBoard(rect)">
+          <i pButtonIcon class="tb-i tb-i-co_present" aria-hidden="true"></i>
+          <span pButtonLabel>{{ t.toBoard }}</span>
+        </button>
+        <button
+          pButton
+          type="button"
+          [text]="true"
+          [rounded]="true"
+          severity="secondary"
+          [disabled]="busy()"
+          (click)="onCopy(rect)"
+        >
+          <i pButtonIcon class="tb-i tb-i-content_copy" aria-hidden="true"></i>
+          <span pButtonLabel>{{ t.copySnippet }}</span>
+        </button>
+        <button
+          pButton
+          type="button"
+          [text]="true"
+          [rounded]="true"
+          severity="secondary"
+          [disabled]="busy()"
+          (click)="onCancelSelection()"
+        >
+          <i pButtonIcon class="tb-i tb-i-close" aria-hidden="true"></i>
+          <span pButtonLabel>{{ t.cancelSnippet }}</span>
+        </button>
+      </div>
+    }
+  `,
+  styles: `
+    :host {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      overflow: hidden;
+      cursor: crosshair;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .tb-pdf-crop__hint {
+      position: absolute;
+      top: var(--tb-space-3);
+      left: 50%;
+      transform: translateX(-50%);
+      padding: var(--tb-space-1-5) var(--tb-space-3);
+      border-radius: var(--tb-shape-full);
+      background: color-mix(in srgb, var(--p-md-inverse-surface) 88%, transparent);
+      color: var(--p-md-inverse-on-surface);
+      font: var(--tb-type-label-m);
+      letter-spacing: var(--tb-tracking-label-m);
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    .tb-pdf-crop__box {
+      position: absolute;
+      box-sizing: border-box;
+      border: 2px solid var(--p-md-primary);
+      border-radius: var(--tb-shape-xs);
+      box-shadow: 0 0 0 9999px rgb(0 0 0 / 42%);
+      pointer-events: none;
+    }
+
+    .tb-pdf-crop__actions {
+      position: absolute;
+      z-index: 4;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--tb-space-1);
+      padding: var(--tb-space-1) var(--tb-space-2);
+      margin-top: var(--tb-space-2);
+      border: 1px solid var(--p-md-outline-variant);
+      border-radius: var(--tb-shape-full);
+      background: var(--p-md-surface-container-high);
+      box-shadow: var(--tb-elevation-3);
+      transform: translateX(-50%);
+      cursor: default;
+      white-space: nowrap;
+    }
+
+    .tb-pdf-crop__actions--above {
+      margin-top: 0;
+      transform: translate(-50%, calc(-100% - var(--tb-space-2)));
+    }
+  `,
+})
+export class PdfCropOverlay {
+  protected readonly t = T.viewer;
+  private readonly hostRef = inject<ElementRef<HTMLElement>>(ElementRef);
+
+  /** Disables action buttons and shows loading on «На доску» while the PNG is being rendered. */
+  readonly busy = input(false);
+
+  readonly toBoard = output<NormalizedCropRect>();
+  readonly copySnippet = output<NormalizedCropRect>();
+  readonly cancelled = output();
+
+  protected readonly dragging = signal(false);
+  protected readonly draftRect = signal<NormalizedCropRect | null>(null);
+  protected readonly selectionRect = signal<NormalizedCropRect | null>(null);
+  protected readonly activeRect = computed(() => this.draftRect() ?? this.selectionRect());
+  readonly hasSelection = computed(() => this.selectionRect() !== null);
+
+  protected readonly placeActionsAbove = computed(() => {
+    const rect = this.selectionRect();
+    return rect !== null && rect.y + rect.height > 0.82 && rect.y > 0.14;
+  });
+
+  protected readonly actionsLeftPercent = computed(() => {
+    const rect = this.selectionRect();
+    if (rect === null) return 50;
+    return clamp((rect.x + rect.width / 2) * 100, 18, 82);
+  });
+
+  protected readonly actionsTopPercent = computed(() => {
+    const rect = this.selectionRect();
+    if (rect === null) return 0;
+    return (this.placeActionsAbove() ? rect.y : rect.y + rect.height) * 100;
+  });
+
+  private drag: DragOrigin | null = null;
+
+  clear(): void {
+    this.drag = null;
+    this.dragging.set(false);
+    this.draftRect.set(null);
+    this.selectionRect.set(null);
+  }
+
+  protected onPointerDown(event: PointerEvent): void {
+    if (event.button !== 0 || this.busy()) return;
+    if (event.target instanceof Element && event.target.closest('.tb-pdf-crop__actions') !== null) {
+      return;
+    }
+    const host = this.hostRef.nativeElement;
+    const bounds = host.getBoundingClientRect();
+    if (bounds.width <= 0 || bounds.height <= 0) return;
+
+    event.preventDefault();
+    const startX = clamp(event.clientX - bounds.left, 0, bounds.width);
+    const startY = clamp(event.clientY - bounds.top, 0, bounds.height);
+    this.drag = {
+      pointerId: event.pointerId,
+      startX,
+      startY,
+      hostLeft: bounds.left,
+      hostTop: bounds.top,
+      hostWidth: bounds.width,
+      hostHeight: bounds.height,
+    };
+    this.dragging.set(true);
+    this.selectionRect.set(null);
+    this.draftRect.set({
+      x: startX / bounds.width,
+      y: startY / bounds.height,
+      width: 0,
+      height: 0,
+    });
+    if (typeof host.setPointerCapture === 'function') {
+      try {
+        host.setPointerCapture(event.pointerId);
+      } catch {
+        // Synthetic events in tests may not have an active pointer id.
+      }
+    }
+  }
+
+  protected onPointerMove(event: PointerEvent): void {
+    if (this.drag?.pointerId !== event.pointerId) return;
+    this.draftRect.set(this.computeRect(this.drag, event.clientX, event.clientY).normalized);
+  }
+
+  protected onPointerUp(event: PointerEvent): void {
+    if (this.drag?.pointerId !== event.pointerId) return;
+    const { normalized, pixelWidth, pixelHeight } = this.computeRect(
+      this.drag,
+      event.clientX,
+      event.clientY,
+    );
+    this.finishDrag(this.drag.pointerId);
+    if (pixelWidth >= MIN_CROP_PX && pixelHeight >= MIN_CROP_PX) {
+      this.selectionRect.set(normalized);
+    } else {
+      this.selectionRect.set(null);
+    }
+  }
+
+  protected onPointerCancel(event: PointerEvent): void {
+    if (this.drag?.pointerId !== event.pointerId) return;
+    this.finishDrag(this.drag.pointerId);
+    this.selectionRect.set(null);
+  }
+
+  protected onToBoard(rect: NormalizedCropRect): void {
+    this.toBoard.emit(rect);
+  }
+
+  protected onCopy(rect: NormalizedCropRect): void {
+    this.copySnippet.emit(rect);
+  }
+
+  protected onCancelSelection(): void {
+    this.clear();
+    this.cancelled.emit();
+  }
+
+  private finishDrag(pointerId: number): void {
+    const host = this.hostRef.nativeElement;
+    if (typeof host.releasePointerCapture === 'function') {
+      try {
+        host.releasePointerCapture(pointerId);
+      } catch {
+        // Ignore if capture was already released or not acquired.
+      }
+    }
+    this.drag = null;
+    this.dragging.set(false);
+    this.draftRect.set(null);
+  }
+
+  private computeRect(
+    drag: DragOrigin,
+    clientX: number,
+    clientY: number,
+  ): {
+    readonly normalized: NormalizedCropRect;
+    readonly pixelWidth: number;
+    readonly pixelHeight: number;
+  } {
+    const currentX = clamp(clientX - drag.hostLeft, 0, drag.hostWidth);
+    const currentY = clamp(clientY - drag.hostTop, 0, drag.hostHeight);
+    const left = Math.min(drag.startX, currentX);
+    const top = Math.min(drag.startY, currentY);
+    const pixelWidth = Math.abs(currentX - drag.startX);
+    const pixelHeight = Math.abs(currentY - drag.startY);
+    return {
+      pixelWidth,
+      pixelHeight,
+      normalized: {
+        x: left / drag.hostWidth,
+        y: top / drag.hostHeight,
+        width: pixelWidth / drag.hostWidth,
+        height: pixelHeight / drag.hostHeight,
+      },
+    };
+  }
+}

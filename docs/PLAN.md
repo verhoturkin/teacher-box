@@ -59,7 +59,7 @@ and video embeds plus existing video hosts without opening CSP to new external o
   page navigation, `TextLayer` for text selection and copy, full-document search (`Ctrl+F`) with
   highlights and next/previous navigation, collapsible thumbnail rail and page-grid mode, checkbox
   and `Shift`-click multi-page selection.
-- [ ] 497.3 **F**, *complex* — Viewer selection actions and area snippet tool: floating action bar
+- [x] 497.3 **F**, *complex* — Viewer selection actions and area snippet tool: floating action bar
   («Выбрано: с. …», «На доску» via `TextbookToBoardDialog`, «Создать задание» to
   `/teacher/homework/new?textbook=<id>&pages=…`, «Сбросить»); «Текст / Фрагмент» mode with a
   rectangular crop overlay rendering the area to PNG (`page.render` transform) and sending it via

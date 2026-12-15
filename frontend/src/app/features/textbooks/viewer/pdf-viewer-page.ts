@@ -13,12 +13,16 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { ButtonDirective, ButtonIcon, ButtonLabel } from 'primeng/button';
 import { InputText } from 'primeng/inputtext';
+import { SelectButton } from 'primeng/selectbutton';
 import { Tooltip } from 'primeng/tooltip';
 import { AuthService } from '@core/auth/auth.service';
 import { quietContext } from '@core/http/api-error.interceptor';
+import { Snackbar } from '@core/snackbar/snackbar';
+import { BoardClipboard, SnippetMaterial, ToBoardDialog } from '@features/boards/parts';
 import { FileSaver } from '@shared/files/file-saver';
 import { SHARED_T } from '@shared/i18n/texts';
 import { Busy } from '@shared/ui/busy';
@@ -28,6 +32,9 @@ import { LoadStateView } from '@shared/ui/load-state-view';
 import { TextbooksApi, textbookFileUrl } from '../data-access/textbooks-api';
 import { Textbook } from '../data-access/textbooks.models';
 import { T } from '../i18n/texts';
+import { BoardTextbook, TextbookToBoardDialog } from '../teacher/textbook-to-board-dialog';
+import { NormalizedCropRect, renderPdfCrop } from './pdf-crop';
+import { PdfCropOverlay } from './pdf-crop-overlay';
 import {
   PdfDocument,
   PdfEngine,
@@ -46,6 +53,7 @@ const ZOOM_STEP = 0.25;
 const FIT_HORIZONTAL_PADDING = 48;
 
 type ViewerMode = 'page' | 'grid';
+type InteractionMode = 'text' | 'snippet';
 type ViewerOutcome = 'ready' | 'not-found' | 'not-pdf';
 
 function clamp(value: number, min: number, max: number): number {
@@ -73,14 +81,19 @@ function isEditableTarget(target: EventTarget | null): boolean {
 @Component({
   selector: 'tb-pdf-viewer-page',
   imports: [
+    FormsModule,
     RouterLink,
     ButtonDirective,
     ButtonIcon,
     ButtonLabel,
     InputText,
+    SelectButton,
     Tooltip,
     EmptyState,
     LoadStateView,
+    ToBoardDialog,
+    TextbookToBoardDialog,
+    PdfCropOverlay,
     PdfThumbnails,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -200,6 +213,16 @@ function isEditableTarget(target: EventTarget | null): boolean {
           </div>
 
           <div class="tb-pdf-page__bar-end">
+            <p-selectbutton
+              [options]="interactionModes"
+              optionLabel="label"
+              optionValue="value"
+              [allowEmpty]="false"
+              [disabled]="viewMode() === 'grid'"
+              [ariaLabel]="t.interactionMode"
+              [ngModel]="interactionMode()"
+              (ngModelChange)="setInteractionMode($event)"
+            />
             <button
               pButton
               type="button"
@@ -379,8 +402,20 @@ function isEditableTarget(target: EventTarget | null): boolean {
                           <div
                             #textLayer
                             class="tb-pdf-page__text-layer textLayer"
+                            [class.tb-pdf-page__text-layer--inactive]="
+                              interactionMode() === 'snippet'
+                            "
                             [style.--total-scale-factor]="renderedScale()"
                           ></div>
+                          @if (interactionMode() === 'snippet') {
+                            <tb-pdf-crop-overlay
+                              #cropOverlay
+                              [busy]="snippetBusy()"
+                              (toBoard)="sendSnippetToBoard($event)"
+                              (copySnippet)="copySnippet($event)"
+                              (cancelled)="onCropCancel()"
+                            />
+                          }
                         </div>
                       </div>
                     </div>
@@ -390,7 +425,53 @@ function isEditableTarget(target: EventTarget | null): boolean {
             }
           }
         </tb-load-state>
+
+        @if (selection.count() > 0 && pdfDoc() !== null) {
+          <div class="tb-pdf-page__selection-bar" role="toolbar" [attr.aria-label]="t.selectionBar">
+            <span class="tb-pdf-page__selection-label">{{
+              t.selectedPages(selection.ranges())
+            }}</span>
+            <button pButton type="button" [rounded]="true" (click)="openPagesToBoard()">
+              <i pButtonIcon class="tb-i tb-i-co_present" aria-hidden="true"></i>
+              <span pButtonLabel>{{ t.toBoard }}</span>
+            </button>
+            <button
+              pButton
+              type="button"
+              severity="secondary"
+              [rounded]="true"
+              (click)="createHomework()"
+            >
+              <i pButtonIcon class="tb-i tb-i-assignment_add" aria-hidden="true"></i>
+              <span pButtonLabel>{{ t.createHomework }}</span>
+            </button>
+            <button
+              pButton
+              type="button"
+              [text]="true"
+              severity="secondary"
+              [rounded]="true"
+              (click)="selection.clear()"
+            >
+              <i pButtonIcon class="tb-i tb-i-close" aria-hidden="true"></i>
+              <span pButtonLabel>{{ t.clearSelection }}</span>
+            </button>
+          </div>
+        }
       </main>
+
+      <tb-textbook-to-board-dialog
+        [(visible)]="pagesToBoardOpen"
+        [textbook]="boardTextbook()"
+        [initialPages]="selection.ranges() || null"
+      />
+
+      <tb-to-board-dialog
+        [(visible)]="snippetToBoardOpen"
+        [title]="snippetMaterial()?.title ?? ''"
+        [snippet]="snippetMaterial()"
+        (placed)="onSnippetPlaced()"
+      />
     </div>
   `,
   styles: `
@@ -563,6 +644,38 @@ function isEditableTarget(target: EventTarget | null): boolean {
       --min-font-size-inv: calc(1 / var(--min-font-size));
     }
 
+    .tb-pdf-page__text-layer--inactive {
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .tb-pdf-page__selection-bar {
+      position: absolute;
+      bottom: var(--tb-space-4);
+      left: 50%;
+      z-index: 20;
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: var(--tb-space-2);
+      max-width: calc(100% - var(--tb-space-8));
+      padding: var(--tb-space-2) var(--tb-space-3);
+      border: 1px solid var(--p-md-outline-variant);
+      border-radius: var(--tb-shape-full);
+      background: var(--p-md-surface-container-high);
+      box-shadow: var(--tb-elevation-3);
+      transform: translateX(-50%);
+    }
+
+    .tb-pdf-page__selection-label {
+      padding: 0 var(--tb-space-2);
+      color: var(--p-md-on-surface);
+      font: var(--tb-type-label-l-emphasized);
+      letter-spacing: var(--tb-tracking-label-l-emphasized);
+      white-space: nowrap;
+    }
+
     :host ::ng-deep .tb-pdf-page__text-layer :is(span, br) {
       color: transparent;
       position: absolute;
@@ -607,6 +720,8 @@ export class PdfViewerPage implements OnInit {
   private readonly auth = inject(AuthService);
   private readonly pdfLoader = inject(PdfLoader);
   private readonly fileSaver = inject(FileSaver);
+  private readonly boardClipboard = inject(BoardClipboard);
+  private readonly snackbar = inject(Snackbar);
   private readonly router = inject(Router);
   private readonly location = inject(Location);
   private readonly document = inject(DOCUMENT);
@@ -634,7 +749,24 @@ export class PdfViewerPage implements OnInit {
   protected readonly renderedScale = signal(1);
   protected readonly zoomPercent = computed(() => Math.round(this.scale() * 100));
   protected readonly viewMode = signal<ViewerMode>('page');
+  protected readonly interactionMode = signal<InteractionMode>('text');
+  protected readonly interactionModes: { value: InteractionMode; label: string }[] = [
+    { value: 'text', label: T.viewer.modeText },
+    { value: 'snippet', label: T.viewer.modeSnippet },
+  ];
   protected readonly railOpen = signal(true);
+  protected readonly pagesToBoardOpen = signal(false);
+  protected readonly snippetToBoardOpen = signal(false);
+  protected readonly snippetMaterial = signal<SnippetMaterial | null>(null);
+  protected readonly snippetBusy = signal(false);
+  protected readonly boardTextbook = computed<BoardTextbook | null>(() => {
+    const current = this.textbook();
+    if (current === null) return null;
+    return {
+      ...current,
+      pageCount: current.pageCount ?? (this.numPages() > 0 ? this.numPages() : null),
+    };
+  });
 
   /** Multi-page selection state (exposed for 497.3 floating action bar). */
   readonly selection = new PdfPageSelection();
@@ -656,6 +788,7 @@ export class PdfViewerPage implements OnInit {
   private readonly canvasRef = viewChild<ElementRef<HTMLCanvasElement>>('pageCanvas');
   private readonly textLayerRef = viewChild<ElementRef<HTMLElement>>('textLayer');
   private readonly searchInputRef = viewChild<ElementRef<HTMLInputElement>>('searchInput');
+  private readonly cropOverlayRef = viewChild<PdfCropOverlay>('cropOverlay');
 
   private loadingTask: PdfLoadingTask | null = null;
   private activeRenderTask: PdfRenderTask | null = null;
@@ -682,6 +815,14 @@ export class PdfViewerPage implements OnInit {
       if (this.searchOpen()) {
         event.preventDefault();
         this.closeSearch();
+      } else if (this.interactionMode() === 'snippet' && this.viewMode() === 'page') {
+        event.preventDefault();
+        const overlay = this.cropOverlayRef();
+        if (overlay?.hasSelection()) {
+          overlay.clear();
+        } else {
+          this.interactionMode.set('text');
+        }
       } else if (this.viewMode() === 'grid') {
         event.preventDefault();
         this.viewMode.set('page');
@@ -780,6 +921,9 @@ export class PdfViewerPage implements OnInit {
     const total = this.numPages();
     if (total < 1) return;
     const clamped = clamp(Math.trunc(pageNumber), 1, total);
+    if (clamped !== this.currentPage()) {
+      this.cropOverlayRef()?.clear();
+    }
     this.currentPage.set(clamped);
     this.pageInputValue.set(String(clamped));
   }
@@ -834,7 +978,90 @@ export class PdfViewerPage implements OnInit {
   }
 
   protected toggleGrid(): void {
+    this.cropOverlayRef()?.clear();
     this.viewMode.update((mode) => (mode === 'grid' ? 'page' : 'grid'));
+  }
+
+  protected setInteractionMode(mode: InteractionMode): void {
+    this.cropOverlayRef()?.clear();
+    this.interactionMode.set(mode);
+  }
+
+  protected onCropCancel(): void {
+    this.cropOverlayRef()?.clear();
+  }
+
+  protected openPagesToBoard(): void {
+    if (this.selection.count() === 0 || this.textbook() === null) return;
+    this.pagesToBoardOpen.set(true);
+  }
+
+  protected createHomework(): void {
+    const current = this.textbook();
+    const pages = this.selection.ranges();
+    if (current === null || pages.length === 0) return;
+    void this.router.navigate(['/teacher/homework/new'], {
+      queryParams: { textbook: current.id, pages },
+    });
+  }
+
+  protected async sendSnippetToBoard(rect: NormalizedCropRect): Promise<void> {
+    const doc = this.pdfDoc();
+    const current = this.textbook();
+    if (doc === null || current === null || this.snippetBusy()) return;
+    const pageNumber = this.currentPage();
+    this.snippetBusy.set(true);
+    try {
+      const page = await doc.getPage(pageNumber);
+      const blob = await renderPdfCrop(page, rect);
+      if (this.destroyed()) return;
+      this.snippetMaterial.set({
+        title: T.toBoard.title(current.title, String(pageNumber)),
+        blob,
+      });
+      this.snippetToBoardOpen.set(true);
+    } catch {
+      if (!this.destroyed()) {
+        this.snackbar.error(this.t.snippetFailed);
+      }
+    } finally {
+      this.snippetBusy.set(false);
+    }
+  }
+
+  protected async copySnippet(rect: NormalizedCropRect): Promise<void> {
+    const doc = this.pdfDoc();
+    if (doc === null || this.snippetBusy()) return;
+    const pageNumber = this.currentPage();
+    this.snippetBusy.set(true);
+    let blob: Blob;
+    try {
+      const page = await doc.getPage(pageNumber);
+      blob = await renderPdfCrop(page, rect);
+    } catch {
+      if (!this.destroyed()) {
+        this.snackbar.error(this.t.snippetFailed);
+      }
+      this.snippetBusy.set(false);
+      return;
+    }
+    try {
+      await this.boardClipboard.copyBlob(blob);
+      if (!this.destroyed()) {
+        this.snackbar.success(this.t.snippetCopied);
+        this.cropOverlayRef()?.clear();
+      }
+    } catch {
+      if (!this.destroyed()) {
+        this.snackbar.error(this.t.snippetCopyFailed);
+      }
+    } finally {
+      this.snippetBusy.set(false);
+    }
+  }
+
+  protected onSnippetPlaced(): void {
+    this.cropOverlayRef()?.clear();
   }
 
   protected openPageFromGrid(page: number): void {

@@ -1,8 +1,12 @@
 import { HttpTestingController } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
 import { AuthService } from '@core/auth/auth.service';
+import { Snackbar } from '@core/snackbar/snackbar';
+import { BoardClipboard } from '@features/boards/parts';
 import { FileSaver } from '@shared/files/file-saver';
 import { authResponse } from '@testing/auth';
+import { aBoard } from '@testing/boards-fixtures';
 import { FakePdf, FakePdfPageSpec, fakePdf } from '@testing/pdf-fake';
 import { testProviders } from '@testing/setup';
 import { aTextbook, aWorkbook } from '@testing/textbooks-fixtures';
@@ -79,6 +83,7 @@ describe('PdfViewerPage', () => {
   }
 
   afterEach(() => {
+    vi.restoreAllMocks();
     backend.verify();
   });
 
@@ -404,5 +409,161 @@ describe('PdfViewerPage', () => {
     fixture.detectChanges();
 
     expect(host().querySelector('[role="alert"]')).toBeNull();
+  });
+
+  it('shows floating selection bar with To board, Create assignment and Clear actions', async () => {
+    create();
+    await flushTextbook([aTextbook({ id: 'tb-1', title: 'Spotlight 5', pageCount: 4 })]);
+
+    expect(host().querySelector('.tb-pdf-page__selection-bar')).toBeNull();
+
+    // Select pages 1-3 via checkboxes + Shift-click.
+    const check1 = host().querySelector<HTMLInputElement>(
+      'input[aria-label="Выбрать страницу 1"]',
+    )!;
+    const check3 = host().querySelector<HTMLInputElement>(
+      'input[aria-label="Выбрать страницу 3"]',
+    )!;
+    check1.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    check3.dispatchEvent(new MouseEvent('click', { bubbles: true, shiftKey: true }));
+    fixture.detectChanges();
+
+    const bar = host().querySelector<HTMLElement>('.tb-pdf-page__selection-bar');
+    expect(bar).not.toBeNull();
+    expect(bar?.textContent).toContain('Выбрано: с. 1-3');
+
+    // «Создать задание» navigates to /teacher/homework/new with textbook & pages query params.
+    const navigateSpy = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    const barButtons = [...bar!.querySelectorAll<HTMLButtonElement>('button')];
+    expect(barButtons.map((b) => b.textContent.trim())).toEqual([
+      'На доску',
+      'Создать задание',
+      'Сбросить',
+    ]);
+    barButtons[1]!.click();
+    expect(navigateSpy).toHaveBeenCalledWith(['/teacher/homework/new'], {
+      queryParams: { textbook: 'tb-1', pages: '1-3' },
+    });
+
+    // «На доску» opens TextbookToBoardDialog pre-filled with 1-3.
+    barButtons[0]!.click();
+    fixture.detectChanges();
+    backend.expectOne('/api/teacher/boards').flush([aBoard()]);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const pagesInput = document.querySelector<HTMLInputElement>('#board-pages');
+    expect(pagesInput?.value).toBe('1-3');
+
+    // «Сбросить» clears selection and hides the floating action bar.
+    barButtons[2]!.click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.selection.count()).toBe(0);
+    expect(host().querySelector('.tb-pdf-page__selection-bar')).toBeNull();
+  });
+
+  it('switches to Фрагмент mode, renders PNG crop to board or clipboard, and exits on Esc', async () => {
+    create();
+    await flushTextbook([aTextbook({ id: 'tb-1', title: 'Spotlight 5', pageCount: 4 })]);
+
+    const png = new Blob(['png-snippet'], { type: 'image/png' });
+    vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation((cb) => {
+      cb(png);
+    });
+    const copyBlob = vi.spyOn(TestBed.inject(BoardClipboard), 'copyBlob').mockResolvedValue();
+    const successToast = vi.spyOn(TestBed.inject(Snackbar), 'success');
+    const errorToast = vi.spyOn(TestBed.inject(Snackbar), 'error');
+
+    // Switch mode to «Фрагмент».
+    const snippetBtn = [
+      ...host().querySelectorAll<HTMLElement>('p-selectbutton .p-togglebutton'),
+    ].find((btn) => btn.textContent.trim() === 'Фрагмент');
+    expect(snippetBtn).toBeDefined();
+    snippetBtn!.click();
+    fixture.detectChanges();
+
+    const textLayer = host().querySelector<HTMLElement>('.tb-pdf-page__text-layer')!;
+    expect(textLayer.classList.contains('tb-pdf-page__text-layer--inactive')).toBe(true);
+
+    const overlay = host().querySelector<HTMLElement>('tb-pdf-crop-overlay')!;
+    expect(overlay).not.toBeNull();
+    vi.spyOn(overlay, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 400, 600));
+
+    const dragArea = () => {
+      const makeEvent = (type: string, clientX: number, clientY: number) => {
+        const ev = new MouseEvent(type, {
+          bubbles: true,
+          cancelable: true,
+          button: 0,
+          clientX,
+          clientY,
+        });
+        Object.defineProperty(ev, 'pointerId', { value: 1 });
+        return ev;
+      };
+      overlay.dispatchEvent(makeEvent('pointerdown', 40, 60));
+      overlay.dispatchEvent(makeEvent('pointermove', 240, 360));
+      overlay.dispatchEvent(makeEvent('pointerup', 240, 360));
+      fixture.detectChanges();
+    };
+
+    // Drag and click «Копировать».
+    dragArea();
+    const cropButtons = () => [
+      ...overlay.querySelectorAll<HTMLButtonElement>('[role="toolbar"] button'),
+    ];
+    cropButtons()[1]!.click();
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(copyBlob).toHaveBeenCalledWith(png);
+    });
+    expect(successToast).toHaveBeenCalledWith('Фрагмент скопирован в буфер обмена');
+    expect(overlay.querySelector('[role="toolbar"]')).toBeNull();
+
+    // Copy failure shows an error toast.
+    copyBlob.mockRejectedValueOnce(new Error('no clipboard'));
+    dragArea();
+    cropButtons()[1]!.click();
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(errorToast).toHaveBeenCalled();
+    });
+
+    // Click «На доску» renders cropped PNG and opens ToBoardDialog.
+    cropButtons()[0]!.click();
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      const pending = backend.match('/api/teacher/boards');
+      expect(pending.length).toBe(1);
+      pending[0]!.flush([]);
+    });
+
+    // Render error when encoding PNG fails shows error toast for both copy and toBoard.
+    vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation((cb) => {
+      cb(null);
+    });
+    errorToast.mockClear();
+    cropButtons()[1]!.click();
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(errorToast).toHaveBeenCalledWith('Не удалось вырезать фрагмент страницы');
+    });
+
+    errorToast.mockClear();
+    cropButtons()[0]!.click();
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(errorToast).toHaveBeenCalledWith('Не удалось вырезать фрагмент страницы');
+    });
+
+    // First Esc clears the active crop box; second Esc exits Фрагмент mode back to Текст.
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    fixture.detectChanges();
+    expect(overlay.querySelector('[role="toolbar"]')).toBeNull();
+    expect(host().querySelector('tb-pdf-crop-overlay')).not.toBeNull();
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    fixture.detectChanges();
+    expect(host().querySelector('tb-pdf-crop-overlay')).toBeNull();
+    expect(textLayer.classList.contains('tb-pdf-page__text-layer--inactive')).toBe(false);
   });
 });
