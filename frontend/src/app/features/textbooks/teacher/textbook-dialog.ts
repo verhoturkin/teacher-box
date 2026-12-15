@@ -8,6 +8,7 @@ import {
   output,
   signal,
 } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import {
   FormControl,
   NonNullableFormBuilder,
@@ -20,7 +21,7 @@ import { InputNumber } from 'primeng/inputnumber';
 import { InputText } from 'primeng/inputtext';
 import { MemberPicker, MemberSelection } from '@features/identity/parts';
 import { Select } from 'primeng/select';
-import { SelectButton } from 'primeng/selectbutton';
+import { FilterChip, FilterChips } from '@shared/ui/filter-chips';
 import { checkFiles } from '@shared/files/check-files';
 import { formatFileSize } from '@shared/files/file-size';
 import { openedOnce } from '@shared/ui/dialog/opened-once';
@@ -65,7 +66,7 @@ export interface MemberOption {
     InputText,
     MemberPicker,
     Select,
-    SelectButton,
+    FilterChips,
     FieldErrors,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -117,15 +118,13 @@ export interface MemberOption {
               }
             </div>
           }
-          <div class="tb-field tb-field__header">
-            <span id="textbook-kind-label">{{ t.kind }}</span>
-            <p-selectbutton
-              formControlName="kind"
-              [options]="kinds"
-              optionLabel="label"
-              optionValue="value"
-              [allowEmpty]="false"
-              ariaLabelledBy="textbook-kind-label"
+          <div class="tb-field">
+            <span>{{ t.kind }}</span>
+            <tb-filter-chips
+              [label]="t.kind"
+              [chips]="kinds"
+              [value]="kind()"
+              (valueChange)="chooseKind($event)"
             />
           </div>
           <div class="tb-field tb-field--required">
@@ -212,12 +211,12 @@ export class TextbookDialog {
   readonly saved = output<Textbook>();
 
   protected readonly accept = TEXTBOOK_FILES;
-  protected readonly kinds = (['TEXTBOOK', 'WORKBOOK', 'AUDIO', 'VIDEO', 'OTHER'] as const).map(
-    (value) => ({
-      value,
-      label: TEXTBOOK_KIND_LABELS[value],
-    }),
-  );
+  protected readonly kinds: readonly FilterChip<TextbookKind>[] = (
+    ['TEXTBOOK', 'WORKBOOK', 'AUDIO', 'VIDEO', 'OTHER'] as const
+  ).map((value) => ({
+    value,
+    label: TEXTBOOK_KIND_LABELS[value],
+  }));
   readonly file = signal<File | null>(null);
   protected readonly fileError = signal<string | null>(null);
 
@@ -227,6 +226,9 @@ export class TextbookDialog {
     courseId: new FormControl<string | null>(null),
     pageCount: new FormControl<number | null>(null, [Validators.min(1), Validators.max(10000)]),
     members: [[] as MemberSelection[]],
+  });
+  protected readonly kind = toSignal(this.form.controls.kind.valueChanges, {
+    initialValue: this.form.controls.kind.value,
   });
 
   /** A Word file: its pages are the teacher's number. */
@@ -267,6 +269,14 @@ export class TextbookDialog {
 
   protected size(bytes: number): string {
     return formatFileSize(bytes);
+  }
+
+  protected chooseKind(kind: TextbookKind): void {
+    const control = this.form.controls.kind;
+    if (kind !== control.value) {
+      control.markAsDirty();
+      control.setValue(kind);
+    }
   }
 
   /** The file is checked here (a new textbook needs one); the rest by the form. */

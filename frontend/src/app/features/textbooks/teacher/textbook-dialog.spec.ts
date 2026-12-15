@@ -198,11 +198,41 @@ describe('TextbookDialog', () => {
 
     await pick(new File(['mp4'], 'Урок.mp4', { type: 'video/mp4' }));
     expect(dialog.form.controls.kind.value).toBe('VIDEO');
+    expect(
+      requireElement(
+        document.body,
+        'tb-filter-chips .tb-filter-chip[aria-pressed="true"]',
+        HTMLElement,
+      ).textContent,
+    ).toContain('Видео');
     buttonByText(document.body, 'Добавить').click();
     const create = backend.expectOne({ method: 'POST', url: '/api/teacher/textbooks' });
     const form = formData(create.request.body);
     expect(form.get('kind')).toBe('VIDEO');
     expect(form.has('pageCount')).toBe(false);
     create.flush(aTextbook({ kind: 'VIDEO', format: 'VIDEO', pageCount: null, hasCover: false }));
+  });
+
+  it('lets the teacher pick any of the 5 kinds via filter chips without tb-field__header', async () => {
+    const dialog = await open();
+    const chips = requireElement(document.body, 'tb-filter-chips[aria-label="Вид"]', HTMLElement);
+    expect(chips.closest('.tb-field')?.classList.contains('tb-field__header')).toBe(false);
+    expect(
+      Array.from(chips.querySelectorAll('button'), (button) => button.textContent.trim()),
+    ).toEqual(['Учебник', 'Рабочая тетрадь', 'Аудио', 'Видео', 'Другое']);
+
+    buttonByText(chips, 'Рабочая тетрадь').click();
+    await fixture.whenStable();
+    expect(dialog.form.controls.kind.value).toBe('WORKBOOK');
+    expect(dialog.form.dirty).toBe(true);
+    expect(
+      requireElement(chips, '.tb-filter-chip[aria-pressed="true"]', HTMLElement).textContent,
+    ).toContain('Рабочая тетрадь');
+
+    await pick(new File(['%PDF-'], 'Тетрадь.pdf'));
+    buttonByText(document.body, 'Добавить').click();
+    const create = backend.expectOne({ method: 'POST', url: '/api/teacher/textbooks' });
+    expect(formData(create.request.body).get('kind')).toBe('WORKBOOK');
+    create.flush(aWorkbook());
   });
 });
