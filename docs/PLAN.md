@@ -51,7 +51,7 @@ and video embeds plus existing video hosts without opening CSP to new external o
 
 ### Stage 497 — In-portal teacher PDF viewer
 
-- [ ] 497.1 **F**, *complex* — Add lazy-loaded `pdfjs-dist` with a self-hosted worker (no CDN,
+- [x] 497.1 **F**, *complex* — Add lazy-loaded `pdfjs-dist` with a self-hosted worker (no CDN,
   Angular build asset, CSP check, `scripts/initial-imports.mjs` clean, fake loader in `@testing/`
   for Vitest) and add `docs/adr/0078-teacher-pdf-viewer.md` (+ row in `docs/adr/README.md`).
 - [ ] 497.2 **F**, *complex* — Full-screen teacher PDF viewer `/teacher/textbooks/:id`

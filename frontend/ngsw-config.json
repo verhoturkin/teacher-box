@@ -27,6 +27,7 @@
           "/icons/**",
           "/media/**",
           "/excalidraw-assets/**",
+          "/pdfjs-assets/**",
           "/*.(svg|png|webp|woff|woff2)"
         ]
       }
