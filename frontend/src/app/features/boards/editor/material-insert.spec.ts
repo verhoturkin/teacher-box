@@ -1,6 +1,7 @@
 import { anElement, fakeExcalidraw, fakeScene } from '@testing/excalidraw-fake';
 import {
   BESIDE_GAP,
+  FALLBACK_WIDTH_SCALE,
   FRAME_PADDING,
   PAGE_GAP,
   InsertAccess,
@@ -18,8 +19,12 @@ describe('insertMaterial', () => {
     picture: vi.fn(() => Promise.resolve(new Blob(['png'], { type: 'image/png' }))),
   };
 
+  const originalGetContext = HTMLCanvasElement.prototype.getContext;
+
   afterEach(() => {
     Reflect.deleteProperty(HTMLImageElement.prototype, 'decode');
+    Reflect.deleteProperty(document, 'fonts');
+    HTMLCanvasElement.prototype.getContext = originalGetContext;
     vi.restoreAllMocks();
   });
 
@@ -368,6 +373,139 @@ describe('insertMaterial', () => {
       height: 200,
       x: 300 + BESIDE_GAP,
       y: -50,
+    });
+  });
+
+  it('loads Excalifont before measuring Cyrillic text for a frame', async () => {
+    const events: string[] = [];
+    const load = vi.fn(() => {
+      events.push('fonts.load');
+      return Promise.resolve([{}]);
+    });
+    Object.defineProperty(document, 'fonts', { configurable: true, value: { load } });
+    const measuring = {
+      convertToExcalidrawElements: vi.fn(
+        (skeletons: Parameters<typeof island.modules.convertToExcalidrawElements>[0]) => {
+          events.push('convert');
+          return island.modules
+            .convertToExcalidrawElements(skeletons)
+            .map((element) =>
+              element.type === 'text' ? { ...element, width: 420, height: 60 } : element,
+            );
+        },
+      ),
+    };
+    const { access, state } = fakeScene();
+
+    await insertMaterial(
+      access,
+      measuring,
+      {
+        title: 'Задание для проверки живой вставки',
+        markdown: '',
+        mode: 'assignment',
+        frame: 'Задание · 12.10.2026',
+        text: 'text',
+        pictures: [],
+      },
+      picture,
+      noPictures,
+    );
+
+    expect(load).toHaveBeenCalledWith('20px Excalifont', 'Задание для проверки живой вставки');
+    expect(events).toEqual(['fonts.load', 'convert', 'convert']);
+    expect(state.elements[1]).toMatchObject({
+      type: 'frame',
+      width: 420 + 2 * FRAME_PADDING,
+    });
+  });
+
+  it('adds a horizontal safety margin when the hand-drawn font did not load', async () => {
+    Object.defineProperty(document, 'fonts', {
+      configurable: true,
+      value: { load: vi.fn(() => Promise.resolve([])) },
+    });
+    const measuring = {
+      convertToExcalidrawElements: vi.fn(
+        (skeletons: Parameters<typeof island.modules.convertToExcalidrawElements>[0]) =>
+          island.modules
+            .convertToExcalidrawElements(skeletons)
+            .map((element) =>
+              element.type === 'text' ? { ...element, width: 320, height: 30 } : element,
+            ),
+      ),
+    };
+    const { access, state } = fakeScene();
+
+    await insertMaterial(
+      access,
+      measuring,
+      {
+        title: 'Задание для проверки живой вставки',
+        markdown: '',
+        mode: 'assignment',
+        frame: 'Задание · 12.10.2026',
+        text: 'text',
+        pictures: [],
+      },
+      picture,
+      noPictures,
+    );
+
+    const expectedWidth = Math.ceil(320 * FALLBACK_WIDTH_SCALE);
+    expect(state.elements[1]).toMatchObject({
+      type: 'frame',
+      width: expectedWidth + 2 * FRAME_PADDING,
+    });
+  });
+
+  it('uses canvas glyph bounds when Cyrillic glyphs overhang advance width', async () => {
+    Object.defineProperty(document, 'fonts', {
+      configurable: true,
+      value: { load: vi.fn(() => Promise.resolve([{}])) },
+    });
+    const context = {
+      font: '',
+      measureText: vi.fn(() => ({
+        width: 340,
+        actualBoundingBoxLeft: -2,
+        actualBoundingBoxRight: 365,
+      })),
+    };
+    Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', {
+      configurable: true,
+      value: () => context,
+    });
+    const measuring = {
+      convertToExcalidrawElements: vi.fn(
+        (skeletons: Parameters<typeof island.modules.convertToExcalidrawElements>[0]) =>
+          island.modules
+            .convertToExcalidrawElements(skeletons)
+            .map((element) =>
+              element.type === 'text' ? { ...element, width: 340, height: 30 } : element,
+            ),
+      ),
+    };
+    const { access, state } = fakeScene();
+
+    await insertMaterial(
+      access,
+      measuring,
+      {
+        title: 'Задание для проверки живой вставки',
+        markdown: '',
+        mode: 'assignment',
+        frame: 'Задание · 12.10.2026',
+        text: 'text',
+        pictures: [],
+      },
+      picture,
+      noPictures,
+    );
+
+    expect(state.elements[1]).toMatchObject({
+      type: 'frame',
+      width: 367 + 2 * FRAME_PADDING,
     });
   });
 });

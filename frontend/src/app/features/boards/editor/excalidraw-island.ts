@@ -37,8 +37,10 @@ export const EXCALIDRAW_MODULES: ExcalidrawModules = {
   mainMenu: (items, settings) =>
     createElement(
       MainMenu,
-      null,
-      ...items.map((item) => menuItem(item)),
+      { key: 'main-menu' },
+      ...items.map((item, index) =>
+        menuItem(item, undefined, `item-${String(index)}-${item.label}`),
+      ),
       createElement(MainMenu.Separator, { key: 'separator' }),
       createElement(MainMenu.DefaultItems.SaveAsImage, { key: 'image' }),
       createElement(MainMenu.DefaultItems.Export, { key: 'export' }),
@@ -47,7 +49,15 @@ export const EXCALIDRAW_MODULES: ExcalidrawModules = {
       createElement(MainMenu.DefaultItems.ClearCanvas, { key: 'clear' }),
       createElement(MainMenu.DefaultItems.Help, { key: 'help' }),
       ...(settings.length > 0
-        ? [createElement(MainMenu.Separator, { key: 'settings' }), ...settings.map(menuSetting)]
+        ? [
+            createElement(MainMenu.Separator, { key: 'settings' }),
+            ...settings.map((setting, index) =>
+              menuSetting(
+                setting,
+                `setting-${String(index)}-${'items' in setting ? setting.title : setting.label}`,
+              ),
+            ),
+          ]
         : []),
     ),
   reconcileElements: (local, remote, appState) =>
@@ -91,21 +101,27 @@ function isPreviewExporter(value: unknown): value is PreviewExporter {
   return typeof value === 'function';
 }
 
-function menuSetting(setting: BoardMenuSetting): ReactNode {
+function menuSetting(setting: BoardMenuSetting, key: string): ReactNode {
   return 'items' in setting
     ? createElement(MainMenu.Group, {
-        key: setting.title,
+        key,
         title: setting.title,
-        children: setting.items.map((item) => menuItem(item, 'menuitemradio')),
+        children: setting.items.map((item, index) =>
+          menuItem(item, 'menuitemradio', `${key}-${String(index)}-${item.label}`),
+        ),
       })
-    : menuItem(setting, 'menuitemcheckbox');
+    : menuItem(setting, 'menuitemcheckbox', key);
 }
 
 /** An item of the menu; a setting shows a check mark when on and tells it to screen readers. */
-function menuItem(item: BoardMenuItem, role?: 'menuitemradio' | 'menuitemcheckbox'): ReactNode {
+function menuItem(
+  item: BoardMenuItem,
+  role: 'menuitemradio' | 'menuitemcheckbox' | undefined,
+  key: string,
+): ReactNode {
   const setting = role !== undefined;
   return createElement(MainMenu.Item, {
-    key: item.label,
+    key,
     onSelect: () => {
       item.onSelect();
     },
@@ -128,7 +144,7 @@ function menuItem(item: BoardMenuItem, role?: 'menuitemradio' | 'menuitemcheckbo
  * Excalidraw with the user's library: loaded when the editor mounts, saved on every change. Libraries
  * from libraries.excalidraw.com are not installed: CSP keeps the portal on its own domain (ADR-0028).
  */
-function BoardExcalidraw({ library, excalidrawAPI, ...props }: BoardEditorProps) {
+function BoardExcalidraw({ library, excalidrawAPI, children, ...props }: BoardEditorProps) {
   const [api, setApi] = useState<ExcalidrawImperativeAPI | null>(null);
   const adapter = useMemo(() => (library ? libraryAdapter(library) : undefined), [library]);
   useHandleLibrary({
@@ -136,14 +152,18 @@ function BoardExcalidraw({ library, excalidrawAPI, ...props }: BoardEditorProps)
     adapter: adapter ?? libraryAdapter(NO_LIBRARY),
     validateLibraryUrl: () => false,
   });
-  return createElement(Excalidraw, {
-    ...props,
-    children: [props.children, api ? createElement(FrameTool, { key: 'frame-tool', api }) : null],
-    excalidrawAPI: (ready) => {
-      setApi(ready);
-      excalidrawAPI?.(ready);
+  return createElement(
+    Excalidraw,
+    {
+      ...props,
+      excalidrawAPI: (ready) => {
+        setApi(ready);
+        excalidrawAPI?.(ready);
+      },
     },
-  });
+    children,
+    api ? createElement(FrameTool, { key: 'frame-tool', api }) : null,
+  );
 }
 
 /**

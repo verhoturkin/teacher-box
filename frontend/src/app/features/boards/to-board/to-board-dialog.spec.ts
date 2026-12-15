@@ -53,6 +53,7 @@ describe('ToBoardDialog', () => {
     const placed: string[] = [];
     dialog.placed.subscribe((done) => placed.push(done.board.id));
 
+    expect(bodyText()).toContain('Если доска уже открыта');
     expect(bodyText()).toContain('материал появится в центре');
     await dialog.place('image');
     expect(placed).toEqual(['board-1']);
@@ -221,6 +222,7 @@ describe('ToBoardDialog', () => {
     const put = vi.spyOn(insert, 'put');
 
     expect(bodyText()).toContain('Выберите доску');
+    expect(bodyText()).toContain('если она уже открыта');
     expect(bodyText()).not.toContain('Холст');
     expect(bodyText()).not.toContain('Текстом');
     await fixture.componentInstance.placePages(material);

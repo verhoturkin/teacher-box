@@ -155,16 +155,17 @@ export const en: Translation<typeof ru> = {
     createHint: 'Create a board in “Boards”.',
     openHint: 'In Boards, share a board with the students on this assignment or their group.',
     pagesHint:
-      'Choose a board to open in a new tab. The pages will be added in a framed row to the right of the existing content.',
+      'Choose a board: the pages will be added in a framed row to the right of the existing content — right away if the board is already open, or in a new tab otherwise.',
     snippetHint:
       'The snippet will be added to the board as an image. If the board is already open, it will appear there without opening a new tab.',
     snippetClipboardHint:
       'The snippet will be copied as an image and the board will open in a new tab. Press Ctrl+V to paste it (Cmd+V on a Mac).',
     clipboardHint:
       'The material will be copied and the board will open in a new tab. Press Ctrl+V to paste it (Cmd+V on a Mac).',
-    centreHint: 'The board will open in a new tab with the material in the centre.',
+    centreHint:
+      'The material will appear in the centre of the view — right away if the board is already open, or in a new tab otherwise.',
     assignmentHint:
-      'The board will open in a new tab with the assignment in a frame: text, followed by attached images and textbook pages.',
+      'The assignment will be added in a frame (text, followed by attached images and textbook pages) — right away if the board is already open, or in a new tab otherwise.',
     textOnlyHint:
       'Only the assignment text will be copied. Files and textbook pages are excluded. Paste it into the board with Ctrl+V (Cmd+V on a Mac).',
     copyFailed: 'Your browser blocked clipboard access. Try again or copy the text manually.',

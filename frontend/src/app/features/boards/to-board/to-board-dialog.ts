@@ -200,6 +200,11 @@ export interface Placed {
       opacity: 0.38;
       cursor: not-allowed;
     }
+
+    .tb-to-board + .tb-list,
+    .tb-form-message {
+      margin-top: var(--tb-space-4);
+    }
   `,
 })
 export class ToBoardDialog {

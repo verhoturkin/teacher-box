@@ -18,6 +18,11 @@ import { binaryFile } from './excalidraw-data';
 
 /** Width of an inserted text, scene pixels. */
 export const TEXT_WIDTH = 480;
+/** Excalidraw's default text font (`DEFAULT_FONT_SIZE = 20`, `DEFAULT_FONT_FAMILY = Excalifont`). */
+const EXCALIDRAW_FONT_SPEC = '20px Excalifont';
+const EXCALIDRAW_TEXT_FONT = '20px Excalifont, Xiaolai, "Segoe UI Emoji"';
+/** Fallback width multiplier when the hand-drawn font could not be loaded before measuring. */
+export const FALLBACK_WIDTH_SCALE = 1.25;
 /** Page pictures come at 150 dpi: half of it makes an A4 page about 620 scene pixels wide. */
 export const PAGE_SCALE = 2;
 /** Between the pages in the row and between the pages and the frame, scene pixels. */
@@ -118,11 +123,13 @@ async function markdownSkeleton(
   clipboard: Pick<BoardClipboard, 'picture'>,
 ): Promise<ExcalidrawElementSkeleton> {
   if (material.mode === 'text') {
+    const text = materialText(material.title, material.markdown);
+    await loadTextFont(text);
     return {
       type: 'text',
       x: centre.x - TEXT_WIDTH / 2,
       y: centre.y,
-      text: materialText(material.title, material.markdown),
+      text,
     };
   }
   const block = await textPicture(access, material, clipboard);
@@ -169,8 +176,8 @@ async function textPicture(
 }
 
 /**
- * The task of an assignment: a picture of its formatted text, or a text element — measured by converting it
- * once, so the frame holds it whole.
+ * The task of an assignment: a picture of its formatted text, or a text element — measured after loading
+ * Excalidraw's hand-drawn font so Cyrillic glyphs do not clip at the frame's right border.
  */
 async function taskBlock(
   access: SceneAccess,
@@ -182,12 +189,48 @@ async function taskBlock(
     return textPicture(access, material, clipboard);
   }
   const text = materialText(material.title, material.markdown);
+  const font = await loadTextFont(text);
   const [measured] = modules.convertToExcalidrawElements([{ type: 'text', x: 0, y: 0, text }]);
+  const baseWidth = measured?.width ?? TEXT_WIDTH;
+  const scaledWidth =
+    font.available && !font.ready ? Math.ceil(baseWidth * FALLBACK_WIDTH_SCALE) : baseWidth;
   return {
-    width: measured?.width ?? TEXT_WIDTH,
+    width: Math.max(scaledWidth, font.available ? canvasTextWidth(text) : 0),
     height: measured?.height ?? 0,
     place: (x, y, id) => ({ type: 'text', id, x, y, text }),
   };
+}
+
+/**
+ * Ensures Excalidraw's hand-drawn font subsets (e.g. Cyrillic) are loaded before measuring text;
+ * otherwise canvas measures with a narrower system font and the frame clips once Excalifont loads.
+ */
+async function loadTextFont(text: string): Promise<{ available: boolean; ready: boolean }> {
+  const fonts = typeof document === 'undefined' ? undefined : document.fonts;
+  if (!fonts) return { available: false, ready: false };
+  if (text.trim() === '') return { available: true, ready: true };
+  try {
+    const loaded = await fonts.load(EXCALIDRAW_FONT_SPEC, text);
+    return { available: true, ready: loaded.length > 0 };
+  } catch {
+    return { available: true, ready: false };
+  }
+}
+
+/** Visual width of the longest line including any right glyph overhang past the advance width. */
+function canvasTextWidth(text: string): number {
+  if (typeof document === 'undefined') return 0;
+  const context = document.createElement('canvas').getContext('2d');
+  if (!context) return 0;
+  context.font = EXCALIDRAW_TEXT_FONT;
+  let max = 0;
+  for (const line of text.replace(/\r\n?/g, '\n').split('\n')) {
+    const metrics = context.measureText(line || ' ');
+    const left = Math.min(0, metrics.actualBoundingBoxLeft);
+    const right = metrics.actualBoundingBoxRight;
+    max = Math.max(max, metrics.width, right - left);
+  }
+  return Math.ceil(max);
 }
 
 /** Pictures fetched by their API addresses, at half their size (150 dpi pages). */
