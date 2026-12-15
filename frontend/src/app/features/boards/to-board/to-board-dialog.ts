@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DOCUMENT,
   computed,
   effect,
   inject,
@@ -27,6 +28,7 @@ import { BoardClipboard } from './board-clipboard';
 import {
   BoardInsert,
   BoardMaterial,
+  EmbedMaterial,
   InsertMode,
   PagesMaterial,
   PictureMaterial,
@@ -37,7 +39,7 @@ import { SHARED_T } from '@shared/i18n/texts';
 
 /** What happened to the material. */
 export interface Placed {
-  readonly mode: InsertMode | 'pages' | 'picture';
+  readonly mode: InsertMode | 'pages' | 'picture' | 'embed';
   readonly board: Board;
   /** Where the board opened. */
   readonly href: string;
@@ -76,7 +78,7 @@ export interface Placed {
         } @else {
           <ng-content />
           <p class="tb-muted">{{ hint() }}</p>
-          @if (needsClipboard() && !richClipboard) {
+          @if (embed() === null && needsClipboard() && !richClipboard) {
             <p class="tb-muted">{{ t.https }}</p>
           }
           <div class="tb-field tb-to-board">
@@ -105,7 +107,7 @@ export interface Placed {
               </ng-template>
             </p-select>
           </div>
-          @if (pages() === null && snippet() === null) {
+          @if (pages() === null && snippet() === null && embed() === null) {
             <ul class="tb-list" role="radiogroup" [attr.aria-label]="t.how">
               @for (option of modes; track option.mode) {
                 <li
@@ -136,6 +138,8 @@ export interface Placed {
               {{ t.pagesPlaced }}
             } @else if (placed.board.kind === 'EXCALIDRAW') {
               {{ t.materialPlaced }}
+            } @else if (placed.mode === 'embed') {
+              {{ t.linkCopied }}
             } @else {
               {{
                 placed.mode === 'image' || placed.mode === 'picture' ? t.imageCopied : t.textCopied
@@ -212,6 +216,7 @@ export class ToBoardDialog {
   protected readonly t = T.toBoard;
   private readonly api = inject(BoardsApi);
   private readonly clipboard = inject(BoardClipboard);
+  private readonly document = inject(DOCUMENT);
   private readonly insert = inject(BoardInsert);
   private readonly snackbar = inject(Snackbar);
 
@@ -230,6 +235,8 @@ export class ToBoardDialog {
   readonly pages = input<PagesMaterial | null>(null);
   /** A PNG snippet instead of the Markdown: uploaded for Excalidraw, copied for external boards. */
   readonly snippet = input<SnippetMaterial | null>(null);
+  /** An audio or video embed instead of the Markdown: placed on Excalidraw or copied as a link. */
+  readonly embed = input<EmbedMaterial | null>(null);
   /**
    * A written assignment: on an Excalidraw board the text goes into a frame of this name, followed by `pictures`;
    * an external board gets the text only.
@@ -282,6 +289,9 @@ export class ToBoardDialog {
   /** An external board gets the material through the clipboard. */
   protected readonly needsClipboard = computed(() => this.chosenBoard()?.kind === 'LINK');
   protected readonly hint = computed(() => {
+    if (this.embed() !== null) {
+      return this.needsClipboard() ? T.toBoard.embedClipboardHint : T.toBoard.embedHint;
+    }
     if (this.snippet() !== null) {
       return this.needsClipboard() ? T.toBoard.snippetClipboardHint : T.toBoard.snippetHint;
     }
@@ -300,12 +310,18 @@ export class ToBoardDialog {
   /** There is a board to put the material on (pages need pictures; external snippets need rich clipboard). */
   protected readonly canPlace = computed(() => {
     if (this.chosenBoard() === null) return false;
+    if (this.embed() !== null) return true;
     if (this.snippet() !== null) return !this.needsClipboard() || this.richClipboard;
     const material = this.pages();
     return material === null || material.pictures.length > 0;
   });
 
   protected transfer(): void {
+    const embed = this.embed();
+    if (embed !== null) {
+      void this.placeEmbed(embed);
+      return;
+    }
     const snippet = this.snippet();
     if (snippet !== null) {
       void this.placeSnippet(snippet);
@@ -428,6 +444,34 @@ export class ToBoardDialog {
     try {
       await this.clipboard.copyBlob(snippet.blob);
       this.open({ mode: 'picture', board, href: board.url ?? '' });
+    } catch {
+      this.error.set(T.toBoard.copyFailed);
+    } finally {
+      this.copying.set(false);
+    }
+  }
+
+  /** An audio or video embed: placed on an Excalidraw board (live or new tab), or copied as a link for an external one. */
+  async placeEmbed(embed: EmbedMaterial): Promise<void> {
+    const board = this.chosenBoard();
+    if (board === null) {
+      return;
+    }
+    this.error.set(null);
+    this.done.set(null);
+    if (board.kind === 'EXCALIDRAW') {
+      await this.deliverToExcalidraw(board, embed, 'embed');
+      return;
+    }
+    this.copying.set(true);
+    try {
+      const origin = this.document.location.origin;
+      const link =
+        embed.url.startsWith('/') && origin !== 'null'
+          ? new URL(embed.url, origin).href
+          : embed.url;
+      await this.clipboard.copyLink(link);
+      this.open({ mode: 'embed', board, href: board.url ?? '' });
     } catch {
       this.error.set(T.toBoard.copyFailed);
     } finally {

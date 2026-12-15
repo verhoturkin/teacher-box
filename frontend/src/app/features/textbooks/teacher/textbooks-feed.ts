@@ -317,7 +317,7 @@ export class TextbooksFeed {
           this.download(textbook);
         },
       },
-      ...(textbook.format === 'PDF' || textbook.format === 'IMAGE'
+      ...(textbook.format === 'PDF' || textbook.format === 'IMAGE' || isMediaFormat(textbook.format)
         ? [
             {
               label: T.list.toBoard,

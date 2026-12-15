@@ -104,7 +104,7 @@ and video embeds plus existing video hosts without opening CSP to new external o
   rendering `<video controls>` / `<audio controls>` for portal media (resolving teacher vs student
   file URL by role, with a clear fallback on 404) and `iframe` for allowed video hosts; write
   `docs/adr/0079-board-embeds-and-media.md` (+ row in `docs/adr/README.md`).
-- [ ] 500.2 **F**, *simple* — Send audio and video from Materials to a board: extend `BoardInsert`,
+- [x] 500.2 **F**, *simple* — Send audio and video from Materials to a board: extend `BoardInsert`,
   `ToBoardDialog` and `editor/material-insert.ts` with an `embed` mode placing an `embeddable`
   element on an Excalidraw board (including live insert via `BroadcastChannel`) or copying the link
   for an external board; enable «На доску» for `AUDIO`/`VIDEO` in `TextbooksFeed`

@@ -1,6 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { fakeInsertChannels } from '@testing/insert-channel-fake';
-import { BoardInsert, INSERT_CHANNEL, INSERT_TTL_MS, PictureMaterial } from './board-insert';
+import {
+  BoardInsert,
+  EmbedMaterial,
+  INSERT_CHANNEL,
+  INSERT_TTL_MS,
+  PictureMaterial,
+} from './board-insert';
 
 describe('BoardInsert', () => {
   let insert: BoardInsert;
@@ -92,6 +98,33 @@ describe('BoardInsert', () => {
     expect(insert.take('b1', 1000)).toBeNull();
     insert.put('b1', { ...picture, fileId: '' }, 1000);
     expect(insert.take('b1', 1000)).toBeNull();
+  });
+
+  it('hands an embed material only with an allowed embed URL and valid mediaKind', () => {
+    const audio: EmbedMaterial = {
+      title: 'Аудирование',
+      mode: 'embed',
+      url: '/media/textbooks/12345678-1234-4abc-8def-1234567890ab?kind=audio',
+      mediaKind: 'audio',
+    };
+    insert.put('b1', audio, 1000);
+    expect(insert.take('b1', 1000)).toEqual(audio);
+
+    const video: EmbedMaterial = {
+      title: 'Урок',
+      mode: 'embed',
+      url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+    };
+    insert.put('b1', video, 1000);
+    expect(insert.take('b1', 1000)).toEqual(video);
+
+    insert.put('b1', { ...audio, url: 'https://evil.example/x.mp3' }, 1000);
+    expect(insert.take('b1', 1000)).toBeNull();
+    localStorage.setItem(
+      'tb.board-insert.b1',
+      '{"title":"x","mode":"embed","url":"/media/textbooks/12345678-1234-4abc-8def-1234567890ab","mediaKind":"pdf","at":1}',
+    );
+    expect(insert.take('b1', 1)).toBeNull();
   });
 
   it('works without the storage', () => {

@@ -151,6 +151,7 @@ export const en: Translation<typeof ru> = {
     addedToOpen: (title: string) => `Added to the open board “${title}”`,
     imageCopied: 'Image copied. Press Ctrl+V to paste it onto the board.',
     textCopied: 'Text copied. Press Ctrl+V to paste it onto the board.',
+    linkCopied: 'Link copied. Press Ctrl+V to paste it onto the board.',
     openBoard: (title: string) => `Open board “${title}”`,
     transfer: 'Add',
     how: 'Add as',
@@ -167,6 +168,10 @@ export const en: Translation<typeof ru> = {
       'The snippet will be added to the board as an image. If the board is already open, it will appear there without opening a new tab.',
     snippetClipboardHint:
       'The snippet will be copied as an image and the board will open in a new tab. Press Ctrl+V to paste it (Cmd+V on a Mac).',
+    embedHint:
+      'A player will be added to the board. If the board is already open, it will appear there without opening a new tab.',
+    embedClipboardHint:
+      'The link to the material will be copied and the board will open in a new tab. Paste it onto the board with Ctrl+V (Cmd+V on a Mac).',
     clipboardHint:
       'The material will be copied and the board will open in a new tab. Press Ctrl+V to paste it (Cmd+V on a Mac).',
     centreHint:

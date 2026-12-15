@@ -289,12 +289,14 @@ describe('TextbooksFeed', () => {
     expect(host.querySelector('.tb-material-card img')?.getAttribute('src')).toBe('blob:cover');
   });
 
-  it('opens audio and video cards in MediaPlayerDialog and hides «На доску» for media', async () => {
+  it('opens audio and video cards in MediaPlayerDialog and sends them to a board via «На доску»', async () => {
+    const audioId = '12345678-1234-4abc-8def-1234567890aa';
+    const videoId = '12345678-1234-4abc-8def-1234567890bb';
     vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:audio-1');
     vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined);
     await render([
       aTextbook({
-        id: 'tb-audio',
+        id: audioId,
         kind: 'AUDIO',
         title: 'Аудирование 1',
         format: 'AUDIO',
@@ -304,7 +306,7 @@ describe('TextbooksFeed', () => {
         hasCover: false,
       }),
       aTextbook({
-        id: 'tb-video',
+        id: videoId,
         kind: 'VIDEO',
         title: 'Видеоурок',
         format: 'VIDEO',
@@ -319,13 +321,26 @@ describe('TextbooksFeed', () => {
     requireButton('Открыть Аудирование 1').click();
     await fixture.whenStable();
     backend
-      .expectOne('/api/teacher/textbooks/tb-audio/file')
+      .expectOne(`/api/teacher/textbooks/${audioId}/file`)
       .flush(new Blob(['mp3'], { type: 'audio/mpeg' }));
     await fixture.whenStable();
     expect(open).not.toHaveBeenCalled();
     expect(document.body.querySelector('audio')).not.toBeNull();
 
     await openMenu('Видеоурок');
-    expect(() => menuItemByText('На доску')).toThrow();
+    menuItemByText('На доску').click();
+    await fixture.whenStable();
+    const board = fixture.debugElement
+      .query(By.directive(TextbookToBoardDialog))
+      .injector.get(TextbookToBoardDialog);
+    expect(board.visible()).toBe(true);
+    expect(board.textbook()?.id).toBe(videoId);
+    expect(board.embed()).toEqual({
+      title: 'Видеоурок',
+      mode: 'embed',
+      url: `/media/textbooks/${videoId}?kind=video`,
+      mediaKind: 'video',
+    });
+    backend.expectOne('/api/teacher/boards').flush([]);
   });
 });

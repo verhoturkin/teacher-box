@@ -12,9 +12,9 @@ import {
 import { FormsModule } from '@angular/forms';
 import { Button } from 'primeng/button';
 import { InputText } from 'primeng/inputtext';
-import { ToBoardDialog } from '@features/boards/parts';
+import { EmbedMaterial, ToBoardDialog, portalMediaEmbedUrl } from '@features/boards/parts';
 import { textbookPageUrl } from '../data-access/textbooks-api';
-import { TextbookFormat } from '../data-access/textbooks.models';
+import { TextbookFormat, isMediaFormat } from '../data-access/textbooks.models';
 import { MAX_BOARD_PAGES, parsePages } from '../page-ranges';
 import { T } from '../i18n/texts';
 import { PagePickerDialog } from '../viewer/page-picker-dialog';
@@ -41,6 +41,7 @@ export interface BoardTextbook {
         [(visible)]="visible"
         [title]="textbook()?.title ?? ''"
         [pages]="material()"
+        [embed]="embed()"
         [students]="students()"
       >
         @if (multiPage()) {
@@ -150,6 +151,20 @@ export class TextbookToBoardDialog {
         : textbook.title,
       mode: 'pages' as const,
       pictures: (parsed?.pages ?? []).map((page) => textbookPageUrl(textbook.id, page)),
+    };
+  });
+  /** An audio or video embed for `AUDIO` and `VIDEO` materials; `null` for other formats. */
+  readonly embed = computed<EmbedMaterial | null>(() => {
+    const textbook = this.textbook();
+    if (textbook === null || !isMediaFormat(textbook.format)) {
+      return null;
+    }
+    const mediaKind = textbook.format === 'AUDIO' ? 'audio' : 'video';
+    return {
+      title: textbook.title,
+      mode: 'embed',
+      url: portalMediaEmbedUrl(textbook.id, mediaKind),
+      mediaKind,
     };
   });
 

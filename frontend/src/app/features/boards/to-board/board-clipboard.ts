@@ -81,6 +81,17 @@ export class BoardClipboard {
     await navigator.clipboard.write([new ClipboardItem({ [mime]: blob })]);
   }
 
+  /** Copies a link (e.g. for pasting on an external board) to the clipboard. */
+  async copyLink(url: string): Promise<void> {
+    if ('clipboard' in navigator && typeof navigator.clipboard.writeText === 'function') {
+      await navigator.clipboard.writeText(url);
+      return;
+    }
+    if (!this.clipboard.copy(url)) {
+      throw new Error('The link was not copied');
+    }
+  }
+
   /** Draws the HTML on a canvas through an SVG image (no libraries, works with the portal's CSP). */
   async picture(html: string): Promise<Blob> {
     const box = document.createElement('div');

@@ -97,6 +97,24 @@ describe('BoardClipboard', () => {
     expect(written()['image/png']).toBe(untyped);
   });
 
+  it('copies a link via navigator.clipboard.writeText or falls back to CDK Clipboard', async () => {
+    const writeText = vi.fn<(text: string) => Promise<void>>(() => Promise.resolve());
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+    await clipboard.copyLink('https://portal.example/media/textbooks/1?kind=audio');
+    expect(writeText).toHaveBeenCalledWith('https://portal.example/media/textbooks/1?kind=audio');
+
+    Reflect.deleteProperty(navigator, 'clipboard');
+    const copy = vi
+      .spyOn(TestBed.inject(Clipboard), 'copy')
+      .mockReturnValueOnce(true)
+      .mockReturnValueOnce(false);
+    await clipboard.copyLink('https://portal.example/media/textbooks/1?kind=video');
+    expect(copy).toHaveBeenCalledWith('https://portal.example/media/textbooks/1?kind=video');
+    await expect(
+      clipboard.copyLink('https://portal.example/media/textbooks/1?kind=video'),
+    ).rejects.toThrow('The link was not copied');
+  });
+
   describe('picture', () => {
     let context: PictureContext & { drawn: HTMLImageElement[] };
 

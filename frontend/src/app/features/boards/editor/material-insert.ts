@@ -1,4 +1,5 @@
 import type { ExcalidrawElementSkeleton } from '@excalidraw/excalidraw/data/transform';
+import type { OrderedExcalidrawElement } from '@excalidraw/excalidraw/element/types';
 import type { BinaryFileData, ExcalidrawImperativeAPI } from '@excalidraw/excalidraw/types';
 import {
   BoardClipboard,
@@ -9,9 +10,11 @@ import {
 import {
   AssignmentMaterial,
   BoardMaterial,
+  EmbedMaterial,
   MarkdownMaterial,
   PictureMaterial,
 } from '../to-board/board-insert';
+import { parseBoardEmbed } from './board-embeds';
 import type { ExcalidrawModules } from './excalidraw-loader';
 import type { SceneAccess } from './board-sync';
 import { binaryFile } from './excalidraw-data';
@@ -30,6 +33,11 @@ export const PAGE_GAP = 24;
 export const FRAME_PADDING = 40;
 /** Between the drawing and the frame of new pages, scene pixels. */
 export const BESIDE_GAP = 80;
+/** Default dimensions of inserted embeddable players, scene pixels. */
+export const EMBED_VIDEO_WIDTH = 560;
+export const EMBED_VIDEO_HEIGHT = 315;
+export const EMBED_AUDIO_WIDTH = 420;
+export const EMBED_AUDIO_HEIGHT = 120;
 
 /** The scene, and scrolling to new pages and waiting for the initial data when the editor can. */
 export type InsertAccess = SceneAccess &
@@ -89,23 +97,31 @@ export async function insertMaterial(
 ): Promise<void> {
   await sceneLoaded(access);
   const centre = viewportCentre(access.getAppState());
-  const skeletons =
-    material.mode === 'pages'
-      ? rowInFrame(access, material.title, await pictureBlocks(access, material, pictures), centre)
-      : material.mode === 'picture'
-        ? [await pictureSkeleton(access, material, centre, pictures)]
-        : material.mode === 'assignment'
-          ? rowInFrame(
-              access,
-              material.frame,
-              [
-                await taskBlock(access, modules, material, clipboard),
-                ...(await pictureBlocks(access, material, pictures)),
-              ],
-              centre,
-            )
-          : [await markdownSkeleton(access, material, centre, clipboard)];
-  const added = modules.convertToExcalidrawElements(skeletons);
+  const added =
+    material.mode === 'embed'
+      ? embedElements(access, modules, material, centre)
+      : modules.convertToExcalidrawElements(
+          material.mode === 'pages'
+            ? rowInFrame(
+                access,
+                material.title,
+                await pictureBlocks(access, material, pictures),
+                centre,
+              )
+            : material.mode === 'picture'
+              ? [await pictureSkeleton(access, material, centre, pictures)]
+              : material.mode === 'assignment'
+                ? rowInFrame(
+                    access,
+                    material.frame,
+                    [
+                      await taskBlock(access, modules, material, clipboard),
+                      ...(await pictureBlocks(access, material, pictures)),
+                    ],
+                    centre,
+                  )
+                : [await markdownSkeleton(access, material, centre, clipboard)],
+        );
   access.updateScene({
     elements: [...access.getSceneElementsIncludingDeleted(), ...added],
     captureUpdate: 'IMMEDIATELY',
@@ -114,6 +130,53 @@ export async function insertMaterial(
     // the pages may lie outside the view: show them
     access.scrollToContent?.(added, { fitToContent: true, animate: true });
   }
+}
+
+/**
+ * An embedded audio or video player (ADR-0079): beside existing elements, or centred on an empty
+ * board. Built via `convertToExcalidrawElements` from a transparent rectangle so all base Excalidraw
+ * fields (`seed`, `version`, `index`, …) are populated consistently.
+ */
+function embedElements(
+  access: SceneAccess,
+  modules: Pick<ExcalidrawModules, 'convertToExcalidrawElements'>,
+  material: EmbedMaterial,
+  centre: { x: number; y: number },
+): OrderedExcalidrawElement[] {
+  const { width, height } = embedDimensions(material);
+  const drawing = drawingBounds(access);
+  const x = drawing === null ? centre.x - width / 2 : drawing.right + BESIDE_GAP;
+  const y = drawing === null ? centre.y - height / 2 : drawing.top;
+  const [rect] = modules.convertToExcalidrawElements([
+    {
+      type: 'rectangle',
+      x,
+      y,
+      width,
+      height,
+      strokeColor: 'transparent',
+      backgroundColor: 'transparent',
+      link: material.url,
+    },
+  ]);
+  if (rect?.type !== 'rectangle') return [];
+  return [{ ...rect, type: 'embeddable' }];
+}
+
+function embedDimensions(material: EmbedMaterial): {
+  readonly width: number;
+  readonly height: number;
+} {
+  const origin = typeof location === 'undefined' ? undefined : location.origin;
+  const parsed = parseBoardEmbed(material.url, origin);
+  const isAudio =
+    material.mediaKind === 'audio' ||
+    (material.mediaKind === undefined &&
+      parsed?.kind === 'portal-media' &&
+      parsed.mediaKind === 'audio');
+  return isAudio
+    ? { width: EMBED_AUDIO_WIDTH, height: EMBED_AUDIO_HEIGHT }
+    : { width: EMBED_VIDEO_WIDTH, height: EMBED_VIDEO_HEIGHT };
 }
 
 async function markdownSkeleton(

@@ -1,4 +1,5 @@
 import { Injectable, InjectionToken, inject } from '@angular/core';
+import { type PortalMediaKind, isAllowedEmbed } from '../editor/board-embeds';
 
 /** How a material goes on a board: as a text element or as a picture of the formatted text. */
 export type InsertMode = 'text' | 'image';
@@ -50,7 +51,19 @@ export interface PictureMaterial {
   readonly fileId: string;
 }
 
-export type BoardMaterial = MarkdownMaterial | PagesMaterial | AssignmentMaterial | PictureMaterial;
+/**
+ * An embedded audio or video material (ADR-0079): `url` is a canonical portal media path
+ * (`/media/textbooks/<uuid>?kind=audio|video`) or an allowlisted video host URL.
+ */
+export interface EmbedMaterial {
+  readonly title: string;
+  readonly mode: 'embed';
+  readonly url: string;
+  readonly mediaKind?: PortalMediaKind;
+}
+
+export type BoardMaterial =
+  MarkdownMaterial | PagesMaterial | AssignmentMaterial | PictureMaterial | EmbedMaterial;
 
 type StoredMaterial = BoardMaterial & { readonly at: number };
 
@@ -219,6 +232,13 @@ function cleanMaterial(material: BoardMaterial): BoardMaterial {
         picture: material.picture,
         fileId: material.fileId,
       };
+    case 'embed':
+      return {
+        title: material.title,
+        mode: 'embed',
+        url: material.url,
+        ...(material.mediaKind === undefined ? {} : { mediaKind: material.mediaKind }),
+      };
     case 'assignment':
       return {
         title: material.title,
@@ -248,6 +268,16 @@ function isBoardMaterial(value: unknown): value is BoardMaterial {
       value['picture'].startsWith('/api/') &&
       typeof value['fileId'] === 'string' &&
       value['fileId'].length > 0
+    );
+  }
+  if (value['mode'] === 'embed') {
+    const origin = typeof location === 'undefined' ? undefined : location.origin;
+    return (
+      typeof value['url'] === 'string' &&
+      isAllowedEmbed(value['url'], origin) &&
+      (value['mediaKind'] === undefined ||
+        value['mediaKind'] === 'audio' ||
+        value['mediaKind'] === 'video')
     );
   }
   if (typeof value['markdown'] !== 'string') return false;

@@ -390,4 +390,96 @@ describe('ToBoardDialog', () => {
     expect(bodyText()).toContain('только когда портал открыт по https');
     expect(bodyText()).not.toContain('Перенести');
   });
+
+  it('places an audio or video embed on an Excalidraw board (including live insert)', async () => {
+    const bus = fakeInsertChannels();
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      imports: [ToBoardDialog],
+      providers: testProviders({ provide: INSERT_CHANNEL, useValue: bus.open }),
+    });
+    backend = TestBed.inject(HttpTestingController);
+    clipboard = TestBed.inject(BoardClipboard);
+    insert = TestBed.inject(BoardInsert);
+    open = vi.spyOn(window, 'open').mockReturnValue(null);
+    const snackbar = vi.spyOn(TestBed.inject(Snackbar), 'success');
+    const embed = {
+      title: 'Аудирование 1',
+      mode: 'embed' as const,
+      url: '/media/textbooks/12345678-1234-4abc-8def-1234567890ab?kind=audio',
+      mediaKind: 'audio' as const,
+    };
+
+    fixture = TestBed.createComponent(ToBoardDialog);
+    fixture.componentRef.setInput('embed', embed);
+    fixture.componentInstance.visible.set(true);
+    await fixture.whenStable();
+    backend.expectOne('/api/teacher/boards').flush([aBoard({ title: 'Физика' })]);
+    await fixture.whenStable();
+    const put = vi.spyOn(insert, 'put');
+
+    expect(document.body.querySelector('[role="radiogroup"]')).toBeNull();
+    expect(bodyText()).toContain('На доске появится встроенный плеер');
+
+    // Cold open when no board tab is open
+    buttonByText(document.body, 'Перенести').click();
+    await vi.waitFor(() => {
+      expect(put).toHaveBeenCalledWith('board-1', embed);
+    });
+    await fixture.whenStable();
+    expect(open).toHaveBeenCalledWith('/teacher/boards/board-1', '_blank', 'noopener');
+    expect(bodyText()).toContain('материал уже на ней');
+
+    // Live insert when a board tab is already open
+    const received: unknown[] = [];
+    const stop = insert.listen('board-1', (m) => received.push(m));
+    put.mockClear();
+    await fixture.componentInstance.placeEmbed(embed);
+    await fixture.whenStable();
+
+    expect(received).toEqual([embed]);
+    expect(put).not.toHaveBeenCalled();
+    expect(open).toHaveBeenCalledTimes(1);
+    expect(snackbar).toHaveBeenCalledWith('Добавлено на открытую доску «Физика»');
+    expect(fixture.componentInstance.visible()).toBe(false);
+    stop();
+  });
+
+  it('copies an absolute link for an external board when placing an embed', async () => {
+    vi.spyOn(clipboard, 'canWriteRich').mockReturnValue(false);
+    fixture = TestBed.createComponent(ToBoardDialog);
+    const embed = {
+      title: 'Видеоурок',
+      mode: 'embed' as const,
+      url: '/media/textbooks/12345678-1234-4abc-8def-1234567890ab?kind=video',
+      mediaKind: 'video' as const,
+    };
+    fixture.componentRef.setInput('embed', embed);
+    fixture.componentInstance.visible.set(true);
+    await fixture.whenStable();
+    backend.expectOne('/api/teacher/boards').flush([aLinkBoard()]);
+    await fixture.whenStable();
+    const copyLink = vi.spyOn(clipboard, 'copyLink').mockResolvedValue();
+
+    // Copying a plain link works without HTTPS rich clipboard
+    expect(bodyText()).not.toContain('только когда портал открыт по https');
+    expect(bodyText()).toContain('Ссылка на материал скопируется');
+
+    buttonByText(document.body, 'Перенести').click();
+    await fixture.whenStable();
+
+    const expectedUrl = new URL(embed.url, document.location.origin).href;
+    expect(copyLink).toHaveBeenCalledWith(expectedUrl);
+    expect(open).toHaveBeenCalledWith('https://app.holst.so/board/1', '_blank', 'noopener');
+    expect(bodyText()).toContain('Ссылка скопирована — вставьте её на доску');
+
+    copyLink.mockRejectedValueOnce(new Error('denied'));
+    await fixture.componentInstance.placeEmbed(embed);
+    await fixture.whenStable();
+    expect(bodyText()).toContain('Браузер не дал скопировать материал');
+
+    // No board selected is a safe no-op
+    fixture.componentInstance.chosen.set(null);
+    await fixture.componentInstance.placeEmbed(embed);
+  });
 });

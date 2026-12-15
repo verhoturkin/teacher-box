@@ -1,6 +1,10 @@
 import { anElement, fakeExcalidraw, fakeScene } from '@testing/excalidraw-fake';
 import {
   BESIDE_GAP,
+  EMBED_AUDIO_HEIGHT,
+  EMBED_AUDIO_WIDTH,
+  EMBED_VIDEO_HEIGHT,
+  EMBED_VIDEO_WIDTH,
   FALLBACK_WIDTH_SCALE,
   FRAME_PADDING,
   PAGE_GAP,
@@ -506,6 +510,79 @@ describe('insertMaterial', () => {
     expect(state.elements[1]).toMatchObject({
       type: 'frame',
       width: 367 + 2 * FRAME_PADDING,
+    });
+  });
+
+  it('places an audio embeddable centred on an empty board and scrolls to it', async () => {
+    const { access, state } = fakeScene();
+    const scrollToContent = vi.fn();
+    const url = '/media/textbooks/12345678-1234-4abc-8def-1234567890ab?kind=audio';
+
+    await insertMaterial(
+      { ...access, scrollToContent },
+      island.modules,
+      { title: 'Аудирование', mode: 'embed', url, mediaKind: 'audio' },
+      picture,
+      noPictures,
+    );
+
+    expect(state.elements).toEqual([
+      expect.objectContaining({
+        type: 'embeddable',
+        link: url,
+        strokeColor: 'transparent',
+        backgroundColor: 'transparent',
+        width: EMBED_AUDIO_WIDTH,
+        height: EMBED_AUDIO_HEIGHT,
+        x: 400 - EMBED_AUDIO_WIDTH / 2,
+        y: 300 - EMBED_AUDIO_HEIGHT / 2,
+      }),
+    ]);
+    expect(scrollToContent).toHaveBeenCalledWith(state.elements, {
+      fitToContent: true,
+      animate: true,
+    });
+  });
+
+  it('places a video embeddable beside existing elements and infers audio size from canonical URL', async () => {
+    const { access, state } = fakeScene([
+      anElement('a', 1, { x: 100, y: -50, width: 200, height: 100 }),
+    ]);
+    const videoUrl = '/media/textbooks/12345678-1234-4abc-8def-1234567890ab?kind=video';
+
+    await insertMaterial(
+      access,
+      island.modules,
+      { title: 'Видеоурок', mode: 'embed', url: videoUrl },
+      picture,
+      noPictures,
+    );
+
+    expect(state.elements[1]).toMatchObject({
+      type: 'embeddable',
+      link: videoUrl,
+      width: EMBED_VIDEO_WIDTH,
+      height: EMBED_VIDEO_HEIGHT,
+      x: 300 + BESIDE_GAP,
+      y: -50,
+    });
+
+    const audioUrl = '/media/textbooks/12345678-1234-4abc-8def-1234567890ab?kind=audio';
+    await insertMaterial(
+      access,
+      island.modules,
+      { title: 'Аудио без hint', mode: 'embed', url: audioUrl },
+      picture,
+      noPictures,
+    );
+
+    expect(state.elements[2]).toMatchObject({
+      type: 'embeddable',
+      link: audioUrl,
+      width: EMBED_AUDIO_WIDTH,
+      height: EMBED_AUDIO_HEIGHT,
+      x: 300 + BESIDE_GAP + EMBED_VIDEO_WIDTH + BESIDE_GAP,
+      y: -50,
     });
   });
 });

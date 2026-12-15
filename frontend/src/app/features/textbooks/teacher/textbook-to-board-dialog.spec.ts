@@ -85,6 +85,42 @@ describe('TextbookToBoardDialog', () => {
       pageCount: 10,
     });
     expect(fixture.componentInstance.material()).toBeNull();
+    expect(fixture.componentInstance.embed()).toBeNull();
+  });
+
+  it('passes canonical embed materials for audio and video textbooks', async () => {
+    const audioId = '12345678-1234-4abc-8def-1234567890aa';
+    const board = await open({
+      id: audioId,
+      title: 'Аудирование 1',
+      format: 'AUDIO',
+      pageCount: null,
+    });
+    expect(document.body.querySelector('#board-pages')).toBeNull();
+    expect(board.pages()).toBeNull();
+    expect(board.embed()).toEqual({
+      title: 'Аудирование 1',
+      mode: 'embed',
+      url: `/media/textbooks/${audioId}?kind=audio`,
+      mediaKind: 'audio',
+    });
+
+    fixture.componentInstance.visible.set(false);
+    await fixture.whenStable();
+
+    const videoId = '12345678-1234-4abc-8def-1234567890bb';
+    const videoBoard = await open({
+      id: videoId,
+      title: 'Видеоурок',
+      format: 'VIDEO',
+      pageCount: null,
+    });
+    expect(videoBoard.embed()).toEqual({
+      title: 'Видеоурок',
+      mode: 'embed',
+      url: `/media/textbooks/${videoId}?kind=video`,
+      mediaKind: 'video',
+    });
   });
 
   it('fills the pages input from the visual page picker', async () => {

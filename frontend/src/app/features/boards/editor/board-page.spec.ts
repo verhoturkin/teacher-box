@@ -360,6 +360,27 @@ describe('BoardPage', () => {
       expect(scene.state.elements).toEqual([expect.objectContaining({ text: 'Вживую\n\nТекст' })]);
     });
 
+    await expect(
+      insert.deliver(
+        'board-1',
+        {
+          title: 'Аудио',
+          mode: 'embed',
+          url: '/media/textbooks/12345678-1234-4abc-8def-1234567890ab?kind=audio',
+          mediaKind: 'audio',
+        },
+        50,
+      ),
+    ).resolves.toBe(true);
+    await vi.waitFor(() => {
+      expect(scene.state.elements).toContainEqual(
+        expect.objectContaining({
+          type: 'embeddable',
+          link: '/media/textbooks/12345678-1234-4abc-8def-1234567890ab?kind=audio',
+        }),
+      );
+    });
+
     fixture.destroy();
     await expect(
       insert.deliver('board-1', { title: 'После закрытия', markdown: '', mode: 'text' }, 10),
