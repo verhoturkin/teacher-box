@@ -37,7 +37,7 @@ and video embeds plus existing video hosts without opening CSP to new external o
 
 ### Stage 496 — PDF streaming and live board insert
 
-- [ ] 496.1 **B**, *simple* — Support HTTP `Range` requests (`Accept-Ranges: bytes`, 206 Partial
+- [x] 496.1 **B**, *simple* — Support HTTP `Range` requests (`Accept-Ranges: bytes`, 206 Partial
   Content via Spring `ResourceRegion`) on `GET /api/teacher/textbooks/{id}/file` and
   `GET /api/me/textbooks/{id}/file` in `TeacherTextbooksController`, `MyTextbooksController` and
   `TextbookResponses` (keep `nosniff`, `no-store` and auth), with MockMvc tests for full, partial

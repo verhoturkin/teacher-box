@@ -57,9 +57,10 @@ Schema `textbooks`. ADRs: [0033](../adr/0033-textbooks.md),
   (`cover_key`), made on upload and file replace (the old one deleted), or on the first request if
   missing; an image — the file itself. A Word file has no cover (`hasCover` false, the feed shows
   the format icon): rendering DOC / DOCX would need LibreOffice or a commercial library.
-- Downloads are always attachments with `nosniff`, `no-store`; page pictures `private, max-age=300`.
-  No upload size limit: Spring multipart limits are `-1` and nginx sets `client_max_body_size 0`
-  for `/api/teacher/textbooks`.
+- Downloads are always attachments with `nosniff`, `no-store` and byte-range support
+  (`Accept-Ranges: bytes`, 206 / 416); page pictures `private, max-age=300`. No upload size limit:
+  Spring multipart limits are `-1` and nginx sets `client_max_body_size 0` for
+  `/api/teacher/textbooks`.
 
 ## Contract (`textbooks::api`)
 

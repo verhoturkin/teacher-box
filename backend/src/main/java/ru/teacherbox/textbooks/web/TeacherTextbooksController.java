@@ -10,6 +10,8 @@ import java.util.List;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 import org.springframework.core.io.Resource;
+import org.springframework.core.io.support.ResourceRegion;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -19,6 +21,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -93,6 +96,12 @@ class TeacherTextbooksController {
     @GetMapping("/{id}/file")
     ResponseEntity<Resource> download(CurrentUser user, @PathVariable UUID id) {
         return TextbookResponses.download(textbooks.download(user, id));
+    }
+
+    @GetMapping(path = "/{id}/file", headers = HttpHeaders.RANGE)
+    ResponseEntity<ResourceRegion> downloadRange(CurrentUser user, @PathVariable UUID id,
+            @RequestHeader(HttpHeaders.RANGE) String range) {
+        return TextbookResponses.downloadRange(textbooks.download(user, id), range);
     }
 
     /** A page as a picture for a board: a PDF page rendered as PNG, an image as it is. */
