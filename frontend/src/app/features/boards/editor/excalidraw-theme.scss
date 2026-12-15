@@ -88,7 +88,12 @@
   --popup-secondary-bg-color: var(--p-md-surface-container-high);
 }
 
-/* Embedded video frames and portal audio/video players inside Excalidraw (ADR-0079). */
+/*
+ * Embedded video frames and portal audio/video players inside Excalidraw (ADR-0079).
+ * `.excalidraw__embeddable.tb-board-embed` outweighs Excalidraw's own `.excalidraw__embeddable`
+ * (`border: 0`) and `.excalidraw__embeddable__outer > *` (`border-radius: var(--embeddable-radius)`),
+ * whose stylesheet loads later in the bundle.
+ */
 .excalidraw .tb-board-embed__frame {
   display: block;
   width: 100%;
@@ -97,7 +102,7 @@
   background: var(--p-md-surface-container-highest);
 }
 
-.excalidraw .tb-board-embed {
+.excalidraw .excalidraw__embeddable.tb-board-embed {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -107,6 +112,8 @@
   height: 100%;
   box-sizing: border-box;
   overflow: hidden;
+  border: 1px solid var(--p-md-outline-variant);
+  border-radius: var(--tb-shape-lg-plus);
   background: var(--p-md-surface-container-low);
   color: var(--p-md-on-surface);
   font: var(--tb-type-body-m);
