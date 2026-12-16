@@ -108,12 +108,87 @@ describe('PdfCropOverlay', () => {
     expect(fixture.componentInstance.hasSelection()).toBe(false);
   });
 
+  it('wraps the dim crop box in a clipping mask while keeping the action bar outside the mask', () => {
+    mockBounds(600, 800, 0, 0);
+    drag(100, 100, 300, 300);
+
+    const mask = host().querySelector<HTMLElement>('.tb-pdf-crop__mask');
+    const box = host().querySelector<HTMLElement>('.tb-pdf-crop__box');
+    const actions = host().querySelector<HTMLElement>('.tb-pdf-crop__actions');
+
+    expect(mask).not.toBeNull();
+    expect(box).not.toBeNull();
+    expect(actions).not.toBeNull();
+    expect(mask?.contains(box)).toBe(true);
+    expect(mask?.contains(actions)).toBe(false);
+    expect(getComputedStyle(host()).overflow).not.toBe('hidden');
+    expect(getComputedStyle(mask!).overflow).toBe('hidden');
+  });
+
   it('places the action bar above the crop box when selecting near the bottom edge', () => {
     mockBounds(400, 800, 0, 0);
     drag(40, 600, 360, 780);
 
     const actions = host().querySelector<HTMLElement>('.tb-pdf-crop__actions');
     expect(actions?.classList.contains('tb-pdf-crop__actions--above')).toBe(true);
+    expect(actions?.classList.contains('tb-pdf-crop__actions--inside')).toBe(false);
+  });
+
+  it('clamps bottom-right and left-edge selections horizontally inside the page bounds', () => {
+    // 600px wide page, fallback bar width 340px + 8px edge inset -> center in [178, 422] px.
+    mockBounds(600, 800, 0, 0);
+    drag(460, 620, 595, 790);
+
+    const rightActions = host().querySelector<HTMLElement>('.tb-pdf-crop__actions');
+    expect(rightActions?.classList.contains('tb-pdf-crop__actions--above')).toBe(true);
+    const rightCenterPx = (Number.parseFloat(rightActions!.style.left) / 100) * 600;
+    expect(rightCenterPx + 340 / 2).toBeLessThanOrEqual(600 - 8 + 0.01);
+
+    // Left-edge selection: toolbar left edge must stay >= 8px.
+    drag(5, 200, 90, 340);
+    const leftActions = host().querySelector<HTMLElement>('.tb-pdf-crop__actions');
+    expect(leftActions?.classList.contains('tb-pdf-crop__actions--above')).toBe(false);
+    const leftCenterPx = (Number.parseFloat(leftActions!.style.left) / 100) * 600;
+    expect(leftCenterPx - 340 / 2).toBeGreaterThanOrEqual(8 - 0.01);
+  });
+
+  it('centers the action bar on narrow pages instead of clipping or pushing it off-side', () => {
+    mockBounds(260, 600, 0, 0);
+    drag(180, 100, 255, 200);
+
+    const actions = host().querySelector<HTMLElement>('.tb-pdf-crop__actions');
+    expect(actions?.style.left).toBe('50%');
+  });
+
+  it('anchors the action bar inside the selection for tall full-height selections', () => {
+    mockBounds(500, 800, 0, 0);
+    // Starts near top (y = 20 / 800 = 0.025 <= 0.14) and reaches near bottom (780 / 800 = 0.975 > 0.82).
+    drag(60, 20, 440, 780);
+
+    const actions = host().querySelector<HTMLElement>('.tb-pdf-crop__actions');
+    expect(actions?.classList.contains('tb-pdf-crop__actions--inside')).toBe(true);
+    expect(actions?.classList.contains('tb-pdf-crop__actions--above')).toBe(false);
+    const anchorTopPx = (Number.parseFloat(actions!.style.top) / 100) * 800;
+    // Anchored inside near the selection bottom (780 - 8 = 772), well inside [0, 800].
+    expect(anchorTopPx).toBeLessThanOrEqual(800 - 8 + 0.01);
+    expect(anchorTopPx).toBeGreaterThan(48);
+  });
+
+  it('uses measured toolbar bounds when layout dimensions are available', () => {
+    mockBounds(600, 800, 0, 0);
+    drag(500, 200, 590, 350);
+
+    const actions = host().querySelector<HTMLElement>('.tb-pdf-crop__actions')!;
+    vi.spyOn(actions, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 200, 40));
+
+    // Trigger re-measurement via busy toggle and verify clamp uses measured 200px width:
+    // max center = 600 - 200/2 - 8 = 492px -> 82%.
+    fixture.componentRef.setInput('busy', true);
+    fixture.detectChanges();
+    fixture.detectChanges();
+
+    const centerPx = (Number.parseFloat(actions.style.left) / 100) * 600;
+    expect(centerPx).toBeCloseTo(492, 1);
   });
 
   it('aborts dragging on pointercancel and respects busy state', () => {

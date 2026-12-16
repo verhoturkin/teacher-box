@@ -1,19 +1,44 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   ElementRef,
+  afterRenderEffect,
   computed,
   inject,
   input,
   output,
   signal,
+  viewChild,
 } from '@angular/core';
+import type { WritableSignal } from '@angular/core';
 import { ButtonDirective, ButtonIcon, ButtonLabel } from 'primeng/button';
 import { T } from '../i18n/texts';
 import type { NormalizedCropRect } from './pdf-crop';
 
 /** Minimum selection size in CSS pixels on each axis to guard against accidental clicks. */
 export const MIN_CROP_PX = 16;
+
+/** Fallback toolbar size in CSS px before DOM measurement (or in jsdom without layout). */
+const FALLBACK_ACTIONS_WIDTH_PX = 340;
+const FALLBACK_ACTIONS_HEIGHT_PX = 48;
+/** Gap between the selection box edge and the floating toolbar (matches --tb-space-2). */
+const ACTIONS_GAP_PX = 8;
+/** Minimum inset from the page edges when clamping the toolbar inside the host. */
+const EDGE_INSET_PX = 8;
+
+type ActionsPlacement = 'below' | 'above' | 'inside';
+
+interface SizePx {
+  readonly width: number;
+  readonly height: number;
+}
+
+interface ActionsLayout {
+  readonly placement: ActionsPlacement;
+  readonly leftPercent: number;
+  readonly topPercent: number;
+}
 
 interface DragOrigin {
   readonly pointerId: number;
@@ -49,25 +74,30 @@ function clamp(value: number, min: number, max: number): number {
   },
   template: `
     @if (activeRect(); as rect) {
-      <div
-        class="tb-pdf-crop__box"
-        [style.left.%]="rect.x * 100"
-        [style.top.%]="rect.y * 100"
-        [style.width.%]="rect.width * 100"
-        [style.height.%]="rect.height * 100"
-      ></div>
+      <div class="tb-pdf-crop__mask">
+        <div
+          class="tb-pdf-crop__box"
+          [style.left.%]="rect.x * 100"
+          [style.top.%]="rect.y * 100"
+          [style.width.%]="rect.width * 100"
+          [style.height.%]="rect.height * 100"
+        ></div>
+      </div>
     } @else if (showHint()) {
       <div class="tb-pdf-crop__hint" aria-live="polite">{{ t.cropHint }}</div>
     }
 
     @if (!dragging() && selectionRect(); as rect) {
+      @let layout = actionsLayout();
       <div
+        #actionsBar
         class="tb-pdf-crop__actions"
         role="toolbar"
         [attr.aria-label]="t.cropActions"
-        [class.tb-pdf-crop__actions--above]="placeActionsAbove()"
-        [style.left.%]="actionsLeftPercent()"
-        [style.top.%]="actionsTopPercent()"
+        [class.tb-pdf-crop__actions--above]="layout.placement === 'above'"
+        [class.tb-pdf-crop__actions--inside]="layout.placement === 'inside'"
+        [style.left.%]="layout.leftPercent"
+        [style.top.%]="layout.topPercent"
       >
         <button pButton type="button" [rounded]="true" [loading]="busy()" (click)="onToBoard(rect)">
           <i pButtonIcon class="tb-i tb-i-co_present" aria-hidden="true"></i>
@@ -105,10 +135,16 @@ function clamp(value: number, min: number, max: number): number {
       position: absolute;
       inset: 0;
       z-index: 3;
-      overflow: hidden;
       cursor: crosshair;
       touch-action: none;
       user-select: none;
+    }
+
+    .tb-pdf-crop__mask {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
     }
 
     .tb-pdf-crop__hint {
@@ -156,11 +192,18 @@ function clamp(value: number, min: number, max: number): number {
       margin-top: 0;
       transform: translate(-50%, calc(-100% - var(--tb-space-2)));
     }
+
+    .tb-pdf-crop__actions--inside {
+      margin-top: 0;
+      transform: translate(-50%, -100%);
+    }
   `,
 })
 export class PdfCropOverlay {
   protected readonly t = T.viewer;
   private readonly hostRef = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly actionsBarRef = viewChild<ElementRef<HTMLElement>>('actionsBar');
 
   /** Disables action buttons and shows loading on «На доску» while the PNG is being rendered. */
   readonly busy = input(false);
@@ -178,24 +221,91 @@ export class PdfCropOverlay {
   protected readonly activeRect = computed(() => this.draftRect() ?? this.selectionRect());
   readonly hasSelection = computed(() => this.selectionRect() !== null);
 
-  protected readonly placeActionsAbove = computed(() => {
-    const rect = this.selectionRect();
-    return rect !== null && rect.y + rect.height > 0.82 && rect.y > 0.14;
-  });
+  private readonly hostSize = signal<SizePx | null>(null);
+  private readonly actionsSize = signal<SizePx | null>(null);
 
-  protected readonly actionsLeftPercent = computed(() => {
+  protected readonly actionsLayout = computed<ActionsLayout>(() => {
     const rect = this.selectionRect();
-    if (rect === null) return 50;
-    return clamp((rect.x + rect.width / 2) * 100, 18, 82);
-  });
+    const host = this.hostSize();
+    if (rect === null || host === null) {
+      return { placement: 'below', leftPercent: 50, topPercent: 0 };
+    }
 
-  protected readonly actionsTopPercent = computed(() => {
-    const rect = this.selectionRect();
-    if (rect === null) return 0;
-    return (this.placeActionsAbove() ? rect.y : rect.y + rect.height) * 100;
+    const bar = this.actionsSize();
+    const barWidth = bar?.width ?? FALLBACK_ACTIONS_WIDTH_PX;
+    const barHeight = bar?.height ?? FALLBACK_ACTIONS_HEIGHT_PX;
+
+    const selCenterX = (rect.x + rect.width / 2) * host.width;
+    const minCenterX = barWidth / 2 + EDGE_INSET_PX;
+    const maxCenterX = host.width - barWidth / 2 - EDGE_INSET_PX;
+    const centerX =
+      minCenterX <= maxCenterX ? clamp(selCenterX, minCenterX, maxCenterX) : host.width / 2;
+
+    const selTop = rect.y * host.height;
+    const selBottom = (rect.y + rect.height) * host.height;
+    const fitsBelow = selBottom + ACTIONS_GAP_PX + barHeight + EDGE_INSET_PX <= host.height;
+    const fitsAbove = selTop - ACTIONS_GAP_PX - barHeight >= EDGE_INSET_PX;
+
+    let placement: ActionsPlacement;
+    let topPx: number;
+    if (fitsBelow) {
+      placement = 'below';
+      topPx = selBottom;
+    } else if (fitsAbove) {
+      placement = 'above';
+      topPx = selTop;
+    } else {
+      placement = 'inside';
+      const minAnchorY = barHeight + EDGE_INSET_PX;
+      const maxAnchorY = host.height - EDGE_INSET_PX;
+      topPx =
+        minAnchorY <= maxAnchorY
+          ? clamp(selBottom - EDGE_INSET_PX, minAnchorY, maxAnchorY)
+          : Math.max(host.height - EDGE_INSET_PX, 0);
+    }
+
+    return {
+      placement,
+      leftPercent: (centerX / host.width) * 100,
+      topPercent: (topPx / host.height) * 100,
+    };
   });
 
   private drag: DragOrigin | null = null;
+
+  constructor() {
+    afterRenderEffect(() => {
+      this.selectionRect();
+      this.busy();
+      const barEl = this.actionsBarRef()?.nativeElement;
+      if (barEl === undefined) return;
+      const barRect = barEl.getBoundingClientRect();
+      const barWidth = barRect.width > 0 ? barRect.width : barEl.offsetWidth;
+      const barHeight = barRect.height > 0 ? barRect.height : barEl.offsetHeight;
+      if (barWidth > 0 && barHeight > 0) {
+        this.updateSize(this.actionsSize, barWidth, barHeight);
+      }
+      const hostRect = this.hostRef.nativeElement.getBoundingClientRect();
+      if (hostRect.width > 0 && hostRect.height > 0) {
+        this.updateSize(this.hostSize, hostRect.width, hostRect.height);
+      }
+    });
+
+    if (typeof ResizeObserver === 'function') {
+      const observer = new ResizeObserver((entries) => {
+        const entry = entries[0];
+        if (entry === undefined) return;
+        const { width, height } = entry.contentRect;
+        if (width > 0 && height > 0) {
+          this.updateSize(this.hostSize, width, height);
+        }
+      });
+      observer.observe(this.hostRef.nativeElement);
+      this.destroyRef.onDestroy(() => {
+        observer.disconnect();
+      });
+    }
+  }
 
   clear(): void {
     this.drag = null;
@@ -250,6 +360,7 @@ export class PdfCropOverlay {
 
   protected onPointerUp(event: PointerEvent): void {
     if (this.drag?.pointerId !== event.pointerId) return;
+    const { hostWidth, hostHeight } = this.drag;
     const { normalized, pixelWidth, pixelHeight } = this.computeRect(
       this.drag,
       event.clientX,
@@ -257,6 +368,7 @@ export class PdfCropOverlay {
     );
     this.finishDrag(this.drag.pointerId);
     if (pixelWidth >= MIN_CROP_PX && pixelHeight >= MIN_CROP_PX) {
+      this.updateSize(this.hostSize, hostWidth, hostHeight);
       this.selectionRect.set(normalized);
     } else {
       this.selectionRect.set(null);
@@ -280,6 +392,18 @@ export class PdfCropOverlay {
   protected onCancelSelection(): void {
     this.clear();
     this.cancelled.emit();
+  }
+
+  private updateSize(target: WritableSignal<SizePx | null>, width: number, height: number): void {
+    const prev = target();
+    if (
+      prev !== null &&
+      Math.abs(prev.width - width) <= 0.5 &&
+      Math.abs(prev.height - height) <= 0.5
+    ) {
+      return;
+    }
+    target.set({ width, height });
   }
 
   private finishDrag(pointerId: number): void {

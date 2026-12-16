@@ -47,7 +47,7 @@ from being clipped at page edges, and auto-scroll the PDF thumbnail rail with th
   `features/materials/i18n/en.ts`, `core/layout/create-menu.spec.ts`,
   `features/help/articles/teacher/{ru,en}/textbooks.ts`,
   `features/help/articles/articles-text.spec.ts`, `docs/screens/materials.md`).
-- [ ] 504.4 **F**, *complex* — Prevent the PDF fragment-selection floating action bar from being
+- [x] 504.4 **F**, *complex* — Prevent the PDF fragment-selection floating action bar from being
   clipped by the page frame (`features/textbooks/viewer/pdf-crop-overlay.ts`,
   `pdf-crop-overlay.spec.ts`): move `overflow: hidden` from `:host` onto a dedicated mask wrapper
   around `.tb-pdf-crop__box` so `.tb-pdf-crop__actions` is not clipped at page edges, and clamp the
