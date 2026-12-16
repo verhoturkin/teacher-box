@@ -58,13 +58,15 @@ export interface BoardTextbook {
                 [attr.aria-invalid]="parsed() === null"
                 aria-describedby="board-pages-hint"
               />
-              <p-button
-                type="button"
-                icon="tb-i tb-i-grid_view"
-                [label]="t.pickVisually"
-                severity="secondary"
-                (onClick)="pickerVisible.set(true)"
-              />
+              @if (allowVisualPicker()) {
+                <p-button
+                  type="button"
+                  icon="tb-i tb-i-grid_view"
+                  [label]="t.pickVisually"
+                  severity="secondary"
+                  (onClick)="pickerVisible.set(true)"
+                />
+              }
             </div>
             <small
               id="board-pages-hint"
@@ -76,7 +78,7 @@ export interface BoardTextbook {
         }
       </tb-to-board-dialog>
 
-      @if (multiPage() && textbook(); as book) {
+      @if (allowVisualPicker() && multiPage() && textbook(); as book) {
         <tb-page-picker-dialog
           [(visible)]="pickerVisible"
           [textbookId]="book.id"
@@ -118,6 +120,8 @@ export class TextbookToBoardDialog {
   readonly students = input<readonly string[] | null>(null);
   /** Pages to start with, e.g. those bound to an assignment; the first page when none. */
   readonly initialPages = input<string | null>(null);
+  /** Whether to show the visual page-picker button and dialog; hidden when opened from the PDF viewer. */
+  readonly allowVisualPicker = input(true);
 
   readonly pagesText = signal('1');
   protected readonly pickerVisible = signal(false);

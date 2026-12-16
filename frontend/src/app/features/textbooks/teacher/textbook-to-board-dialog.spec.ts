@@ -152,4 +152,25 @@ describe('TextbookToBoardDialog', () => {
       '/api/teacher/textbooks/tb-1/pages/3',
     ]);
   });
+
+  it('hides the visual page picker when allowVisualPicker is false and shows it when true', async () => {
+    fixture.componentRef.setInput('allowVisualPicker', false);
+    const board = await open(
+      { id: 'tb-1', title: 'Spotlight 5', format: 'PDF', pageCount: 5 },
+      '2-3',
+    );
+    const pagesInput = requireElement(document.body, '#board-pages', HTMLInputElement);
+    expect(pagesInput.value).toBe('2-3');
+    expect(bodyText()).not.toContain('Выбрать визуально');
+    expect(document.body.querySelector('tb-page-picker-dialog')).toBeNull();
+
+    typeInto(pagesInput, '4');
+    await fixture.whenStable();
+    expect(board.pages()?.pictures).toEqual(['/api/teacher/textbooks/tb-1/pages/4']);
+
+    fixture.componentRef.setInput('allowVisualPicker', true);
+    await fixture.whenStable();
+    expect(buttonByText(document.body, 'Выбрать визуально')).toBeTruthy();
+    expect(document.body.querySelector('tb-page-picker-dialog')).not.toBeNull();
+  });
 });

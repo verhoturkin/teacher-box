@@ -35,7 +35,7 @@ from being clipped at page edges, and auto-scroll the PDF thumbnail rail with th
   (`features/boards/editor/board-page.ts`, `board-page.spec.ts`): replace the non-existent
   `/teacher/boards` and `/cabinet/boards` routes with `/teacher/materials?tab=boards` and
   `/cabinet/materials?tab=boards`, and update `board-page.spec.ts`.
-- [ ] 504.2 **F**, *simple* — Hide the redundant «Выбрать визуально» button in
+- [x] 504.2 **F**, *simple* — Hide the redundant «Выбрать визуально» button in
   `TextbookToBoardDialog` when opened from the PDF viewer
   (`features/textbooks/teacher/textbook-to-board-dialog.ts`,
   `features/textbooks/viewer/pdf-viewer-page.ts`, `textbook-to-board-dialog.spec.ts`,
