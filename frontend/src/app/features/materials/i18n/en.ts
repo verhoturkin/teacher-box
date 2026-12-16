@@ -46,7 +46,7 @@ export const en: Translation<typeof ru> = {
   },
   create: 'Create',
   createMenu: {
-    textbook: 'Textbook',
+    textbook: 'Material',
     plan: 'Lesson plan',
     assignment: 'Assignment',
     board: 'Board',

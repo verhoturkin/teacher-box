@@ -1290,7 +1290,7 @@ const MATERIALS_PANES: Readonly<Record<string, readonly (readonly [string, strin
     [
       'textbooks',
       '1. «Создать» → «Учебник» (или «Материалы» → вкладка «Учебники» → «Новый учебник»).',
-      '1. «Создать» → «Учебник» (или «Материалы» → «Создать» → «Учебник»: курс выбранного слева пункта подставится сам).',
+      '1. «Создать» → «Материал» (или «Материалы» → «Создать» → «Материал»: курс выбранного слева пункта подставится сам).',
     ],
     [
       'textbooks',
@@ -1373,7 +1373,7 @@ const MATERIALS_PANES: Readonly<Record<string, readonly (readonly [string, strin
     [
       'textbooks',
       '1. Choose “Create” → “Textbook”, or open the Textbooks tab and choose “New textbook”.',
-      '1. Choose “Create” → “Textbook”, or “Create” → “Textbook” in Materials: the course selected on the left is filled in.',
+      '1. Choose “Create” → “Material”, or “Create” → “Material” in Materials: the course selected on the left is filled in.',
     ],
     [
       'textbooks',

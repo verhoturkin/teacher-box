@@ -78,7 +78,7 @@ export const en: Translation<typeof ru> = {
     payment: 'Payment',
     student: 'Student',
     board: 'Board',
-    textbook: 'Textbook',
+    textbook: 'Material',
     plan: 'Lesson plan',
     message: 'Message',
   },

@@ -42,7 +42,7 @@ from being clipped at page edges, and auto-scroll the PDF thumbnail rail with th
   `pdf-viewer-page.spec.ts`): add an optional `allowVisualPicker = input(true)` input on
   `TextbookToBoardDialog` (omitting the button and `<tb-page-picker-dialog>` when `false`) and pass
   `[allowVisualPicker]="false"` from `PdfViewerPage`.
-- [ ] 504.3 **F**, *simple* — Rename the «Учебник» item in the «Создать» FAB to «Материал» /
+- [x] 504.3 **F**, *simple* — Rename the «Учебник» item in the «Создать» FAB to «Материал» /
   “Material” (`core/i18n/ru.ts`, `core/i18n/en.ts`, `features/materials/i18n/ru.ts`,
   `features/materials/i18n/en.ts`, `core/layout/create-menu.spec.ts`,
   `features/help/articles/teacher/{ru,en}/textbooks.ts`,

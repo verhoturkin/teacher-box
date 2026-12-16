@@ -17,7 +17,7 @@ describe('createItems', () => {
       'Оплата',
       'Ученик',
       'Доска',
-      'Учебник',
+      'Материал',
       'План урока',
       'Сообщение',
     ];
@@ -30,7 +30,7 @@ describe('createItems', () => {
       'Задание',
       'Ученик',
       'Доска',
-      'Учебник',
+      'Материал',
       'План урока',
       'Сообщение',
     ]);
@@ -39,22 +39,22 @@ describe('createItems', () => {
     expect(labels('/teacher/materials?tab=plans')).toEqual([
       'План урока',
       'Доска',
-      'Учебник',
+      'Материал',
       ...rest,
     ]);
     expect(labels('/teacher/materials?tab=textbooks')).toEqual([
-      'Учебник',
+      'Материал',
       'Доска',
       'План урока',
       ...rest,
     ]);
     expect(labels('/teacher/materials?tab=boards')).toEqual([
       'Доска',
-      'Учебник',
+      'Материал',
       'План урока',
       ...rest,
     ]);
-    expect(labels('/teacher/materials')).toEqual(['Доска', 'Учебник', 'План урока', ...rest]);
+    expect(labels('/teacher/materials')).toEqual(['Доска', 'Материал', 'План урока', ...rest]);
     expect(labels('/teacher/homework/a-1/edit')[0]).toBe('Задание');
     // a section whose link only starts the same way is another one
     expect(labels('/teacher/materialsmith')).toEqual(usual);

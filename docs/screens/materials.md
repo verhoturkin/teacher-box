@@ -45,10 +45,10 @@
   shows «Все материалы»). *Ours:* the detail pane stays mounted (hidden) on the list screen, so
   the counts are known.
 - **«Создать»** (467.5, one create action per screen): on 600 px and wider the page has no button
-  of its own — the rail's «Создать» is the only one, and its «Учебник», «План урока» and «Доска»
+  of its own — the rail's «Создать» is the only one, and its «Материал», «План урока» and «Доска»
   open the forms of the page (`openOnCreate`, the chosen course is prefilled; none for «Все
   материалы», «Без курса», «Доски»). On a phone the rail has none, so the page's `tb-fab-menu`
-  holds «Учебник» (`menu_book`), «План урока» (`list_alt`,
+  holds «Материал» (`menu_book`), «План урока» (`list_alt`,
   `/teacher/materials/plans/new?course=<id>`), «Задание» (`assignment`,
   `/teacher/homework/new?bank=true&course=<id>`), «Доска» (`co_present`). *Ours:* on a wide screen the rail's «Задание» makes an assignment of a student, not a
   template.

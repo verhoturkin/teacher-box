@@ -13,7 +13,7 @@ two screens: select an item in the list, and the back arrow returns to it.
 
 ## Add a textbook
 
-1. Choose “Create” → “Textbook”, or “Create” → “Textbook” in Materials: the course selected on the left is filled in.
+1. Choose “Create” → “Material”, or “Create” → “Material” in Materials: the course selected on the left is filled in.
 2. Select a file. The filename provides an initial title; edit it as needed.
 3. Choose Textbook, Workbook, Audio, Video or Other (Audio and Video are selected automatically when you pick an audio or video file), and pick a \
 **Course** from the list, or “No course”. Courses are managed in the list of Materials (see below).

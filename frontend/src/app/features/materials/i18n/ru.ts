@@ -48,7 +48,7 @@ export const ru = {
   },
   create: 'Создать',
   createMenu: {
-    textbook: 'Учебник',
+    textbook: 'Материал',
     plan: 'План урока',
     assignment: 'Задание',
     board: 'Доска',
