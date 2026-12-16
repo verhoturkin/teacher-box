@@ -1,0 +1,30 @@
+{
+  "big-read": {
+    "PreToolUse": [
+      {
+        "matcher": "read_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node ./hooks/big-read.mjs",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  },
+  "format": {
+    "PostToolUse": [
+      {
+        "matcher": "write_file|edit_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node ./hooks/format.mjs",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}
