@@ -1,26 +1,31 @@
 // Antigravity PreToolUse hook on read_file:
 // 1. Blocks reading build output, lockfiles, node_modules, binary assets and huge fixtures
 //    (migrated from .claude/settings.json permissions.deny; AGENTS.md §11).
-// 2. Refuses a whole-file read_file of a text file over 40 KB so the agent reads only the part it
+// 2. Refuses a whole-file read_file of a text file over 25 KB so the agent reads only the part it
 //    needs with StartLine/EndLine (migrated from .claude/hooks/big-read.mjs).
 // Fails open on any error.
 import { readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 
-const LIMIT = 40 * 1024;
+const LIMIT = 25 * 1024;
 const SKIPPED_EXT = /\.(png|jpe?g|gif|webp|bmp|ico|svg|pdf|ipynb|mp4|webm|mp3|wav|ogg)$/i;
 const DENIED_PATHS = [
   /(^|\/)package-lock\.json$/,
   /(^|\/)node_modules\//,
+  /^data\//,
+  /^\.claude\/worktrees\//,
+  /^\.idea\//,
+  /^site\/screens\//,
   /^frontend\/dist\//,
   /^frontend\/\.angular\//,
   /^frontend\/coverage\/.+\.html$/,
-  /^backend\/target\/classes\//,
-  /^backend\/target\/test-classes\//,
-  /^backend\/target\/site\/.+\.html$/,
-  /^backend\/data\//,
-  /^e2e\/test-results\//,
+  /^frontend\/src\/app\/shared\/ui\/loading-geometry\.ts$/,
+  /^frontend\/scripts\/loading-geometry\/geometry\.json$/,
   /^frontend\/src\/testing\/help-articles\.fixture\.json$/,
+  /^backend\/target\/(?!surefire-reports\/)/,
+  /^backend\/data\//,
+  /^backend\/src\/test\/resources\/upgrade\/previous-release\.sql$/,
+  /^e2e\/test-results\//,
   /^docs\/assets\//,
 ];
 
