@@ -471,6 +471,12 @@ describe('PdfViewerPage', () => {
     fixture.detectChanges();
     const pagesInput = document.querySelector<HTMLInputElement>('#board-pages');
     expect(pagesInput?.value).toBe('1-3');
+    expect(
+      [...document.body.querySelectorAll<HTMLButtonElement>('button')].some((b) =>
+        b.textContent.includes('Выбрать визуально'),
+      ),
+    ).toBe(false);
+    expect(document.body.querySelector('tb-page-picker-dialog')).toBeNull();
 
     // «Сбросить» clears selection and hides the floating action bar.
     barButtons[2]!.click();

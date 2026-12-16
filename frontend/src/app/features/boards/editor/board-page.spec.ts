@@ -104,7 +104,9 @@ describe('BoardPage', () => {
     await open();
 
     expect(host.querySelector('h1')?.textContent).toContain('Алгебра');
-    expect(host.querySelector('a[href="/teacher/boards"]')?.textContent).toContain('Доски');
+    expect(host.querySelector('a[href="/teacher/materials?tab=boards"]')?.textContent).toContain(
+      'Доски',
+    );
     expect(host.querySelector('[role="status"]')?.textContent).toContain('Сохранено');
     expect(island.last()).toMatchObject({ theme: 'light', langCode: 'ru-RU' });
     expect(island.menu.map((item) => item.label)).toEqual([
@@ -113,9 +115,11 @@ describe('BoardPage', () => {
     ]);
     expect(host.querySelector('.tb-board-page__bar')?.textContent).not.toContain('Резервные копии');
 
-    const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     island.menu[0]?.onSelect();
-    expect(navigate).toHaveBeenCalledWith('/teacher/boards');
+    expect(navigate).toHaveBeenCalledWith(['/teacher/materials'], {
+      queryParams: { tab: 'boards' },
+    });
 
     island.menu[1]?.onSelect();
     await fixture.whenStable();
@@ -144,9 +148,9 @@ describe('BoardPage', () => {
     create('teacher');
     await open();
     const back = vi.spyOn(TestBed.inject(Location), 'back').mockReturnValue(undefined);
-    const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
 
-    expect(host.querySelector('a[href="/teacher/boards"]')).toBeNull();
+    expect(host.querySelector('a[href="/teacher/materials?tab=boards"]')).toBeNull();
     expect(island.menu[0]?.label).toBe('Назад');
     buttonByText(host, 'Назад').click();
     island.menu[0]?.onSelect();
@@ -159,9 +163,17 @@ describe('BoardPage', () => {
     render('cabinet');
     await open();
 
-    expect(host.querySelector('a[href="/cabinet/boards"]')?.textContent).toContain('Мои доски');
+    expect(host.querySelector('a[href="/cabinet/materials?tab=boards"]')?.textContent).toContain(
+      'Мои доски',
+    );
     expect(island.menu.map((item) => item.label)).toEqual(['Вернуться к доскам']);
     expect(host.textContent).not.toContain('Резервные копии');
+
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    island.menu[0]?.onSelect();
+    expect(navigate).toHaveBeenCalledWith(['/cabinet/materials'], {
+      queryParams: { tab: 'boards' },
+    });
   });
 
   it('switches the portal theme, the board’s grid, the wheel and the pan button from the menu', async () => {

@@ -75,7 +75,7 @@ export const ru = {
     payment: 'Оплата',
     student: 'Ученик',
     board: 'Доска',
-    textbook: 'Учебник',
+    textbook: 'Материал',
     plan: 'План урока',
     message: 'Сообщение',
   },

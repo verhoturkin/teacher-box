@@ -522,6 +522,7 @@ function isEditableTarget(target: EventTarget | null): boolean {
         [(visible)]="pagesToBoardOpen"
         [textbook]="boardTextbook()"
         [initialPages]="selection.ranges() || null"
+        [allowVisualPicker]="false"
       />
 
       <tb-to-board-dialog

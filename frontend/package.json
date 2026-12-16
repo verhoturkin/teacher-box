@@ -1,12 +1,12 @@
 {
     "name": "teacher-box",
-    "version": "1.5.0",
+    "version": "1.5.1",
     "scripts": {
         "ng": "ng",
         "start": "ng serve",
         "build": "ng build",
         "watch": "ng build --watch --configuration development",
-        "test": "ng test --watch=false --coverage",
+        "test": "ng test --watch=false --coverage --reporters=dot",
         "test:only": "ng test --watch=false --reporters=dot --include",
         "test:watch": "ng test",
         "lint": "ng lint && npm run format:check && knip --no-progress && node scripts/import-cycles.mjs && node scripts/initial-imports.mjs && node scripts/tokens.mjs && node scripts/spacing.mjs && node scripts/tracking.mjs",

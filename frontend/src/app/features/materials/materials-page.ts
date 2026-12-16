@@ -87,7 +87,7 @@ const CREATE_ICONS: Record<CreateKind, string> = {
  * (the textbook kind, the board kind) and the sort. The address keeps the state: `?course=<id>|none` and
  * `?tab=…` (`?tab=boards` is the row «Доски»; old links `?tab=…` still open their kind). On a phone the list
  * and the detail are two screens: an item opens the detail, «back» leads to the list. One create action:
- * «Создать ▾» in the header (the FAB menu on a phone) — Учебник · План урока · Задание · Доска — with the
+ * «Создать ▾» in the header (the FAB menu on a phone) — Материал · План урока · Задание · Доска — with the
  * chosen course prefilled. The feeds belong to their modules and stay mounted so every count is known.
  */
 @Component({
