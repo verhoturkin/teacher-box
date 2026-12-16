@@ -101,7 +101,13 @@ const STATUS_LABELS: Readonly<Record<SaveStatus, string>> = {
             <span pButtonLabel>{{ backLabel() }}</span>
           </button>
         } @else {
-          <a pButton [text]="true" severity="secondary" [routerLink]="backLink()">
+          <a
+            pButton
+            [text]="true"
+            severity="secondary"
+            [routerLink]="backLink()"
+            [queryParams]="backQueryParams"
+          >
             <i pButtonIcon class="tb-i tb-i-arrow_back" aria-hidden="true"></i>
             <span pButtonLabel>{{ backLabel() }}</span>
           </a>
@@ -260,8 +266,9 @@ export class BoardPage implements OnInit, CanLeave {
   protected readonly backupsVisible = signal(false);
   protected readonly teacher = computed(() => this.area() === 'teacher');
   protected readonly backLink = computed(() =>
-    this.teacher() ? '/teacher/boards' : '/cabinet/boards',
+    this.teacher() ? '/teacher/materials' : '/cabinet/materials',
   );
+  protected readonly backQueryParams = { tab: 'boards' } as const;
   protected readonly backLabel = computed(() => {
     if (this.returnable) {
       return SHARED_T.common.back;
@@ -384,7 +391,7 @@ export class BoardPage implements OnInit, CanLeave {
     if (this.returnable) {
       this.location.back();
     } else {
-      void this.router.navigateByUrl(this.backLink());
+      void this.router.navigate([this.backLink()], { queryParams: this.backQueryParams });
     }
   }
 

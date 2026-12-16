@@ -31,7 +31,7 @@ from being clipped at page edges, and auto-scroll the PDF thumbnail rail with th
 
 ### Stage 504 — PDF viewer, board back link and Materials FAB fixes
 
-- [ ] 504.1 **F**, *simple* — Fix board «Back» fallback route when opened directly or in a new tab
+- [x] 504.1 **F**, *simple* — Fix board «Back» fallback route when opened directly or in a new tab
   (`features/boards/editor/board-page.ts`, `board-page.spec.ts`): replace the non-existent
   `/teacher/boards` and `/cabinet/boards` routes with `/teacher/materials?tab=boards` and
   `/cabinet/materials?tab=boards`, and update `board-page.spec.ts`.
