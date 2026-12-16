@@ -53,7 +53,7 @@ from being clipped at page edges, and auto-scroll the PDF thumbnail rail with th
   around `.tb-pdf-crop__box` so `.tb-pdf-crop__actions` is not clipped at page edges, and clamp the
   floating bar horizontally and vertically against the host bounds (with an inside fallback when
   neither below nor above fits); cover corner and tall selections in `pdf-crop-overlay.spec.ts`.
-- [ ] 504.5 **F**, *simple* — Auto-scroll the PDF viewer thumbnail rail to keep the active page
+- [x] 504.5 **F**, *simple* — Auto-scroll the PDF viewer thumbnail rail to keep the active page
   thumbnail visible while scrolling the document (`features/textbooks/viewer/pdf-thumbnails.ts`,
   `pdf-thumbnails.spec.ts` or `pdf-viewer-page.spec.ts`): in `mode() === 'rail'`, react to
   `currentPage()` changes and scroll the active thumbnail item into view

@@ -40,8 +40,10 @@ export interface PdfPageToggleEvent {
     <div class="tb-pdf-thumbs" role="list" [attr.aria-label]="t.thumbnailsLabel">
       @for (page of pageNumbers(); track page) {
         <div
+          #thumbItem
           class="tb-pdf-thumb"
           role="listitem"
+          [attr.data-page]="page"
           [class.tb-pdf-thumb--current]="page === currentPage()"
           [class.tb-pdf-thumb--selected]="selectedPages().has(page)"
         >
@@ -220,6 +222,7 @@ export class PdfThumbnails {
   readonly pageToggle = output<PdfPageToggleEvent>();
 
   private readonly canvases = viewChildren<ElementRef<HTMLCanvasElement>>('thumbCanvas');
+  private readonly thumbItems = viewChildren<ElementRef<HTMLElement>>('thumbItem');
   protected readonly pageNumbers = computed(() =>
     Array.from({ length: Math.max(0, this.numPages()) }, (_, index) => index + 1),
   );
@@ -243,6 +246,19 @@ export class PdfThumbnails {
         this.teardown();
         this.observeOrRender(doc, mode, canvasRefs);
       });
+    });
+
+    effect(() => {
+      const mode = this.mode();
+      const page = this.currentPage();
+      const items = this.thumbItems();
+      if (mode !== 'rail' || !Number.isInteger(page) || page < 1) return;
+      const target = items.find(
+        (ref) => Number(ref.nativeElement.dataset['page']) === page,
+      )?.nativeElement;
+      if (target && typeof target.scrollIntoView === 'function') {
+        target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      }
     });
   }
 
