@@ -14,8 +14,13 @@ Add shared rules to `AGENTS.md`, not here.
 - **Hooks (`.agents/hooks.json`):** `big-read.mjs` blocks noise/generated files and whole-file
   `read_file` over 25 KB (grep outline first, then read with `StartLine`/`EndLine`); `format.mjs`
   auto-formats `frontend/src` and `e2e` on write/edit — do not run `npm run format`.
-- **Session chain (`AGENTS.md` §10.5):** orchestrator launches one substep at a time
-  (`invoke_subagent`, `TypeName: "self"`, `Workspace: "inherit"`, no push), verifies commit + `[x]`
-  in `docs/PLAN.md`, reports in 2–3 lines, and starts the next. UI release → `browser` check before
-  the release substep. Push, PR, tags only on user request (CI tags merge commit, ADR-0063).
+- **Prefix cache:** avoid editing `AGENTS.md`, `GEMINI.md`, or `.agents/hooks.json` mid-session
+  (invalidates cached system prefix); avoid re-reading files already in context, and cap search
+  output (`Select-Object -First 30` / `head -n 30`) before `read_file` with `StartLine`/`EndLine`.
+- **Session chain (`AGENTS.md` §10.5):** keep the orchestrator thin (plan, commit hashes, 2–3 line
+  reports only — never read diffs or large source files there). Launch one substep at a time
+  (`invoke_subagent`, `TypeName: "self"`, `Workspace: "inherit"`, no push), verify commit + `[x]`
+  in `docs/PLAN.md`, report in 2–3 lines, and start the next. Use `/compact` in long sessions after
+  a logical phase. UI release → `browser` check before the release substep. Push, PR, tags only on
+  user request (CI tags merge commit, ADR-0063).
 - **Library docs:** context7 MCP.

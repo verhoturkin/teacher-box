@@ -119,6 +119,7 @@ branches ≥ 80 %.
   `MessageService`); fixtures — `@testing/*-fixtures`.
 
 ```bash
+../scripts/verify.sh frontend                     # lint + tests + build (preferred; minimal stdout)
 npx -y npm@11 ci   # install
 npm run lint       # ESLint (no any, boundaries) + Prettier check + knip (dead code)
 npm test           # Vitest + coverage gates (whole suite)

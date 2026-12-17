@@ -25,6 +25,7 @@ Vitest; Docker Compose, GHCR images.
 |---|---|
 | Any | this file, [`docs/PLAN.md`](docs/PLAN.md) |
 | Backend code | `backend/AGENTS.md` + `docs/modules/<m>.md` |
+| Module deps, backend SPIs | [`docs/architecture.md`](docs/architecture.md) |
 | Frontend code | `frontend/AGENTS.md` + the section of `docs/design-system.md` and the screen in `docs/screens.md` |
 | UI texts, help, wiki | `docs/glossary.md`, `docs/writing.md` |
 | Why a decision was made | `docs/adr/README.md` → the ADR |
@@ -44,21 +45,9 @@ Module structure (4.1) — `backend/AGENTS.md`.
 
 1. **Code:** a module uses another only via its `api` package; no cycles (`ModularityTests` —
    `ApplicationModules.verify()`, ArchUnit).
-2. **Allowed dependencies** (declared in `package-info.java`):
-
-   | Module | May depend on |
-   |---|---|
-   | `shared` | — |
-   | `platform`, `identity` | `shared` |
-   | `meetings`, `boards`, `textbooks` | `shared`, `identity::api` |
-   | `billing` | `shared`, `identity::api`, `schedule::api` (events only: lesson outcome → charge) |
-   | `homework` | `shared`, `identity::api`, `textbooks::api` (summaries and pages of bound textbooks) |
-   | `notifications` | `shared`, `identity::api` (recipients and their languages; ADR-0061) |
-   | `ai` | `shared`, `textbooks::api`, `homework::api` (sources of drafts, ADR-0039), `schedule::api` (the lesson journal, ADR-0072) |
-   | `schedule` | `shared`, `identity::api`, `meetings::api` (room links), `textbooks::api` (lesson plans), `homework::api` (lesson homework; ADR-0071) |
-
-   Business modules never depend on `platform`; `platform` knows no business module (it collects SPI
-   beans).
+2. **Allowed dependencies:** declared in each module's `package-info.java` — full matrix in
+   [`docs/architecture.md`](docs/architecture.md). Business modules never depend on `platform`;
+   `platform` knows no business module (it collects SPI beans).
 3. **Data:** own schema per module (`platform` too), own Flyway migrations in
    `db/migration/<module>/` and history table. **Forbidden:** SQL to another schema, cross-schema
    FKs and JOINs (`SchemaIsolationTests`); only UUIDs cross module boundaries.
@@ -98,9 +87,10 @@ cd frontend && npx -y npm@11 ci                                    # npm >= 11
 ```
 
 The full list, Windows notes and how the hook uses stamps — `docs/agent-environment.md`. **While
-iterating run only the affected tests**; `./scripts/verify.sh <part>` once, after the final edit
-with everything staged. A failed step prints its log tail: read it, then grep
-`.verify-logs/<step>.log`; no whole logs, no verbose reruns.
+iterating run only the affected tests**; for full checks prefer `./scripts/verify.sh <part>` over
+raw `npm test` / `npm run lint` / `npm run build` / `./mvnw clean verify` to keep stdout minimal
+(run once after the final edit with everything staged). A failed step prints its log tail: read it,
+then grep `.verify-logs/<step>.log`; no whole logs, no verbose reruns.
 
 ## 6. Conventions
 
@@ -161,15 +151,19 @@ lines/statements/functions ≥ 90 %, branches ≥ 80 %. Never lower gates or lin
    as substeps (asking the user about anything unclear), then done one substep per session, never
    in the session that planned them. Sessions run one at a time, in plan order, on the shared
    branch; each ends with its commit and a 1–2 line report (commit, checks run and not run,
-   blockers). Substeps of one stage follow each other without asking; after the last substep of a
-   stage, wait for the user. Stop and ask on a decision or a failed or incomplete substep. Work by
-   DRY / YAGNI.
+   blockers). Keep the orchestrator thin: hold only the plan, commit hashes, and 2–3 line subagent
+   reports; never read implementation diffs or large source files in the orchestrator. Substeps of
+   one stage follow each other without asking; after the last substep of a stage, wait for the
+   user. Stop and ask on a decision or a failed or incomplete substep. Work by DRY / YAGNI.
 
 ## 11. Context economy
 
-- Read only what §2 lists, and only the part you need. A big doc: `grep -n '^##' <file>` for the
-  outline, then Read the section with offset/limit (`styles.scss`, `teacher-box-preset.ts`, help
-  articles, `docs/design-system.md`).
+- Read only what §2 lists, and only the part you need; avoid re-reading files already in context.
+  Cap search output (`Select-Object -First 30` / `head -n 30`) before reading slices. A big doc:
+  `grep -n '^##' <file>` for the outline, then Read the section with offset/limit (`styles.scss`,
+  `teacher-box-preset.ts`, help articles, `docs/design-system.md`).
+- Run `/compact` in long sessions after finishing a logical phase (e.g., investigation before
+  editing).
 - Broad searches — a search sub-agent, take its conclusion; one doc edit or a checkbox — inline.
 - Targeted tests while iterating (§5). No `npm run format` for files a hook formats.
 - Browser checks only for UI changes: text tools first, one final screenshot.
