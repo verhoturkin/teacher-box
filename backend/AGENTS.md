@@ -1,7 +1,9 @@
 # backend/AGENTS.md — Spring Boot backend
 
-Loaded when working under `backend/`. The root [`AGENTS.md`](../AGENTS.md) (isolation table §4.2,
-roles §4.3, commits §8) still applies. Module facts — [`docs/modules/`](../docs/modules).
+Loaded when working under `backend/`. The root [`AGENTS.md`](../AGENTS.md) (isolation §4.2, roles
+§4.3, commits §8) still applies. Dependency matrix and shared SPIs —
+[`docs/architecture.md`](../docs/architecture.md); module facts —
+[`docs/modules/`](../docs/modules).
 
 ## Module structure
 
@@ -28,27 +30,17 @@ Each business module is a direct subpackage of `ru.teacherbox`
 
 ## Shared kernel and SPIs (`shared`, OPEN module)
 
-| Need | Use |
-|---|---|
-| IDs | `UUID` v7 via `shared.Ids` |
-| Money | `shared.money.Money` — `long` minor units + instance currency; never `double` |
-| Current user / role | `shared.security.CurrentUser` |
-| Password confirmation for dangerous actions | `shared.security.PasswordConfirmation` (implemented by `identity`) |
-| Absolute links (messages, invites, calendars, OAuth redirects) | `shared.portal.Portal.link(...)` — never the request address ([ADR-0014](../docs/adr/0014-portal-settings-reset-and-restore.md)) |
-| Outbound HTTP | `RestClient` from `shared.http.OutboundHttp` (HTTP/1.1, buffered body, proxy); Google OAuth (code, refresh, revoke, error mapping) — `shared.http.GoogleOAuth`, the API calls stay in the module; per-integration proxy `TEACHERBOX_<MODULE>_..._PROXY` parsed by `OutboundProxy.setting`; Russian services go direct ([ADR-0009](../docs/adr/0009-external-integrations.md)) |
-| A setting the administrator changes without a restart | read it on every call through `shared.settings.LiveProperties` (never keep it in a field) and mark it `live` in `SettingsCatalog`; what is built from it (a client, a schedule) rebuilds on `shared.settings.SettingsChanged` |
-| Full reset | SPI `shared.reset.DataReset` — **every new table goes into the module's `tables()` and `erase()`**, or `ResetIntegrationTest` fails |
-| Admin / bot audit | `shared.diagnostics.AuditLog` (no personal data) |
-| External service health | SPI `shared.diagnostics.IntegrationCheck` (collected by `platform`) |
-| Messenger bot action | SPI `shared.chat.ChatAction` + helpers in `shared.chat` ([ADR-0013](../docs/adr/0013-bot-dialogs.md)); checks rights like REST, changes only its own module; texts in `ChatUser.language()` |
-| Notify a user (inbox, messengers, web push) | publish `shared.notice.NoticeRequested` in the transaction of the change ([ADR-0061](../docs/adr/0061-modules-write-their-notifications.md)): the texts in every language from the module's dictionary, a kind from the module's `NoticeKind` enum (known to `notifications`: `NotificationKind`), the portal link; `notifications` picks the recipient's language and delivers; `platform`, which knows no users, takes the teacher from `shared.notice.NoticeRecipients` |
-| Texts the server writes (notifications, bot, calendars, admin answers) | a dictionary `enum` per module with a constant per `shared.i18n.Language` and `of(Language)` ([ADR-0036](../docs/adr/0036-server-texts-in-the-users-language.md)); for a recipient — `UserDirectory.language(id)`, in an answer — `Language.current()`; `ServerDictionariesTests` calls every text |
-| Domain errors | exceptions from `shared.error` → `ProblemDetail` (RFC 9457) in `platform` |
+Full SPI table (`Ids`, `Money`, `CurrentUser`, `PasswordConfirmation`, `Portal.link`,
+`OutboundHttp` / `GoogleOAuth`, `LiveProperties`, `DataReset`, `AuditLog`, `IntegrationCheck`,
+`ChatAction`, `NoticeRequested`, server i18n dictionaries, `shared.error`) and `platform`
+auto-configuration notes — [`docs/architecture.md`](../docs/architecture.md). Key invariants:
 
-`platform` infra is auto-configuration (`META-INF/spring/...AutoConfiguration.imports`); `shared`
-and `platform` are shared modules (`@Modulithic(sharedModules = ...)`) and start in every
-`@ApplicationModuleTest`. Business modules never depend on `platform`; they get infra only via
-Spring/`shared` types (`JwtEncoder`, `PasswordEncoder`, `Clock`, `FileStorage`, `CurrentUser`).
+- **Every new table** goes into the module's `shared.reset.DataReset` (`tables()` and `erase()`),
+  or `ResetIntegrationTest` fails.
+- Read live admin settings per call via `shared.settings.LiveProperties` (never keep in a field);
+  publish user notifications as `shared.notice.NoticeRequested` with per-language texts from the
+  module's `enum` dictionary.
+- Business modules never depend on `platform`; they get infra only via Spring/`shared` types.
 
 ## Conventions
 
@@ -109,7 +101,7 @@ verify`): lines ≥ 90 %, branches ≥ 80 %.
   (Anthropic SDK); no real network.
 
 ```bash
-./mvnw clean verify                              # everything
+../scripts/verify.sh backend                     # full verification (preferred; minimal stdout)
 ./mvnw -q test -Dtest='Ledger*,ModularityTests'  # classes while iterating (no coverage gate)
 ./mvnw spring-boot:run                           # run, data in ./data
 ```

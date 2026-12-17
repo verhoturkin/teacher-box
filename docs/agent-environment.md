@@ -6,7 +6,7 @@ the rules are unchanged. Read the section you need: `grep -n '^##' docs/agent-en
 ## Repository layout
 
 ```
-docs/          PLAN.md, design-system.md, screens.md, glossary.md, writing.md, operations.md, modules/, adr/, roadmap/, screens/, wiki/
+docs/          PLAN.md, architecture.md, design-system.md, screens.md, glossary.md, writing.md, operations.md, modules/, adr/, roadmap/, screens/, wiki/
 backend/       Spring Boot app — src/main/java/ru/teacherbox/{shared,platform,<modules>}
 frontend/      Angular app — src/app/{core,shared,features/<module>}
 docker/        Dockerfile (targets backend, frontend), nginx
@@ -25,6 +25,9 @@ Deployment: Docker Compose — nginx + backend (ADR-0031), images in GHCR (ADR-0
 | Running the product | `README.md`, [`operations.md`](operations.md), `docs/wiki/` (the [wiki](https://github.com/verhoturkin/teacher-box/wiki), Russian) |
 
 ## Commands
+
+Prefer `./scripts/verify.sh <part>` over raw `npm test` / `npm run lint` / `npm run build` /
+`./mvnw clean verify` to keep stdout minimal (full logs go to `.verify-logs/<step>.log`).
 
 ```bash
 ./scripts/verify.sh                    # all checks (= pre-commit = CI); full logs in .verify-logs/

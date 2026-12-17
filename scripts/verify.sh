@@ -30,7 +30,7 @@
 #
 # Each step writes its full output to .verify-logs/<step>.log and prints one line; a failed step prints
 # the end of its log. VERIFY_VERBOSE=1 streams the full output, VERIFY_TAIL=<n> sets how many lines of a
-# failed log are printed (default 80).
+# failed log are printed (default 40).
 #
 set -euo pipefail
 
@@ -58,8 +58,8 @@ run() {
     fi
     printf '    %-30s FAILED (%ss), full log: %s\n' "$name" $((SECONDS - start)) "${log#"$ROOT"/}"
     if [ "${VERIFY_VERBOSE:-0}" != 1 ]; then
-        printf -- '---- last %s lines ----\n' "${VERIFY_TAIL:-80}"
-        tail -n "${VERIFY_TAIL:-80}" "$log" | sed 's/\x1b\[[0-9;]*[A-Za-z]//g'
+        printf -- '---- last %s lines ----\n' "${VERIFY_TAIL:-40}"
+        tail -n "${VERIFY_TAIL:-40}" "$log" | sed 's/\x1b\[[0-9;]*[A-Za-z]//g'
         printf -- '----\n'
     fi
     exit "$status"
